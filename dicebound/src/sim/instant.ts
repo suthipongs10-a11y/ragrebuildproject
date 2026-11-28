@@ -1,7 +1,7 @@
 import type { Content } from '../data/content';
 import type { Instant } from '../data/gameSchema';
 import { mod, scaled } from './mods';
-import { addXp, healTeam, maxHp } from './team';
+import { addXp, healTeam, maxHp, poisonUnit } from './team';
 import type { GameEvent, RunState } from './types';
 
 const PERCENT = 100;
@@ -59,6 +59,9 @@ export function applyInstant(content: Content, state: RunState, instant: Instant
     case 'reroll':
       state.rerollsLeft += Math.round(value);
       events.push({ type: 'RerollsChanged', delta: Math.round(value), total: state.rerollsLeft });
+      break;
+    case 'poison_all':
+      for (const unit of state.team) poisonUnit(content, unit, Math.round(value), events);
       break;
     case 'xp_all':
       for (const unit of state.team) addXp(content, state, unit, Math.round(value), events);

@@ -16,7 +16,7 @@ export type ModKey = keyof Mods;
 
 /** Something that happens once, right now. Tiles, fate cards, shop items, relic pickups and die faces all use these. */
 export const instantSchema = z.object({
-  kind: z.enum(['gold', 'heal_pct', 'damage_pct', 'team_atk_pct', 'team_shield', 'enemy_atk_pct', 'force_die', 'reroll', 'xp_all']),
+  kind: z.enum(['gold', 'heal_pct', 'damage_pct', 'team_atk_pct', 'team_shield', 'enemy_atk_pct', 'force_die', 'reroll', 'xp_all', 'poison_all']),
   value: z.number(),
 });
 export type Instant = z.infer<typeof instantSchema>;
@@ -31,6 +31,9 @@ export const rulesSchema = z.object({
   fateGoodChanceByStars: z.array(z.number().min(0).max(100)),
   lapInterestCap: z.number().int().nonnegative(),
   maxDiscountPct: z.number().min(0).max(100),
+  /** Enemies on the field at once; summons and splits stop at this. */
+  maxEnemies: z.number().int().positive(),
+  poisonMax: z.number().int().positive(),
   hearts: z.number().int().positive(),
   teamMax: z.number().int().positive(),
   die: z.object({
@@ -80,7 +83,16 @@ export const monsterSchema = z.object({
   traits: z.array(z.enum(['flying', 'thief', 'elite', 'boss'])),
   stealGold: z.number().int().positive().optional(),
   /** Bosses telegraph for one round, then hit the whole team. */
-  special: z.object({ period: z.number().int().min(2), damageMultiplier: z.number().positive() }).optional(),
+  special: z.object({ period: z.number().int().min(2), damageMultiplier: z.number().positive(), poison: z.number().int().positive().optional() }).optional(),
+  /** Poison stacks added to whoever this monster hits. A stack deals 1 damage per round and then fades by one. */
+  poison: z.number().int().positive().optional(),
+  /** Heals the most hurt ally for this much instead of attacking. */
+  healAllies: z.number().positive().optional(),
+  /** Calls a helper every `every` rounds while fewer than `max` of them are alive. */
+  summon: z.object({ monster: id, every: z.number().int().positive(), max: z.number().int().positive() }).optional(),
+  onDeath: z.object({ spawn: z.array(id).optional(), explode: z.number().positive().optional() }).optional(),
+  /** Hits harder once its HP drops below a share. */
+  enrage: z.object({ belowPct: z.number().min(1).max(99), atkPct: z.number().positive() }).optional(),
 });
 
 const values = z.array(z.number().nonnegative());
@@ -125,11 +137,24 @@ export const wavePoolSchema = z.object({ id, waves: z.array(z.array(id).min(1)).
 export const lapSchema = z.object({
   lap: z.number().int().positive(),
   act: z.number().int().positive(),
+  /** Picks the board and backdrop art: `board_<theme>` and `bg_<theme>`. */
+  theme: id,
   wavePool: id,
   /** Multiplies enemy HP and attack: the sawtooth difficulty curve (CLAUDE.md §5). */
   enemyScale: z.number().positive(),
   gate: z.object({ kind: z.enum(['elite', 'boss']), monsters: z.array(id).min(1) }),
+  /** Dangerous ground laid over random tiles when the lap begins. */
+  hazard: z.object({ kind: id, count: z.number().int().positive() }).optional(),
 });
+
+export const hazardSchema = z.object({
+  id,
+  icon: id,
+  /** The tile underneath gives nothing while the hazard lies on it. */
+  blocksTile: z.boolean(),
+  instants: z.array(instantSchema).min(1),
+});
+export type HazardDef = z.infer<typeof hazardSchema>;
 
 export const leaderSchema = z.object({ id, icon: id, pawn: id, portrait: id, startingUnits: z.array(id), mods: modsSchema });
 

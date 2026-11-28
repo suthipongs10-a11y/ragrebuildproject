@@ -61,7 +61,8 @@ try {
     }
   }
   for (const monster of Object.values(content.monsters)) {
-    for (const pose of ['idle', 'attack', 'hurt']) {
+    // Idle and attack are required; other poses fall back to the nearest one the creature has.
+    for (const pose of ['idle', 'attack']) {
       if (!assetIds.has(`${monster.sprite}_${pose}`)) errors.push(`${monster.id}: missing frame ${monster.sprite}_${pose}`);
     }
   }

@@ -33,18 +33,19 @@ export function playRun(
   seed: number,
   bot: Bot,
   maxActions: number,
-  onEvents?: (events: GameEvent[]) => void,
+  /** Sees every batch of events together with the state they led to. */
+  onEvents?: (events: GameEvent[], state: RunState) => void,
   leaderId?: string,
 ): RunSummary {
   const botRng = createRng(seed ^ BOT_STREAM_SALT);
   let { state, events } = createRun(content, seed, leaderId);
   let eventCount = events.length;
-  onEvents?.(events);
+  onEvents?.(events, state);
   for (let i = 0; i < maxActions && state.phase !== 'ended'; i++) {
     const actions = legalActions(content, state);
     ({ state, events } = applyAction(content, state, bot(content, state, actions, (count) => botRng.int(0, count - 1))));
     eventCount += events.length;
-    onEvents?.(events);
+    onEvents?.(events, state);
   }
   if (state.result === null) throw new Error(`run ${seed} did not finish within ${maxActions} actions`);
   return { seed, result: state.result, lap: state.lap, turns: state.turn, hearts: state.hearts, eventCount, state };

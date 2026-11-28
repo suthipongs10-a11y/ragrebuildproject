@@ -52,7 +52,7 @@ export function addXp(content: Content, state: RunState, unit: UnitState, xp: nu
 
 export function recruit(content: Content, state: RunState, unitId: string, events: GameEvent[]): UnitState | null {
   if (state.team.length >= content.rules.teamMax) return null;
-  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0 };
+  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0 };
   state.team.push(unit);
   unit.hp = maxHp(content, state, unit);
   events.push({ type: 'UnitRecruited', uid: unit.uid, unitId, hp: unit.hp });
@@ -83,6 +83,8 @@ export function healTeam(content: Content, state: RunState, share: number, event
     if (unit.hp <= 0) continue;
     const cap = maxHp(content, state, unit);
     const amount = Math.min(cap - unit.hp, Math.round(cap * share));
+    // Healing also washes poison out.
+    unit.poison = 0;
     if (amount > 0) {
       unit.hp += amount;
       amounts.push({ uid: unit.uid, amount });
@@ -92,7 +94,10 @@ export function healTeam(content: Content, state: RunState, share: number, event
 }
 
 export function reviveTeam(content: Content, state: RunState, events: GameEvent[]): void {
-  for (const unit of state.team) unit.hp = maxHp(content, state, unit);
+  for (const unit of state.team) {
+    unit.hp = maxHp(content, state, unit);
+    unit.poison = 0;
+  }
   events.push({ type: 'TeamRevived' });
 }
 
@@ -104,4 +109,11 @@ export function keepHpShare(content: Content, state: RunState, change: () => voi
     const gain = maxHp(content, state, unit) - (before[i] ?? 0);
     if (unit.hp > 0 && gain > 0) unit.hp += gain;
   });
+}
+
+/** Adds poison stacks to a living unit, up to the cap. */
+export function poisonUnit(content: Content, unit: UnitState, stacks: number, events: GameEvent[]): void {
+  if (unit.hp <= 0 || stacks <= 0) return;
+  unit.poison = Math.min(content.rules.poisonMax, unit.poison + stacks);
+  events.push({ type: 'PoisonApplied', uid: unit.uid, stacks: unit.poison });
 }

@@ -12,6 +12,7 @@ const HIGHLIGHT_LINE = 6;
 const HIGHLIGHT_PAD = 6;
 const SYNERGY_LINE = 5;
 const TILE_FX_SCALE = 0.9;
+const HAZARD_ALPHA = 0.8;
 
 /** The left-hand board: 16 tiles on a ring, the pawn, target highlight and synergy links. */
 export class BoardView extends Container {
@@ -33,15 +34,22 @@ export class BoardView extends Container {
     private readonly onPick: (index: number) => void,
   ) {
     super();
-    const backdrop = new Sprite(assets.image(boardImageId));
-    backdrop.width = this.size;
-    backdrop.height = this.size;
-    this.addChild(backdrop, this.links);
+    this.setBoardImage(boardImageId);
+    this.addChild(this.backdrop, this.links);
     this.fx = new FxLayer(assets, tweener);
     this.pawn.anchor.set(0.5, 0.92);
   }
 
   private pawnPrefix = '';
+  private readonly backdrop = new Sprite();
+  private readonly hazards: Sprite[] = [];
+
+  /** Each act has its own board painting. */
+  setBoardImage(imageId: string): void {
+    this.backdrop.texture = this.assets.image(imageId);
+    this.backdrop.width = this.size;
+    this.backdrop.height = this.size;
+  }
 
   /** The pawn is the run's leader. */
   setPawn(prefix: string): void {
@@ -76,9 +84,15 @@ export class BoardView extends Container {
         const frame = new Sprite();
         frame.anchor.set(0.5);
         frame.position.set(x, y);
+        const hazard = new Sprite();
+        hazard.anchor.set(0.5);
+        hazard.position.set(x, y);
+        hazard.alpha = HAZARD_ALPHA;
+        hazard.eventMode = 'none';
         this.tiles.push(icon);
         this.frames.push(frame);
-        this.addChild(icon, frame);
+        this.hazards.push(hazard);
+        this.addChild(icon, hazard, frame);
       });
       this.addChild(this.highlight, this.pawn, this.fx);
     }
@@ -90,7 +104,17 @@ export class BoardView extends Container {
       icon.texture = this.assets.frame(def.icon);
       icon.width = tileSize;
       icon.height = tileSize;
-      frame.texture = this.assets.frame(def.type === 'risk' ? 'frame_danger' : `frame_star${tile.stars}`);
+      const hazardDef = tile.hazard ? this.content.hazards[tile.hazard] : undefined;
+      const overlay = this.hazards[index];
+      if (overlay) {
+        overlay.visible = hazardDef !== undefined;
+        if (hazardDef) {
+          overlay.texture = this.assets.frame(hazardDef.icon);
+          overlay.width = tileSize;
+          overlay.height = tileSize;
+        }
+      }
+      frame.texture = this.assets.frame(def.type === 'risk' || hazardDef ? 'frame_danger' : `frame_star${tile.stars}`);
       frame.width = tileSize * 1.12;
       frame.height = tileSize * 1.12;
       frame.visible = def.type !== 'gate';

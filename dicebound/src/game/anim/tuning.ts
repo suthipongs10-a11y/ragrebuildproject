@@ -16,6 +16,8 @@ export const TUNING = {
   round: { gap: 120 },
   bossWindup: { hold: 620 },
   gold: { tick: 260 },
+  splash: { fade: 260, hold: 1100 },
+  poison: { tint: 0xb3f58a },
   speeds: [1, 2],
 } as const;
 

@@ -24,6 +24,8 @@ writeFileSync(new URL('play.html', dist), page);
 const files = { 'manifest.json': 'dist/manifest.json' };
 for (const name of readdirSync(new URL('assets/', dist))) files[`assets/${name}`] = `dist/assets/${name}`;
 for (const name of readdirSync(new URL('atlases/', dist))) files[`atlases/${name}`] = `dist/atlases/${name}`;
-for (const id of ['bg_act1_desert', 'board_act1_desert']) files[`images/${id}.webp`] = `dist/images/${id}.webp`;
+for (const name of readdirSync(new URL('images/', dist))) {
+  if (/^(bg_(act\d_\w+|final_void)|board_\w+|boss_\w+_intro)\.webp$/.test(name) && !name.endsWith('_sky.webp')) files[`images/${name}`] = `dist/images/${name}`;
+}
 writeFileSync(new URL('play-files.json', dist), JSON.stringify(files));
 console.log(`play.html + ${Object.keys(files).length} files`);

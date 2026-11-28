@@ -1,0 +1,4 @@
+[
+  {"id": "swamp", "icon": "tile_swamp", "blocksTile": false, "instants": [{"kind": "poison_all", "value": 3}]},
+  {"id": "curse", "icon": "tile_locked", "blocksTile": true, "instants": [{"kind": "damage_pct", "value": 15}, {"kind": "enemy_atk_pct", "value": 30}]}
+]

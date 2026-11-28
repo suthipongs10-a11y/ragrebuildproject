@@ -10,14 +10,17 @@ export function lapDef(content: Content, state: RunState): LapDef {
   return lap;
 }
 
-function spawn(content: Content, state: RunState, monsterIds: string[]): EnemyState[] {
+/** Creates one enemy at this lap's strength (not yet on the field). */
+export function makeEnemy(content: Content, state: RunState, monsterId: string): EnemyState {
+  const def = content.monsters[monsterId];
+  if (!def) throw new Error(`unknown monster "${monsterId}"`);
   const scale = lapDef(content, state).enemyScale;
-  return monsterIds.map((monsterId) => {
-    const def = content.monsters[monsterId];
-    if (!def) throw new Error(`unknown monster "${monsterId}"`);
-    const hp = Math.max(1, Math.round(scaled(def.hp * scale, mod(content, state, 'enemyHpPct'))));
-    return { uid: state.nextUid++, monsterId, hp, maxHp: hp, atk: Math.max(1, Math.round(def.atk * scale)), armor: def.armor, age: 0, windingUp: false };
-  });
+  const hp = Math.max(1, Math.round(scaled(def.hp * scale, mod(content, state, 'enemyHpPct'))));
+  return { uid: state.nextUid++, monsterId, hp, maxHp: hp, atk: Math.max(1, Math.round(def.atk * scale)), armor: def.armor, age: 0, windingUp: false, enraged: false };
+}
+
+function spawn(content: Content, state: RunState, monsterIds: string[]): EnemyState[] {
+  return monsterIds.map((monsterId) => makeEnemy(content, state, monsterId));
 }
 
 export function drawWave(content: Content, state: RunState, rng: Rng): string[] {

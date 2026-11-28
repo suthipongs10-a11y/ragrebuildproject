@@ -1,4 +1,5 @@
 import type { Content } from '../data/content';
+import { placeHazards } from './board';
 import { rerollsPerLap } from './mods';
 import { createRng, createRngState } from './rng';
 import { gainUnitXp } from './team';
@@ -37,7 +38,7 @@ export function createRun(content: Content, seed: number, leaderId: string = con
     rerollsLeft: 0,
     forceDice: rules.startForceDice,
     position: 0,
-    board: board.tiles.map((tileId) => ({ tileId, stars: 1 })),
+    board: board.tiles.map((tileId) => ({ tileId, stars: 1, hazard: null })),
     team: [],
     enemies: [],
     nextWave: [],
@@ -51,6 +52,7 @@ export function createRun(content: Content, seed: number, leaderId: string = con
   state.nextWave = drawWave(content, state, rng);
   spawnNextWave(content, state, rng, events);
   events.push({ type: 'LapStarted', lap: 1 });
+  placeHazards(content, state, rng, events);
   state.rng = rng.getState();
   return { state, events };
 }

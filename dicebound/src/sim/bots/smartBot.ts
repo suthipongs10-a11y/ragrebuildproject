@@ -71,8 +71,13 @@ function landingScore(content: Content, state: RunState, steps: number): number 
   return score;
 }
 
+export interface BotStyle {
+  /** 'always' upgrades whatever it lands on; 'synergy' only pays for tiles that belong to a synergy pair. */
+  upgrade: 'always' | 'synergy';
+}
+
 /** A sensible player: aims rolls at useful tiles, upgrades, shops and takes rewards. Never random. */
-export const smartBot: Bot = (content, state, actions) => {
+export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) => {
   const first = actions[0];
   if (!first) throw new Error('no legal action');
   const of = <T extends Action['type']>(type: T): Array<Extract<Action, { type: T }>> =>
@@ -97,8 +102,11 @@ export const smartBot: Bot = (content, state, actions) => {
       }
       return { type: 'leaveShop' };
     }
-    case 'upgrade':
-      return { type: 'upgrade' };
+    case 'upgrade': {
+      const here = state.board[state.position]?.tileId;
+      const paired = content.synergies.some((synergy) => synergy.tiles.some((id) => id === here));
+      return style.upgrade === 'always' || paired ? { type: 'upgrade' } : { type: 'skipUpgrade' };
+    }
     case 'reward': {
       const taken = state.relics.length + state.dieFaces.filter((face) => face !== null).length;
       for (const kind of REWARD_ORDERS[taken % REWARD_ORDERS.length] ?? []) {
@@ -124,3 +132,8 @@ export const smartBot: Bot = (content, state, actions) => {
       return first;
   }
 };
+
+/** Upgrades everything it can afford. */
+export const smartBot = makeSmartBot({ upgrade: 'always' });
+/** Saves its gold for synergy pairs. */
+export const synergyBot = makeSmartBot({ upgrade: 'synergy' });

@@ -7,6 +7,8 @@ import { UI_COLOR } from '../theme';
 
 const HP_RADIUS = 3;
 const WHITE = 0xffffff;
+/** When a creature has no art for a pose, try these instead, in order, before idle. */
+const POSE_FALLBACK: Record<string, string[]> = { special: ['curse', 'attack'], windup: ['curse'], defeated: ['hurt'] };
 
 /** A fighter on the battlefield: sprite, pose frames, HP bar and its own little animations. */
 export class Actor extends Container {
@@ -48,10 +50,20 @@ export class Actor extends Container {
     this.setPose('idle');
   }
 
-  /** Falls back to idle when a creature has no art for the pose (e.g. no `windup`). */
+  private basePose = 'idle';
+
+  /** The pose the fighter returns to between actions (an enraged elite stays enraged). */
+  setBasePose(pose: string): void {
+    this.basePose = pose;
+    this.setPose(pose);
+  }
+
+  /** Uses the closest pose the creature has art for. */
   setPose(pose: string): void {
-    const id = `${this.spritePrefix}_${pose}`;
-    this.body.texture = this.assets.frame(this.assets.has(id) ? id : `${this.spritePrefix}_idle`);
+    const wanted = pose === 'idle' ? this.basePose : pose;
+    const options = [wanted, ...(POSE_FALLBACK[wanted] ?? []), 'idle'];
+    const found = options.find((option) => this.assets.has(`${this.spritePrefix}_${option}`)) ?? 'idle';
+    this.body.texture = this.assets.frame(`${this.spritePrefix}_${found}`);
   }
 
   setHp(hp: number, maxHp: number, shield: number, animate: boolean): void {

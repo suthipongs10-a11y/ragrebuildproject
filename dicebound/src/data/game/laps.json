@@ -1,5 +1,12 @@
 [
-  { "lap": 1, "act": 1, "wavePool": "act1", "enemyScale": 0.7, "gate": { "kind": "elite", "monsters": ["alpha_wolf"] } },
-  { "lap": 2, "act": 1, "wavePool": "act1", "enemyScale": 0.85, "gate": { "kind": "elite", "monsters": ["alpha_wolf", "sand_wolf", "sand_wolf"] } },
-  { "lap": 3, "act": 1, "wavePool": "act1", "enemyScale": 1.0, "gate": { "kind": "boss", "monsters": ["stone_golem"] } }
+  {"lap": 1, "act": 1, "theme": "act1_desert", "wavePool": "act1", "enemyScale": 0.7, "gate": {"kind": "elite", "monsters": ["alpha_wolf"]}},
+  {"lap": 2, "act": 1, "theme": "act1_desert", "wavePool": "act1", "enemyScale": 0.85, "gate": {"kind": "elite", "monsters": ["alpha_wolf", "sand_wolf", "sand_wolf"]}},
+  {"lap": 3, "act": 1, "theme": "act1_desert", "wavePool": "act1", "enemyScale": 1.0, "gate": {"kind": "boss", "monsters": ["stone_golem"]}},
+  {"lap": 4, "act": 2, "theme": "act2_swamp", "wavePool": "act2", "enemyScale": 0.75, "gate": {"kind": "elite", "monsters": ["giant_spider"]}, "hazard": {"kind": "swamp", "count": 2}},
+  {"lap": 5, "act": 2, "theme": "act2_swamp", "wavePool": "act2", "enemyScale": 0.9, "gate": {"kind": "elite", "monsters": ["giant_spider", "bat", "bat"]}, "hazard": {"kind": "swamp", "count": 2}},
+  {"lap": 6, "act": 2, "theme": "act2_swamp", "wavePool": "act2", "enemyScale": 1.05, "gate": {"kind": "boss", "monsters": ["swamp_witch"]}, "hazard": {"kind": "swamp", "count": 2}},
+  {"lap": 7, "act": 3, "theme": "act3_castle", "wavePool": "act3", "enemyScale": 0.8, "gate": {"kind": "elite", "monsters": ["dark_captain"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 8, "act": 3, "theme": "act3_castle", "wavePool": "act3", "enemyScale": 0.95, "gate": {"kind": "elite", "monsters": ["dark_captain", "imp", "imp"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 9, "act": 3, "theme": "act3_castle", "wavePool": "act3", "enemyScale": 1.1, "gate": {"kind": "boss", "monsters": ["fire_dragon"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 10, "act": 4, "theme": "final_void", "wavePool": "final", "enemyScale": 1.2, "gate": {"kind": "boss", "monsters": ["dice_demon"]}, "hazard": {"kind": "curse", "count": 3}}
 ]

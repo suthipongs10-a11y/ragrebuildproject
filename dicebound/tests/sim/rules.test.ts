@@ -11,7 +11,7 @@ const KNIGHT_TILE = 4;
 
 /** A copy of the state with the wave replaced by a harmless dummy that survives the turn. */
 function withDummyWave(state: RunState): RunState {
-  return { ...state, enemies: [{ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false }] };
+  return { ...state, enemies: [{ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false }] };
 }
 
 describe('turn flow', () => {

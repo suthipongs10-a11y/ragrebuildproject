@@ -105,7 +105,7 @@ export function applyAction(content: Content, state: RunState, action: Action): 
     case 'placeTile': {
       const tileId = next.pendingTile;
       if (!tileId) throw new IllegalActionError('no tile to place');
-      next.board[action.index] = { tileId, stars: 1 };
+      next.board[action.index] = { tileId, stars: 1, hazard: null };
       next.pendingTile = null;
       next.phase = 'roll';
       events.push({ type: 'TilePlaced', index: action.index, tileId });

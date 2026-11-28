@@ -43,5 +43,7 @@
     80
   ],
   "lapInterestCap": 30,
-  "maxDiscountPct": 80
+  "maxDiscountPct": 80,
+  "maxEnemies": 6,
+  "poisonMax": 8
 }

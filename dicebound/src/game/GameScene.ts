@@ -20,8 +20,6 @@ import { ChoiceOverlay, type ChoiceCard } from './views/ChoiceOverlay';
 import { ControlsView } from './views/ControlsView';
 import { HudView } from './views/HudView';
 
-/** Art used by Act 1. Later acts swap these per lap (M5). */
-export const ACT1_IMAGES = { board: 'board_act1_desert', backdrop: 'bg_act1_desert' } as const;
 const RESTART_WIDTH = 360;
 const SPEED_WIDTH = 190;
 const SPEED_HEIGHT = 56;
@@ -49,9 +47,9 @@ export class GameScene extends Container {
   ) {
     super();
     this.addChild(new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(COLOR.background));
-    this.board = new BoardView(content, assets, this.tweener, ACT1_IMAGES.board, (index) => this.hoverTile(index), (index) => void this.tryAction({ type: 'placeTile', index }));
+    this.board = new BoardView(content, assets, this.tweener, `board_${content.laps[0]?.theme ?? ''}`, (index) => this.hoverTile(index), (index) => void this.tryAction({ type: 'placeTile', index }));
     this.board.position.set(LAYOUT.board.x, LAYOUT.board.y);
-    this.battle = new BattleView(content, assets, this.tweener, ACT1_IMAGES.backdrop);
+    this.battle = new BattleView(content, assets, this.tweener, `bg_${content.laps[0]?.theme ?? ''}`);
     this.battle.position.set(LAYOUT.battle.x, LAYOUT.battle.y);
     this.hud = new HudView(content, assets, this.tweener, (hint) => this.controls.setInfo(hint ?? this.baseInfo));
     this.controls = new ControlsView(assets, (action) => void this.tryAction(action));
@@ -170,7 +168,7 @@ export class GameScene extends Container {
       const face = this.content.faces[option.faceId];
       return { icon: this.assets.frame(face?.icon ?? ''), tag: t('ui.reward_face'), title: t(`face.${option.faceId}.name`), body: t(`face.${option.faceId}.desc`), footer: '', enabled: true, onPick };
     }
-    const tile = { tileId: option.tileId, stars: 1 };
+    const tile = { tileId: option.tileId, stars: 1, hazard: null };
     return { icon: this.assets.frame(this.content.tiles[option.tileId]?.icon ?? ''), tag: t('ui.reward_tile'), title: tileName(tile), body: tileEffectText(this.content, tile), footer: '', enabled: true, onPick };
   }
 
@@ -231,7 +229,7 @@ export class GameScene extends Container {
       case 'reward':
         return this.setInfo(t('info.reward'));
       case 'placeTile': {
-        const tile = { tileId: state.pendingTile ?? '', stars: 1 };
+        const tile = { tileId: state.pendingTile ?? '', stars: 1, hazard: null };
         return this.setInfo(t('info.place_tile', { tile: tileName(tile), effect: tileEffectText(content, tile) }));
       }
       case 'placeFace':

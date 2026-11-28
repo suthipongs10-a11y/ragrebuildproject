@@ -1,0 +1,164 @@
+import { t } from '../app/i18n';
+import type { Content } from '../data/content';
+import type { GameEvent, RunState } from '../sim/types';
+import { TUNING } from './anim/tuning';
+import type { Tweener } from './anim/tween';
+import { tileName } from './describe';
+import { TEXT } from './layout';
+import { UI_COLOR } from './theme';
+import type { BattleView } from './views/BattleView';
+import type { BoardView } from './views/BoardView';
+import type { HudView } from './views/HudView';
+
+const HEAD_OFFSET = 150;
+const POISON_COLOR = 0xb38cff;
+
+export function bossIntroImage(content: Content, monsterId: string): string {
+  // Both forms of the final boss share one introduction picture.
+  return `${(content.monsters[monsterId]?.sprite ?? '').replace(/_p\d$/, '')}_intro`;
+}
+
+/** Board and backdrop pictures for every act, plus the boss introductions. */
+export function requiredImages(content: Content): string[] {
+  const ids = new Set<string>();
+  for (const lap of content.laps) {
+    ids.add(`board_${lap.theme}`).add(`bg_${lap.theme}`);
+    const lead = lap.gate.monsters[0];
+    if (lap.gate.kind === 'boss' && lead) ids.add(bossIntroImage(content, lead));
+  }
+  return [...ids];
+}
+
+/** Playback for the systems added after the core loop: shop, relics, die faces, poison, summons, hazards, acts. */
+export class ExtraEvents {
+  private theme = '';
+
+  constructor(
+    private readonly content: Content,
+    private readonly tweener: Tweener,
+    private readonly board: BoardView,
+    private readonly battle: BattleView,
+    private readonly hud: HudView,
+  ) {}
+
+  /** Swaps the board and backdrop art when a lap belongs to a new act. */
+  enterLap(lap: number): void {
+    const def = this.content.laps[lap - 1];
+    if (!def || def.theme === this.theme) return;
+    this.theme = def.theme;
+    this.board.setBoardImage(`board_${def.theme}`);
+    this.battle.setBackdrop(`bg_${def.theme}`);
+    this.hud.log(lap === this.content.laps.length ? t('ui.final') : t('log.act', { act: def.act }));
+  }
+
+  private monsterName(uid: number): string {
+    const id = this.battle.monsterIdOf(uid);
+    return id ? t(`monster.${id}.name`) : '';
+  }
+
+  async play(event: GameEvent, after: RunState): Promise<void> {
+    const { hud, board, battle, tweener } = this;
+    switch (event.type) {
+      case 'ForceDiceChanged':
+        if (event.delta > 0) hud.log(t('log.force_dice', { n: event.total }));
+        return;
+      case 'RerollsChanged':
+        hud.log(t('log.rerolls', { n: event.total }));
+        return;
+      case 'FateDrawn':
+        hud.log(t(event.good ? 'log.fate_good' : 'log.fate_bad', { name: t(`fate.${event.fateId}.name`) }));
+        void board.playAt(after.position, event.good ? 'fx_six_burst' : 'fx_curse_chains');
+        await tweener.wait(TUNING.fx.frame * 5);
+        return;
+      case 'ItemBought':
+        hud.log(t('log.bought', { name: t(`shop.${event.itemId}.name`) }));
+        return;
+      case 'RelicGained':
+        hud.log(t('log.relic', { name: t(`relic.${event.relicId}.name`) }));
+        return;
+      case 'TilePlaced': {
+        const tile = after.board[event.index];
+        board.sync(after);
+        void board.playAt(event.index, 'fx_level_up_beam');
+        if (tile) hud.log(t('log.tile_placed', { tile: tileName(tile) }));
+        await board.pulse(event.index);
+        return;
+      }
+      case 'FacePlaced':
+        hud.log(t('log.face_placed', { name: t(`face.${event.faceId}.name`), face: event.face }));
+        return;
+      case 'WipePrevented':
+        hud.log(t('log.wipe_prevented'));
+        return;
+      case 'ThornsDamage': {
+        const actor = battle.actor(event.target);
+        actor?.changeHp(-event.damage);
+        if (actor) battle.fx.float(String(event.damage), actor.x + 30, actor.y - HEAD_OFFSET + 20, UI_COLOR.heal, TEXT.small);
+        return;
+      }
+      case 'PoisonApplied': {
+        const actor = battle.actor(event.uid);
+        if (actor) battle.fx.float(t('float.poison'), actor.x, actor.y - HEAD_OFFSET - 24, POISON_COLOR, TEXT.small);
+        return;
+      }
+      case 'PoisonTick': {
+        const actor = battle.actor(event.uid);
+        if (!actor) return;
+        actor.changeHp(-event.damage);
+        void battle.fx.play('fx_poison_cloud', actor.x, actor.y - 80, 0.7);
+        battle.fx.float(String(event.damage), actor.x, actor.y - HEAD_OFFSET, POISON_COLOR, TEXT.small);
+        return;
+      }
+      case 'MonsterSummoned': {
+        hud.log(t('log.summon', { name: t(`monster.${event.enemy.monsterId}.name`) }));
+        const source = battle.actor(event.source);
+        if (source) void battle.fx.play('fx_summon_circle', source.x - 90, source.y - 40);
+        await battle.addEnemy(event.enemy);
+        return;
+      }
+      case 'MonsterExploded': {
+        const actor = battle.actor(event.uid);
+        hud.log(t('log.explode', { name: this.monsterName(event.uid) }));
+        if (actor) void battle.fx.play('fx_explosion', actor.x, actor.y - 80, 1.6);
+        battle.shake(TUNING.shake.heavy);
+        await tweener.wait(TUNING.hurt.hitStop);
+        return;
+      }
+      case 'EnemyHealed': {
+        const target = battle.actor(event.target);
+        battle.actor(event.source)?.setPose('attack');
+        if (target) {
+          target.changeHp(event.amount);
+          void battle.fx.play('fx_holy_heal', target.x, target.y - 90, 0.9);
+          battle.fx.float(`+${event.amount}`, target.x, target.y - HEAD_OFFSET, UI_COLOR.warn);
+        }
+        await tweener.wait(TUNING.attack.stagger);
+        battle.actor(event.source)?.setPose('idle');
+        return;
+      }
+      case 'EnemyEnraged': {
+        const actor = battle.actor(event.uid);
+        hud.log(t('log.enraged', { name: this.monsterName(event.uid) }));
+        actor?.setBasePose('enraged');
+        if (actor) void battle.fx.play('fx_boss_aura', actor.x, actor.y - 60, 1.4);
+        await tweener.wait(TUNING.fx.frame * 4);
+        return;
+      }
+      case 'HazardsPlaced': {
+        board.sync(after);
+        hud.log(t('log.hazards', { name: t(`hazard.${event.kind}.name`), n: event.indices.length }));
+        for (const index of event.indices) void board.playAt(index, 'fx_curse_chains');
+        await tweener.wait(TUNING.fx.frame * 5);
+        return;
+      }
+      case 'HazardTriggered':
+        board.sync(after);
+        hud.log(t('log.hazard', { name: t(`hazard.${event.kind}.name`) }));
+        void board.playAt(event.index, event.kind === 'swamp' ? 'fx_poison_cloud' : 'fx_curse_chains');
+        await tweener.wait(TUNING.fx.frame * 5);
+        return;
+      default:
+        return;
+    }
+  }
+}

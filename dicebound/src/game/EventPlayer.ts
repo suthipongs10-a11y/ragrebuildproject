@@ -4,6 +4,7 @@ import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { stars, tileName } from './describe';
+import { bossIntroImage, ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
@@ -17,6 +18,7 @@ const HIT_FX: Record<string, string> = { melee: 'fx_slash', backline: 'fx_arrow_
 /** Turns the sim's event list into what the player sees, in order, one beat at a time. */
 export class EventPlayer {
   private lastAreaSource = -1;
+  private readonly extras: ExtraEvents;
 
   constructor(
     private readonly content: Content,
@@ -24,7 +26,9 @@ export class EventPlayer {
     private readonly board: BoardView,
     private readonly battle: BattleView,
     private readonly hud: HudView,
-  ) {}
+  ) {
+    this.extras = new ExtraEvents(content, tweener, board, battle, hud);
+  }
 
   async play(events: GameEvent[], after: RunState): Promise<void> {
     for (const event of events) await this.playOne(event, after);
@@ -167,7 +171,10 @@ export class EventPlayer {
         const lead = event.enemies[0];
         const name = lead ? t(`monster.${lead.monsterId}.name`) : '';
         hud.log(t(event.kind === 'boss' ? 'log.gate_boss' : 'log.gate_elite', { name }));
-        if (event.kind === 'boss') void hud.banner('banner_boss');
+        if (event.kind === 'boss' && lead) {
+          await hud.splash(bossIntroImage(this.content, lead.monsterId));
+          void hud.banner('banner_boss');
+        }
         await battle.spawnEnemies(event.enemies);
         return;
       }
@@ -243,48 +250,11 @@ export class EventPlayer {
         return;
       case 'LapStarted':
         hud.log(t('log.lap', { lap: event.lap }));
+        this.extras.enterLap(event.lap);
         return;
-      case 'ForceDiceChanged':
-        if (event.delta > 0) hud.log(t('log.force_dice', { n: event.total }));
-        return;
-      case 'RerollsChanged':
-        hud.log(t('log.rerolls', { n: event.total }));
-        return;
-      case 'FateDrawn':
-        hud.log(t(event.good ? 'log.fate_good' : 'log.fate_bad', { name: t(`fate.${event.fateId}.name`) }));
-        void board.playAt(after.position, event.good ? 'fx_six_burst' : 'fx_curse_chains');
-        await tweener.wait(TUNING.fx.frame * 5);
-        return;
-      case 'ItemBought':
-        hud.log(t('log.bought', { name: t(`shop.${event.itemId}.name`) }));
-        return;
-      case 'RelicGained':
-        hud.log(t('log.relic', { name: t(`relic.${event.relicId}.name`) }));
-        return;
-      case 'TilePlaced': {
-        const tile = after.board[event.index];
-        board.sync(after);
-        void board.playAt(event.index, 'fx_level_up_beam');
-        if (tile) hud.log(t('log.tile_placed', { tile: tileName(tile) }));
-        await board.pulse(event.index);
-        return;
-      }
-      case 'FacePlaced':
-        hud.log(t('log.face_placed', { name: t(`face.${event.faceId}.name`), face: event.face }));
-        return;
-      case 'WipePrevented':
-        hud.log(t('log.wipe_prevented'));
-        return;
-      case 'ThornsDamage': {
-        const head = this.headOf(event.target);
-        battle.actor(event.target)?.changeHp(-event.damage);
-        battle.fx.float(String(event.damage), head.x + 30, head.y + 20, UI_COLOR.heal, TEXT.small);
-        return;
-      }
-      case 'ShopOpened':
-      case 'RewardOffered':
-      case 'RunEnded':
-        return;
+      default:
+        // Everything from the later systems (shop, relics, poison, summons, hazards...) lives next door.
+        return this.extras.play(event, after);
     }
   }
 

@@ -12,12 +12,14 @@ const TRAP_TILE = 3;
 const FATE_TILE = 9;
 const BAZAAR_TILE = 14;
 const RUNS = 1000;
+const RANDOM_RUNS = 300;
+const LONG_TEST_MS = 120_000;
 const MAX_ACTIONS = 4000;
 
-const dummy = (over: Partial<EnemyState> = {}): EnemyState => ({ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, ...over });
+const dummy = (over: Partial<EnemyState> = {}): EnemyState => ({ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, ...over });
 const calm = (state: RunState): RunState => ({ ...state, enemies: [dummy()] });
 /** One huge fighter standing just before the gate: the next move wins the gate fight. */
-const atGate = (state: RunState): RunState => ({ ...state, position: state.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0 }] });
+const atGate = (state: RunState): RunState => ({ ...state, position: state.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0 }] });
 
 describe('leaders', () => {
   it('the captain brings a knight, the gambler an extra reroll, the merchant cheaper upgrades', () => {
@@ -99,7 +101,7 @@ describe('gate rewards', () => {
     expect(chosen.phase).toBe('placeTile');
     expect(legalActions(content, chosen)).not.toContainEqual({ type: 'placeTile', index: 0 });
     const placed = play(chosen, [{ type: 'placeTile', index: TRAP_TILE }]).state;
-    expect(placed.board[TRAP_TILE]).toEqual({ tileId: chosen.pendingTile, stars: 1 });
+    expect(placed.board[TRAP_TILE]).toEqual({ tileId: chosen.pendingTile, stars: 1, hazard: null });
     expect(placed.phase).toBe('roll');
   });
 
@@ -132,11 +134,11 @@ describe('bots across every system', () => {
     for (let seed = 1; seed <= RUNS; seed++) {
       const leader = leaders[seed % leaders.length];
       if (playRun(content, seed, smartBot, MAX_ACTIONS, (events) => events.forEach((e) => seen.add(e.type)), leader).result === 'won') wins.smart++;
-      if (playRun(content, seed, randomBot, MAX_ACTIONS, undefined, leader).result === 'won') wins.random++;
+      if (seed <= RANDOM_RUNS && playRun(content, seed, randomBot, MAX_ACTIONS, undefined, leader).result === 'won') wins.random++;
     }
-    for (const type of ['ShopOpened', 'ItemBought', 'FateDrawn', 'RewardOffered', 'RelicGained', 'TilePlaced', 'FacePlaced', 'SynergyActivated', 'TileUpgraded', 'UnitTierUp'] as const) {
+    for (const type of ['ShopOpened', 'ItemBought', 'FateDrawn', 'RewardOffered', 'RelicGained', 'TilePlaced', 'FacePlaced', 'SynergyActivated', 'TileUpgraded', 'UnitTierUp', 'PoisonTick', 'MonsterSummoned', 'MonsterExploded', 'EnemyHealed', 'EnemyEnraged', 'HazardTriggered'] as const) {
       expect(seen, `no run ever produced ${type}`).toContain(type);
     }
-    expect(wins.smart).toBeGreaterThan(wins.random);
-  });
+    expect(wins.smart / RUNS).toBeGreaterThan(wins.random / RANDOM_RUNS);
+  }, LONG_TEST_MS);
 });

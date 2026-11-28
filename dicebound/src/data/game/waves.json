@@ -1,13 +1,158 @@
 [
-  { "id": "act1", "waves": [
-    ["sand_wolf", "sand_wolf"],
-    ["sand_wolf", "sand_wolf", "sand_wolf"],
-    ["scorpion", "sand_wolf"],
-    ["cactus_brute"],
-    ["vulture", "sand_wolf"],
-    ["goblin_thief", "sand_wolf"],
-    ["scorpion", "vulture"],
-    ["cactus_brute", "goblin_thief"],
-    ["vulture", "vulture", "sand_wolf"]
-  ] }
+ {
+  "id": "act1",
+  "waves": [
+   [
+    "sand_wolf",
+    "sand_wolf"
+   ],
+   [
+    "sand_wolf",
+    "sand_wolf",
+    "sand_wolf"
+   ],
+   [
+    "scorpion",
+    "sand_wolf"
+   ],
+   [
+    "cactus_brute"
+   ],
+   [
+    "vulture",
+    "sand_wolf"
+   ],
+   [
+    "goblin_thief",
+    "sand_wolf"
+   ],
+   [
+    "scorpion",
+    "vulture"
+   ],
+   [
+    "cactus_brute",
+    "goblin_thief"
+   ],
+   [
+    "vulture",
+    "vulture",
+    "sand_wolf"
+   ]
+  ]
+ },
+ {
+  "id": "act2",
+  "waves": [
+   [
+    "bat",
+    "bat"
+   ],
+   [
+    "poison_toad",
+    "bat"
+   ],
+   [
+    "slime"
+   ],
+   [
+    "bog_zombie"
+   ],
+   [
+    "mushroom_shaman",
+    "bog_zombie"
+   ],
+   [
+    "poison_toad",
+    "poison_toad"
+   ],
+   [
+    "slime",
+    "bat"
+   ],
+   [
+    "mushroom_shaman",
+    "slime"
+   ],
+   [
+    "bog_zombie",
+    "poison_toad"
+   ]
+  ]
+ },
+ {
+  "id": "act3",
+  "waves": [
+   [
+    "imp",
+    "imp",
+    "imp"
+   ],
+   [
+    "skeleton_knight",
+    "imp"
+   ],
+   [
+    "necromancer"
+   ],
+   [
+    "gargoyle",
+    "imp"
+   ],
+   [
+    "bomb_demon",
+    "bomb_demon"
+   ],
+   [
+    "skeleton_knight",
+    "gargoyle"
+   ],
+   [
+    "necromancer",
+    "bomb_demon"
+   ],
+   [
+    "skeleton_knight",
+    "necromancer"
+   ],
+   [
+    "gargoyle",
+    "gargoyle"
+   ]
+  ]
+ },
+ {
+  "id": "final",
+  "waves": [
+   [
+    "skeleton_knight",
+    "necromancer",
+    "imp"
+   ],
+   [
+    "gargoyle",
+    "bomb_demon",
+    "bomb_demon"
+   ],
+   [
+    "bog_zombie",
+    "mushroom_shaman",
+    "gargoyle"
+   ],
+   [
+    "necromancer",
+    "necromancer"
+   ],
+   [
+    "skeleton_knight",
+    "skeleton_knight",
+    "imp"
+   ],
+   [
+    "slime",
+    "poison_toad",
+    "gargoyle"
+   ]
+  ]
+ }
 ]

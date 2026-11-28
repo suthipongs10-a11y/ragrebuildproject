@@ -4,7 +4,8 @@ import 'pixi.js/unsafe-eval';
 import { Application, Text } from 'pixi.js';
 import { loadContent } from '../data/content';
 import { GameAssets } from '../game/assets';
-import { ACT1_IMAGES, GameScene } from '../game/GameScene';
+import { requiredImages } from '../game/ExtraEvents';
+import { GameScene } from '../game/GameScene';
 import { COLOR, FONT_FAMILY } from '../game/theme';
 import { createPlatform } from '../platform';
 import { resolveLocale, setLocale, t } from './i18n';
@@ -38,9 +39,10 @@ async function boot(): Promise<void> {
   loading.position.set(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2);
   app.stage.addChild(loading);
 
+  const content = loadContent();
   const assets = new GameAssets(import.meta.env.BASE_URL);
   try {
-    await assets.load(Object.values(ACT1_IMAGES));
+    await assets.load(requiredImages(content));
   } catch (error) {
     loading.text = t('ui.load_failed');
     throw error;
@@ -48,7 +50,7 @@ async function boot(): Promise<void> {
   app.stage.removeChild(loading);
 
   // The seed is the only randomness that comes from outside the sim.
-  const scene = new GameScene(loadContent(), assets, () => Math.floor(Math.random() * SEED_RANGE));
+  const scene = new GameScene(content, assets, () => Math.floor(Math.random() * SEED_RANGE));
   app.stage.addChild(scene);
   app.ticker.add((ticker) => scene.update(ticker.deltaMS));
   window.addEventListener('keydown', (event) => {

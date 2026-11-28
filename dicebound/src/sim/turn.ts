@@ -1,6 +1,6 @@
 import type { Content } from '../data/content';
 import { playRound } from './battle';
-import { applyTile, upgradeCost } from './board';
+import { applyTile, placeHazards, upgradeCost } from './board';
 import { offerReward } from './extras';
 import { applyInstant, changeGold } from './instant';
 import { critMultiplier, mod, rerollsPerLap } from './mods';
@@ -78,6 +78,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   state.lap++;
   state.rerollsLeft = rerollsPerLap(content, state);
   events.push({ type: 'LapStarted', lap: state.lap });
+  placeHazards(content, state, rng, events);
   const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
   changeGold(content, state, interest, 'interest', events, false);
   state.nextWave = drawWave(content, state, rng);

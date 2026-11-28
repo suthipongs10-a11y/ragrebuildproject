@@ -12,6 +12,8 @@ import { FxLayer } from './FxLayer';
 
 const FRAME_LINE = 4;
 const BOSS_Z = 5;
+/** Spots on the enemy side before newcomers start doubling up. */
+const MAX_SLOTS = 4;
 
 /** The right-hand battlefield: backdrop, both lines of fighters, effects. */
 export class BattleView extends Container {
@@ -21,6 +23,9 @@ export class BattleView extends Container {
   private readonly actors = new Map<number, Actor>();
   private readonly enemyIds = new Map<number, string>();
   private elapsed = 0;
+  private readonly backdrop = new Sprite();
+  private enemyCount = 0;
+  private bossFight = false;
 
   constructor(
     private readonly content: Content,
@@ -30,11 +35,8 @@ export class BattleView extends Container {
   ) {
     super();
     const { width, height } = LAYOUT.battle;
-    const backdrop = new Sprite(assets.image(backdropId));
-    // Cover the viewport, keeping the ground band of the painting in view.
-    const scale = Math.max(width / backdrop.texture.width, height / backdrop.texture.height);
-    backdrop.scale.set(scale);
-    backdrop.position.set((width - backdrop.texture.width * scale) / 2, height - backdrop.texture.height * scale);
+    const backdrop = this.backdrop;
+    this.setBackdrop(backdropId);
     const mask = new Graphics().rect(0, 0, width, height).fill(UI_COLOR.black);
     this.fx = new FxLayer(assets, tweener);
     this.actorLayer.sortableChildren = true;
@@ -42,6 +44,17 @@ export class BattleView extends Container {
     this.world.mask = mask;
     const frame = new Graphics().rect(0, 0, width, height).stroke({ width: FRAME_LINE, color: UI_COLOR.panelLine });
     this.addChild(this.world, mask, frame);
+  }
+
+  /** Each act has its own painting. */
+  setBackdrop(imageId: string): void {
+    const { width, height } = LAYOUT.battle;
+    const backdrop = this.backdrop;
+    backdrop.texture = this.assets.image(imageId);
+    // Cover the viewport, keeping the ground band of the painting in view.
+    const scale = Math.max(width / backdrop.texture.width, height / backdrop.texture.height);
+    backdrop.scale.set(scale);
+    backdrop.position.set((width - backdrop.texture.width * scale) / 2, height - backdrop.texture.height * scale);
   }
 
   actor(uid: number): Actor | undefined {
@@ -66,8 +79,9 @@ export class BattleView extends Container {
   private enemySpot(slot: number, count: number, boss: boolean): { x: number; y: number } {
     const { centerX, frontOffset, enemyGap, ground, depthStep, bossOffset } = LAYOUT.battle;
     if (boss && slot === 0) return { x: centerX + bossOffset, y: ground + depthStep };
-    const gap = count > 3 ? enemyGap * 0.8 : enemyGap;
-    return { x: centerX + frontOffset + slot * gap + (boss ? bossOffset : 0), y: ground + (slot % 2) * depthStep };
+    void count;
+    // In a boss fight the helpers stand in front of the boss, between it and the team.
+    return { x: centerX + frontOffset + (boss ? (slot - 1) * enemyGap * 0.7 : slot * enemyGap * 0.9), y: ground + (slot % 2) * depthStep };
   }
 
   private place(actor: Actor, spot: { x: number; y: number }): void {
@@ -127,22 +141,30 @@ export class BattleView extends Container {
       }
     }
     this.enemyIds.clear();
-    const entrances: Array<Promise<void>> = [];
-    enemies.forEach((enemy, slot) => {
-      const def = this.content.monsters[enemy.monsterId];
-      if (!def) return;
-      const boss = def.traits.includes('boss') || def.traits.includes('elite');
-      const actor = new Actor(this.assets, this.tweener, def.sprite, -1, boss ? LAYOUT.hpBar.bossWidth : LAYOUT.hpBar.width, UI_COLOR.hpEnemy);
-      this.actors.set(enemy.uid, actor);
-      this.enemyIds.set(enemy.uid, enemy.monsterId);
-      this.actorLayer.addChild(actor);
-      this.place(actor, this.enemySpot(slot, enemies.length, boss));
-      if (boss) actor.zIndex += BOSS_Z;
-      actor.setHp(enemy.hp, enemy.hp, 0, false);
-      entrances.push(this.tweener.wait(slot * TUNING.spawn.stagger).then(() => actor.enter(LAYOUT.battle.width + 140)));
-      actor.alpha = 0;
-    });
-    await Promise.all(entrances);
+    this.enemyCount = 0;
+    this.bossFight = enemies.some((enemy) => this.isBig(enemy.monsterId));
+    await Promise.all(enemies.map((enemy, slot) => this.tweener.wait(slot * TUNING.spawn.stagger).then(() => this.addEnemy(enemy))));
+  }
+
+  private isBig(monsterId: string): boolean {
+    const traits = this.content.monsters[monsterId]?.traits ?? [];
+    return traits.includes('boss') || traits.includes('elite');
+  }
+
+  /** One more enemy takes the next free spot and walks in (a wave member, a summon, a boss's next form). */
+  async addEnemy(enemy: SpawnedEnemy): Promise<void> {
+    const def = this.content.monsters[enemy.monsterId];
+    if (!def || this.actors.has(enemy.uid)) return;
+    const big = this.isBig(enemy.monsterId);
+    const slot = this.enemyCount++ % MAX_SLOTS;
+    const actor = new Actor(this.assets, this.tweener, def.sprite, -1, big ? LAYOUT.hpBar.bossWidth : LAYOUT.hpBar.width, UI_COLOR.hpEnemy);
+    this.actors.set(enemy.uid, actor);
+    this.enemyIds.set(enemy.uid, enemy.monsterId);
+    this.actorLayer.addChild(actor);
+    this.place(actor, this.enemySpot(slot, slot + 1, this.bossFight));
+    if (big) actor.zIndex += BOSS_Z;
+    actor.setHp(enemy.hp, enemy.hp, 0, false);
+    await actor.enter(LAYOUT.battle.width + 140);
   }
 
   /** Enemies already on the field when a saved run is opened. */

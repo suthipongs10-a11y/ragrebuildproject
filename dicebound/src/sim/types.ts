@@ -9,6 +9,8 @@ export interface UnitState {
   hp: number;
   /** Absorbs damage before HP; cleared at the end of every turn. */
   shield: number;
+  /** Poison stacks: each round deals this much damage, then drops by one. */
+  poison: number;
 }
 
 export interface EnemyState {
@@ -21,12 +23,15 @@ export interface EnemyState {
   /** Rounds this enemy has fought; drives the boss special cycle. */
   age: number;
   windingUp: boolean;
+  enraged: boolean;
 }
 
 export interface TileState {
   tileId: string;
   /** 1-based star level. */
   stars: number;
+  /** Hazard lying on the tile until someone lands on it, or null. */
+  hazard: string | null;
 }
 
 /** Modifiers that only last for the turn being played. */
@@ -128,6 +133,14 @@ export type GameEvent =
   | { type: 'TilePlaced'; index: number; tileId: string }
   | { type: 'FacePlaced'; face: number; faceId: string }
   | { type: 'WipePrevented'; shieldsLeft: number }
+  | { type: 'PoisonApplied'; uid: number; stacks: number }
+  | { type: 'PoisonTick'; uid: number; damage: number }
+  | { type: 'MonsterSummoned'; source: number; enemy: SpawnedEnemy }
+  | { type: 'MonsterExploded'; uid: number }
+  | { type: 'EnemyHealed'; source: number; target: number; amount: number }
+  | { type: 'EnemyEnraged'; uid: number }
+  | { type: 'HazardsPlaced'; kind: string; indices: number[] }
+  | { type: 'HazardTriggered'; index: number; kind: string }
   | { type: 'ThornsDamage'; source: number; target: number; damage: number }
   | { type: 'PawnMoved'; from: number; to: number; steps: number; passedGate: boolean }
   | { type: 'TileLanded'; index: number; tileId: string; stars: number }

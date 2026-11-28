@@ -215,6 +215,24 @@ export class HudView extends Container {
     sprite.visible = false;
   }
 
+  /** A full-screen picture that fades in and out (boss introductions). */
+  async splash(imageId: string): Promise<void> {
+    const sprite = new Sprite(this.assets.image(imageId));
+    const scale = Math.max(DESIGN_WIDTH / sprite.texture.width, DESIGN_HEIGHT / sprite.texture.height);
+    sprite.scale.set(scale);
+    sprite.position.set((DESIGN_WIDTH - sprite.texture.width * scale) / 2, (DESIGN_HEIGHT - sprite.texture.height * scale) / 2);
+    sprite.alpha = 0;
+    this.addChild(sprite);
+    await this.tweener.run(TUNING.splash.fade, (v) => {
+      sprite.alpha = v;
+    }, easeOut);
+    await this.tweener.wait(TUNING.splash.hold);
+    await this.tweener.run(TUNING.splash.fade, (v) => {
+      sprite.alpha = 1 - v;
+    }, easeIn);
+    this.removeChild(sprite);
+  }
+
   /** End of run: dim the scene and leave the result on screen. */
   showResult(id: string): void {
     this.dim.visible = true;

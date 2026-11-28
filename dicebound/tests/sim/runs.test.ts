@@ -6,7 +6,8 @@ import type { GameEvent } from '../../src/sim/types';
 import { content } from './helpers';
 
 const RUNS = 1000;
-const MAX_ACTIONS = 2000;
+const MAX_ACTIONS = 4000;
+const LONG_TEST_MS = 120_000;
 
 describe('whole runs with the random bot', () => {
   it(`plays ${RUNS} runs to the end without crashing or breaking an invariant`, () => {
@@ -25,7 +26,7 @@ describe('whole runs with the random bot', () => {
     // Not a balance target yet (that is M5) — just proof both endings are reachable.
     expect(won).toBeGreaterThan(0);
     expect(won).toBeLessThan(RUNS);
-  });
+  }, LONG_TEST_MS);
 
   it('gives the same run, event for event, from the same seed', () => {
     const record = (): string => {

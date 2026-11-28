@@ -34,6 +34,14 @@ export function applyTile(content: Content, state: RunState, rng: Rng, events: G
   const tile = currentTile(state);
   const effect = tileDef(content, tile).effect;
   events.push({ type: 'TileLanded', index: state.position, tileId: tile.tileId, stars: tile.stars });
+  // Hazards are sprung by whoever lands on them, then they are gone.
+  const hazard = tile.hazard ? content.hazards[tile.hazard] : undefined;
+  if (hazard) {
+    tile.hazard = null;
+    events.push({ type: 'HazardTriggered', index: state.position, kind: hazard.id });
+    for (const instant of hazard.instants) applyInstant(content, state, instant, 'effect', events);
+    if (hazard.blocksTile) return;
+  }
   if (effect.kind === 'none') return;
   const boost = state.turnState.tileBoost;
   const value = effect.values[tile.stars - 1] ?? 0;
@@ -100,4 +108,19 @@ export function upgradeTile(content: Content, state: RunState, events: GameEvent
   tile.stars++;
   events.push({ type: 'TileUpgraded', index: state.position, stars: tile.stars });
   refreshSynergies(content, state, events);
+}
+
+/** Clears old hazards and scatters this lap's over random tiles (never the gate, never where the pawn stands). */
+export function placeHazards(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  for (const tile of state.board) tile.hazard = null;
+  const hazard = content.laps[state.lap - 1]?.hazard;
+  if (!hazard) return;
+  const open = state.board.flatMap((tile, index) => (tileDef(content, tile).type !== 'gate' && index !== state.position ? [index] : []));
+  const indices: number[] = [];
+  while (indices.length < hazard.count && open.length > 0) indices.push(...open.splice(rng.int(0, open.length - 1), 1));
+  for (const index of indices) {
+    const tile = state.board[index];
+    if (tile) tile.hazard = hazard.kind;
+  }
+  events.push({ type: 'HazardsPlaced', kind: hazard.kind, indices: indices.sort((a, b) => a - b) });
 }
