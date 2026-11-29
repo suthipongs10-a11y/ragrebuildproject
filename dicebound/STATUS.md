@@ -17,7 +17,7 @@
 - Tower Defense: เจ้าของโปรเจกต์อยากทำภายหลัง ยังไม่ได้ตัดสินวิธี (ข้อเสนอ: ต้นแบบเฉพาะตรรกะก่อน)
 - M6 ส่งมอบแล้ว ยังรอเจ้าของโปรเจกต์ลองเล่น/ตรวจ (เกณฑ์ผ่าน M6: "คนใหม่เล่นเองได้โดยไม่ต้องอธิบาย")
 - M7 (Steam) ยังไม่เริ่ม: ต้องการ Steam app id และเครื่อง Windows ที่ลง Steam จากเจ้าของโปรเจกต์
-- ลิงก์เล่นบนเบราว์เซอร์ (ส่วนตัว โหลด ~10.6 MB): https://claude.ai/artifact/Lx54YP2JHKYjakMj9hYLpc · อัปเดตด้วย `npm run build:play` แล้ว publish `dist/play.html` + ไฟล์ใน `dist/play-files.json` (ชื่อไฟล์ js เปลี่ยนทุก build ต้องลบของเก่าด้วย)
+- ลิงก์เล่นบนเบราว์เซอร์ (ส่วนตัว โหลด ~10.6 MB): https://claude.ai/artifact/Lx54YP2JHKYjakMj9hYLpc · อัปเดตด้วย `npm run build:play` แล้ว publish `dist/play.html` + ไฟล์ใน `dist/play-files.json` (ชื่อไฟล์ js เปลี่ยนทุก build ต้องลบของเก่าด้วย) · ตอนนี้เป็นเวอร์ชัน 6 มีโหมดหอคอย · js ที่ publish อยู่: `BitmapFont-DQifTnDZ`, `CanvasRenderer-Dai5nNre`, `Filter-C1vrd3s8`, `RenderTargetSystem-ztEpXsoZ`, `WebGLRenderer-BS12THdi`, `WebGPURenderer-DprxxADN`, `browserAll-C5w2szXP`, `getTexelRangeRects-Bef4Y6ll`, `index-DbmhWfzF`, `init-B8CdQbbK`, `webworkerAll-u_bkJ-xf`
 - Gallery: https://claude.ai/artifact/SLAa4PiLNfbGRkDptKUrca
 - แผนภาษาอื่น: `docs/LOCALIZATION.md` (เจ้าของโปรเจกต์ขอ 2026-11-29)
 - กติกาที่ตีความเองอยู่ใน `docs/DESIGN_ASSUMPTIONS.md` — ข้อ 44–46 อนุมัติแล้ว ที่เหลือยังไม่ได้ยืนยันทีละข้อ
