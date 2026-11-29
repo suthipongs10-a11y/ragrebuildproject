@@ -10,10 +10,10 @@ import type { GameAssets } from '../assets';
 import { TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { Button, label, panel } from '../ui/widgets';
-import { effectText, enemyNotes, intentText, ruleText } from './spireText';
+import { effectText, enemyNotes, intentIcon, intentText, ruleIcon, ruleText, SEALED_ICON } from './spireText';
 
 export const SPIRE_LAYOUT = {
-  enemies: { y: 96, right: 1880, width: 300, height: 340, gap: 20, art: 150, artY: 44, nameY: 198, barY: 236, numbersY: 254, notesY: 286 },
+  enemies: { y: 92, right: 1880, width: 300, height: 352, gap: 20, art: 176, artY: 40, nameY: 220, barY: 256, numbersY: 272, notesY: 302, intentIcon: 40 },
   heroes: { x: 40, y: 452, width: 452, gap: 16, height: 356, art: 110 },
   slot: { y: 136, width: 210, height: 206, gap: 8 },
   tray: { x: 40, y: 866, die: 112, gap: 16 },
@@ -28,6 +28,9 @@ const ZONE_COLOR = [0x2b1a2e, 0x1d2a33, 0x1c2547];
 /** How much the scene is darkened so panels and text stay readable on top of it. */
 const SCENE_DIM = 0.45;
 const FOCUS_LINE = 5;
+const RULE_ICON_SIZE = 34;
+const LOCKED_TINT = 0x555555;
+const DARK_DICE = ['iron', 'cursed', 'storm'];
 
 export interface Target { x: number; y: number; w: number; h: number; press: () => void }
 
@@ -66,8 +69,9 @@ export class SpireCombatView extends Container {
       sprite.scale.set(Math.min(size / sprite.texture.width, size / sprite.texture.height));
       return sprite;
     }
-    // Stand-in until the Spire art pack arrives.
+    // Stand-in for art that has not been made yet.
     const box = new Container();
+    if (name === '') return box;
     const initial = label(name.slice(0, 1), TEXT.big, UI_COLOR.dim, true);
     initial.anchor.set(0.5);
     initial.position.set(size / 2, size / 2);
@@ -80,13 +84,24 @@ export class SpireCombatView extends Container {
 
   private dieFace(die: PoolDie, size: number, selected: boolean): Container {
     const view = new Container();
-    const body = new Graphics().roundRect(0, 0, size, size, size / 6).fill(die.locked ? UI_COLOR.hpBack : (DIE_COLOR[die.type] ?? DIE_COLOR.bone ?? 0))
-      .stroke({ width: selected ? FOCUS_LINE : 3, color: selected ? UI_COLOR.gold : UI_COLOR.black });
-    const pips = label(die.value === 0 ? 'X' : String(die.value), size * 0.62, die.locked ? UI_COLOR.dim : UI_COLOR.black, true);
-    pips.style.stroke = { color: UI_COLOR.text, width: 0 };
+    const blank = this.content.dice[die.type]?.blank ?? '';
+    const color = DIE_COLOR[die.type] ?? DIE_COLOR.bone ?? 0;
+    if (this.assets.has(blank)) {
+      const face = new Sprite(this.assets.frame(blank));
+      face.width = size; face.height = size;
+      if (die.locked) face.tint = LOCKED_TINT;
+      view.addChild(face);
+      if (selected) view.addChild(new Graphics().roundRect(-3, -3, size + 6, size + 6, size / 6).stroke({ width: FOCUS_LINE, color: UI_COLOR.gold }));
+    } else {
+      view.addChild(new Graphics().roundRect(0, 0, size, size, size / 6).fill(die.locked ? UI_COLOR.hpBack : color).stroke({ width: selected ? FOCUS_LINE : 3, color: selected ? UI_COLOR.gold : UI_COLOR.black }));
+    }
+    // Dark dice need light numbers.
+    const dark = DARK_DICE.includes(die.type);
+    const pips = label(die.value === 0 ? 'X' : String(die.value), size * 0.6, die.locked ? UI_COLOR.dim : dark ? UI_COLOR.text : UI_COLOR.black, true);
+    pips.style.stroke = { color: dark ? UI_COLOR.black : UI_COLOR.text, width: Math.ceil(size / 28) };
     pips.anchor.set(0.5);
     pips.position.set(size / 2, size / 2);
-    view.addChild(body, pips);
+    view.addChild(pips);
     return view;
   }
 
@@ -123,7 +138,9 @@ export class SpireCombatView extends Container {
       art.position.set((L.enemies.width - L.enemies.art) / 2, L.enemies.artY);
       const intent = intentText(this.content, enemy);
       const plan = label(intent.text, TEXT.small, intent.hostile ? UI_COLOR.warn : UI_COLOR.shield, true);
-      plan.style.wordWrap = true; plan.style.wordWrapWidth = L.enemies.width - 16; plan.position.set(10, 8);
+      plan.style.wordWrap = true; plan.style.wordWrapWidth = L.enemies.width - 16 - L.enemies.intentIcon; plan.position.set(14 + L.enemies.intentIcon, 8);
+      const sign = this.art(intentIcon(this.content, enemy), L.enemies.intentIcon, '');
+      sign.position.set(8, 4);
       const title = label(name, TEXT.small, UI_COLOR.text, true);
       title.style.wordWrap = true; title.style.wordWrapWidth = L.enemies.width - 16; title.position.set(10, L.enemies.nameY);
       const hp = bar(L.enemies.width - 20, enemy.hp, enemy.maxHp, UI_COLOR.hpEnemy);
@@ -133,7 +150,7 @@ export class SpireCombatView extends Container {
       numbers.scale.set(0.85); numbers.position.set(10, L.enemies.numbersY);
       const notes = label(enemyNotes(this.content, enemy), TEXT.small, UI_COLOR.dim);
       notes.scale.set(0.7); notes.style.wordWrap = true; notes.style.wordWrapWidth = (L.enemies.width - 16) / 0.7; notes.position.set(10, L.enemies.notesY);
-      card.addChild(panel(L.enemies.width, L.enemies.height), art, plan, title, hp, numbers, notes);
+      card.addChild(panel(L.enemies.width, L.enemies.height), art, sign, plan, title, hp, numbers, notes);
       this.anchors.set(String(enemy.uid), { x: card.x + L.enemies.width / 2, y: card.y + L.enemies.artY + L.enemies.art / 2 });
       this.addChild(card);
     });
@@ -170,10 +187,12 @@ export class SpireCombatView extends Container {
         const head = label(`${t(`spire.slot.${slot.id}`)}  ${t('spire.ui.level', { n: level })}`, TEXT.small, UI_COLOR.text, true);
         head.scale.set(0.8); head.position.set(8, 6);
         const rule = label(sealed ? t('spire.ui.sealed') : ruleText(slot.rule), TEXT.small, sealed ? UI_COLOR.warn : UI_COLOR.gold, true);
-        rule.position.set(8, 34);
+        const mark = this.art(sealed ? SEALED_ICON : ruleIcon(slot.rule), RULE_ICON_SIZE, '');
+        mark.position.set(6, 32);
+        rule.position.set(12 + RULE_ICON_SIZE, 34);
         const text = label(slot.effects.map((effect) => effectText(effect, scale, firing ? firing.pips : null)).join('\n'), TEXT.small, UI_COLOR.text);
         text.scale.set(0.75); text.style.wordWrap = true; text.style.wordWrapWidth = (L.slot.width - 14) / 0.75; text.position.set(8, 70);
-        view.addChild(back, rule, head, text);
+        view.addChild(back, mark, rule, head, text);
         for (let i = 0; i < slotCapacity(slot.rule); i += 1) {
           const die = dice[i];
           const holder: Container = die ? this.dieFace(die, L.dieInSlot, false) : new Graphics().roundRect(0, 0, L.dieInSlot, L.dieInSlot, 8).stroke({ width: 2, color: UI_COLOR.dim });

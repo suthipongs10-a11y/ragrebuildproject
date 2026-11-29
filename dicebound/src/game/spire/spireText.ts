@@ -11,7 +11,7 @@ export function ruleText(rule: SlotRule): string {
 
 /** `pips` null shows the formula; a number shows what the placed dice give before the combo. */
 function amountText(effect: { base: number; perPip: number }, scale: number, pips: number | null): string {
-  if (pips !== null) return trim(Math.max(0, effect.base + effect.perPip * pips) * scale);
+  if (pips !== null) return String(Math.round(Math.max(0, effect.base + effect.perPip * pips) * scale));
   const die = t('spire.fx.die');
   const base = trim(effect.base * scale);
   const per = trim(Math.abs(effect.perPip) * scale);
@@ -75,3 +75,17 @@ export function rewardText(content: SpireContent, state: SpireState, option: Rew
     }
   }
 }
+
+/** Frame ids on the Spire icon sheets, in the order the sheets were drawn. */
+const INTENT_ICON: Record<string, number> = { attack: 0, attack_all: 1, defend: 2, heal: 3, buff: 4, dim: 5, lock_low: 6, reroll_high: 6, seal_slot: 6, steal: 7, charge: 8, explode: 8, windup: 4 };
+const RULE_ICON: Record<SlotRule['kind'], number> = { min: 0, max: 1, pair: 2, even: 3, odd: 4, any: 5, exact: 8 };
+const DOORS = ['fight', 'elite', 'treasure', 'shop', 'shrine', 'mystery'];
+export const SEALED_ICON = 'spire_slot_rules_6';
+
+export function intentIcon(content: SpireContent, enemy: SpireEnemy): string {
+  const pattern = content.enemies[enemy.id]?.pattern ?? [];
+  return `spire_intents_${INTENT_ICON[pattern[enemy.step % pattern.length]?.kind ?? ''] ?? 0}`;
+}
+
+export const ruleIcon = (rule: SlotRule): string => `spire_slot_rules_${RULE_ICON[rule.kind]}`;
+export const doorIcon = (door: string): string => `spire_doors_${DOORS.indexOf(door)}`;

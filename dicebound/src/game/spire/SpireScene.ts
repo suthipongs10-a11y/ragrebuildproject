@@ -1,4 +1,4 @@
-import { Container, Graphics, Texture, type Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture, type Text } from 'pixi.js';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
 import { t } from '../../app/i18n';
 import type { InputAction } from '../../app/input';
@@ -17,7 +17,7 @@ import { Tweener } from '../anim/tween';
 import { FxLayer } from '../views/FxLayer';
 import { ChoiceOverlay, type ChoiceButton, type ChoiceCard } from '../views/ChoiceOverlay';
 import { SpireCombatView } from './SpireCombatView';
-import { modsText, rewardText, slotName } from './spireText';
+import { doorIcon, modsText, rewardText, slotName } from './spireText';
 
 export interface SpireHooks {
   sound(id: string): void;
@@ -31,6 +31,8 @@ const PERCENT = 100;
 /** Effects are drawn at 256px; these scale them to what they decorate. */
 const FX_SCALE = { slot: 0.9, dice: 1.2, combo: 2.2, overdrive: 3, death: 1.4 };
 const BIG_COMBO_FROM = 2.5;
+const SHOP_ICON = { potion: 'icon_potion', upgrade: 'icon_star', die: 'spire_dice_blank_0', relic: 'icons_spire_relics_7' };
+const BARGAIN_ICON: Record<string, string> = { relic: 'icons_spire_relics_7', die: 'spire_dice_blank_4', gold: 'icon_gold' };
 const DEATH_FX = ['fx_bone_shatter', 'fx_gear_burst', 'fx_feather_storm'];
 const SOUND: Partial<Record<SpireEvent['type'], string>> = { rolled: 'dice_roll', death: 'death', heal: 'heal', heart: 'heart_lost', overdrive: 'jackpot', fightWon: 'wave_clear', gained: 'upgrade', dieBroken: 'bad' };
 
@@ -46,6 +48,7 @@ export class SpireScene extends Container {
   private readonly floats: Float[] = [];
   private readonly tweener = new Tweener();
   private readonly fx: FxLayer;
+  private readonly intro = new Sprite();
   private selected: number[] = [];
   private focus = 0;
 
@@ -72,7 +75,9 @@ export class SpireScene extends Container {
     const back = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(COLOR.background);
     // Stops clicks falling through to the board game underneath.
     back.eventMode = 'static';
-    this.addChild(back, this.combat, this.fx, this.overlay, this.top, this.note);
+    this.intro.anchor.set(0.5);
+    this.intro.position.set(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2);
+    this.addChild(back, this.combat, this.intro, this.fx, this.overlay, this.top, this.note);
     const first = createSpireRun(content, seed, { heroes });
     this.state = first.state;
     this.refresh();
@@ -157,6 +162,12 @@ export class SpireScene extends Container {
       t('spire.ui.momentum', { n: streak }), t('spire.ui.shield', { n: state.shield }), t('spire.ui.overdrive', { n: Math.floor((state.overdrive / rules.overdriveNeeded) * PERCENT) }),
     ].join('   ');
     this.combat.visible = state.combat !== null;
+    const portrait = `${content.enemies[content.zones[zone - 1]?.boss[0] ?? '']?.sprite ?? ''}_intro`;
+    this.intro.visible = state.phase === 'bargain' && this.assets.hasImage(portrait);
+    if (this.intro.visible) {
+      this.intro.texture = this.assets.image(portrait);
+      this.intro.scale.set(Math.max(DESIGN_WIDTH / this.intro.texture.width, DESIGN_HEIGHT / this.intro.texture.height));
+    }
     if (state.combat) {
       this.combat.draw(state, this.ctx(), this.selected, zone);
       this.focus = Math.min(this.focus, Math.max(0, this.combat.targets.length - 1));
@@ -166,7 +177,7 @@ export class SpireScene extends Container {
     const button = (text: string, action: SpireAction, enabled = true): ChoiceButton => ({ label: text, enabled, onPress: () => this.send(action) });
     switch (state.phase) {
       case 'door':
-        this.overlay.show(t('spire.ui.choose_door'), state.doors.map((door, index) => this.card('', t(`spire.door.${door}.name`), t(`spire.door.${door}.desc`), '', `spire_door_${door}`, true, { type: 'chooseDoor', index })));
+        this.overlay.show(t('spire.ui.choose_door'), state.doors.map((door, index) => this.card('', t(`spire.door.${door}.name`), t(`spire.door.${door}.desc`), '', doorIcon(door), true, { type: 'chooseDoor', index })));
         break;
       case 'reward':
         this.overlay.show(t('spire.ui.choose_reward'), state.rewards.map((option, index) => {
@@ -179,7 +190,7 @@ export class SpireScene extends Container {
         this.overlay.show(t('spire.ui.shop_title', { gold: state.gold }), state.shop.map((item, index) => {
           const blocked = item.sold || item.cost > state.gold || (item.id === 'die' && state.dice.length >= rules.maxDice) || (item.id === 'upgrade' && !slot);
           const body = item.id === 'upgrade' && slot ? t('spire.reward.upgrade', slotName(content, state, slot.hero, slot.slot)) : '';
-          return this.card('', t(`spire.shop.${item.id}`), body, item.sold ? t('spire.ui.sold') : t('spire.ui.cost', { n: item.cost }), item.id === 'potion' ? 'icon_potion' : item.id === 'upgrade' ? 'icon_star' : '', !blocked, { type: 'buy', index, ...(slot ?? {}) });
+          return this.card('', t(`spire.shop.${item.id}`), body, item.sold ? t('spire.ui.sold') : t('spire.ui.cost', { n: item.cost }), SHOP_ICON[item.id], !blocked, { type: 'buy', index, ...(slot ?? {}) });
         }), [button(t('spire.ui.leave'), { type: 'leaveShop' })]);
         break;
       }
@@ -195,7 +206,7 @@ export class SpireScene extends Container {
         this.note.text = rule ? t(`spire.house.${rule}`) : '';
         this.overlay.show(t('spire.ui.bargain_title', { boss: t(`spire.enemy.${boss}`) }), content.bargains.map((bargain) => {
           const on = state.bargains.includes(bargain.id);
-          return this.card('', t(`spire.bargain.${bargain.id}.name`), t(`spire.bargain.${bargain.id}.desc`), on ? t('spire.ui.bargain_on') : t('spire.ui.bargain_off'), '', on || state.bargains.length < rules.maxBargains, { type: 'toggleBargain', id: bargain.id });
+          return this.card('', t(`spire.bargain.${bargain.id}.name`), t(`spire.bargain.${bargain.id}.desc`), on ? t('spire.ui.bargain_on') : t('spire.ui.bargain_off'), BARGAIN_ICON[bargain.reward] ?? '', on || state.bargains.length < rules.maxBargains, { type: 'toggleBargain', id: bargain.id });
         }), [button(t('spire.ui.enter_boss'), { type: 'enterBoss' })]);
         break;
       }

@@ -180,7 +180,7 @@ export class App {
   private startSpire(content: SpireContent): void {
     this.closeAll();
     // The zone scenes are big and only this mode uses them, so they load on first entry.
-    void this.assets.loadImages(content.zones.map((zone) => `bg_${zone.theme}`)).then(() => this.enterSpire(content));
+    void this.assets.loadImages(content.zones.flatMap((zone) => [`bg_${zone.theme}`, ...zone.boss.map((id) => `${content.enemies[id]?.sprite ?? ''}_intro`)])).then(() => this.enterSpire(content));
   }
 
   private enterSpire(content: SpireContent): void {
