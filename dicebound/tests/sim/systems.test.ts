@@ -93,7 +93,10 @@ describe('gate rewards', () => {
   it('a relic is owned at once', () => {
     const state = play(won(), [{ type: 'chooseReward', index: 1 }]).state;
     expect(state.relics).toHaveLength(1);
-    expect(state.phase).toBe('roll');
+    // Still at camp: the two rewards left can be bought, or the camp left.
+    expect(state.phase).toBe('reward');
+    expect(state.rewardOptions).toHaveLength(2);
+    expect(play(state, [{ type: 'leaveCamp' }]).state.phase).toBe('roll');
   });
 
   it('a tile is built over a chosen slot, but never over the gate', () => {
@@ -102,7 +105,7 @@ describe('gate rewards', () => {
     expect(legalActions(content, chosen)).not.toContainEqual({ type: 'placeTile', index: 0 });
     const placed = play(chosen, [{ type: 'placeTile', index: TRAP_TILE }]).state;
     expect(placed.board[TRAP_TILE]).toEqual({ tileId: chosen.pendingTile, stars: 1, hazard: null });
-    expect(placed.phase).toBe('roll');
+    expect(placed.phase).toBe('reward');
   });
 
   it('a special face is put on a chosen side of the die and fires when rolled', () => {
@@ -126,6 +129,70 @@ describe('gate rewards', () => {
   });
 });
 
+describe('gold sinks', () => {
+  const camp = (gold: number, over: Partial<RunState> = {}): RunState => ({ ...forceMove(atGate(start()), GOLD_TILE).state, gold, ...over });
+
+  it('the first reward is free, the second costs gold, and there is no third', () => {
+    const first = play(camp(500), [{ type: 'chooseReward', index: 1 }]).state;
+    expect(first.gold).toBe(500);
+    const second = play(first, [{ type: 'chooseReward', index: 0 }, { type: 'placeTile', index: TRAP_TILE }]).state;
+    expect(second.gold).toBe(500 - content.rules.camp.secondRewardCost);
+    expect(second.phase).toBe('roll');
+  });
+
+  it('a second reward is not offered to a player who cannot pay', () => {
+    const first = play(camp(0), [{ type: 'chooseReward', index: 1 }]).state;
+    expect(legalActions(content, first)).toEqual([{ type: 'leaveCamp' }]);
+  });
+
+  it('redrawing the rewards costs more each time and ends once one is taken', () => {
+    const [a, b] = content.rules.camp.rewardRerollCosts;
+    const twice = play(camp(500), [{ type: 'rerollReward' }, { type: 'rerollReward' }]).state;
+    expect(twice.gold).toBe(500 - (a ?? 0) - (b ?? 0));
+    expect(twice.rewardOptions).toHaveLength(3);
+    const taken = play(twice, [{ type: 'chooseReward', index: 1 }]).state;
+    expect(legalActions(content, taken)).not.toContainEqual({ type: 'rerollReward' });
+  });
+
+  it('one heart can be bought back per run, and only when one is missing', () => {
+    expect(legalActions(content, camp(500))).not.toContainEqual({ type: 'buyHeart' });
+    const hurt = camp(500, { hearts: 2 });
+    const bought = play(hurt, [{ type: 'buyHeart' }]).state;
+    expect(bought.hearts).toBe(3);
+    expect(bought.gold).toBe(500 - content.rules.camp.heartCost);
+    expect(legalActions(content, { ...bought, hearts: 2 })).not.toContainEqual({ type: 'buyHeart' });
+  });
+
+  it('a share of gold spent goes to the jackpot, and Devil\'s Dice pays it all out on a win', () => {
+    const DICE_TILE = 12;
+    const base = calm({ ...start(), gold: 500, position: GOLD_TILE - 1 });
+    const upgraded = play(forceMove(base, 1).state, [{ type: 'upgrade' }]).state;
+    expect(upgraded.jackpot).toBe(content.rules.jackpot.start + 4);
+    // Lucky Clover x5 makes the gamble a certain win.
+    const lucky: RunState = { ...calm(start()), jackpot: 300, position: DICE_TILE - 1, relics: [], dieFaces: start().dieFaces };
+    const certain = { ...lucky, leaderId: 'captain' };
+    let won: RunState | null = null;
+    for (let seed = 1; seed <= 40 && !won; seed++) {
+      const tried = forceMove({ ...certain, rng: { seed, s: seed } }, 1);
+      if (eventsOf(tried.events, 'JackpotWon').length > 0) won = tried.state;
+    }
+    expect(won).not.toBeNull();
+    expect(won?.jackpot).toBe(content.rules.jackpot.start);
+    expect(won?.gold).toBeGreaterThanOrEqual(lucky.gold + 300);
+  });
+
+  it('gold lost to Devil\'s Dice stays in the pot', () => {
+    const DICE_TILE = 12;
+    const base: RunState = { ...calm(start()), gold: 100, position: DICE_TILE - 1 };
+    let lost: RunState | null = null;
+    for (let seed = 1; seed <= 40 && !lost; seed++) {
+      const tried = forceMove({ ...base, rng: { seed, s: seed } }, 1);
+      if (eventsOf(tried.events, 'GambleResolved')[0]?.won === false) lost = tried.state;
+    }
+    expect(lost?.jackpot).toBe(content.rules.jackpot.start + 15);
+  });
+});
+
 describe('bots across every system', () => {
   it(`the smart bot finishes ${RUNS} runs, touches every system, and beats the random bot`, () => {
     const seen = new Set<GameEvent['type']>();
@@ -136,7 +203,7 @@ describe('bots across every system', () => {
       if (playRun(content, seed, smartBot, MAX_ACTIONS, (events) => events.forEach((e) => seen.add(e.type)), leader).result === 'won') wins.smart++;
       if (seed <= RANDOM_RUNS && playRun(content, seed, randomBot, MAX_ACTIONS, undefined, leader).result === 'won') wins.random++;
     }
-    for (const type of ['ShopOpened', 'ItemBought', 'FateDrawn', 'RewardOffered', 'RelicGained', 'TilePlaced', 'FacePlaced', 'SynergyActivated', 'TileUpgraded', 'UnitTierUp', 'PoisonTick', 'MonsterSummoned', 'MonsterExploded', 'EnemyHealed', 'EnemyEnraged', 'HazardTriggered'] as const) {
+    for (const type of ['ShopOpened', 'ItemBought', 'FateDrawn', 'RewardOffered', 'RelicGained', 'TilePlaced', 'FacePlaced', 'SynergyActivated', 'TileUpgraded', 'UnitTierUp', 'PoisonTick', 'MonsterSummoned', 'MonsterExploded', 'EnemyHealed', 'EnemyEnraged', 'HazardTriggered', 'JackpotWon', 'HeartGained'] as const) {
       expect(seen, `no run ever produced ${type}`).toContain(type);
     }
     expect(wins.smart / RUNS).toBeGreaterThan(wins.random / RANDOM_RUNS);

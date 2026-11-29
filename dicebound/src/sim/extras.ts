@@ -65,8 +65,8 @@ export function buy(content: Content, state: RunState, index: number, events: Ga
   else if (offer.relicId) gainRelic(content, state, offer.relicId, events);
 }
 
-/** After a gate is won: one new tile, one relic and one special die face to choose from. */
-export function offerReward(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+/** Draws one new tile, one relic and one special die face. */
+function drawRewards(content: Content, state: RunState, rng: Rng): RewardOption[] {
   const pick = <T>(pool: T[]): T | undefined => pool[rng.int(0, Math.max(0, pool.length - 1))];
   const options: RewardOption[] = [];
   const tile = pick(Object.values(content.tiles).filter((t) => t.reward));
@@ -75,8 +75,51 @@ export function offerReward(content: Content, state: RunState, rng: Rng, events:
   if (relicId) options.push({ kind: 'relic', relicId });
   const face = pick(Object.values(content.faces));
   if (face) options.push({ kind: 'face', faceId: face.id });
-  state.rewardOptions = options.slice(0, content.rules.rewardOptions);
+  return options.slice(0, content.rules.rewardOptions);
+}
+
+/** After a gate is won: make camp. One reward is free; gold buys more choice. */
+export function offerReward(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  state.rewardOptions = drawRewards(content, state, rng);
+  state.rewardsTaken = 0;
+  state.rewardRerolls = 0;
   if (state.rewardOptions.length === 0) return;
   state.phase = 'reward';
   events.push({ type: 'RewardOffered', options: structuredClone(state.rewardOptions) });
+}
+
+/** What the camp charges right now: null means "not on offer". */
+export function campPrices(content: Content, state: RunState): { reward: number; reroll: number | null; heart: number | null } {
+  const { camp, hearts } = content.rules;
+  const costs = camp.rewardRerollCosts;
+  return {
+    reward: state.rewardsTaken === 0 ? 0 : camp.secondRewardCost,
+    // Redrawing is only for the free pick; after it, what is left is what there is.
+    reroll: state.rewardsTaken === 0 ? (costs[Math.min(state.rewardRerolls, costs.length - 1)] ?? null) : null,
+    heart: !state.heartBought && state.hearts < hearts ? camp.heartCost : null,
+  };
+}
+
+export function rerollReward(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  const cost = campPrices(content, state).reroll;
+  if (cost === null || state.gold < cost) throw new Error('the rewards cannot be redrawn');
+  changeGold(content, state, -cost, 'camp', events);
+  state.rewardRerolls++;
+  state.rewardOptions = drawRewards(content, state, rng);
+  events.push({ type: 'RewardOffered', options: structuredClone(state.rewardOptions) });
+}
+
+export function buyHeart(content: Content, state: RunState, events: GameEvent[]): void {
+  const cost = campPrices(content, state).heart;
+  if (cost === null || state.gold < cost) throw new Error('no heart for sale');
+  changeGold(content, state, -cost, 'camp', events);
+  state.heartBought = true;
+  state.hearts++;
+  events.push({ type: 'HeartGained', hearts: state.hearts });
+}
+
+/** Next extra reroll's price this lap. */
+export function paidRerollCost(content: Content, state: RunState): number {
+  const costs = content.rules.paidRerollCosts;
+  return costs[Math.min(state.paidRerolls, costs.length - 1)] ?? 0;
 }

@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import { refreshSynergies, tileDef, upgradeTile } from './board';
-import { buy, canBuy, gainRelic } from './extras';
+import { buy, buyHeart, campPrices, canBuy, gainRelic, paidRerollCost, rerollReward } from './extras';
+import { changeGold } from './instant';
 import { createRng } from './rng';
 import type { Action, GameEvent, RunState, StepResult } from './types';
 import { afterTile, finishTurn, movePawn, rollDie, setRoll } from './turn';
@@ -16,7 +17,8 @@ export function legalActions(content: Content, state: RunState): Action[] {
       return [{ type: 'roll' }];
     case 'decide': {
       const actions: Action[] = [{ type: 'move' }];
-      if (state.rerollsLeft > 0) actions.push({ type: 'reroll' });
+      // Free rerolls first; after that each one is bought, dearer every time.
+      if (state.rerollsLeft > 0 || state.gold >= paidRerollCost(content, state)) actions.push({ type: 'reroll' });
       if (state.turnState.warp) for (const face of faces) actions.push({ type: 'warp', face });
       else if (state.forceDice > 0) for (const face of faces) actions.push({ type: 'forceDie', face });
       return actions;
@@ -25,8 +27,15 @@ export function legalActions(content: Content, state: RunState): Action[] {
       return [...state.shop.flatMap((_, index): Action[] => (canBuy(state, index) ? [{ type: 'buy', index }] : [])), { type: 'leaveShop' }];
     case 'upgrade':
       return [{ type: 'upgrade' }, { type: 'skipUpgrade' }];
-    case 'reward':
-      return state.rewardOptions.map((_, index): Action => ({ type: 'chooseReward', index }));
+    case 'reward': {
+      const prices = campPrices(content, state);
+      const actions: Action[] = state.gold >= prices.reward ? state.rewardOptions.map((_, index): Action => ({ type: 'chooseReward', index })) : [];
+      if (prices.reroll !== null && state.gold >= prices.reroll) actions.push({ type: 'rerollReward' });
+      if (prices.heart !== null && state.gold >= prices.heart) actions.push({ type: 'buyHeart' });
+      // The first reward is free and must be taken; after that the camp can simply be left.
+      if (state.rewardsTaken > 0) actions.push({ type: 'leaveCamp' });
+      return actions;
+    }
     case 'placeTile':
       // Any slot but a gate can be rebuilt.
       return state.board.flatMap((tile, index): Action[] => (tileDef(content, tile).type === 'gate' ? [] : [{ type: 'placeTile', index }]));
@@ -37,13 +46,23 @@ export function legalActions(content: Content, state: RunState): Action[] {
   }
 }
 
+/** Back to the camp while it still has something to sell, otherwise on with the run. */
+function afterReward(state: RunState): void {
+  const more = state.rewardsTaken < 2 && state.rewardOptions.length > 0;
+  state.phase = more ? 'reward' : 'roll';
+  if (!more) state.rewardOptions = [];
+}
+
 function chooseReward(content: Content, state: RunState, index: number, events: GameEvent[]): void {
   const option = state.rewardOptions[index];
   if (!option) throw new IllegalActionError('no such reward');
-  state.rewardOptions = [];
-  state.phase = 'roll';
-  if (option.kind === 'relic') gainRelic(content, state, option.relicId, events);
-  else if (option.kind === 'tile') {
+  changeGold(content, state, -campPrices(content, state).reward, 'camp', events);
+  state.rewardOptions.splice(index, 1);
+  state.rewardsTaken++;
+  if (option.kind === 'relic') {
+    gainRelic(content, state, option.relicId, events);
+    afterReward(state);
+  } else if (option.kind === 'tile') {
     state.pendingTile = option.tileId;
     state.phase = 'placeTile';
   } else {
@@ -69,7 +88,11 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       next.phase = 'decide';
       break;
     case 'reroll':
-      next.rerollsLeft--;
+      if (next.rerollsLeft > 0) next.rerollsLeft--;
+      else {
+        changeGold(content, next, -paidRerollCost(content, next), 'reroll', events);
+        next.paidRerolls++;
+      }
       rollDie(content, next, rng, 'reroll', events);
       break;
     case 'forceDie':
@@ -102,12 +125,22 @@ export function applyAction(content: Content, state: RunState, action: Action): 
     case 'chooseReward':
       chooseReward(content, next, action.index, events);
       break;
+    case 'rerollReward':
+      rerollReward(content, next, rng, events);
+      break;
+    case 'buyHeart':
+      buyHeart(content, next, events);
+      break;
+    case 'leaveCamp':
+      next.rewardOptions = [];
+      next.phase = 'roll';
+      break;
     case 'placeTile': {
       const tileId = next.pendingTile;
       if (!tileId) throw new IllegalActionError('no tile to place');
       next.board[action.index] = { tileId, stars: 1, hazard: null };
       next.pendingTile = null;
-      next.phase = 'roll';
+      afterReward(next);
       events.push({ type: 'TilePlaced', index: action.index, tileId });
       refreshSynergies(content, next, events);
       break;
@@ -117,7 +150,7 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       if (!faceId) throw new IllegalActionError('no face to place');
       next.dieFaces[action.face - content.rules.die.min] = faceId;
       next.pendingFace = null;
-      next.phase = 'roll';
+      afterReward(next);
       events.push({ type: 'FacePlaced', face: action.face, faceId });
       break;
     }

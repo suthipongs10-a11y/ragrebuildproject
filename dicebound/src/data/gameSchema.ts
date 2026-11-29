@@ -34,6 +34,16 @@ export const rulesSchema = z.object({
   /** Enemies on the field at once; summons and splits stop at this. */
   maxEnemies: z.number().int().positive(),
   poisonMax: z.number().int().positive(),
+  /** Price of each extra reroll bought in one lap, in order; the last price repeats. */
+  paidRerollCosts: z.array(z.number().int().positive()).min(1),
+  /** The pot that Devil's Dice pays out: it starts here and takes a share of all gold spent. */
+  jackpot: z.object({ start: z.number().int().nonnegative(), sharePct: z.number().min(0).max(100) }),
+  /** Gold options at the camp after a won gate. */
+  camp: z.object({
+    rewardRerollCosts: z.array(z.number().int().positive()).min(1),
+    secondRewardCost: z.number().int().positive(),
+    heartCost: z.number().int().positive(),
+  }),
   hearts: z.number().int().positive(),
   teamMax: z.number().int().positive(),
   die: z.object({

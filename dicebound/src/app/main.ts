@@ -58,6 +58,8 @@ async function boot(): Promise<void> {
     if (event.key === ' ') event.preventDefault();
     scene.handleKey(event.key);
   });
+  // Dev builds expose the scene so browser automation can read the phase it is in.
+  if (import.meta.env.DEV) (window as unknown as { diceboundScene: GameScene }).diceboundScene = scene;
   scene.chooseLeader();
 }
 

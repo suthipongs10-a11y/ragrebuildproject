@@ -4,6 +4,7 @@ import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../app/viewport';
 import type { Content } from '../data/content';
 import { applyAction, legalActions } from '../sim/apply';
 import { upgradeCost } from '../sim/board';
+import { campPrices, paidRerollCost } from '../sim/extras';
 import { createRun } from '../sim/run';
 import type { Action, GameEvent, RewardOption, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
@@ -16,7 +17,7 @@ import { COLOR } from './theme';
 import { Button } from './ui/widgets';
 import { BattleView } from './views/BattleView';
 import { BoardView } from './views/BoardView';
-import { ChoiceOverlay, type ChoiceCard } from './views/ChoiceOverlay';
+import { ChoiceOverlay, type ChoiceButton, type ChoiceCard } from './views/ChoiceOverlay';
 import { ControlsView } from './views/ControlsView';
 import { HudView } from './views/HudView';
 
@@ -66,6 +67,11 @@ export class GameScene extends Container {
     this.cycleSpeed(0);
   }
 
+  /** Current phase, for dev tooling and tests that drive the real screen. */
+  get phase(): string {
+    return this.busy ? 'busy' : (this.state?.phase ?? 'menu');
+  }
+
   /** Called by the app every frame. */
   update(deltaMs: number): void {
     this.tweener.tick(deltaMs);
@@ -92,7 +98,7 @@ export class GameScene extends Container {
       enabled: true,
       onPick: () => void this.startRun(leader.id),
     }));
-    this.overlay.show(t('ui.choose_leader'), cards, null, null);
+    this.overlay.show(t('ui.choose_leader'), cards);
   }
 
   private async startRun(leaderId: string): Promise<void> {
@@ -177,7 +183,18 @@ export class GameScene extends Container {
     const state = this.state;
     if (!state) return;
     if (state.phase === 'reward') {
-      this.overlay.show(t('ui.reward'), state.rewardOptions.map((option, index) => this.rewardCard(option, index)), null, null);
+      const prices = campPrices(this.content, state);
+      const cards = state.rewardOptions.map((option, index): ChoiceCard => ({
+        ...this.rewardCard(option, index),
+        footer: prices.reward === 0 ? t('ui.free') : t('ui.cost', { cost: prices.reward }),
+        enabled: state.gold >= prices.reward,
+      }));
+      const buttons: ChoiceButton[] = [];
+      if (prices.reroll !== null) buttons.push({ label: t('ui.redraw', { cost: prices.reroll }), enabled: state.gold >= prices.reroll, onPress: () => void this.tryAction({ type: 'rerollReward' }) });
+      if (prices.heart !== null) buttons.push({ label: t('ui.buy_heart', { cost: prices.heart }), enabled: state.gold >= prices.heart, onPress: () => void this.tryAction({ type: 'buyHeart' }) });
+      if (state.rewardsTaken > 0) buttons.push({ label: t('ui.leave_camp'), enabled: true, onPress: () => void this.tryAction({ type: 'leaveCamp' }) });
+      const title = state.rewardsTaken === 0 ? t('ui.camp') : t('ui.camp_more', { cost: prices.reward });
+      this.overlay.show(`${title}   ·   ${t('ui.cost', { cost: state.gold })}`, cards, buttons);
     } else if (state.phase === 'shop') {
       const cards = state.shop.map((offer, index): ChoiceCard => {
         const text = shopItemText(this.content, offer.itemId, offer.relicId);
@@ -192,7 +209,7 @@ export class GameScene extends Container {
           onPick: () => void this.tryAction({ type: 'buy', index }),
         };
       });
-      this.overlay.show(`${t('ui.shop')} — ${t('ui.cost', { cost: state.gold })}`, cards, t('ui.leave'), () => void this.tryAction({ type: 'leaveShop' }));
+      this.overlay.show(`${t('ui.shop')}   ·   ${t('ui.cost', { cost: state.gold })}`, cards, [{ label: t('ui.leave'), enabled: true, onPress: () => void this.tryAction({ type: 'leaveShop' }) }]);
     }
   }
 
@@ -213,6 +230,7 @@ export class GameScene extends Container {
     this.controls.sync({
       actions: state.phase === 'ended' ? [] : legalActions(content, state),
       rerollsLeft: state.rerollsLeft,
+      rerollCost: paidRerollCost(content, state),
       forceDice: state.forceDice,
       upgradeCost: state.phase === 'upgrade' ? upgradeCost(content, state) : null,
       busy: this.busy,
@@ -227,7 +245,7 @@ export class GameScene extends Container {
       case 'shop':
         return this.setInfo(t('info.shop'));
       case 'reward':
-        return this.setInfo(t('info.reward'));
+        return this.setInfo(t(state.rewardsTaken === 0 ? 'info.reward' : 'info.camp_more'));
       case 'placeTile': {
         const tile = { tileId: state.pendingTile ?? '', stars: 1, hazard: null };
         return this.setInfo(t('info.place_tile', { tile: tileName(tile), effect: tileEffectText(content, tile) }));

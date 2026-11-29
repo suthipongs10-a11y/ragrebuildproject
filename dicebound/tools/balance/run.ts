@@ -17,7 +17,11 @@ const avg = (values: number[]): string => (values.length === 0 ? '-' : (values.r
 
 interface GateStat { fights: number; wins: number; rounds: number[]; hpLeft: number[] }
 
-function measure(bot: Bot): { wins: number; turns: number; lostOnLap: number[]; gates: GateStat[]; upgraded: Map<string, number> } {
+interface Economy { earned: number; spent: Record<string, number>; left: number; stars: number; runs: number }
+
+function measure(bot: Bot): { wins: number; turns: number; lostOnLap: number[]; gates: GateStat[]; upgraded: Map<string, number>; economy: Economy } {
+  // Money is tallied over winning runs only: they are the ones that played the whole game.
+  const economy: Economy = { earned: 0, spent: {}, left: 0, stars: 0, runs: 0 };
   const gates: GateStat[] = content.laps.map(() => ({ fights: 0, wins: 0, rounds: [], hpLeft: [] }));
   const lostOnLap = content.laps.map(() => 0);
   const upgraded = new Map<string, number>();
@@ -25,11 +29,17 @@ function measure(bot: Bot): { wins: number; turns: number; lostOnLap: number[]; 
   let turns = 0;
   for (let seed = 1; seed <= RUNS; seed++) {
     const upgradedThisRun = new Set<string>();
+    let earned = 0;
+    const spent: Record<string, number> = {};
     let gateLap = 0;
     let rounds = 0;
     const run = playRun(content, seed, bot, MAX_ACTIONS, (events, state) => {
       for (const event of events) {
         if (event.type === 'LapStarted') gateLap = event.lap;
+        if (event.type === 'GoldChanged') {
+          if (event.delta > 0) earned += event.delta;
+          else spent[event.reason] = (spent[event.reason] ?? 0) - event.delta;
+        }
         if (event.type === 'GateFightStarted') rounds = 0;
         if (event.type === 'RoundStarted') rounds = event.round;
         if (event.type === 'TileUpgraded') upgradedThisRun.add(state.board[event.index]?.tileId ?? '');
@@ -50,9 +60,14 @@ function measure(bot: Bot): { wins: number; turns: number; lostOnLap: number[]; 
     if (run.result === 'won') {
       wins++;
       for (const tileId of upgradedThisRun) upgraded.set(tileId, (upgraded.get(tileId) ?? 0) + 1);
+      economy.runs++;
+      economy.earned += earned;
+      economy.left += run.state.gold;
+      economy.stars += run.state.board.reduce((sum, tile) => sum + tile.stars, 0) / run.state.board.length;
+      for (const [reason, amount] of Object.entries(spent)) economy.spent[reason] = (economy.spent[reason] ?? 0) + amount;
     } else lostOnLap[run.lap - 1] = (lostOnLap[run.lap - 1] ?? 0) + 1;
   }
-  return { wins, turns, lostOnLap, gates, upgraded };
+  return { wins, turns, lostOnLap, gates, upgraded, economy };
 }
 
 const bots: Array<[string, string, Bot]> = [
@@ -83,6 +98,13 @@ for (const r of results.slice(1)) {
   });
 }
 
+out.push('', '## เศรษฐกิจในรันที่ชนะ (ค่าเฉลี่ยต่อรัน)', '', '| บอท | ทองที่ได้ | อัปช่อง | ร้านค้า | ซื้อทอยใหม่ | แคมป์ | เสียพนัน/โดนขโมย | เหลือตอนจบ | ดาวเฉลี่ยต่อช่อง |', '|---|---|---|---|---|---|---|---|---|');
+for (const r of results) {
+  const e = r.economy;
+  const per = (value: number): string => (e.runs === 0 ? '-' : (value / e.runs).toFixed(0));
+  out.push(`| ${r.label} | ${per(e.earned)} | ${per(e.spent['upgrade'] ?? 0)} | ${per(e.spent['shop'] ?? 0)} | ${per(e.spent['reroll'] ?? 0)} | ${per(e.spent['camp'] ?? 0)} | ${per((e.spent['gamble'] ?? 0) + (e.spent['stolen'] ?? 0))} | ${per(e.left)} | ${e.runs === 0 ? '-' : (e.stars / e.runs).toFixed(2)} |`);
+}
+
 const greedy = results[1];
 if (greedy) {
   out.push('', '## ช่องที่ถูกอัปในรันที่ชนะ — บอทโลภ', '', `เป้า: ${TARGET.upgradeMin}–${TARGET.upgradeMax}% (สูงกว่า = แรงเกิน, ต่ำกว่า = ไม่มีใครอยากอัป)`, '', '| ช่อง | อัปใน % ของรันที่ชนะ | |', '|---|---|---|');
@@ -93,4 +115,5 @@ if (greedy) {
 }
 writeFileSync(fileURLToPath(new URL('../../docs/BALANCE_REPORT.md', import.meta.url)), `${out.join('\n')}\n`);
 console.log(out.slice(4, 16).join('\n'));
+console.log(out.slice(out.indexOf('## เศรษฐกิจในรันที่ชนะ (ค่าเฉลี่ยต่อรัน)'), out.indexOf('## เศรษฐกิจในรันที่ชนะ (ค่าเฉลี่ยต่อรัน)') + 7).join('\n'));
 for (const r of results.slice(1, 2)) r.gates.forEach((g, i) => console.log(`lap ${i + 1} ${content.laps[i]?.gate.monsters[0]}: win ${pct(g.wins, g.fights)} rounds ${avg(g.rounds)} hp ${avg(g.hpLeft)}%`));

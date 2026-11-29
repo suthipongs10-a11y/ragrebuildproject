@@ -77,6 +77,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   }
   state.lap++;
   state.rerollsLeft = rerollsPerLap(content, state);
+  state.paidRerolls = 0;
   events.push({ type: 'LapStarted', lap: state.lap });
   placeHazards(content, state, rng, events);
   const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));

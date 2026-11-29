@@ -1,7 +1,7 @@
 import type { Content } from '../data/content';
 import type { TileDef } from '../data/gameSchema';
 import { drawFate, openShop } from './extras';
-import { applyInstant, changeGold } from './instant';
+import { applyInstant, changeGold, feedJackpot } from './instant';
 import { discounted, mod } from './mods';
 import type { Rng } from './rng';
 import { gainUnitXp, keepHpShare } from './team';
@@ -73,7 +73,20 @@ export function applyTile(content: Content, state: RunState, rng: Rng, events: G
     case 'gamble': {
       const won = rng.next() < effect.winChance + mod(content, state, 'luckPct') / PERCENT;
       events.push({ type: 'GambleResolved', won });
-      changeGold(content, state, won ? value * boost : -effect.loseGold, 'gamble', events);
+      if (won) {
+        changeGold(content, state, value * boost, 'gamble', events);
+        // The whole pot goes with a win, untouched by gold bonuses.
+        const pot = state.jackpot;
+        state.jackpot = content.rules.jackpot.start;
+        events.push({ type: 'JackpotWon', amount: pot });
+        changeGold(content, state, pot, 'jackpot', events, false);
+        events.push({ type: 'JackpotChanged', total: state.jackpot });
+      } else {
+        const before = state.gold;
+        changeGold(content, state, -effect.loseGold, 'gamble', events);
+        // What the dice take stays on the table for the next winner.
+        feedJackpot(state, before - state.gold, events);
+      }
       break;
     }
   }

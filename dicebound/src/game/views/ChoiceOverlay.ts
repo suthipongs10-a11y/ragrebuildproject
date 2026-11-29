@@ -4,6 +4,12 @@ import { TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { Button, label } from '../ui/widgets';
 
+export interface ChoiceButton {
+  label: string;
+  enabled: boolean;
+  onPress: () => void;
+}
+
 export interface ChoiceCard {
   icon: Texture;
   tag: string;
@@ -18,7 +24,7 @@ const CARD = { width: 400, height: 560, gap: 44, icon: 200, pad: 26, radius: 14,
 const DIM_ALPHA = 0.78;
 const TITLE_Y = 120;
 const CARDS_Y = 220;
-const BUTTON = { width: 320, height: 80, y: 850 };
+const BUTTON = { width: 340, height: 80, y: 850, gap: 28 };
 const DISABLED_ALPHA = 0.45;
 
 /** A modal row of cards: used for picking a leader, a gate reward, and shopping. */
@@ -50,7 +56,8 @@ export class ChoiceOverlay extends Container {
     this.closeAction?.();
   }
 
-  show(title: string, cards: ChoiceCard[], closeLabel: string | null, onClose: (() => void) | null): void {
+  /** `buttons` sit in a row under the cards; the last one is what the cancel key presses. */
+  show(title: string, cards: ChoiceCard[], buttons: ChoiceButton[] = []): void {
     this.hide();
     this.visible = true;
     const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: DIM_ALPHA });
@@ -103,11 +110,14 @@ export class ChoiceOverlay extends Container {
       this.addChild(view);
     });
 
-    if (closeLabel && onClose) {
-      const button = new Button(this.buttonNormal, this.buttonPressed, BUTTON.width, BUTTON.height, closeLabel, onClose);
-      button.position.set((DESIGN_WIDTH - BUTTON.width) / 2, BUTTON.y);
+    const row = buttons.length * BUTTON.width + Math.max(0, buttons.length - 1) * BUTTON.gap;
+    buttons.forEach((spec, i) => {
+      const button = new Button(this.buttonNormal, this.buttonPressed, BUTTON.width, BUTTON.height, spec.label, spec.onPress);
+      button.position.set((DESIGN_WIDTH - row) / 2 + i * (BUTTON.width + BUTTON.gap), BUTTON.y);
+      button.setEnabled(spec.enabled);
       this.addChild(button);
-      this.closeAction = onClose;
-    }
+    });
+    const last = buttons[buttons.length - 1];
+    this.closeAction = last?.enabled ? last.onPress : null;
   }
 }

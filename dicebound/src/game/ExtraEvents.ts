@@ -144,6 +144,19 @@ export class ExtraEvents {
         await tweener.wait(TUNING.fx.frame * 4);
         return;
       }
+      case 'JackpotChanged':
+        board.setJackpot(after, event.total);
+        return;
+      case 'JackpotWon':
+        hud.log(t('log.jackpot_won', { n: event.amount }));
+        void board.playAt(after.position, 'fx_six_burst');
+        void board.playAt(after.position, 'fx_coin_burst');
+        await tweener.wait(TUNING.fx.frame * 6);
+        return;
+      case 'HeartGained':
+        hud.setHearts(event.hearts);
+        hud.log(t('log.heart_gained', { n: event.hearts }));
+        return;
       case 'HazardsPlaced': {
         board.sync(after);
         hud.log(t('log.hazards', { name: t(`hazard.${event.kind}.name`), n: event.indices.length }));

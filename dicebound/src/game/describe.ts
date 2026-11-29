@@ -30,7 +30,8 @@ export function tileHoverText(content: Content, state: RunState, index: number):
   const cost = upgradeCost(content, { ...state, position: index });
   const upgrade = def?.upgradable && cost !== null ? t('info.hover_upgrade', { cost, after: tileEffectText(content, tile, tile.stars + 1) }) : '';
   const text = t('info.hover', { tile: tileName(tile), stars: stars(tile.stars), effect: tileEffectText(content, tile), upgrade });
-  return tile.hazard ? `${t(`hazard.${tile.hazard}.desc`)}\n${text}` : text;
+  const pot = def?.effect.kind === 'gamble' ? t('info.jackpot', { n: state.jackpot }) : '';
+  return (tile.hazard ? `${t(`hazard.${tile.hazard}.desc`)}\n${text}` : text) + pot;
 }
 
 export function instantText(instant: Instant): string {

@@ -45,5 +45,24 @@
   "lapInterestCap": 30,
   "maxDiscountPct": 80,
   "maxEnemies": 6,
-  "poisonMax": 8
+  "poisonMax": 8,
+  "paidRerollCosts": [
+    10,
+    20,
+    40,
+    80
+  ],
+  "jackpot": {
+    "start": 20,
+    "sharePct": 10
+  },
+  "camp": {
+    "rewardRerollCosts": [
+      15,
+      30,
+      60
+    ],
+    "secondRewardCost": 120,
+    "heartCost": 144
+  }
 }

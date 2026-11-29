@@ -1,11 +1,12 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, type Text } from 'pixi.js';
 import type { Content } from '../../data/content';
 import type { RunState } from '../../sim/types';
 import { TUNING } from '../anim/tuning';
 import { arc, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
-import { LAYOUT, tileCenter } from '../layout';
+import { LAYOUT, TEXT, tileCenter } from '../layout';
 import { UI_COLOR } from '../theme';
+import { label } from '../ui/widgets';
 import { FxLayer } from './FxLayer';
 
 const HIGHLIGHT_LINE = 6;
@@ -43,6 +44,7 @@ export class BoardView extends Container {
   private pawnPrefix = '';
   private readonly backdrop = new Sprite();
   private readonly hazards: Sprite[] = [];
+  private readonly pots: Text[] = [];
 
   /** Each act has its own board painting. */
   setBoardImage(imageId: string): void {
@@ -89,10 +91,15 @@ export class BoardView extends Container {
         hazard.position.set(x, y);
         hazard.alpha = HAZARD_ALPHA;
         hazard.eventMode = 'none';
+        const pot = label('', TEXT.small, UI_COLOR.gold, true);
+        pot.anchor.set(0.5, 0);
+        pot.position.set(x, y - tileSize / 2);
+        pot.eventMode = 'none';
         this.tiles.push(icon);
         this.frames.push(frame);
         this.hazards.push(hazard);
-        this.addChild(icon, hazard, frame);
+        this.pots.push(pot);
+        this.addChild(icon, hazard, frame, pot);
       });
       this.addChild(this.highlight, this.pawn, this.fx);
     }
@@ -121,6 +128,7 @@ export class BoardView extends Container {
     });
     this.drawLinks(state);
     this.placePawn(state.position);
+    this.setJackpot(state, state.jackpot);
   }
 
   private drawLinks(state: RunState): void {
@@ -139,6 +147,14 @@ export class BoardView extends Container {
   placePawn(index: number): void {
     const { x, y } = this.center(index);
     this.pawn.position.set(x, y + LAYOUT.board.pawnSize * 0.36);
+  }
+
+  /** The pot is written on every tile that can pay it out. */
+  setJackpot(state: RunState, total: number): void {
+    state.board.forEach((tile, index) => {
+      const pot = this.pots[index];
+      if (pot) pot.text = this.content.tiles[tile.tileId]?.effect.kind === 'gamble' ? String(total) : '';
+    });
   }
 
   /** Shows where the current roll would land (null hides it). */

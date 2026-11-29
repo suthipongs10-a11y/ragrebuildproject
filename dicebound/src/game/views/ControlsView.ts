@@ -9,6 +9,8 @@ import { Button, label } from '../ui/widgets';
 export interface ControlsModel {
   actions: Action[];
   rerollsLeft: number;
+  /** Price of the next reroll once the free ones are gone. */
+  rerollCost: number;
   forceDice: number;
   upgradeCost: number | null;
   busy: boolean;
@@ -16,6 +18,7 @@ export interface ControlsModel {
 
 const FACE_GAP = 10;
 const WRAP_MARGIN = 8;
+const INFO_LINE = 29;
 
 /** Bottom-left: what the roll means, and the buttons for what you can do about it. */
 export class ControlsView extends Container {
@@ -30,7 +33,9 @@ export class ControlsView extends Container {
   constructor(assets: GameAssets, private readonly send: (action: Action) => void) {
     super();
     const { width, buttonY, buttonHeight, buttonGap, faceSize, faceY } = LAYOUT.controls;
-    this.info = label('', TEXT.body);
+    // Four lines must fit above the row of die faces.
+    this.info = label('', TEXT.small);
+    this.info.style.lineHeight = INFO_LINE;
     this.info.style.wordWrap = true;
     this.info.style.wordWrapWidth = width - WRAP_MARGIN;
     const half = (width - buttonGap) / 2;
@@ -91,7 +96,7 @@ export class ControlsView extends Container {
       this.primaryAction = { type: 'move' };
       this.primary.setText(t('ui.move'));
       this.secondaryAction = { type: 'reroll' };
-      this.secondary.setText(t('ui.reroll', { n: model.rerollsLeft }));
+      this.secondary.setText(model.rerollsLeft > 0 ? t('ui.reroll', { n: model.rerollsLeft }) : t('ui.reroll_paid', { cost: model.rerollCost }));
     } else if (model.actions.some((a) => a.type === 'upgrade')) {
       this.primaryAction = { type: 'upgrade' };
       this.primary.setText(t('ui.upgrade', { cost: model.upgradeCost ?? 0 }));

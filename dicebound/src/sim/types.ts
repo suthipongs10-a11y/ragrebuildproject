@@ -73,6 +73,16 @@ export interface RunState {
   wipeShields: number;
   /** What the current reward / shop / placement phase is offering. */
   rewardOptions: RewardOption[];
+  /** Rewards already taken at the current camp (the first is free, the second costs gold). */
+  rewardsTaken: number;
+  /** Times the reward choices were redrawn at the current camp. */
+  rewardRerolls: number;
+  /** Extra rerolls bought this lap; each one costs more than the last. */
+  paidRerolls: number;
+  /** One heart can be bought back per run. */
+  heartBought: boolean;
+  /** Gold waiting on Devil's Dice. */
+  jackpot: number;
   shop: ShopOffer[];
   pendingTile: string | null;
   pendingFace: string | null;
@@ -106,6 +116,9 @@ export type Action =
   | { type: 'buy'; index: number }
   | { type: 'leaveShop' }
   | { type: 'chooseReward'; index: number }
+  | { type: 'rerollReward' }
+  | { type: 'buyHeart' }
+  | { type: 'leaveCamp' }
   | { type: 'placeTile'; index: number }
   | { type: 'placeFace'; face: number }
   | { type: 'upgrade' }
@@ -130,6 +143,9 @@ export type GameEvent =
   | { type: 'ItemBought'; index: number; itemId: string }
   | { type: 'RelicGained'; relicId: string }
   | { type: 'RewardOffered'; options: RewardOption[] }
+  | { type: 'JackpotChanged'; total: number }
+  | { type: 'JackpotWon'; amount: number }
+  | { type: 'HeartGained'; hearts: number }
   | { type: 'TilePlaced'; index: number; tileId: string }
   | { type: 'FacePlaced'; face: number; faceId: string }
   | { type: 'WipePrevented'; shieldsLeft: number }
@@ -144,7 +160,7 @@ export type GameEvent =
   | { type: 'ThornsDamage'; source: number; target: number; damage: number }
   | { type: 'PawnMoved'; from: number; to: number; steps: number; passedGate: boolean }
   | { type: 'TileLanded'; index: number; tileId: string; stars: number }
-  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' }
+  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' }
   | { type: 'UnitRecruited'; uid: number; unitId: string; hp: number }
   | { type: 'UnitXpGained'; uid: number; xp: number }
   | { type: 'UnitTierUp'; uid: number; tier: number }

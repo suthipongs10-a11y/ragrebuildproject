@@ -34,12 +34,17 @@ describe('turn flow', () => {
     expect(JSON.stringify(state)).toBe(frozen);
   });
 
-  it('spends a reroll and offers none when they run out', () => {
+  it('uses free rerolls first, then sells them at a rising price, and stops when the gold runs out', () => {
     const rolled = play(start(), [{ type: 'roll' }]).state;
     const rerolled = play(rolled, [{ type: 'reroll' }]).state;
     expect(rerolled.rerollsLeft).toBe(content.rules.rerollsPerLap - 1);
-    const spent = { ...rerolled, rerollsLeft: 0 };
-    expect(legalActions(content, spent).some((a) => a.type === 'reroll')).toBe(false);
+    expect(rerolled.gold).toBe(rolled.gold);
+    const [first, second] = content.rules.paidRerollCosts;
+    const paid = play({ ...rerolled, rerollsLeft: 0, gold: 100 }, [{ type: 'reroll' }, { type: 'reroll' }]).state;
+    expect(paid.gold).toBe(100 - (first ?? 0) - (second ?? 0));
+    expect(paid.paidRerolls).toBe(2);
+    const broke = { ...rerolled, rerollsLeft: 0, gold: 0 };
+    expect(legalActions(content, broke).some((a) => a.type === 'reroll')).toBe(false);
   });
 
   it('moves exactly the forced face and uses up the force die', () => {
