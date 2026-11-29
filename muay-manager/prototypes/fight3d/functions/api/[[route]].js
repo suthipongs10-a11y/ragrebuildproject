@@ -74,7 +74,7 @@ function newsItem(x) {
 // The world chat: short lines from players to everyone. Read along with the challenges list every game already polls (no
 // request of its own); a line costs its sender one request. Kept: the last CHAT.keep lines. A line is cleaned here, not
 // trusted from the page: length, links out, the coarsest words masked. The name is the fighter's, read from the ranking.
-const CHAT = {keep: 200, page: 40, max: 120, gap: 2500, perMin: 8, online: 60e3, cache: 10e3};
+const CHAT = {keep: 200, page: 40, max: 120, gap: 2500, perMin: 8, online: 60e3, cache: 20e3};
 const CHAT_LINK = /(https?:\/\/|www\.)\S+|\b[\w-]+\.(com|net|org|io|co|me|xyz|info|th|ly|gg|tv|cc|app|dev|site|online|shop|club|vip|bet)\b(\/\S*)?/gi;
 function chatClean(v) {
   // control and invisible characters (zero-width, direction marks, line separators) become spaces
@@ -95,11 +95,10 @@ let onlineMemo = {at: 0, v: {n: 0, list: []}};
 async function onlineNow(db) {
   const now = Date.now(); if (now - onlineMemo.at < CHAT.cache) return onlineMemo.v;
   const since = now - CHAT.online;
-  const [c, l] = await db.batch([
-    db.prepare("SELECT COUNT(*) n FROM docs WHERE coll = 'board' AND json_extract(data, '$.seen') > ?").bind(since),
-    db.prepare("SELECT id, json_extract(data, '$.name') name FROM docs WHERE coll = 'board' AND json_extract(data, '$.seen') > ? LIMIT 30").bind(since)
-  ]);
-  onlineMemo = {at: now, v: {n: (c.results[0] || {}).n | 0, list: l.results.map(r => ({id: r.id, name: hasBad(r.name) ? NAME_STANDIN : newsName(r.name).slice(0, 24)}))}};
+  // INDEXED BY: left to itself the planner walks every fighter by the primary key (151 rows read for 1 online, 29 Nov
+  // 2026, the day the free daily read cap came near); the index on seen reads only the ones online. One query, not two.
+  const {results} = await db.prepare("SELECT id, json_extract(data, '$.name') name FROM docs INDEXED BY board_seen WHERE coll = 'board' AND json_extract(data, '$.seen') > ? LIMIT 500").bind(since).all();
+  onlineMemo = {at: now, v: {n: results.length, list: results.slice(0, 30).map(r => ({id: r.id, name: hasBad(r.name) ? NAME_STANDIN : newsName(r.name).slice(0, 24)}))}};
   return onlineMemo.v;
 }
 // ---- what a fighter can be by the game's own rules: a quick guard until the server judges the fights itself

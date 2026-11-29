@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.77', BUILD = 277;
+const VER = '2.78', BUILD = 278;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -239,7 +239,7 @@ async function cloudInit() {
     const [db, user] = await Promise.all([rt.use('db'), rt.use('user')]);
     const uid = db && user ? await user.id() : null;
     if (!uid) { cloudNote = 'ออฟไลน์ บันทึกในเครื่องนี้'; if (tab === 'rank' || tab === 'home') render(); return; }
-    CLOUD = {db, uid, key: rt.key || null, site: !!rt.site, acct: rt.account || null, call: rt.call || null, ride: rt.ride || null}; CH.skew = rt.skew || 0; cloudNote = 'ออนไลน์'; if (CLOUD.ride) CLOUD.ride('challenges', () => ({chat: CT.polled}), chatGot); if (window.MUAY_GL_TRY) siteLog('gl: the 3D context opened on try ' + window.MUAY_GL_TRY); // acct: moving to another device and being forgotten (the game's own website only)
+    CLOUD = {db, uid, key: rt.key || null, site: !!rt.site, acct: rt.account || null, call: rt.call || null, ride: rt.ride || null}; CH.skew = rt.skew || 0; if (rt.setPace) rt.setPace(pollPace); cloudNote = 'ออนไลน์'; if (CLOUD.ride) CLOUD.ride('challenges', () => ({chat: CT.polled}), chatGot); if (window.MUAY_GL_TRY) siteLog('gl: the 3D context opened on try ' + window.MUAY_GL_TRY); // acct: moving to another device and being forgotten (the game's own website only)
     if (rt.site) { setInterval(checkBuild, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBuild(); }); checkBuild(); }
     document.addEventListener('visibilitychange', () => presence(document.hidden)); window.addEventListener('pagehide', () => presence(true));
     let snap; try { snap = await db.collection('data/users/' + uid).doc('save').get(); } catch (e) { if (keyDead(e)) return; throw e; }
@@ -1152,6 +1152,17 @@ function matches() {
   return out.sort((x, y) => x.start - y.start);
 }
 const mine = () => CLOUD ? matches().filter(m => m.from === CLOUD.uid || m.to === CLOUD.uid) : [];
+// How often the shared lists (challenges, answers, the chat and who is online riding with them) are asked for again
+// (src/netdb.js setPace). Every poll reads rows of the database and the free plan caps them a day: quick only while
+// something of this player's is under way, slow when he is away from the keys or the tab is hidden.
+let lastInput = Date.now();
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(k => window.addEventListener(k, () => { lastInput = Date.now(); }, {capture: true, passive: true}));
+function pollPace() {
+  if (document.hidden) return 120000;
+  const t = now(), busy = (F && F.live) || mine().some(m => !(m.a && !m.a.accept) && t < m.start + MATCH_LEN && m.start - t < 15 * 60e3);
+  if (busy) return 8000;
+  return Date.now() - lastInput > 3 * 60e3 ? 45000 : 15000;
+}
 // Out of an agreed match before its bell (asked twice): the challenger takes the challenge back, the other side turns
 // its answer to no. The match is then off for both: nobody fights, nothing is won or lost.
 function quitMatch(key, el) {

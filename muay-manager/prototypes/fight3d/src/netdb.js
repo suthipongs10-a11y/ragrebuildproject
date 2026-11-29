@@ -20,6 +20,10 @@ export async function siteRuntime(base = (typeof window !== 'undefined' && windo
   const fail = r => { throw {code: r.status === 403 ? 'permission_denied' : r.status === 413 ? 'invalid_argument' : 'unavailable'}; };
   // live queries, refreshed at once after this player writes so his own change shows without waiting for the next poll
   const live = new Set(), kick = () => setTimeout(() => live.forEach(f => f()), 150);
+  // how long between polls: the game sets it (setPace) from what is going on; the default, until it does. Each poll of the
+  // shared lists reads rows of the database, and the free plan caps them a day (29 Nov 2026: 80% by evening)
+  let pace = () => (document.hidden ? 120000 : 15000);
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (!document.hidden) kick(); }); // back on screen: fresh at once
   // a rider: more asked for, and more given back, with a list that is polled anyway (the world chat with the challenges)
   const riders = {}, ride = (path, ask, got) => { riders[path] = {ask, got}; };
   const snap = (id, data) => ({id, exists: data != null, data: () => (data == null ? undefined : data)});
@@ -48,7 +52,7 @@ export async function siteRuntime(base = (typeof window !== 'undefined' && windo
           busy = true; clearTimeout(timer);
           try { next(await q.get()); } catch (e) { if (error) error(e); }
           busy = false; if (again) { again = false; return tick(); }
-          if (!stop) timer = setTimeout(tick, document.hidden ? 30000 : 8000);
+          if (!stop) timer = setTimeout(tick, Math.max(3000, pace() || 15000));
         };
         live.add(tick); tick(); return () => { stop = true; live.delete(tick); clearTimeout(timer); };
       }
@@ -67,5 +71,6 @@ export async function siteRuntime(base = (typeof window !== 'undefined' && windo
   };
   // any other call to the site's API as this player (the players' cup): the answer as JSON with its status, or null when the site cannot be reached
   const call = async (p, method, body) => { try { const r = await fetch(base + p, {method: method || 'GET', cache: 'no-store', headers: Object.assign(body ? {'Content-Type': 'application/json'} : {}, auth), body: body ? JSON.stringify(body) : undefined}); const j = await r.json().catch(() => null); return j ? Object.assign(j, {status: r.status}) : null; } catch (e) { return null; } };
-  return {skew, site: true, key: {id: me.id, secret: me.secret}, account, call, ride, use: async name => (name === 'db' ? db : name === 'user' ? user : null)};
+  const setPace = f => { if (typeof f === 'function') pace = f; };
+  return {skew, site: true, key: {id: me.id, secret: me.secret}, account, call, ride, setPace, use: async name => (name === 'db' ? db : name === 'user' ? user : null)};
 }
