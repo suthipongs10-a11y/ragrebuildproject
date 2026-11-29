@@ -2,28 +2,31 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ContentError, loadContent } from '../src/data/content';
-import { DEFAULT_LOCALE, SUPPORTED_LOCALES, localeSchema, type LocaleTable } from '../src/data/schema';
+import { DEFAULT_LOCALE, LOCALES } from '../src/data/locales';
+import { localeSchema, type LocaleTable } from '../src/data/schema';
 
 const errors: string[] = [];
 
-function load(relativePath: string): unknown {
-  const path = fileURLToPath(new URL(`../src/data/${relativePath}`, import.meta.url));
-  return JSON.parse(readFileSync(path, 'utf8'));
-}
-
 const locales = new Map<string, LocaleTable>();
-for (const id of SUPPORTED_LOCALES) {
-  const parsed = localeSchema.safeParse(load(`locales/${id}.json`));
-  if (parsed.success) locales.set(id, parsed.data);
-  else errors.push(`locales/${id}.json: ${parsed.error.message}`);
+for (const locale of LOCALES) {
+  const parsed = localeSchema.safeParse(locale.table);
+  if (parsed.success) locales.set(locale.id, parsed.data);
+  else errors.push(`locales/${locale.id}.json: ${parsed.error.message}`);
 }
 
 const reference = locales.get(DEFAULT_LOCALE);
 if (reference) {
-  const referenceKeys = Object.keys(reference);
   for (const [id, table] of locales) {
-    for (const key of referenceKeys) {
-      if (!(key in table)) errors.push(`locales/${id}.json: missing key "${key}"`);
+    for (const [key, english] of Object.entries(reference)) {
+      const text = table[key];
+      if (text === undefined) {
+        errors.push(`locales/${id}.json: missing key "${key}"`);
+        continue;
+      }
+      // A translation that drops or renames {placeholders} would show raw braces in the game.
+      const need = [...english.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
+      const got = [...text.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
+      if (need !== got) errors.push(`locales/${id}.json: "${key}" has placeholders ${got || 'none'}, expected ${need || 'none'}`);
     }
     for (const key of Object.keys(table)) {
       if (!(key in reference)) errors.push(`locales/${id}.json: unknown key "${key}"`);

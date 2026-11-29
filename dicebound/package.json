@@ -2,7 +2,7 @@
   "name": "dicebound",
   "version": "0.0.0",
   "private": true,
-  "description": "DICEBOUND — dice-board roguelike auto-battler",
+  "description": "DICEBOUND \u2014 dice-board roguelike auto-battler",
   "author": "DICEBOUND",
   "type": "module",
   "main": "dist-electron/main.js",
@@ -20,7 +20,9 @@
     "assets": "tsx tools/assets/run.ts",
     "balance": "tsx tools/balance/run.ts",
     "sim:stats": "tsx tools/sim-stats.ts",
-    "build:play": "vite build && node tools/make-play-page.mjs"
+    "build:play": "vite build && node tools/make-play-page.mjs",
+    "i18n:export": "tsx tools/i18n.ts export",
+    "i18n:import": "tsx tools/i18n.ts import"
   },
   "build": {
     "appId": "com.dicebound.game",
