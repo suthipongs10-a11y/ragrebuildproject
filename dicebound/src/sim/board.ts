@@ -130,7 +130,8 @@ export function placeHazards(content: Content, state: RunState, rng: Rng, events
   if (!hazard) return;
   const open = state.board.flatMap((tile, index) => (tileDef(content, tile).type !== 'gate' && index !== state.position ? [index] : []));
   const indices: number[] = [];
-  while (indices.length < hazard.count && open.length > 0) indices.push(...open.splice(rng.int(0, open.length - 1), 1));
+  const count = hazard.count + mod(content, state, 'hazardCount');
+  while (indices.length < count && open.length > 0) indices.push(...open.splice(rng.int(0, open.length - 1), 1));
   for (const index of indices) {
     const tile = state.board[index];
     if (tile) tile.hazard = hazard.kind;

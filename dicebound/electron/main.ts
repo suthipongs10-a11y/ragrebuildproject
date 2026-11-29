@@ -1,5 +1,6 @@
-import { app, BrowserWindow } from 'electron';
+import { app, BrowserWindow, ipcMain } from 'electron';
 import path from 'node:path';
+import { registerSaveHandlers } from './saves';
 
 const DEFAULT_WIDTH = 1280;
 const DEFAULT_HEIGHT = 720;
@@ -34,7 +35,21 @@ function createWindow(): void {
   }
 }
 
+function registerWindowHandlers(): void {
+  ipcMain.handle('window:mode', (event, mode: string) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    if (!window) return;
+    // Borderless = a frameless-looking fullscreen that keeps alt-tab instant.
+    window.setFullScreen(mode === 'fullscreen');
+    window.setSimpleFullScreen(mode === 'borderless');
+    if (mode === 'windowed') window.setContentSize(DEFAULT_WIDTH, DEFAULT_HEIGHT);
+  });
+  ipcMain.handle('app:quit', () => app.quit());
+}
+
 void app.whenReady().then(() => {
+  registerSaveHandlers();
+  registerWindowHandlers();
   createWindow();
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

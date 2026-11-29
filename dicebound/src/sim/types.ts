@@ -66,6 +66,11 @@ export interface RunState {
   seed: number;
   rng: RngState;
   leaderId: string;
+  /** 0 = normal; each level stacks one more handicap. */
+  ascension: number;
+  /** What gate rewards may offer in this run (fixed at the start from what the profile has unlocked). */
+  rewardTiles: string[];
+  rewardFaces: string[];
   relics: string[];
   /** Special face installed on each side of the die (index = pips - 1), or null. */
   dieFaces: Array<string | null>;

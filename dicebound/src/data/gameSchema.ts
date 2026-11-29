@@ -8,6 +8,7 @@ export const modsSchema = z
     teamAtkPct: z.number(), teamHpPct: z.number(), healPct: z.number(), goldPct: z.number(), teamArmor: z.number(), thorns: z.number(),
     rerollsPerLap: z.number(), forceDicePerGate: z.number(), upgradeDiscountPct: z.number(), shopDiscountPct: z.number(),
     critMultiplierBonus: z.number(), luckPct: z.number(), enemyHpPct: z.number(), xpBonus: z.number(), tileGoldFlat: z.number(), lapInterestPct: z.number(),
+    enemyAtkPct: z.number(), hazardCount: z.number(), startGold: z.number(), hearts: z.number(),
   })
   .partial()
   .strict();
@@ -197,6 +198,22 @@ export const shopItemSchema = z.object({
 
 export const fateSchema = z.object({ id, good: z.boolean(), instant: instantSchema });
 
+/** Ascension: each level adds one more handicap on top of all the lower ones. */
+export const ascensionSchema = z.object({ level: z.number().int().positive(), mods: modsSchema });
+
+/** Meta progression unlocks options, never raw power (CLAUDE.md §5). */
+export const unlockSchema = z.object({
+  id,
+  kind: z.enum(['leader', 'tile', 'face', 'board']),
+  target: id,
+  condition: z.discriminatedUnion('type', [
+    z.object({ type: z.literal('reach_lap'), lap: z.number().int().positive() }),
+    z.object({ type: z.literal('wins'), count: z.number().int().positive() }),
+  ]),
+});
+
+export type AscensionDef = z.infer<typeof ascensionSchema>;
+export type UnlockDef = z.infer<typeof unlockSchema>;
 export type LeaderDef = z.infer<typeof leaderSchema>;
 export type RelicDef = z.infer<typeof relicSchema>;
 export type FaceDef = z.infer<typeof faceSchema>;

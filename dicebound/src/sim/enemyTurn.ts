@@ -66,7 +66,7 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
   const def = monsterDef(content, enemy);
   const line = formation(content, state);
   if (line.length === 0) return;
-  const atk = enemy.atk * (1 + state.turnState.enemyAtkPct / PERCENT);
+  const atk = enemy.atk * (1 + (state.turnState.enemyAtkPct + mod(content, state, 'enemyAtkPct')) / PERCENT);
   enemy.age++;
 
   if (def.special) {

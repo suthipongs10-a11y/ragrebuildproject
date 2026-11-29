@@ -1,6 +1,6 @@
 import type { Content } from '../data/content';
 import { placeHazards } from './board';
-import { rerollsPerLap } from './mods';
+import { mod, rerollsPerLap } from './mods';
 import { createRng, createRngState } from './rng';
 import { gainUnitXp } from './team';
 import type { GameEvent, RunState, StepResult, TurnState } from './types';
@@ -10,10 +10,21 @@ export function freshTurn(): TurnState {
   return { roll: null, crit: false, face: null, tileBoost: 1, warp: false, teamAtkPct: 0, enemyAtkPct: 0, passedGate: false };
 }
 
+export interface RunOptions {
+  leaderId?: string;
+  ascension?: number;
+  boardId?: string;
+  /** Reward pools; omitted = everything in the data. */
+  rewardTiles?: string[];
+  rewardFaces?: string[];
+}
+
 /** Starts a run. Everything random about it follows from `seed`. */
-export function createRun(content: Content, seed: number, leaderId: string = content.rules.startingLeader): StepResult {
+export function createRun(content: Content, seed: number, options: RunOptions | string = {}): StepResult {
   const { rules } = content;
-  const board = content.boards[rules.startingBoard];
+  const opts: RunOptions = typeof options === 'string' ? { leaderId: options } : options;
+  const leaderId = opts.leaderId ?? rules.startingLeader;
+  const board = content.boards[opts.boardId ?? rules.startingBoard];
   const leader = content.leaders[leaderId];
   if (!board) throw new Error(`unknown board "${rules.startingBoard}"`);
   if (!leader) throw new Error(`unknown leader "${leaderId}"`);
@@ -22,6 +33,9 @@ export function createRun(content: Content, seed: number, leaderId: string = con
     seed,
     rng: createRngState(seed),
     leaderId,
+    ascension: opts.ascension ?? 0,
+    rewardTiles: opts.rewardTiles ?? Object.values(content.tiles).filter((t) => t.reward).map((t) => t.id),
+    rewardFaces: opts.rewardFaces ?? Object.keys(content.faces),
     relics: [],
     dieFaces: Array.from({ length: rules.die.max - rules.die.min + 1 }, () => null),
     wipeShields: 0,
@@ -51,6 +65,9 @@ export function createRun(content: Content, seed: number, leaderId: string = con
     turnState: freshTurn(),
     nextUid: 1,
   };
+  // Ascension can shave the starting purse and hearts.
+  state.gold = Math.max(0, state.gold + mod(content, state, 'startGold'));
+  state.hearts = Math.max(1, state.hearts + mod(content, state, 'hearts'));
   state.rerollsLeft = rerollsPerLap(content, state);
   const rng = createRng(state.rng);
   for (const unitId of [...rules.startingUnits, ...leader.startingUnits]) gainUnitXp(content, state, unitId, 1, events);

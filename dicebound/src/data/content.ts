@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import ascensionsJson from './game/ascensions.json';
 import boardsJson from './game/boards.json';
 import facesJson from './game/faces.json';
 import fatesJson from './game/fates.json';
@@ -11,11 +12,12 @@ import monstersJson from './game/monsters.json';
 import rulesJson from './game/rules.json';
 import synergiesJson from './game/synergies.json';
 import tilesJson from './game/tiles.json';
+import unlocksJson from './game/unlocks.json';
 import unitsJson from './game/units.json';
 import wavesJson from './game/waves.json';
 import {
-  boardSchema, faceSchema, fateSchema, hazardSchema, lapSchema, leaderSchema, relicSchema, shopItemSchema, monsterSchema, rulesSchema, synergySchema, tileSchema, unitSchema, wavePoolSchema,
-  type BoardDef, type FaceDef, type FateDef, type HazardDef, type LapDef, type LeaderDef, type RelicDef, type ShopItemDef, type MonsterDef, type Rules, type SynergyDef, type TileDef, type UnitDef, type WavePoolDef,
+  ascensionSchema, boardSchema, faceSchema, fateSchema, hazardSchema, lapSchema, leaderSchema, relicSchema, shopItemSchema, unlockSchema, monsterSchema, rulesSchema, synergySchema, tileSchema, unitSchema, wavePoolSchema,
+  type AscensionDef, type BoardDef, type FaceDef, type FateDef, type HazardDef, type LapDef, type LeaderDef, type RelicDef, type ShopItemDef, type UnlockDef, type MonsterDef, type Rules, type SynergyDef, type TileDef, type UnitDef, type WavePoolDef,
 } from './gameSchema';
 
 /** Everything the sim needs to know about the game, validated and indexed by id. */
@@ -35,12 +37,15 @@ export interface Content {
   shopItems: Record<string, ShopItemDef>;
   fates: FateDef[];
   hazards: Record<string, HazardDef>;
+  /** In level order; ascensions[0] is level 1. */
+  ascensions: AscensionDef[];
+  unlocks: UnlockDef[];
 }
 
 export interface RawContent {
   rules: unknown; units: unknown; monsters: unknown; tiles: unknown;
   boards: unknown; synergies: unknown; waves: unknown; laps: unknown;
-  leaders: unknown; relics: unknown; faces: unknown; shop: unknown; fates: unknown; hazards: unknown;
+  leaders: unknown; relics: unknown; faces: unknown; shop: unknown; fates: unknown; hazards: unknown; ascensions: unknown; unlocks: unknown;
 }
 
 export class ContentError extends Error {
@@ -80,6 +85,8 @@ export function parseContent(raw: RawContent): Content {
   const faces = index('faces.json', parse('faces.json', z.array(faceSchema), raw.faces, []));
   const shopItems = index('shop.json', parse('shop.json', z.array(shopItemSchema), raw.shop, []));
   const fates = parse('fates.json', z.array(fateSchema), raw.fates, []);
+  const ascensions = parse('ascensions.json', z.array(ascensionSchema), raw.ascensions, []);
+  const unlocks = parse('unlocks.json', z.array(unlockSchema), raw.unlocks, []);
   const hazards = index('hazards.json', parse('hazards.json', z.array(hazardSchema), raw.hazards, []));
   if (problems.length > 0 || !rules) throw new ContentError(problems);
 
@@ -130,14 +137,20 @@ export function parseContent(raw: RawContent): Content {
     if (lap.hazard) need('laps.json', 'hazard', hazards, lap.hazard.kind);
   });
   if (laps.length === 0) problems.push('laps.json: at least one lap is required');
+  ascensions.forEach((a, i) => {
+    if (a.level !== i + 1) problems.push(`ascensions.json: entry ${i} should be level ${i + 1}`);
+  });
+  index('unlocks.json', unlocks);
+  const unlockTables: Record<string, Record<string, unknown>> = { leader: leaders, tile: tiles, face: faces, board: boards };
+  for (const unlock of unlocks) need('unlocks.json', unlock.kind, unlockTables[unlock.kind] ?? {}, unlock.target);
   if (problems.length > 0) throw new ContentError(problems);
-  return { rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards };
+  return { rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks };
 }
 
 export const RAW_CONTENT: RawContent = {
   rules: rulesJson, units: unitsJson, monsters: monstersJson, tiles: tilesJson,
   boards: boardsJson, synergies: synergiesJson, waves: wavesJson, laps: lapsJson,
-  leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson,
+  leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson,
 };
 
 export function loadContent(): Content {

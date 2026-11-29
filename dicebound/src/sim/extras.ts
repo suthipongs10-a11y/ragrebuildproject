@@ -69,12 +69,12 @@ export function buy(content: Content, state: RunState, index: number, events: Ga
 function drawRewards(content: Content, state: RunState, rng: Rng): RewardOption[] {
   const pick = <T>(pool: T[]): T | undefined => pool[rng.int(0, Math.max(0, pool.length - 1))];
   const options: RewardOption[] = [];
-  const tile = pick(Object.values(content.tiles).filter((t) => t.reward));
-  if (tile) options.push({ kind: 'tile', tileId: tile.id });
+  const tileId = pick(state.rewardTiles);
+  if (tileId) options.push({ kind: 'tile', tileId });
   const relicId = pick(unownedRelics(content, state));
   if (relicId) options.push({ kind: 'relic', relicId });
-  const face = pick(Object.values(content.faces));
-  if (face) options.push({ kind: 'face', faceId: face.id });
+  const faceId = pick(state.rewardFaces);
+  if (faceId) options.push({ kind: 'face', faceId });
   return options.slice(0, content.rules.rewardOptions);
 }
 
@@ -96,7 +96,7 @@ export function campPrices(content: Content, state: RunState): { reward: number;
     reward: state.rewardsTaken === 0 ? 0 : camp.secondRewardCost,
     // Redrawing is only for the free pick; after it, what is left is what there is.
     reroll: state.rewardsTaken === 0 ? (costs[Math.min(state.rewardRerolls, costs.length - 1)] ?? null) : null,
-    heart: !state.heartBought && state.hearts < hearts ? camp.heartCost : null,
+    heart: !state.heartBought && state.hearts < Math.max(1, hearts + mod(content, state, 'hearts')) ? camp.heartCost : null,
   };
 }
 

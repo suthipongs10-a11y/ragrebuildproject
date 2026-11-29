@@ -19,5 +19,26 @@
    "bazaar",
    "risk_trap"
   ]
+ },
+ {
+  "id": "crossroads",
+  "tiles": [
+   "gate",
+   "recruit_archer",
+   "bazaar",
+   "risk_trap",
+   "recruit_mage",
+   "gold_mine",
+   "risk_gamble",
+   "recruit_warrior",
+   "heal_campfire",
+   "risk_ambush",
+   "recruit_cleric",
+   "buff_attack",
+   "fate_deck",
+   "recruit_knight",
+   "gold_mine",
+   "risk_gamble"
+  ]
  }
 ]

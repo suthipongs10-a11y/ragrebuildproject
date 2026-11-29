@@ -1,0 +1,11 @@
+[
+  {"id": "leader_gambler", "kind": "leader", "target": "gambler", "condition": {"type": "reach_lap", "lap": 4}},
+  {"id": "leader_merchant", "kind": "leader", "target": "merchant", "condition": {"type": "reach_lap", "lap": 7}},
+  {"id": "tile_mana_crystal", "kind": "tile", "target": "mana_crystal", "condition": {"type": "reach_lap", "lap": 4}},
+  {"id": "tile_grimoire", "kind": "tile", "target": "grimoire", "condition": {"type": "reach_lap", "lap": 7}},
+  {"id": "tile_supply_cache", "kind": "tile", "target": "supply_cache", "condition": {"type": "wins", "count": 1}},
+  {"id": "face_warp", "kind": "face", "target": "warp", "condition": {"type": "reach_lap", "lap": 4}},
+  {"id": "face_crown", "kind": "face", "target": "crown", "condition": {"type": "reach_lap", "lap": 7}},
+  {"id": "face_skull", "kind": "face", "target": "skull", "condition": {"type": "wins", "count": 1}},
+  {"id": "board_crossroads", "kind": "board", "target": "crossroads", "condition": {"type": "wins", "count": 1}}
+]
