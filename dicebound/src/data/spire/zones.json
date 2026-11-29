@@ -1,0 +1,5 @@
+[
+  {"zone": 1, "theme": "spire_parlour", "waves": [["tomb_rat", "tomb_rat", "tomb_rat"], ["bone_gambler", "tomb_rat"], ["dice_mimic"], ["candle_wraith", "tomb_rat"], ["bone_gambler", "candle_wraith"], ["dice_mimic", "tomb_rat"]], "elite": ["pit_boss"], "boss": ["baron_snake_eyes"], "dice": ["bone", "iron", "gold"]},
+  {"zone": 2, "theme": "spire_vault", "waves": [["gear_sentinel"], ["clock_spider", "tinker_bomber"], ["coin_golem"], ["gear_sentinel", "tinker_bomber"], ["clock_spider", "clock_spider"], ["coin_golem", "tinker_bomber"]], "elite": ["cog_warden"], "boss": ["grand_mechanism"], "dice": ["iron", "gold", "glass", "storm"]},
+  {"zone": 3, "theme": "spire_sanctum", "waves": [["storm_harpy", "star_wisp"], ["oracle_eye", "storm_harpy"], ["cloud_knight"], ["cloud_knight", "star_wisp"], ["oracle_eye", "oracle_eye"], ["storm_harpy", "storm_harpy", "star_wisp"]], "elite": ["seraph_dealer"], "boss": ["fortuna"], "dice": ["glass", "storm", "cursed", "gold"]}
+]

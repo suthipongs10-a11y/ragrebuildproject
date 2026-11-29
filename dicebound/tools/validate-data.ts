@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ContentError, loadContent } from '../src/data/content';
+import { loadSpireContent } from '../src/data/spireContent';
 import { DEFAULT_LOCALE, LOCALES } from '../src/data/locales';
 import { localeSchema, type LocaleTable } from '../src/data/schema';
 
@@ -70,6 +71,8 @@ try {
     }
   }
   gameSummary = `, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps`;
+  const spire = loadSpireContent();
+  gameSummary += `; spire: ${Object.keys(spire.heroes).length} heroes, ${Object.keys(spire.enemies).length} enemies, ${spire.rules.floors} floors`;
 } catch (error) {
   if (error instanceof ContentError) errors.push(...error.problems);
   else throw error;

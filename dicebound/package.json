@@ -20,6 +20,7 @@
     "assets": "tsx tools/assets/run.ts",
     "balance": "tsx tools/balance/run.ts",
     "sim:stats": "tsx tools/sim-stats.ts",
+    "spire:stats": "tsx tools/spire-stats.ts",
     "build:play": "vite build && node tools/make-play-page.mjs",
     "i18n:export": "tsx tools/i18n.ts export",
     "i18n:import": "tsx tools/i18n.ts import",

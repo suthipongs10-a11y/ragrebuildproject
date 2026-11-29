@@ -1,0 +1,112 @@
+{
+  "floors": 30,
+  "zoneLength": 10,
+  "hearts": 3,
+  "teamStart": 3,
+  "teamMax": 4,
+  "startDice": 3,
+  "maxDice": 6,
+  "startGold": 20,
+  "freeRerolls": 1,
+  "bloodRerollPct": [
+    6,
+    10,
+    16,
+    24
+  ],
+  "unusedDieShieldShare": 0.5,
+  "slotLevelBonus": 0.35,
+  "maxSlotLevel": 3,
+  "overdriveNeeded": 60,
+  "reviveHpShare": 0.5,
+  "enemyGrowthPerFloor": 0.06,
+  "maxTurns": 40,
+  "momentum": [
+    1,
+    1.2,
+    1.5,
+    1.9,
+    2.4,
+    3
+  ],
+  "rewardGold": 22,
+  "bossGold": 70,
+  "shrineHealShare": 0.4,
+  "combos": [
+    {
+      "id": "five_kind",
+      "mult": 6
+    },
+    {
+      "id": "four_kind",
+      "mult": 4
+    },
+    {
+      "id": "straight5",
+      "mult": 4
+    },
+    {
+      "id": "full_house",
+      "mult": 3
+    },
+    {
+      "id": "straight4",
+      "mult": 3
+    },
+    {
+      "id": "three_kind",
+      "mult": 2.5
+    },
+    {
+      "id": "two_pair",
+      "mult": 2
+    },
+    {
+      "id": "straight3",
+      "mult": 2
+    },
+    {
+      "id": "pair",
+      "mult": 1.5
+    }
+  ],
+  "doorWeights": {
+    "fight": 50,
+    "treasure": 12,
+    "shop": 12,
+    "shrine": 14,
+    "mystery": 12,
+    "elite": 10
+  },
+  "shop": [
+    {
+      "id": "potion",
+      "cost": 30
+    },
+    {
+      "id": "die",
+      "cost": 60
+    },
+    {
+      "id": "upgrade",
+      "cost": 70
+    },
+    {
+      "id": "relic",
+      "cost": 95
+    }
+  ],
+  "gambleWinFrom": 4,
+  "eliteFloorInZone": 5,
+  "armoredLowMax": 2,
+  "shieldPerUnusedDie": 4,
+  "reflectDamage": 3,
+  "snakeEyesFace": 1,
+  "maxBargains": 2,
+  "healRewardShare": 0.3,
+  "potionHealShare": 0.3,
+  "bargainGold": 60,
+  "treasureGold": 45,
+  "doorsShown": 3,
+  "rewardsShown": 3
+}

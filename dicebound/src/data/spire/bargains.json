@@ -1,0 +1,5 @@
+[
+  {"id": "iron_hide", "effect": {"bossHpPct": 30}, "reward": "relic"},
+  {"id": "no_mercy", "effect": {"bossAtkPct": 25}, "reward": "die"},
+  {"id": "cold_dice", "effect": {"noFreeRerolls": true}, "reward": "gold"}
+]

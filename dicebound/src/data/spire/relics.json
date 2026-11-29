@@ -1,0 +1,17 @@
+[
+  {"id": "fuzzy_dice", "icon": "icons_spire_relics_0", "mods": {"freeRerolls": 1}},
+  {"id": "cracked_hourglass", "icon": "icons_spire_relics_1", "mods": {"overdrivePct": 40}},
+  {"id": "jester_cap", "icon": "icons_spire_relics_2", "mods": {"comboAdd": 0.5}},
+  {"id": "windup_key", "icon": "icons_spire_relics_3", "mods": {"startShield": 6}},
+  {"id": "star_cards", "icon": "icons_spire_relics_4", "mods": {"dmgPct": 15}},
+  {"id": "fair_scale", "icon": "icons_spire_relics_5", "mods": {"bloodCostCutPct": 50}},
+  {"id": "gilded_feather", "icon": "icons_spire_relics_6", "mods": {"healPct": 30}},
+  {"id": "wheel_medallion", "icon": "icons_spire_relics_7", "mods": {"goldPct": 30}},
+  {"id": "bone_whistle", "icon": "icons_spire_relics_8", "mods": {"shieldPct": 30}},
+  {"id": "war_drum", "icon": "relic_war_drum", "mods": {"dmgPct": 12}},
+  {"id": "dragon_scale", "icon": "relic_dragon_scale", "mods": {"maxHpPct": 15}},
+  {"id": "golden_horseshoe", "icon": "relic_golden_horseshoe", "mods": {"goldPct": 20}},
+  {"id": "spirit_lantern", "icon": "relic_spirit_lantern", "mods": {"healPct": 20}},
+  {"id": "loaded_die", "icon": "relic_loaded_die", "mods": {"freeRerolls": 1}},
+  {"id": "war_banner", "icon": "relic_war_banner", "mods": {"maxHpPct": 12}}
+]

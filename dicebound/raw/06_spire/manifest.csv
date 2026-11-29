@@ -46,3 +46,5 @@
 06_spire,SF-feather_storm,เอฟเฟกต์: พายุขนนก (6 เฟรม),fx_feather_storm.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/45_SF-feather_storm.md
 06_spire,SF-card_flurry,เอฟเฟกต์: สำรับไพ่พุ่ง (6 เฟรม),fx_card_flurry.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/46_SF-card_flurry.md
 06_spire,SF-overdrive,เอฟเฟกต์: โอเวอร์ไดรฟ์ (ท่าไม้ตายของทีม) (8 เฟรม),fx_overdrive.png,1536x1024,black,slice 8 frames → additive blend,256x256 per frame,prompts/47_SF-overdrive.md
+06_spire,SH-alchemist,[หอคอย ฮีโร่] นักเล่นแร่แปรธาตุ (ฮีโร่ใหม่: แปลงแต้มเต๋า) — ชีตท่าทาง 4 ท่า,char_alchemist_sheet.png,1536x1024,alpha,"slice 4 cells: idle, attack, hurt, victory",256x256 per cell,prompts/48_SH-alchemist.md
+06_spire,SH-alchemist-portrait,[หอคอย ฮีโร่] นักเล่นแร่แปรธาตุ (ฮีโร่ใหม่: แปลงแต้มเต๋า) — ภาพครึ่งตัว,portrait_alchemist.png,1024x1024,alpha,single image,256x256,prompts/49_SH-alchemist-portrait.md
