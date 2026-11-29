@@ -53,6 +53,13 @@ export function tr(text) {
   const k = norm(text); if (!k) return null;
   const hit = exact.get(k); if (hit != null) return hit;
   const nm = nameOf(k); if (nm != null) return nm;
+  const whole = fit(k); if (whole != null && !TH.test(whole)) return whole;
+  // a row of facts joined by " · " (a training report, a line of an opponent's card): each fact on its own, when the
+  // whole has no line, or its line let Thai through in a slot kept as it is
+  if (k.includes(' · ')) { const out = k.split(' · ').map(p => (TH.test(p) ? tr(p) : p)); if (out.every(p => p != null)) { const j = out.join(' · '); if (whole == null || !TH.test(j)) return j; } }
+  return whole;
+}
+function fit(k) {
   for (const list of [tpls, loose]) for (const t of list) {
     if (t.pre && !k.startsWith(t.pre)) continue;
     const m = t.re.exec(k); if (!m) continue;
@@ -71,19 +78,23 @@ export function T(th, vars) {
 }
 
 function note(text) { const k = norm(text); if (k) miss.set(k, (miss.get(k) || 0) + 1); }
+// for the tests: a line that still shows Thai after its translation (a slot kept as it is: a player's own name is fine, a
+// phrase of the game's is a line still to write), and every Thai text met (tools/e2e/corpus.mjs gathers them)
+const left = new Map(), heard = typeof window !== 'undefined' && typeof window.__i18nSeen === 'function' ? window.__i18nSeen : null;
+function met(v, out) { if (heard) heard(norm(v)); if (out != null && TH.test(out)) left.set(norm(v), out); }
 // A text already put in the language is left alone: writing it again would wake the watch again (a line that keeps some
 // Thai, such as a name or "ไทย" itself, would go round for ever).
 const done = new WeakMap();
 function fixText(node) {
   const v = node.nodeValue; if (!v || !TH.test(v) || done.get(node) === v) return;
-  const out = tr(v); if (out == null) { note(v); done.set(node, v); return; }
+  const out = tr(v); met(v, out); if (out == null) { note(v); done.set(node, v); return; }
   const lead = v.match(/^\s*/)[0], trail = v.match(/\s*$/)[0], nv = lead + out + trail;
   done.set(node, nv); if (nv !== v) node.nodeValue = nv;
 }
 function fixAttrs(el) {
   for (const a of ATTRS) {
     const v = el.getAttribute && el.getAttribute(a); if (!v || !TH.test(v)) continue;
-    const out = tr(v); if (out == null) note(v); else if (out !== v) el.setAttribute(a, out);
+    const out = tr(v); met(v, out); if (out == null) note(v); else if (out !== v) el.setAttribute(a, out);
   }
 }
 export function translateTree(root) {
@@ -106,4 +117,4 @@ export function watch(root) {
     }
   }).observe(root, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS});
 }
-if (typeof window !== 'undefined') window.__i18n = {miss, tr, get lang() { return lang; }};
+if (typeof window !== 'undefined') window.__i18n = {miss, left, tr, get lang() { return lang; }};

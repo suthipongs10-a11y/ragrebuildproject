@@ -7,7 +7,7 @@ import { cleanPlan, cleanSpec, cleanStats, own, matchCfg as matchInput } from '.
 import { PLAN_TIPS } from './plantips.js';
 import { simulate, SIM_VERSION } from './sim.js';
 import { hasBad, NAME_STANDIN } from './badwords.js';
-import { getLang, chooseLang, LANGS } from './i18n.js';
+import { getLang, chooseLang, LANGS, T as inLang } from './i18n.js'; // inLang(): Thai put in the page's language, for text that never reaches the page (a share sheet)
 import { siteRuntime } from './netdb.js';
 import * as MON from './mon.js';
 import { sceneArt, playScene, SCENE_KEYS } from './scenes.js';
@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.76', BUILD = 276;
+const VER = '2.77', BUILD = 277;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -1109,7 +1109,8 @@ const LIVE_REST = LIVE.rest, LIVE_PICK = LIVE.pick, LIVE_READ = LIVE.read;
 // a "fight now" challenge waits for its answer. ONLINE: a player whose record was touched this recently is shown as online.
 const READY = LIVE.ready * 1e3, QUICK_WAIT = LIVE.quickWait * 1e3, QUIT_UNTIL = LIVE.quitUntil * 1e3, ONLINE = 60e3, PRESENCE = 25e3, COUNT_FROM = 10e3;
 const isOnline = b => !!(b && b.seen && now() - b.seen < ONLINE);
-const agoTh = ms => { const m = Math.max(1, Math.round(ms / 60e3)), th = getLang() === 'th'; return m < 60 ? m + (th ? ' นาทีที่แล้ว' : ' min ago') : m < 1440 ? Math.round(m / 60) + (th ? ' ชม. ที่แล้ว' : ' h ago') : Math.round(m / 1440) + (th ? ' วันที่แล้ว' : (Math.round(m / 1440) > 1 ? ' days ago' : ' day ago')); };
+const agoTh = ms => { const m = Math.max(1, Math.round(ms / 60e3)), l = getLang(), h = Math.round(m / 60), d = Math.round(m / 1440); // spelled here, not in the catalog: it lands inside names and other text kept as it is
+  return l === 'th' ? (m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? h + ' ชม. ที่แล้ว' : d + ' วันที่แล้ว') : l === 'zh' ? (m < 60 ? m + ' 分钟前' : m < 1440 ? h + ' 小时前' : d + ' 天前') : m < 60 ? m + ' min ago' : m < 1440 ? h + ' h ago' : d + (d > 1 ? ' days ago' : ' day ago'); };
 // Every PRESENCE ms while the game is on screen; and once with off when it is closed or hidden, so the others see
 // "offline" at their next look instead of after the ONLINE window runs out (that window is for a lost connection).
 // "Start over" asks twice. The first press is remembered here, not on the button: the menu may be redrawn between the two.
@@ -1123,7 +1124,7 @@ function whenTime(k) {
   if (k[0] === 'n') return now() + (+k.slice(1)) * 60e3;
   const d = new Date(); d.setHours(+k.slice(1), 0, 0, 0); if (d.getTime() < Date.now() + 60e3) d.setDate(d.getDate() + 1); return d.getTime() + CH.skew;
 }
-const hm = t => { const d = new Date(t), th = getLang() === 'th'; return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (th ? ' น.' : '') + (new Date(t).toDateString() !== new Date().toDateString() ? (th ? ' พรุ่งนี้' : ' tomorrow') : ''); };
+const hm = t => { const d = new Date(t), th = getLang() === 'th'; return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (th ? ' น.' : '') + (new Date(t).toDateString() !== new Date().toDateString() ? (th ? ' พรุ่งนี้' : getLang() === 'zh' ? ' 明天' : ' tomorrow') : ''); };
 const countdown = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 // everything from the shared store is someone else's input: cleaned the same way on every viewer, so all run the same fight
 function chSubscribe() {
@@ -1572,7 +1573,7 @@ function cupPhase(t) {
   const T = cupTimes(cup, c.start, d.gap); return 'on' + T.filter(x => t >= x.start).length + '.' + T.filter(x => t >= x.end).length + (t >= c.start + 4 * d.gap + 2000 ? 'x' : ''); // x: the server now lists it as the cup before
 }
 const whenTh = t => getLang() === 'th' ? new Date(t - CH.skew).toLocaleString('th-TH', {weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + ' น.'
-  : new Date(t - CH.skew).toLocaleString('en-GB', {weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); // the date in the language on screen
+  : new Date(t - CH.skew).toLocaleString(getLang() === 'zh' ? 'zh-CN' : 'en-GB', {weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); // the date in the language on screen
 function cupBracket(cup, start, gap, t) {
   const T = cupTimes(cup, start, gap);
   return cup.res.map((list, r) => {
@@ -2040,7 +2041,7 @@ function onClick(e) {
   else if (act === 'chquitno') { CH.quitAsk = null; topBar(); if (idle()) render(); }
   else if (act === 'chshare') { // a link that takes whoever opens it to this match (live when it is on, the replay after)
     const url = WEB + '/?watch=' + encodeURIComponent(v), done = () => { CH.shared = v; topBar(); if (idle()) render(); };
-    if (navigator.share && !window.MuayDesktop) navigator.share({title: 'Muay Manager', text: 'มาดูมวยคู่นี้สดด้วยกัน', url}).then(done, () => {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => {});
+    if (navigator.share && !window.MuayDesktop) navigator.share({title: 'Muay Manager', text: inLang('มาดูมวยคู่นี้สดด้วยกัน'), url}).then(done, () => {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => {});
   }
   else if (act === 'chwatch') watchMatch(v);
   else if (act === 'quick') { if (!F || !QUICK[v] || (F.live && !(F.rest && !F.rest.locked))) return; F.plan = Object.assign({}, QUICK[v][1]); if (F.live) sendRoundPlan(); render(); }

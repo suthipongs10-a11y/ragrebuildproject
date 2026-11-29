@@ -6,6 +6,7 @@
 import { createRequire } from 'node:module';
 import { mkdirSync, rmSync, openSync } from 'node:fs';
 import { spawn } from 'node:child_process';
+import { hear, keepCorpus } from './corpus.mjs';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const ROOT = new URL('../../', import.meta.url).pathname, S = ROOT + 'dist/e2e/', THREE = ROOT + 'node_modules/three/build/three.min.js'; mkdirSync(S, {recursive: true});
 const PORT = 8789, URL0 = `http://127.0.0.1:${PORT}/`, DATA = ROOT + 'dist/e2e-cup-data';
@@ -19,7 +20,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 for (let i = 0; i < 40; i++) { try { if ((await fetch(URL0 + 'api/health')).ok) break; } catch (e) { /* not up yet */ } await sleep(250); }
 async function player(tag, name) {
   const browser = await chromium.launch({args: ARGS}); browsers.push(browser);
-  const page = await (await browser.newContext({viewport: {width: 390, height: 780}})).newPage();
+  const page = await (await browser.newContext({viewport: {width: 390, height: 780}})).newPage(); if (process.env.UI_LANG) await hear(page);
   page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|fonts|Failed to load resource/.test(m.text())) errs.push(tag + ': ' + m.text()); });
   page.on('pageerror', e => errs.push(tag + ' PAGEERROR: ' + e.message));
   await page.route('**/three.min.js', r => r.fulfill({path: THREE, contentType: 'application/javascript'}));
@@ -99,6 +100,7 @@ try {
   ok(!errs.length, 'no script errors', [...new Set(errs)].slice(0, 5).join(' | '));
 } catch (e) { bad++; console.log('FAILED: ' + String(e && e.stack || e).split('\n').slice(0, 3).join(' ')); }
 if (process.env.UI_LANG) { // the run in another language: the Thai each screen still showed (tools/e2e/lang.mjs explains)
+  keepCorpus('cup');
   const all = new Map(); for (const b of browsers) for (const c of b.contexts()) for (const pg of c.pages()) { const m = await pg.evaluate('JSON.stringify(window.__i18n ? [...window.__i18n.miss.entries()] : [])').catch(() => '[]'); for (const [t, n] of JSON.parse(m)) all.set(t, (all.get(t) || 0) + n); }
   (await import('node:fs')).writeFileSync(new URL('../../dist/e2e/lang-miss-cup-' + process.env.UI_LANG + '.json', import.meta.url), JSON.stringify([...all.keys()], null, 1)); console.log(process.env.UI_LANG + ': ' + all.size + ' texts on screen without a line');
 }

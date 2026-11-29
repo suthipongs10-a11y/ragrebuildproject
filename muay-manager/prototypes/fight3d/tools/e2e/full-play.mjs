@@ -5,12 +5,14 @@
 // Runs on the artifact build with an in-memory store; no server needed.   usage: node tools/e2e/full-play.mjs
 import { createRequire } from 'node:module';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { hear, keepCorpus } from './corpus.mjs';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const ROOT = new URL('../../', import.meta.url).pathname, S = ROOT + 'dist/e2e/', THREE = ROOT + 'node_modules/three/build/three.min.js'; mkdirSync(S, {recursive: true});
 writeFileSync(S + 'page.html', '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>' + readFileSync(ROOT + 'dist/muay-manager.html', 'utf8') + '</body></html>');
 const browser = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const page = await (await browser.newContext({viewport: {width: 390, height: 844}, deviceScaleFactor: 1, hasTouch: true})).newPage();
 const errs = []; let bad = 0, steps = 0;
+if (process.env.UI_LANG) await hear(page);
 page.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n').slice(1, 3).join(' ')));
 page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|fonts|Failed to load resource/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
 await page.addInitScript({path: ROOT + 'tools/e2e/mockdb.js'});
@@ -372,6 +374,6 @@ ok(!!r && r.venue === 'stadium' && !!r.girl && r.girl.seen && r.girl.gone, 'at t
 await tab('home'); await click('[data-act=reset]', 400); await click('[data-act=reset]', 1200);
 ok(await has('#gName') && await ev('GAME.save() === null'), 'starting over returns to the creation screen');
 const e = errs.splice(0); ok(!e.length, 'no script errors at the end', e.join(' | '));
-if (UI_LANG) { const m = JSON.parse(await ev('JSON.stringify([...window.__i18n.miss.entries()])')).sort((a, b) => b[1] - a[1]); writeFileSync(S + 'lang-miss-full-' + UI_LANG + '.json', JSON.stringify(m.map(([text, n]) => ({text, n})), null, 1)); console.log(UI_LANG + ': ' + m.length + ' texts on screen without a line (the checks above read Thai, so many fail in another language)'); }
+if (UI_LANG) { keepCorpus('full'); const m = JSON.parse(await ev('JSON.stringify([...window.__i18n.miss.entries()])')).sort((a, b) => b[1] - a[1]); writeFileSync(S + 'lang-miss-full-' + UI_LANG + '.json', JSON.stringify(m.map(([text, n]) => ({text, n})), null, 1)); console.log(UI_LANG + ': ' + m.length + ' texts on screen without a line (the checks above read Thai, so many fail in another language)'); }
 console.log(bad ? `${bad} of ${steps} checks FAILED` : `PASS: ${steps} checks`);
 await browser.close(); process.exit(bad ? 1 : 0);

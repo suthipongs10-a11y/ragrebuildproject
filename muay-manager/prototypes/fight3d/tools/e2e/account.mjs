@@ -6,6 +6,7 @@
 // usage: node tools/e2e/account.mjs     (needs the site: SITE=http://127.0.0.1:8788/ by default — wrangler pages dev, or server/server.mjs)
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
+import { hear, keepCorpus } from './corpus.mjs';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const ROOT = new URL('../../', import.meta.url).pathname, S = ROOT + 'dist/e2e/', THREE = ROOT + 'node_modules/three/build/three.min.js'; mkdirSync(S, {recursive: true});
 const URL0 = process.env.SITE || 'http://127.0.0.1:8788/', NAME = process.env.NAMES || 'ทดสอบย้ายเครื่อง';
@@ -13,7 +14,7 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
 const browsers = [], errs = [];
 async function device(tag) {
   const browser = await chromium.launch({args: ARGS}); browsers.push(browser);
-  const page = await (await browser.newContext({viewport: {width: 390, height: 780}})).newPage();
+  const page = await (await browser.newContext({viewport: {width: 390, height: 780}})).newPage(); if (process.env.UI_LANG) await hear(page);
   // 403 answers are part of this test: the old device finds out that its key is dead
   page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|fonts|403|Failed to load resource/.test(m.text())) errs.push(tag + ': ' + m.text()); });
   page.on('pageerror', e => errs.push(tag + ' PAGEERROR: ' + e.message));
@@ -113,6 +114,7 @@ try {
   ok(!errs.length, 'no script errors', [...new Set(errs)].slice(0, 5).join(' | '));
 } catch (e) { bad++; console.log('FAILED: ' + String(e && e.stack || e).split('\n').slice(0, 3).join(' ')); }
 if (process.env.UI_LANG) { // the run in another language: the Thai each screen still showed (tools/e2e/lang.mjs explains)
+  keepCorpus('account');
   const all = new Map(); for (const b of browsers) for (const c of b.contexts()) for (const pg of c.pages()) { const m = await pg.evaluate('JSON.stringify(window.__i18n ? [...window.__i18n.miss.entries()] : [])').catch(() => '[]'); for (const [t, n] of JSON.parse(m)) all.set(t, (all.get(t) || 0) + n); }
   (await import('node:fs')).writeFileSync(new URL('../../dist/e2e/lang-miss-account-' + process.env.UI_LANG + '.json', import.meta.url), JSON.stringify([...all.keys()], null, 1)); console.log(process.env.UI_LANG + ': ' + all.size + ' texts on screen without a line');
 }
