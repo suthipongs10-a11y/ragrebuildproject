@@ -1,0 +1,221 @@
+import { Container, Graphics, Sprite } from 'pixi.js';
+import { t } from '../../app/i18n';
+import type { SpireContent } from '../../data/spireContent';
+import { combatOf, rerollCostPct, slotCapacity } from '../../sim/spire/dice';
+import { activeSlots, turnCombo } from '../../sim/spire/resolve';
+import type { Ctx } from '../../sim/spire/team';
+import type { PoolDie, SpireState } from '../../sim/spire/types';
+import type { GameAssets } from '../assets';
+import { TEXT } from '../layout';
+import { UI_COLOR } from '../theme';
+import { Button, label, panel } from '../ui/widgets';
+import { effectText, enemyNotes, intentText, ruleText } from './spireText';
+
+export const SPIRE_LAYOUT = {
+  enemies: { y: 96, right: 1880, width: 300, height: 340, gap: 20, art: 150, artY: 44, nameY: 198, barY: 236, numbersY: 254, notesY: 286 },
+  heroes: { x: 40, y: 452, width: 452, gap: 16, height: 356, art: 110 },
+  slot: { y: 136, width: 210, height: 206, gap: 8 },
+  tray: { x: 40, y: 866, die: 112, gap: 16 },
+  buttons: { right: 1880, y: 884, width: 250, height: 84, gap: 14 },
+  bar: { width: 200, height: 14 },
+  dieInSlot: 58,
+} as const;
+
+/** Die body colour by type, so a glass die never looks like a bone one. */
+const DIE_COLOR: Record<string, number> = { bone: 0xf4e3c1, iron: 0x9aa7b5, glass: 0x9fe8ff, cursed: 0x8a4fc7, gold: 0xf2b134, storm: 0x6f8cff };
+const ZONE_COLOR = [0x2b1a2e, 0x1d2a33, 0x1c2547];
+const FOCUS_LINE = 5;
+
+export interface Target { x: number; y: number; w: number; h: number; press: () => void }
+
+export interface CombatHandlers {
+  die(uid: number): void;
+  slot(hero: number, slot: number): void;
+  reroll(): void;
+  flip(): void;
+  overdrive(): void;
+  endTurn(): void;
+}
+
+function bar(width: number, value: number, max: number, color: number): Graphics {
+  const { height } = SPIRE_LAYOUT.bar;
+  return new Graphics().roundRect(0, 0, width, height, 4).fill(UI_COLOR.hpBack).roundRect(0, 0, Math.max(0, (width * value) / Math.max(1, max)), height, 4).fill(color);
+}
+
+/** Draws one fight from the state. Rebuilt after every action: nothing here holds game state. */
+export class SpireCombatView extends Container {
+  readonly targets: Target[] = [];
+  /** Where numbers should pop: enemy uid or `h<index>` for heroes. */
+  readonly anchors = new Map<string, { x: number; y: number }>();
+  private readonly ring = new Graphics();
+
+  constructor(
+    private readonly content: SpireContent,
+    private readonly assets: GameAssets,
+    private readonly handlers: CombatHandlers,
+  ) {
+    super();
+  }
+
+  private art(frame: string, size: number, name: string): Container {
+    if (this.assets.has(frame)) {
+      const sprite = new Sprite(this.assets.frame(frame));
+      sprite.scale.set(Math.min(size / sprite.texture.width, size / sprite.texture.height));
+      return sprite;
+    }
+    // Stand-in until the Spire art pack arrives.
+    const box = new Container();
+    const initial = label(name.slice(0, 1), TEXT.big, UI_COLOR.dim, true);
+    initial.anchor.set(0.5);
+    initial.position.set(size / 2, size / 2);
+    const note = label(t('spire.ui.placeholder'), TEXT.small, UI_COLOR.dim);
+    note.scale.set(0.6);
+    note.position.set(8, size - 22);
+    box.addChild(new Graphics().roundRect(0, 0, size, size, 12).fill({ color: UI_COLOR.panelLine, alpha: 0.5 }), initial, note);
+    return box;
+  }
+
+  private dieFace(die: PoolDie, size: number, selected: boolean): Container {
+    const view = new Container();
+    const body = new Graphics().roundRect(0, 0, size, size, size / 6).fill(die.locked ? UI_COLOR.hpBack : (DIE_COLOR[die.type] ?? DIE_COLOR.bone ?? 0))
+      .stroke({ width: selected ? FOCUS_LINE : 3, color: selected ? UI_COLOR.gold : UI_COLOR.black });
+    const pips = label(die.value === 0 ? 'X' : String(die.value), size * 0.62, die.locked ? UI_COLOR.dim : UI_COLOR.black, true);
+    pips.style.stroke = { color: UI_COLOR.text, width: 0 };
+    pips.anchor.set(0.5);
+    pips.position.set(size / 2, size / 2);
+    view.addChild(body, pips);
+    return view;
+  }
+
+  private clickable(view: Container, w: number, h: number, press: () => void): void {
+    view.eventMode = 'static';
+    view.cursor = 'pointer';
+    view.on('pointertap', press);
+    this.targets.push({ x: view.x, y: view.y, w, h, press });
+  }
+
+  draw(state: SpireState, ctx: Ctx, selected: number[], zone: number): void {
+    this.removeChild(this.ring);
+    this.removeChildren().forEach((child) => child.destroy({ children: true }));
+    this.targets.length = 0;
+    this.anchors.clear();
+    const combat = combatOf(ctx);
+    const L = SPIRE_LAYOUT;
+    this.addChild(new Graphics().rect(0, 0, 1920, 1080).fill(ZONE_COLOR[zone - 1] ?? ZONE_COLOR[0] ?? 0));
+
+    const foes = combat.enemies.filter((enemy) => enemy.hp > 0);
+    foes.forEach((enemy, i) => {
+      const card = new Container();
+      card.position.set(L.enemies.right - (foes.length - i) * (L.enemies.width + L.enemies.gap) + L.enemies.gap, L.enemies.y);
+      const name = t(`spire.enemy.${enemy.id}`);
+      const art = this.art(`${this.content.enemies[enemy.id]?.sprite ?? ''}_idle`, L.enemies.art, name);
+      art.position.set((L.enemies.width - L.enemies.art) / 2, L.enemies.artY);
+      const intent = intentText(this.content, enemy);
+      const plan = label(intent.text, TEXT.small, intent.hostile ? UI_COLOR.warn : UI_COLOR.shield, true);
+      plan.style.wordWrap = true; plan.style.wordWrapWidth = L.enemies.width - 16; plan.position.set(10, 8);
+      const title = label(name, TEXT.small, UI_COLOR.text, true);
+      title.style.wordWrap = true; title.style.wordWrapWidth = L.enemies.width - 16; title.position.set(10, L.enemies.nameY);
+      const hp = bar(L.enemies.width - 20, enemy.hp, enemy.maxHp, UI_COLOR.hpEnemy);
+      hp.position.set(10, L.enemies.barY);
+      const status = [`${enemy.hp}/${enemy.maxHp}`, enemy.shield > 0 ? t('spire.fx.shield', { n: enemy.shield }) : '', enemy.poison > 0 ? t('spire.fx.poison', { n: enemy.poison }) : ''].filter(Boolean).join('  ');
+      const numbers = label(status, TEXT.small, UI_COLOR.text);
+      numbers.scale.set(0.85); numbers.position.set(10, L.enemies.numbersY);
+      const notes = label(enemyNotes(this.content, enemy), TEXT.small, UI_COLOR.dim);
+      notes.scale.set(0.7); notes.style.wordWrap = true; notes.style.wordWrapWidth = (L.enemies.width - 16) / 0.7; notes.position.set(10, L.enemies.notesY);
+      card.addChild(panel(L.enemies.width, L.enemies.height), art, plan, title, hp, numbers, notes);
+      this.anchors.set(String(enemy.uid), { x: card.x + L.enemies.width / 2, y: card.y + L.enemies.artY + L.enemies.art / 2 });
+      this.addChild(card);
+    });
+
+    const active = activeSlots(ctx, combat);
+    state.team.forEach((hero, h) => {
+      const def = this.content.heroes[hero.id];
+      if (!def) return;
+      const box = new Container();
+      box.position.set(L.heroes.x + h * (L.heroes.width + L.heroes.gap), L.heroes.y);
+      box.alpha = hero.alive ? 1 : 0.4;
+      const name = t(`spire.hero.${hero.id}`);
+      const art = this.art(`${def.sprite}_idle`, L.heroes.art, name);
+      art.position.set(12, 12);
+      const title = label(name, TEXT.body, UI_COLOR.text, true);
+      title.position.set(L.heroes.art + 24, 14);
+      const hp = bar(L.heroes.width - L.heroes.art - 40, hero.hp, hero.maxHp, UI_COLOR.hpTeam);
+      hp.position.set(L.heroes.art + 24, 60);
+      const numbers = label(`${hero.hp}/${hero.maxHp}`, TEXT.small, UI_COLOR.text);
+      numbers.position.set(L.heroes.art + 24, 80);
+      box.addChild(panel(L.heroes.width, L.heroes.height), art, title, hp, numbers);
+      this.anchors.set(`h${h}`, { x: box.x + L.heroes.width / 2, y: box.y + 40 });
+      this.addChild(box);
+      def.slots.forEach((slot, s) => {
+        const sealed = combat.sealed.some((ref) => ref.hero === h && ref.slot === s);
+        const dice = combat.pool.filter((die) => die.slot?.hero === h && die.slot.slot === s);
+        const firing = active.find((entry) => entry.ref.hero === h && entry.ref.slot === s);
+        const level = hero.levels[s] ?? 1;
+        const scale = 1 + this.content.rules.slotLevelBonus * (level - 1);
+        const view = new Container();
+        view.position.set(box.x + 12 + s * (L.slot.width + L.slot.gap), box.y + L.slot.y);
+        const back = new Graphics().roundRect(0, 0, L.slot.width, L.slot.height, 10).fill({ color: UI_COLOR.black, alpha: 0.35 })
+          .stroke({ width: 3, color: sealed ? UI_COLOR.warn : firing ? UI_COLOR.gold : UI_COLOR.panelLine });
+        const head = label(`${t(`spire.slot.${slot.id}`)}  ${t('spire.ui.level', { n: level })}`, TEXT.small, UI_COLOR.text, true);
+        head.scale.set(0.8); head.position.set(8, 6);
+        const rule = label(sealed ? t('spire.ui.sealed') : ruleText(slot.rule), TEXT.small, sealed ? UI_COLOR.warn : UI_COLOR.gold, true);
+        rule.position.set(8, 34);
+        const text = label(slot.effects.map((effect) => effectText(effect, scale, firing ? firing.pips : null)).join('\n'), TEXT.small, UI_COLOR.text);
+        text.scale.set(0.75); text.style.wordWrap = true; text.style.wordWrapWidth = (L.slot.width - 14) / 0.75; text.position.set(8, 70);
+        view.addChild(back, rule, head, text);
+        for (let i = 0; i < slotCapacity(slot.rule); i += 1) {
+          const die = dice[i];
+          const holder: Container = die ? this.dieFace(die, L.dieInSlot, false) : new Graphics().roundRect(0, 0, L.dieInSlot, L.dieInSlot, 8).stroke({ width: 2, color: UI_COLOR.dim });
+          holder.position.set(8 + i * (L.dieInSlot + 8), L.slot.height - L.dieInSlot - 8);
+          view.addChild(holder);
+        }
+        this.addChild(view);
+        if (hero.alive && !sealed) this.clickable(view, L.slot.width, L.slot.height, () => this.handlers.slot(h, s));
+      });
+    });
+
+    combat.pool.forEach((die, i) => {
+      const view = this.dieFace(die, L.tray.die, selected.includes(die.uid));
+      view.position.set(L.tray.x + i * (L.tray.die + L.tray.gap), L.tray.y);
+      view.alpha = die.slot ? 0.35 : 1;
+      const kind = label(t(`spire.die.${die.type}.name`), TEXT.small, UI_COLOR.dim);
+      kind.scale.set(0.6); kind.position.set(view.x, view.y + L.tray.die + 4);
+      this.addChild(view, kind);
+      if (!die.locked && die.value > 0) this.clickable(view, L.tray.die, L.tray.die, () => this.handlers.die(die.uid));
+    });
+
+    const combo = turnCombo(ctx, active);
+    const mult = Math.round(combo.mult * 100) / 100;
+    const banner = label(combo.id ? t('spire.ui.combo_now', { name: t(`spire.combo.${combo.id}`), mult }) : t('spire.ui.no_combo', { mult }), TEXT.title, combo.id ? UI_COLOR.gold : UI_COLOR.dim, true);
+    banner.position.set(L.tray.x, L.tray.y - 52);
+    const hint = label(t('spire.ui.hint_combat'), TEXT.small, UI_COLOR.dim);
+    hint.position.set(L.tray.x, 1040);
+    this.addChild(banner, hint);
+
+    const cost = rerollCostPct(ctx);
+    const left = combat.freeRerolls - combat.rerollsUsed;
+    const canFlip = !combat.flipped && state.team.some((hero) => hero.alive && this.content.heroes[hero.id]?.passive === 'flip');
+    const charged = state.overdrive >= this.content.rules.overdriveNeeded;
+    const specs: Array<{ text: string; skin: string; on: boolean; press: () => void }> = [
+      { text: cost > 0 ? t('spire.ui.reroll_blood', { n: Math.round(cost) }) : t('spire.ui.reroll_free', { n: left }), skin: 'btn_green', on: true, press: this.handlers.reroll },
+      { text: t('spire.ui.flip'), skin: 'btn_purple', on: canFlip, press: this.handlers.flip },
+      { text: t('spire.ui.overdrive_go'), skin: 'btn_purple', on: charged, press: this.handlers.overdrive },
+      { text: t('spire.ui.end_turn'), skin: 'btn_gold', on: true, press: this.handlers.endTurn },
+    ];
+    const shown = specs.filter((spec) => spec.on);
+    shown.forEach((spec, i) => {
+      const skin = this.assets.has(spec.skin) ? spec.skin : 'btn_purple';
+      const button = new Button(this.assets.frame(skin), this.assets.frame(`${skin}_pressed`), L.buttons.width, L.buttons.height, spec.text, spec.press);
+      button.position.set(L.buttons.right - (shown.length - i) * (L.buttons.width + L.buttons.gap) + L.buttons.gap, L.buttons.y);
+      this.addChild(button);
+      this.targets.push({ x: button.x, y: button.y, w: L.buttons.width, h: L.buttons.height, press: spec.press });
+    });
+    this.addChild(this.ring);
+  }
+
+  focus(index: number): void {
+    const target = this.targets[index];
+    this.ring.clear();
+    if (target) this.ring.roundRect(target.x - 6, target.y - 6, target.w + 12, target.h + 12, 12).stroke({ width: FOCUS_LINE, color: UI_COLOR.text });
+  }
+}

@@ -117,6 +117,8 @@ export const spireRulesSchema = z.object({
   maxSlotLevel: z.number().int().positive(),
   overdriveNeeded: z.number().positive(),
   reviveHpShare: z.number().positive().max(1),
+  /** HP a hero who fell during a won fight gets back up with. */
+  fallenReviveShare: z.number().positive().max(1),
   enemyGrowthPerFloor: z.number().nonnegative(),
   maxTurns: z.number().int().positive(),
   /** Gold multiplier by fights won in a row without resting; the last value repeats. */

@@ -108,5 +108,6 @@
   "bargainGold": 60,
   "treasureGold": 45,
   "doorsShown": 3,
-  "rewardsShown": 3
+  "rewardsShown": 3,
+  "fallenReviveShare": 0.25
 }

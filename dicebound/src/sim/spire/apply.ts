@@ -51,6 +51,12 @@ function fightWon(ctx: Ctx): void {
   const gold = fightGold(ctx, kind);
   state.momentum += 1;
   ctx.events.push({ type: 'fightWon', kind });
+  // Nobody is left behind: the fallen get back up, badly hurt, once the room is clear.
+  for (const hero of state.team) {
+    if (hero.alive) continue;
+    hero.alive = true;
+    hero.hp = Math.max(1, Math.round(hero.maxHp * ctx.content.rules.fallenReviveShare));
+  }
   if (kind !== 'boss') {
     addGold(ctx, gold, 'fight');
     offerRewards(ctx, kind);
