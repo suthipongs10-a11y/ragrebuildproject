@@ -22,7 +22,8 @@
     "sim:stats": "tsx tools/sim-stats.ts",
     "build:play": "vite build && node tools/make-play-page.mjs",
     "i18n:export": "tsx tools/i18n.ts export",
-    "i18n:import": "tsx tools/i18n.ts import"
+    "i18n:import": "tsx tools/i18n.ts import",
+    "audio": "tsx tools/audio/gen-sfx.ts"
   },
   "build": {
     "appId": "com.dicebound.game",

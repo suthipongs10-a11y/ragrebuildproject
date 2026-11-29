@@ -27,5 +27,6 @@ for (const name of readdirSync(new URL('atlases/', dist))) files[`atlases/${name
 for (const name of readdirSync(new URL('images/', dist))) {
   if (/^(bg_(act\d_\w+|final_void)|board_\w+|boss_\w+_intro)\.webp$/.test(name) && !name.endsWith('_sky.webp')) files[`images/${name}`] = `dist/images/${name}`;
 }
+for (const name of readdirSync(new URL('audio/', dist))) files[`audio/${name}`] = `dist/audio/${name}`;
 writeFileSync(new URL('play-files.json', dist), JSON.stringify(files));
 console.log(`play.html + ${Object.keys(files).length} files`);

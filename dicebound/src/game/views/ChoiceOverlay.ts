@@ -1,4 +1,5 @@
 import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
+import type { InputAction } from '../../app/input';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
 import { TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
@@ -30,6 +31,10 @@ const DISABLED_ALPHA = 0.45;
 /** A modal row of cards: used for picking a leader, a gate reward, and shopping. */
 export class ChoiceOverlay extends Container {
   private picks: Array<(() => void) | null> = [];
+  /** Cards first, then the bottom buttons: one focus order for d-pad and arrow keys. */
+  private targets: Array<{ x: number; y: number; w: number; h: number; press: (() => void) | null }> = [];
+  private focus = 0;
+  private readonly ring = new Graphics();
   private closeAction: (() => void) | null = null;
 
   constructor(
@@ -44,6 +49,7 @@ export class ChoiceOverlay extends Container {
     this.visible = false;
     this.removeChildren();
     this.picks = [];
+    this.targets = [];
     this.closeAction = null;
   }
 
@@ -107,6 +113,7 @@ export class ChoiceOverlay extends Container {
         view.on('pointertap', card.onPick);
       }
       this.picks.push(card.enabled ? card.onPick : null);
+      this.targets.push({ x: view.x, y: view.y, w: CARD.width, h: CARD.height, press: card.enabled ? card.onPick : null });
       this.addChild(view);
     });
 
@@ -116,8 +123,35 @@ export class ChoiceOverlay extends Container {
       button.position.set((DESIGN_WIDTH - row) / 2 + i * (BUTTON.width + BUTTON.gap), BUTTON.y);
       button.setEnabled(spec.enabled);
       this.addChild(button);
+      this.targets.push({ x: button.x, y: button.y, w: BUTTON.width, h: BUTTON.height, press: spec.enabled ? spec.onPress : null });
     });
     const last = buttons[buttons.length - 1];
     this.closeAction = last?.enabled ? last.onPress : null;
+    this.focus = Math.max(0, this.targets.findIndex((target) => target.press !== null));
+    this.addChild(this.ring);
+    this.drawFocus();
+  }
+
+  private drawFocus(): void {
+    const target = this.targets[this.focus];
+    this.ring.clear();
+    if (target) this.ring.roundRect(target.x - 6, target.y - 6, target.w + 12, target.h + 12, CARD.radius).stroke({ width: 5, color: UI_COLOR.text });
+  }
+
+  handle(action: InputAction): void {
+    const digit = /^digit(\d)$/.exec(action);
+    if (digit) return this.pick(Number(digit[1]) - 1);
+    if (action === 'cancel' || action === 'alt') return this.close();
+    if (action === 'confirm') return this.targets[this.focus]?.press?.();
+    const step = action === 'left' || action === 'up' ? -1 : action === 'right' || action === 'down' ? 1 : 0;
+    if (step === 0 || this.targets.length === 0) return;
+    for (let i = 1; i <= this.targets.length; i++) {
+      const index = (this.focus + step * i + this.targets.length) % this.targets.length;
+      if (this.targets[index]?.press) {
+        this.focus = index;
+        break;
+      }
+    }
+    this.drawFocus();
   }
 }

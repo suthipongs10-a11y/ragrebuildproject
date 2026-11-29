@@ -167,9 +167,14 @@ export class BattleView extends Container {
     await actor.enter(LAYOUT.battle.width + 140);
   }
 
-  /** Enemies already on the field when a saved run is opened. */
+  /** Brings every fighter's HP bar in line with the state; puts back enemies a loaded run already had on the field. */
   syncEnemies(state: RunState): void {
-    for (const enemy of state.enemies) this.actors.get(enemy.uid)?.setHp(enemy.hp, enemy.maxHp, 0, false);
+    for (const enemy of state.enemies) {
+      if (enemy.hp > 0 && !this.actors.has(enemy.uid)) void this.addEnemy({ uid: enemy.uid, monsterId: enemy.monsterId, hp: enemy.hp });
+      const actor = this.actors.get(enemy.uid);
+      actor?.setHp(enemy.hp, enemy.maxHp, 0, false);
+      if (enemy.enraged) actor?.setBasePose('enraged');
+    }
   }
 
   shake(amount: number): void {

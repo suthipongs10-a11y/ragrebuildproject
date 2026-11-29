@@ -21,7 +21,14 @@ export const TUNING = {
   speeds: [1, 2],
 } as const;
 
-/** Honour the OS "reduce motion" setting until the in-game toggle exists (M6). */
+let reduceMotionSetting = false;
+
+/** Settings toggle: less shake and flashing. */
+export function setReduceMotion(on: boolean): void {
+  reduceMotionSetting = on;
+}
+
+/** True when the player asked for less motion, in the game's settings or in their OS. */
 export function prefersReducedMotion(): boolean {
-  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return reduceMotionSetting || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 }

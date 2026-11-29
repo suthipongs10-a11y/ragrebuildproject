@@ -1,4 +1,5 @@
 import type { PlatformService } from './PlatformService';
+import { desktopBridge } from './storage';
 
 /** No-op platform for dev, tests, and running without Steam. */
 export class WebPlatform implements PlatformService {
@@ -17,6 +18,8 @@ export class WebPlatform implements PlatformService {
   }
 
   quit(): void {
-    globalThis.window?.close();
+    const bridge = desktopBridge();
+    if (bridge) void bridge.quit();
+    else globalThis.window?.close();
   }
 }

@@ -30,6 +30,11 @@ export class EventPlayer {
     this.extras = new ExtraEvents(content, tweener, board, battle, hud);
   }
 
+  /** Sets the act's board and backdrop without playing anything (used when a saved run is opened). */
+  enterLap(lap: number): void {
+    this.extras.enterLap(lap, true);
+  }
+
   async play(events: GameEvent[], after: RunState): Promise<void> {
     for (const event of events) await this.playOne(event, after);
     this.lastAreaSource = -1;

@@ -1,11 +1,12 @@
 import { Container, Graphics } from 'pixi.js';
 import { t } from '../app/i18n';
+import { GLYPHS, type InputAction, type InputDevice } from '../app/input';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../app/viewport';
 import type { Content } from '../data/content';
 import { applyAction, legalActions } from '../sim/apply';
 import { upgradeCost } from '../sim/board';
 import { campPrices, paidRerollCost } from '../sim/extras';
-import { createRun } from '../sim/run';
+import { createRun, type RunOptions } from '../sim/run';
 import type { Action, GameEvent, RewardOption, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import { Tweener } from './anim/tween';
@@ -21,9 +22,18 @@ import { ChoiceOverlay, type ChoiceButton, type ChoiceCard } from './views/Choic
 import { ControlsView } from './views/ControlsView';
 import { HudView } from './views/HudView';
 
-const RESTART_WIDTH = 360;
 const SPEED_WIDTH = 190;
 const SPEED_HEIGHT = 56;
+
+/** What the surrounding app wants to hear about: it owns saving, sound, the profile and the menus. */
+export interface GameHooks {
+  /** Every batch of events, as soon as the sim produced it (before the animation). */
+  onEvents(events: GameEvent[], state: RunState): void;
+  /** The animation finished and the game waits for the player. */
+  onStable(state: RunState): void;
+  onEnded(state: RunState): void;
+  onSpeed(speed: number): void;
+}
 
 /** The playable screen: owns the run state, sends actions to the sim and plays back what happened. */
 export class GameScene extends Container {
@@ -34,23 +44,26 @@ export class GameScene extends Container {
   private readonly controls: ControlsView;
   private readonly overlay: ChoiceOverlay;
   private readonly player: EventPlayer;
-  private readonly restart: Button;
   private readonly speedButton: Button;
   private state: RunState | null = null;
   private busy = false;
-  private speedIndex = 0;
   private baseInfo = '';
+  private device: InputDevice = 'keyboard';
+  private showFocus = false;
+  /** Board slot under the cursor while a new tile is being placed with keys or a pad. */
+  private placeCursor = 1;
 
   constructor(
     private readonly content: Content,
     private readonly assets: GameAssets,
-    private readonly newSeed: () => number,
+    private readonly hooks: GameHooks,
   ) {
     super();
     this.addChild(new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(COLOR.background));
-    this.board = new BoardView(content, assets, this.tweener, `board_${content.laps[0]?.theme ?? ''}`, (index) => this.hoverTile(index), (index) => void this.tryAction({ type: 'placeTile', index }));
+    const firstTheme = content.laps[0]?.theme ?? '';
+    this.board = new BoardView(content, assets, this.tweener, `board_${firstTheme}`, (index) => this.hoverTile(index), (index) => void this.tryAction({ type: 'placeTile', index }));
     this.board.position.set(LAYOUT.board.x, LAYOUT.board.y);
-    this.battle = new BattleView(content, assets, this.tweener, `bg_${content.laps[0]?.theme ?? ''}`);
+    this.battle = new BattleView(content, assets, this.tweener, `bg_${firstTheme}`);
     this.battle.position.set(LAYOUT.battle.x, LAYOUT.battle.y);
     this.hud = new HudView(content, assets, this.tweener, (hint) => this.controls.setInfo(hint ?? this.baseInfo));
     this.controls = new ControlsView(assets, (action) => void this.tryAction(action));
@@ -60,16 +73,17 @@ export class GameScene extends Container {
 
     this.speedButton = new Button(assets.frame('btn_green'), assets.frame('btn_green_pressed'), SPEED_WIDTH, SPEED_HEIGHT, '', () => this.cycleSpeed());
     this.speedButton.position.set(LAYOUT.status.x + LAYOUT.status.width - SPEED_WIDTH - LAYOUT.panelPad, LAYOUT.status.y + LAYOUT.panelPad / 2);
-    this.restart = new Button(assets.frame('btn_gold'), assets.frame('btn_gold_pressed'), RESTART_WIDTH, LAYOUT.controls.buttonHeight, t('ui.new_run'), () => this.chooseLeader());
-    this.restart.position.set((DESIGN_WIDTH - RESTART_WIDTH) / 2, LAYOUT.banner.y + 200);
-    this.restart.visible = false;
-    this.addChild(this.battle, this.board, this.controls, this.hud, this.speedButton, this.restart, this.overlay);
-    this.cycleSpeed(0);
+    this.addChild(this.battle, this.board, this.controls, this.hud, this.speedButton, this.overlay);
+    this.setSpeed(1);
   }
 
   /** Current phase, for dev tooling and tests that drive the real screen. */
   get phase(): string {
     return this.busy ? 'busy' : (this.state?.phase ?? 'menu');
+  }
+
+  get current(): RunState | null {
+    return this.state;
   }
 
   /** Called by the app every frame. */
@@ -78,57 +92,73 @@ export class GameScene extends Container {
     this.battle.update(deltaMs * this.tweener.speed);
   }
 
-  private cycleSpeed(to?: number): void {
-    this.speedIndex = to ?? (this.speedIndex + 1) % TUNING.speeds.length;
-    this.tweener.speed = TUNING.speeds[this.speedIndex] ?? 1;
-    this.speedButton.setText(t('ui.speed', { n: this.tweener.speed }));
+  setSpeed(speed: number): void {
+    this.tweener.speed = speed;
+    this.speedButton.setText(t('ui.speed', { n: speed }));
   }
 
-  /** Every run opens here: who leads decides the starting team and a passive bonus. */
-  chooseLeader(): void {
-    if (this.busy) return;
-    this.restart.visible = false;
-    this.hud.hideResult();
-    const cards = Object.values(this.content.leaders).map((leader): ChoiceCard => ({
-      icon: this.assets.frame(leader.portrait),
-      tag: t(`skill.${leader.id}.name`),
-      title: t(`leader.${leader.id}.name`),
-      body: t(`leader.${leader.id}.desc`),
-      footer: '',
-      enabled: true,
-      onPick: () => void this.startRun(leader.id),
-    }));
-    this.overlay.show(t('ui.choose_leader'), cards);
+  private cycleSpeed(): void {
+    const speeds = TUNING.speeds as readonly number[];
+    const next = speeds[(speeds.indexOf(this.tweener.speed) + 1) % speeds.length] ?? 1;
+    this.setSpeed(next);
+    this.hooks.onSpeed(next);
   }
 
-  private async startRun(leaderId: string): Promise<void> {
+  setDevice(device: InputDevice): void {
+    this.device = device;
+    this.showFocus = device === 'gamepad';
+    this.refreshControls();
+  }
+
+  async startRun(seed: number, options: RunOptions): Promise<void> {
     if (this.busy) return;
     this.overlay.hide();
-    this.board.setPawn(this.content.leaders[leaderId]?.pawn ?? '');
-    const { state, events } = createRun(this.content, this.newSeed(), leaderId);
+    this.hud.hideResult();
+    this.board.setPawn(this.content.leaders[options.leaderId ?? this.content.rules.startingLeader]?.pawn ?? '');
+    const { state, events } = createRun(this.content, seed, options);
     await this.present(state, events);
   }
 
-  /** Keyboard: Space/Enter = gold button, R/Esc = purple button or close, 1-6 = die face or card, F = speed. */
-  handleKey(key: string): void {
-    if (key === 'f' || key === 'F') return this.cycleSpeed();
+  /** Picks a saved run back up exactly where it was left. */
+  resume(state: RunState): void {
+    this.overlay.hide();
+    this.hud.hideResult();
+    this.state = state;
+    this.board.setPawn(this.content.leaders[state.leaderId]?.pawn ?? '');
+    this.player.enterLap(state.lap);
+    this.battle.clear();
+    this.hud.clearLog();
+    this.syncAll(state);
+    this.refreshControls();
+    this.showPhaseOverlay();
+    this.hooks.onStable(state);
+  }
+
+  handle(action: InputAction): void {
+    if (action === 'speed') return this.cycleSpeed();
     // Nothing may start while the last action is still playing out (it would overlap two runs).
-    if (this.busy) return;
-    const digit = Number(key);
-    const confirm = key === ' ' || key === 'Enter';
-    const cancel = key === 'r' || key === 'R' || key === 'Escape';
-    if (this.overlay.visible) {
-      if (Number.isInteger(digit) && digit >= 1) this.overlay.pick(digit - 1);
-      else if (cancel) this.overlay.close();
-      return;
-    }
-    if (!this.state || this.state.phase === 'ended') {
-      if (confirm) this.chooseLeader();
-      return;
-    }
-    if (confirm) return void this.tryAction(this.controls.primaryChoice);
-    if (cancel) return void this.tryAction(this.controls.secondaryChoice);
-    if (Number.isInteger(digit) && digit >= 1) void this.tryAction(this.controls.faceAction(digit));
+    const state = this.state;
+    if (this.busy || !state || state.phase === 'ended') return;
+    if (this.overlay.visible) return this.overlay.handle(action);
+    if (state.phase === 'placeTile') return this.handlePlacement(action, state);
+    const digit = /^digit(\d)$/.exec(action);
+    if (digit) return void this.tryAction(this.controls.faceAction(Number(digit[1])));
+    if (action === 'up' || action === 'down' || action === 'left' || action === 'right') this.showFocus = true;
+    void this.tryAction(this.controls.handle(action));
+  }
+
+  /** Walks a cursor around the ring; confirm builds the pending tile there. */
+  private handlePlacement(action: InputAction, state: RunState): void {
+    const legal = legalActions(this.content, state).flatMap((a) => (a.type === 'placeTile' ? [a.index] : []));
+    if (legal.length === 0) return;
+    if (!legal.includes(this.placeCursor)) this.placeCursor = legal[0] ?? 1;
+    const at = legal.indexOf(this.placeCursor);
+    if (action === 'right' || action === 'down') this.placeCursor = legal[(at + 1) % legal.length] ?? this.placeCursor;
+    else if (action === 'left' || action === 'up') this.placeCursor = legal[(at - 1 + legal.length) % legal.length] ?? this.placeCursor;
+    else if (action === 'confirm') return void this.tryAction({ type: 'placeTile', index: this.placeCursor });
+    else return;
+    this.board.setTarget(this.placeCursor);
+    this.controls.setInfo(`${this.baseInfo}\n→ ${tileHoverText(this.content, state, this.placeCursor).split('\n')[0] ?? ''}`);
   }
 
   private async tryAction(action: Action | null): Promise<void> {
@@ -139,9 +169,17 @@ export class GameScene extends Container {
     await this.present(state, events);
   }
 
+  private syncAll(state: RunState): void {
+    this.board.sync(state);
+    this.battle.syncTeam(state);
+    this.battle.syncEnemies(state);
+    this.hud.sync(state);
+  }
+
   private async present(state: RunState, events: GameEvent[]): Promise<void> {
     this.busy = true;
     this.state = state;
+    this.hooks.onEvents(events, state);
     if (events[0]?.type === 'RunStarted') {
       this.board.sync(state);
       this.hud.sync({ ...state, nextWave: [] });
@@ -151,17 +189,14 @@ export class GameScene extends Container {
     this.refreshControls();
     await this.player.play(events, state);
     // The state is the truth: whatever the animations showed, end on exactly what the sim says.
-    this.board.sync(state);
-    this.battle.syncTeam(state);
-    this.battle.syncEnemies(state);
-    this.hud.sync(state);
+    this.syncAll(state);
     this.busy = false;
     this.refreshControls();
     this.showPhaseOverlay();
     if (state.phase === 'ended') {
       this.hud.showResult(state.result === 'won' ? 'banner_victory' : 'banner_defeat');
-      this.restart.visible = true;
-    }
+      this.hooks.onEnded(state);
+    } else this.hooks.onStable(state);
   }
 
   private rewardCard(option: RewardOption, index: number): ChoiceCard {
@@ -178,7 +213,7 @@ export class GameScene extends Container {
     return { icon: this.assets.frame(this.content.tiles[option.tileId]?.icon ?? ''), tag: t('ui.reward_tile'), title: tileName(tile), body: tileEffectText(this.content, tile), footer: '', enabled: true, onPick };
   }
 
-  /** Shop and reward phases are answered on a card overlay rather than with the two buttons. */
+  /** Shop and camp phases are answered on a card overlay rather than with the two buttons. */
   private showPhaseOverlay(): void {
     const state = this.state;
     if (!state) return;
@@ -227,6 +262,7 @@ export class GameScene extends Container {
     const { state, content } = this;
     if (!state) return;
     const here = state.board[state.position];
+    const glyphs = GLYPHS[this.device];
     this.controls.sync({
       actions: state.phase === 'ended' ? [] : legalActions(content, state),
       rerollsLeft: state.rerollsLeft,
@@ -234,6 +270,8 @@ export class GameScene extends Container {
       forceDice: state.forceDice,
       upgradeCost: state.phase === 'upgrade' ? upgradeCost(content, state) : null,
       busy: this.busy,
+      glyphs: { confirm: glyphs.confirm, alt: glyphs.alt },
+      showFocus: this.showFocus,
     });
     this.board.setTarget(null);
     if (!here) return;
@@ -248,6 +286,7 @@ export class GameScene extends Container {
         return this.setInfo(t(state.rewardsTaken === 0 ? 'info.reward' : 'info.camp_more'));
       case 'placeTile': {
         const tile = { tileId: state.pendingTile ?? '', stars: 1, hazard: null };
+        if (this.showFocus && !this.busy) this.board.setTarget(this.placeCursor);
         return this.setInfo(t('info.place_tile', { tile: tileName(tile), effect: tileEffectText(content, tile) }));
       }
       case 'placeFace':
@@ -271,4 +310,3 @@ export class GameScene extends Container {
     }
   }
 }
-

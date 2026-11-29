@@ -1,4 +1,5 @@
-import { Container, Sprite, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import type { InputAction } from '../../app/input';
 import { t } from '../../app/i18n';
 import type { Action } from '../../sim/types';
 import type { GameAssets } from '../assets';
@@ -14,11 +15,18 @@ export interface ControlsModel {
   forceDice: number;
   upgradeCost: number | null;
   busy: boolean;
+  /** Button names for the device in use, shown after the captions. */
+  glyphs: { confirm: string; alt: string };
+  /** Draw the focus outline (gamepad, or keyboard arrows in use). */
+  showFocus: boolean;
 }
 
 const FACE_GAP = 10;
 const WRAP_MARGIN = 8;
 const INFO_LINE = 29;
+const FOCUS_LINE = 4;
+const FOCUS_PAD = 5;
+const FACE_COUNT = 6;
 
 /** Bottom-left: what the roll means, and the buttons for what you can do about it. */
 export class ControlsView extends Container {
@@ -27,6 +35,11 @@ export class ControlsView extends Container {
   private readonly secondary: Button;
   private readonly faces = new Container();
   private readonly faceLabel: Text;
+  private readonly faceSprites: Sprite[] = [];
+  private readonly focusRing = new Graphics();
+  /** 0 = gold button, 1 = purple button, 2.. = die faces. */
+  private focus = 0;
+  private showFocus = false;
   private primaryAction: Action | null = null;
   private secondaryAction: Action | null = null;
 
@@ -57,8 +70,9 @@ export class ControlsView extends Container {
       sprite.cursor = 'pointer';
       sprite.on('pointertap', () => this.fire(this.faceAction(face)));
       this.faces.addChild(sprite);
+      this.faceSprites.push(sprite);
     }
-    this.addChild(this.info, this.faces, this.primary, this.secondary);
+    this.addChild(this.info, this.faces, this.primary, this.secondary, this.focusRing);
   }
 
   private faceMode: 'forceDie' | 'warp' | 'placeFace' = 'forceDie';
@@ -91,17 +105,17 @@ export class ControlsView extends Container {
     this.secondaryAction = null;
     if (model.actions.some((a) => a.type === 'roll')) {
       this.primaryAction = { type: 'roll' };
-      this.primary.setText(t('ui.roll'));
+      this.primary.setText(this.caption(t('ui.roll'), model.glyphs.confirm));
     } else if (model.actions.some((a) => a.type === 'move')) {
       this.primaryAction = { type: 'move' };
-      this.primary.setText(t('ui.move'));
+      this.primary.setText(this.caption(t('ui.move'), model.glyphs.confirm));
       this.secondaryAction = { type: 'reroll' };
-      this.secondary.setText(model.rerollsLeft > 0 ? t('ui.reroll', { n: model.rerollsLeft }) : t('ui.reroll_paid', { cost: model.rerollCost }));
+      this.secondary.setText(this.caption(model.rerollsLeft > 0 ? t('ui.reroll', { n: model.rerollsLeft }) : t('ui.reroll_paid', { cost: model.rerollCost }), model.glyphs.alt));
     } else if (model.actions.some((a) => a.type === 'upgrade')) {
       this.primaryAction = { type: 'upgrade' };
-      this.primary.setText(t('ui.upgrade', { cost: model.upgradeCost ?? 0 }));
+      this.primary.setText(this.caption(t('ui.upgrade', { cost: model.upgradeCost ?? 0 }), model.glyphs.confirm));
       this.secondaryAction = { type: 'skipUpgrade' };
-      this.secondary.setText(t('ui.skip'));
+      this.secondary.setText(this.caption(t('ui.skip'), model.glyphs.alt));
     }
     this.primary.visible = this.primaryAction !== null;
     this.primary.setEnabled(this.primaryAction !== null && can(this.primaryAction.type));
@@ -110,5 +124,53 @@ export class ControlsView extends Container {
     this.faceMode = can('placeFace') ? 'placeFace' : can('warp') ? 'warp' : 'forceDie';
     this.faces.visible = can(this.faceMode);
     this.faceLabel.text = this.faceMode === 'forceDie' ? t('ui.force_die', { n: model.forceDice }) : t(this.faceMode === 'warp' ? 'ui.warp' : 'ui.place_face');
+    this.showFocus = model.showFocus && !model.busy;
+    if (!this.targetAvailable(this.focus)) this.focus = this.firstTarget();
+    this.drawFocus();
+  }
+
+  private caption(text: string, glyph: string): string {
+    return `${text}  [${glyph}]`;
+  }
+
+  private targetAvailable(index: number): boolean {
+    if (index === 0) return this.primary.visible;
+    if (index === 1) return this.secondary.visible;
+    return this.faces.visible;
+  }
+
+  private firstTarget(): number {
+    return this.primary.visible ? 0 : this.faces.visible ? 2 : 0;
+  }
+
+  private drawFocus(): void {
+    this.focusRing.clear();
+    if (!this.showFocus || !this.targetAvailable(this.focus)) return;
+    const { buttonY, buttonHeight, buttonGap, width, faceSize } = LAYOUT.controls;
+    const half = (width - buttonGap) / 2;
+    const face = this.faceSprites[this.focus - 2];
+    const box = this.focus < 2 ? { x: this.focus * (half + buttonGap), y: buttonY, w: half, h: buttonHeight } : { x: face?.x ?? 0, y: face?.y ?? 0, w: faceSize, h: faceSize };
+    this.focusRing.roundRect(box.x - FOCUS_PAD, box.y - FOCUS_PAD, box.w + FOCUS_PAD * 2, box.h + FOCUS_PAD * 2, 10).stroke({ width: FOCUS_LINE, color: UI_COLOR.text });
+  }
+
+  /** Arrow keys / d-pad move the focus; confirm presses whatever is focused. Returns the action to send, if any. */
+  handle(action: InputAction): Action | null {
+    if (action === 'alt') return this.secondaryAction;
+    if (action === 'confirm') {
+      if (this.focus === 1) return this.secondaryAction;
+      if (this.focus >= 2) return this.faceAction(this.focus - 1);
+      return this.primaryAction;
+    }
+    const onFaces = this.focus >= 2;
+    let next: number;
+    if (action === 'left') next = onFaces ? Math.max(2, this.focus - 1) : 0;
+    else if (action === 'right') next = onFaces ? Math.min(FACE_COUNT + 1, this.focus + 1) : 1;
+    else if (action === 'up') next = onFaces ? this.focus : 2;
+    else if (action === 'down') next = onFaces ? 0 : this.focus;
+    else return null;
+    if (this.targetAvailable(next)) this.focus = next;
+    this.showFocus = true;
+    this.drawFocus();
+    return null;
   }
 }

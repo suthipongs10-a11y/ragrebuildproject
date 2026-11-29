@@ -30,7 +30,8 @@ async function main(): Promise<void> {
   const { frames, images, results } = await processEntries(entries);
   await writeSamples(root, entries);
 
-  rmSync(outDir, { recursive: true, force: true });
+  // Only the folders this tool owns: assets/audio comes from `npm run audio`.
+  for (const owned of ['atlases', 'images', 'manifest.json']) rmSync(path.join(outDir, owned), { recursive: true, force: true });
   mkdirSync(path.join(outDir, 'atlases'), { recursive: true });
   mkdirSync(path.join(outDir, 'images'), { recursive: true });
 

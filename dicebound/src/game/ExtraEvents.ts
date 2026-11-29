@@ -42,13 +42,13 @@ export class ExtraEvents {
   ) {}
 
   /** Swaps the board and backdrop art when a lap belongs to a new act. */
-  enterLap(lap: number): void {
+  enterLap(lap: number, quiet = false): void {
     const def = this.content.laps[lap - 1];
     if (!def || def.theme === this.theme) return;
     this.theme = def.theme;
     this.board.setBoardImage(`board_${def.theme}`);
     this.battle.setBackdrop(`bg_${def.theme}`);
-    this.hud.log(lap === this.content.laps.length ? t('ui.final') : t('log.act', { act: def.act }));
+    if (!quiet) this.hud.log(lap === this.content.laps.length ? t('ui.final') : t('log.act', { act: def.act }));
   }
 
   private monsterName(uid: number): string {
