@@ -51,7 +51,9 @@ if (command === 'export') {
   writeFileSync(csvPath, `${lines.join('\n')}\n`);
   console.log(`${Object.keys(reference.table).length} strings x ${LOCALES.length} languages -> docs/i18n/strings.csv`);
 } else if (command === 'import' && file) {
-  const [header, ...rows] = parseCsv(readFileSync(file, 'utf8').replace(/^﻿/, ''));
+  // Spreadsheet exports often start with a byte-order mark.
+  const raw = readFileSync(file, 'utf8');
+  const [header, ...rows] = parseCsv(raw.charCodeAt(0) === 0xfeff ? raw.slice(1) : raw);
   if (!header) throw new Error('empty CSV');
   for (const id of header.slice(2)) {
     if (id === DEFAULT_LOCALE) continue;
