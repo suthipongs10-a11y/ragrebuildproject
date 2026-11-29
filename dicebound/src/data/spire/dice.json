@@ -1,0 +1,8 @@
+[
+  {"id": "bone", "blank": "spire_dice_blank_0", "faces": [1, 2, 3, 4, 5, 6]},
+  {"id": "iron", "blank": "spire_dice_blank_1", "faces": [2, 3, 3, 4, 4, 5]},
+  {"id": "glass", "blank": "spire_dice_blank_2", "faces": [4, 5, 5, 6, 6, 6], "fragile": true},
+  {"id": "cursed", "blank": "spire_dice_blank_3", "faces": [6, 6, 6, 6, 6, 0], "skullDamage": 8},
+  {"id": "gold", "blank": "spire_dice_blank_4", "faces": [1, 2, 3, 4, 5, 6], "goldPerPip": 1},
+  {"id": "storm", "blank": "spire_dice_blank_5", "faces": [1, 2, 3, 4, 5, 6], "echo": true}
+]

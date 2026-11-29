@@ -1,0 +1,86 @@
+// Validates everything under src/data against its schema. Run by `npm run check`.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { ContentError, loadContent } from '../src/data/content';
+import { loadSpireContent } from '../src/data/spireContent';
+import { DEFAULT_LOCALE, LOCALES } from '../src/data/locales';
+import { localeSchema, type LocaleTable } from '../src/data/schema';
+
+const errors: string[] = [];
+
+const locales = new Map<string, LocaleTable>();
+for (const locale of LOCALES) {
+  const parsed = localeSchema.safeParse(locale.table);
+  if (parsed.success) locales.set(locale.id, parsed.data);
+  else errors.push(`locales/${locale.id}.json: ${parsed.error.message}`);
+}
+
+const reference = locales.get(DEFAULT_LOCALE);
+if (reference) {
+  for (const [id, table] of locales) {
+    for (const [key, english] of Object.entries(reference)) {
+      const text = table[key];
+      if (text === undefined) {
+        errors.push(`locales/${id}.json: missing key "${key}"`);
+        continue;
+      }
+      // A translation that drops or renames {placeholders} would show raw braces in the game.
+      const need = [...english.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
+      const got = [...text.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort().join();
+      if (need !== got) errors.push(`locales/${id}.json: "${key}" has placeholders ${got || 'none'}, expected ${need || 'none'}`);
+    }
+    for (const key of Object.keys(table)) {
+      if (!(key in reference)) errors.push(`locales/${id}.json: unknown key "${key}"`);
+    }
+  }
+}
+
+let gameSummary = '';
+try {
+  const content = loadContent();
+  const assetIds = new Set(Object.keys((JSON.parse(readFileSync(fileURLToPath(new URL('../assets/manifest.json', import.meta.url)), 'utf8')) as { frames: object }).frames));
+  const named: Array<[string, string[]]> = [
+    ['unit', Object.keys(content.units)],
+    ['monster', Object.keys(content.monsters)],
+    ['tile', Object.keys(content.tiles)],
+    ['synergy', content.synergies.map((s) => s.id)],
+    ['leader', Object.keys(content.leaders)],
+    ['relic', Object.keys(content.relics)],
+    ['face', Object.keys(content.faces)],
+    ['shop', Object.keys(content.shopItems)],
+    ['fate', content.fates.map((f) => f.id)],
+  ];
+  for (const [kind, ids] of named) {
+    for (const id of ids) if (reference && !(`${kind}.${id}.name` in reference)) errors.push(`locales: missing "${kind}.${id}.name"`);
+  }
+  for (const item of [...Object.values(content.tiles), ...content.synergies, ...Object.values(content.relics), ...Object.values(content.faces), ...Object.values(content.shopItems)]) {
+    if (!assetIds.has(item.icon)) errors.push(`${item.id}: icon "${item.icon}" is not in assets/manifest.json`);
+  }
+  const tierCount = content.rules.unitXpForTier.length;
+  for (const unit of Object.values(content.units)) {
+    for (let tier = 1; tier <= tierCount; tier++) {
+      for (const pose of ['idle', 'attack', 'hurt', 'victory']) {
+        if (!assetIds.has(`${unit.sprite}_t${tier}_${pose}`)) errors.push(`${unit.id}: missing frame ${unit.sprite}_t${tier}_${pose}`);
+      }
+    }
+  }
+  for (const monster of Object.values(content.monsters)) {
+    // Idle and attack are required; other poses fall back to the nearest one the creature has.
+    for (const pose of ['idle', 'attack']) {
+      if (!assetIds.has(`${monster.sprite}_${pose}`)) errors.push(`${monster.id}: missing frame ${monster.sprite}_${pose}`);
+    }
+  }
+  gameSummary = `, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps`;
+  const spire = loadSpireContent();
+  gameSummary += `; spire: ${Object.keys(spire.heroes).length} heroes, ${Object.keys(spire.enemies).length} enemies, ${spire.rules.floors} floors`;
+} catch (error) {
+  if (error instanceof ContentError) errors.push(...error.problems);
+  else throw error;
+}
+
+if (errors.length > 0) {
+  console.error(`Data validation failed (${errors.length}):`);
+  for (const error of errors) console.error(`  - ${error}`);
+  process.exit(1);
+}
+console.log(`Data OK: ${locales.size} locales, ${reference ? Object.keys(reference).length : 0} keys each${gameSummary}.`);

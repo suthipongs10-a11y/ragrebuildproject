@@ -1,0 +1,68 @@
+{
+  "hearts": 3,
+  "teamMax": 6,
+  "die": {
+    "min": 1,
+    "max": 6,
+    "critFace": 6,
+    "critMultiplier": 2,
+    "forcedDieCanCrit": false
+  },
+  "rerollsPerLap": 2,
+  "startForceDice": 1,
+  "forceDicePerGateWon": 1,
+  "startGold": 30,
+  "battleRoundsPerTurn": 4,
+  "gateMaxRounds": 40,
+  "maxStars": 3,
+  "upgradeCosts": [
+    40,
+    90
+  ],
+  "unitXpForTier": [
+    0,
+    3,
+    7
+  ],
+  "minDamage": 1,
+  "startingBoard": "classic",
+  "startingUnits": [
+    "warrior"
+  ],
+  "startingLeader": "captain",
+  "rewardOptions": 3,
+  "shopOffers": 3,
+  "shopDiscountByStars": [
+    0,
+    15,
+    30
+  ],
+  "fateGoodChanceByStars": [
+    50,
+    65,
+    80
+  ],
+  "lapInterestCap": 30,
+  "maxDiscountPct": 80,
+  "maxEnemies": 6,
+  "poisonMax": 8,
+  "paidRerollCosts": [
+    10,
+    20,
+    40,
+    80
+  ],
+  "jackpot": {
+    "start": 20,
+    "sharePct": 10
+  },
+  "camp": {
+    "rewardRerollCosts": [
+      15,
+      30,
+      60
+    ],
+    "secondRewardCost": 120,
+    "heartCost": 144
+  }
+}

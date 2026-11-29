@@ -1,0 +1,8 @@
+[
+  {"id": "lost_purse", "good": true, "effect": {"kind": "gold", "value": 35}},
+  {"id": "quiet_alcove", "good": true, "effect": {"kind": "heal_pct", "value": 30}},
+  {"id": "old_master", "good": true, "effect": {"kind": "upgrade", "value": 1}},
+  {"id": "loose_floor", "good": false, "effect": {"kind": "damage_pct", "value": 15}},
+  {"id": "card_sharp", "good": false, "effect": {"kind": "gold", "value": -20}},
+  {"id": "devils_gift", "good": true, "effect": {"kind": "die", "value": 0, "die": "cursed"}}
+]

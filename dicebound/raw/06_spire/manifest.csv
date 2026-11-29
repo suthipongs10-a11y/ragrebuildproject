@@ -1,0 +1,50 @@
+﻿pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+06_spire,S-bone_gambler,[หอคอย ชั้น 1–10] นักพนันกระดูก — ล็อกเต๋าแต้มต่ำสุด,mon_bone_gambler_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/01_S-bone_gambler.md
+06_spire,S-dice_mimic,[หอคอย ชั้น 1–10] มิมิกลูกเต๋า — ขโมยเต๋า 1 ลูก,mon_dice_mimic_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/02_S-dice_mimic.md
+06_spire,S-tomb_rat,[หอคอย ชั้น 1–10] หนูสุสาน — ฝูง,mon_tomb_rat_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/03_S-tomb_rat.md
+06_spire,S-candle_wraith,[หอคอย ชั้น 1–10] วิญญาณเทียน — ลดแต้มเต๋า,mon_candle_wraith_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/04_S-candle_wraith.md
+06_spire,S-gear_sentinel,[หอคอย ชั้น 11–20] ยามฟันเฟือง — เกราะ: เต๋าแต้มต่ำตีไม่เข้า,mon_gear_sentinel_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/05_S-gear_sentinel.md
+06_spire,S-coin_golem,[หอคอย ชั้น 11–20] โกเลมเหรียญ — ได้โล่จากเต๋าที่ไม่ได้ใช้,mon_coin_golem_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/06_S-coin_golem.md
+06_spire,S-clock_spider,[หอคอย ชั้น 11–20] แมงมุมนาฬิกา — บังคับทอยเต๋าลูกสูงสุดใหม่,mon_clock_spider_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/07_S-clock_spider.md
+06_spire,S-tinker_bomber,[หอคอย ชั้น 11–20] ช่างระเบิด — นับถอยหลังแล้วระเบิด,mon_tinker_bomber_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/08_S-tinker_bomber.md
+06_spire,S-storm_harpy,[หอคอย ชั้น 21–30] ฮาร์ปี้พายุ — บิน ตีแถวหลัง,mon_storm_harpy_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/09_S-storm_harpy.md
+06_spire,S-oracle_eye,[หอคอย ชั้น 21–30] ดวงตาพยากรณ์ — ล็อกช่องสกิล,mon_oracle_eye_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/10_S-oracle_eye.md
+06_spire,S-cloud_knight,[หอคอย ชั้น 21–30] อัศวินเมฆ — สะท้อนเต๋าแต้มคี่,mon_cloud_knight_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/11_S-cloud_knight.md
+06_spire,S-star_wisp,[หอคอย ชั้น 21–30] ภูตดาว — ฮีลพวกเดียวกัน,mon_star_wisp_sheet.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",256x256 per cell,prompts/12_S-star_wisp.md
+06_spire,S-pit_boss,[หอคอย อีลิท ชั้น 5] เจ้ามือบ่อน,elite_pit_boss_sheet.png,1536x1024,alpha,"slice 4 cells: idle, attack, hurt, enraged",320x320 per cell,prompts/13_S-pit_boss.md
+06_spire,S-cog_warden,[หอคอย อีลิท ชั้น 15] ผู้คุมฟันเฟือง,elite_cog_warden_sheet.png,1536x1024,alpha,"slice 4 cells: idle, attack, hurt, enraged",320x320 per cell,prompts/14_S-cog_warden.md
+06_spire,S-seraph_dealer,[หอคอย อีลิท ชั้น 25] เทวทูตเจ้ามือ,elite_seraph_dealer_sheet.png,1536x1024,alpha,"slice 4 cells: idle, attack, hurt, enraged",320x320 per cell,prompts/15_S-seraph_dealer.md
+06_spire,SB-baron_snake_eyes-a,[หอคอย บอส ชั้น 10] บารอนสเนคอายส์ — ชีต A (ท่าปกติ),boss_baron_snake_eyes_a.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",512x512 per cell,prompts/16_SB-baron_snake_eyes-a.md
+06_spire,SB-baron_snake_eyes-b,[หอคอย บอส ชั้น 10] บารอนสเนคอายส์ — ชีต B (ท่าไม้ตาย + แพ้),boss_baron_snake_eyes_b.png,1536x1024,alpha,"slice 3 cells: windup, special, defeated",512x512 per cell,prompts/17_SB-baron_snake_eyes-b.md
+06_spire,SB-baron_snake_eyes-intro,[หอคอย บอส ชั้น 10] บารอนสเนคอายส์ — ภาพเปิดตัวบอส,boss_baron_snake_eyes_intro.png,1536x1024,scene,single image,1536x1024,prompts/18_SB-baron_snake_eyes-intro.md
+06_spire,SB-grand_mechanism-a,[หอคอย บอส ชั้น 20] จักรกลมหึมา — ชีต A (ท่าปกติ),boss_grand_mechanism_a.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",512x512 per cell,prompts/19_SB-grand_mechanism-a.md
+06_spire,SB-grand_mechanism-b,[หอคอย บอส ชั้น 20] จักรกลมหึมา — ชีต B (ท่าไม้ตาย + แพ้),boss_grand_mechanism_b.png,1536x1024,alpha,"slice 3 cells: windup, special, defeated",512x512 per cell,prompts/20_SB-grand_mechanism-b.md
+06_spire,SB-grand_mechanism-intro,[หอคอย บอส ชั้น 20] จักรกลมหึมา — ภาพเปิดตัวบอส,boss_grand_mechanism_intro.png,1536x1024,scene,single image,1536x1024,prompts/21_SB-grand_mechanism-intro.md
+06_spire,SB-fortuna-a,[หอคอย บอส ชั้น 30] ฟอร์ทูน่า เจ้ามือคนสุดท้าย — ชีต A (ท่าปกติ),boss_fortuna_a.png,1536x1024,alpha,"slice 3 cells: idle, attack, hurt",512x512 per cell,prompts/22_SB-fortuna-a.md
+06_spire,SB-fortuna-b,[หอคอย บอส ชั้น 30] ฟอร์ทูน่า เจ้ามือคนสุดท้าย — ชีต B (ท่าไม้ตาย + แพ้),boss_fortuna_b.png,1536x1024,alpha,"slice 3 cells: windup, special, defeated",512x512 per cell,prompts/23_SB-fortuna-b.md
+06_spire,SB-fortuna-intro,[หอคอย บอส ชั้น 30] ฟอร์ทูน่า เจ้ามือคนสุดท้าย — ภาพเปิดตัวบอส,boss_fortuna_intro.png,1536x1024,scene,single image,1536x1024,prompts/24_SB-fortuna-intro.md
+06_spire,SH-trickster,[หอคอย ฮีโร่] จอมเล่ห์ (ฮีโร่ใหม่: เก่งกับเต๋าแต้มต่ำ) — ชีตท่าทาง 4 ท่า,char_trickster_sheet.png,1536x1024,alpha,"slice 4 cells: idle, attack, hurt, victory",256x256 per cell,prompts/25_SH-trickster.md
+06_spire,SH-trickster-portrait,[หอคอย ฮีโร่] จอมเล่ห์ (ฮีโร่ใหม่: เก่งกับเต๋าแต้มต่ำ) — ภาพครึ่งตัว,portrait_trickster.png,1024x1024,alpha,single image,256x256,prompts/26_SH-trickster-portrait.md
+06_spire,SH-bard,[หอคอย ฮีโร่] กวีพเนจร (ฮีโร่ใหม่: เสริมคอมโบและทอยใหม่) — ชีตท่าทาง 4 ท่า,char_bard_sheet.png,1536x1024,alpha,"slice 4 cells: idle, attack, hurt, victory",256x256 per cell,prompts/27_SH-bard.md
+06_spire,SH-bard-portrait,[หอคอย ฮีโร่] กวีพเนจร (ฮีโร่ใหม่: เสริมคอมโบและทอยใหม่) — ภาพครึ่งตัว,portrait_bard.png,1024x1024,alpha,single image,256x256,prompts/28_SH-bard-portrait.md
+06_spire,SI-dice-types,ลูกเต๋า 6 ชนิด (หน้าเปล่า ไม่มีแต้ม),spire_dice_blank.png,1024x1024,alpha,slice 3x2,128x128 each,prompts/29_SI-dice-types.md
+06_spire,SI-slot-rules,ไอคอนเงื่อนไขช่องสกิล (9 ชิ้น),spire_slot_rules.png,1024x1024,alpha,slice 3x3,128x128 each,prompts/30_SI-slot-rules.md
+06_spire,SI-intents,ไอคอนเจตนาของศัตรู (9 ชิ้น),spire_intents.png,1024x1024,alpha,slice 3x3,128x128 each,prompts/31_SI-intents.md
+06_spire,SI-doors,ประตูเลือกทาง 6 แบบ,spire_doors.png,1536x1024,alpha,slice 3x2,~380x420 each,prompts/32_SI-doors.md
+06_spire,SI-relics,เรลิกเฉพาะหอคอย (9 ชิ้น),icons_spire_relics.png,1024x1024,alpha,slice 3x3,128x128 each,prompts/33_SI-relics.md
+06_spire,SU-bg-spire_parlour,ฉากต่อสู้ ชั้น 1–10: บ่อนกระดูก,bg_spire_parlour.png,1536x1024,scene,single image (ครอปเป็นแถบกว้างในเกม),1536x1024,prompts/34_SU-bg-spire_parlour.md
+06_spire,SU-bg-spire_vault,ฉากต่อสู้ ชั้น 11–20: ห้องนิรภัยจักรกล,bg_spire_vault.png,1536x1024,scene,single image (ครอปเป็นแถบกว้างในเกม),1536x1024,prompts/35_SU-bg-spire_vault.md
+06_spire,SU-bg-spire_sanctum,ฉากต่อสู้ ชั้น 21–30: วิหารฟ้า,bg_spire_sanctum.png,1536x1024,scene,single image (ครอปเป็นแถบกว้างในเกม),1536x1024,prompts/36_SU-bg-spire_sanctum.md
+06_spire,SU-tower-map,ภาพหอคอยสำหรับหน้าเลือกชั้น,ui_spire_tower.png,1024x1536,scene,single image,1024x1536,prompts/37_SU-tower-map.md
+06_spire,SF-dice_slot,เอฟเฟกต์: เต๋าลงช่อง (6 เฟรม),fx_dice_slot.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/38_SF-dice_slot.md
+06_spire,SF-combo_small,เอฟเฟกต์: คอมโบเล็ก (คู่) (6 เฟรม),fx_combo_small.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/39_SF-combo_small.md
+06_spire,SF-combo_big,เอฟเฟกต์: คอมโบใหญ่ (ตอง/เรียง) (8 เฟรม),fx_combo_big.png,1536x1024,black,slice 8 frames → additive blend,256x256 per frame,prompts/40_SF-combo_big.md
+06_spire,SF-dice_lock,เอฟเฟกต์: เต๋าโดนล็อก (6 เฟรม),fx_dice_lock.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/41_SF-dice_lock.md
+06_spire,SF-dice_steal,เอฟเฟกต์: เต๋าโดนขโมย (6 เฟรม),fx_dice_steal.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/42_SF-dice_steal.md
+06_spire,SF-gear_burst,เอฟเฟกต์: ฟันเฟืองแตก (6 เฟรม),fx_gear_burst.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/43_SF-gear_burst.md
+06_spire,SF-bone_shatter,เอฟเฟกต์: กระดูกแตก (6 เฟรม),fx_bone_shatter.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/44_SF-bone_shatter.md
+06_spire,SF-feather_storm,เอฟเฟกต์: พายุขนนก (6 เฟรม),fx_feather_storm.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/45_SF-feather_storm.md
+06_spire,SF-card_flurry,เอฟเฟกต์: สำรับไพ่พุ่ง (6 เฟรม),fx_card_flurry.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/46_SF-card_flurry.md
+06_spire,SF-overdrive,เอฟเฟกต์: โอเวอร์ไดรฟ์ (ท่าไม้ตายของทีม) (8 เฟรม),fx_overdrive.png,1536x1024,black,slice 8 frames → additive blend,256x256 per frame,prompts/47_SF-overdrive.md
+06_spire,SH-alchemist,[หอคอย ฮีโร่] นักเล่นแร่แปรธาตุ (ฮีโร่ใหม่: แปลงแต้มเต๋า) — ชีตท่าทาง 4 ท่า,char_alchemist_sheet.png,1536x1024,alpha,"slice 4 cells: idle, attack, hurt, victory",256x256 per cell,prompts/48_SH-alchemist.md
+06_spire,SH-alchemist-portrait,[หอคอย ฮีโร่] นักเล่นแร่แปรธาตุ (ฮีโร่ใหม่: แปลงแต้มเต๋า) — ภาพครึ่งตัว,portrait_alchemist.png,1024x1024,alpha,single image,256x256,prompts/49_SH-alchemist-portrait.md

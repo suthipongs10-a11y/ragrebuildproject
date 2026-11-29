@@ -1,0 +1,230 @@
+import { z } from 'zod';
+
+const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
+
+/** Passive bonuses. Synergy tiers, relics and leaders all speak this one vocabulary. */
+export const modsSchema = z
+  .object({
+    teamAtkPct: z.number(), teamHpPct: z.number(), healPct: z.number(), goldPct: z.number(), teamArmor: z.number(), thorns: z.number(),
+    rerollsPerLap: z.number(), forceDicePerGate: z.number(), upgradeDiscountPct: z.number(), shopDiscountPct: z.number(),
+    critMultiplierBonus: z.number(), luckPct: z.number(), enemyHpPct: z.number(), xpBonus: z.number(), tileGoldFlat: z.number(), lapInterestPct: z.number(),
+    enemyAtkPct: z.number(), hazardCount: z.number(), startGold: z.number(), hearts: z.number(),
+  })
+  .partial()
+  .strict();
+export type Mods = z.infer<typeof modsSchema>;
+export type ModKey = keyof Mods;
+
+/** Something that happens once, right now. Tiles, fate cards, shop items, relic pickups and die faces all use these. */
+export const instantSchema = z.object({
+  kind: z.enum(['gold', 'heal_pct', 'damage_pct', 'team_atk_pct', 'team_shield', 'enemy_atk_pct', 'force_die', 'reroll', 'xp_all', 'poison_all']),
+  value: z.number(),
+});
+export type Instant = z.infer<typeof instantSchema>;
+
+export const rulesSchema = z.object({
+  startingLeader: id,
+  rewardOptions: z.number().int().positive(),
+  shopOffers: z.number().int().positive(),
+  /** Price cut at a 1/2/3-star bazaar. */
+  shopDiscountByStars: z.array(z.number().nonnegative()),
+  /** Chance (percent) that a fate card is a good one, by the Fate Deck's stars. */
+  fateGoodChanceByStars: z.array(z.number().min(0).max(100)),
+  lapInterestCap: z.number().int().nonnegative(),
+  maxDiscountPct: z.number().min(0).max(100),
+  /** Enemies on the field at once; summons and splits stop at this. */
+  maxEnemies: z.number().int().positive(),
+  poisonMax: z.number().int().positive(),
+  /** Price of each extra reroll bought in one lap, in order; the last price repeats. */
+  paidRerollCosts: z.array(z.number().int().positive()).min(1),
+  /** The pot that Devil's Dice pays out: it starts here and takes a share of all gold spent. */
+  jackpot: z.object({ start: z.number().int().nonnegative(), sharePct: z.number().min(0).max(100) }),
+  /** Gold options at the camp after a won gate. */
+  camp: z.object({
+    rewardRerollCosts: z.array(z.number().int().positive()).min(1),
+    secondRewardCost: z.number().int().positive(),
+    heartCost: z.number().int().positive(),
+  }),
+  hearts: z.number().int().positive(),
+  teamMax: z.number().int().positive(),
+  die: z.object({
+    min: z.number().int(),
+    max: z.number().int(),
+    critFace: z.number().int(),
+    critMultiplier: z.number().positive(),
+    forcedDieCanCrit: z.boolean(),
+  }),
+  rerollsPerLap: z.number().int().nonnegative(),
+  startForceDice: z.number().int().nonnegative(),
+  forceDicePerGateWon: z.number().int().nonnegative(),
+  startGold: z.number().int().nonnegative(),
+  battleRoundsPerTurn: z.number().int().positive(),
+  gateMaxRounds: z.number().int().positive(),
+  maxStars: z.number().int().positive(),
+  /** Cost to go from star n to n+1; length = maxStars - 1. */
+  upgradeCosts: z.array(z.number().int().positive()),
+  /** XP a unit needs to be at tier n+1; length = number of tiers. */
+  unitXpForTier: z.array(z.number().int().nonnegative()),
+  minDamage: z.number().int().nonnegative(),
+  startingBoard: id,
+  startingUnits: z.array(id),
+});
+
+const unitTier = z.object({ hp: z.number().positive(), atk: z.number().nonnegative(), armor: z.number().nonnegative(), heal: z.number().positive().optional() });
+export const unitSchema = z.object({
+  id,
+  /** Asset id prefix: frames are `<sprite>_t<tier>_<pose>`. */
+  sprite: id,
+  /** Formation slot: lower rows stand in front and get hit first. */
+  row: z.number().int().nonnegative(),
+  role: z.enum(['melee', 'backline', 'aoe', 'healer']),
+  aoeShare: z.number().positive().max(1).optional(),
+  tiers: z.array(unitTier).min(1),
+});
+
+export const monsterSchema = z.object({
+  id,
+  /** Asset id prefix: frames are `<sprite>_<pose>`. */
+  sprite: id,
+  act: z.number().int().positive(),
+  hp: z.number().positive(),
+  atk: z.number().nonnegative(),
+  armor: z.number().nonnegative(),
+  gold: z.number().int().nonnegative(),
+  traits: z.array(z.enum(['flying', 'thief', 'elite', 'boss'])),
+  stealGold: z.number().int().positive().optional(),
+  /** Bosses telegraph for one round, then hit the whole team. */
+  special: z.object({ period: z.number().int().min(2), damageMultiplier: z.number().positive(), poison: z.number().int().positive().optional() }).optional(),
+  /** Poison stacks added to whoever this monster hits. A stack deals 1 damage per round and then fades by one. */
+  poison: z.number().int().positive().optional(),
+  /** Heals the most hurt ally for this much instead of attacking. */
+  healAllies: z.number().positive().optional(),
+  /** Calls a helper every `every` rounds while fewer than `max` of them are alive. */
+  summon: z.object({ monster: id, every: z.number().int().positive(), max: z.number().int().positive() }).optional(),
+  onDeath: z.object({ spawn: z.array(id).optional(), explode: z.number().positive().optional() }).optional(),
+  /** Hits harder once its HP drops below a share. */
+  enrage: z.object({ belowPct: z.number().min(1).max(99), atkPct: z.number().positive() }).optional(),
+});
+
+const values = z.array(z.number().nonnegative());
+export const tileEffectSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('none') }),
+  z.object({ kind: z.literal('recruit'), unit: id, values }),
+  z.object({ kind: z.literal('team_atk_pct'), values }),
+  z.object({ kind: z.literal('team_shield'), values }),
+  z.object({ kind: z.literal('gold'), values }),
+  z.object({ kind: z.literal('heal_pct'), values }),
+  z.object({ kind: z.literal('damage_pct'), values }),
+  z.object({ kind: z.literal('enemy_atk_pct'), values }),
+  z.object({ kind: z.literal('xp_all'), values }),
+  z.object({ kind: z.literal('force_die'), values }),
+  z.object({ kind: z.literal('shop'), values }),
+  z.object({ kind: z.literal('fate'), values }),
+  z.object({ kind: z.literal('gamble'), winChance: z.number().min(0).max(1), values, loseGold: z.number().int().nonnegative() }),
+]);
+export const tileSchema = z.object({
+  id,
+  /** Asset id of the tile picture (assets/manifest.json). */
+  icon: id,
+  type: z.enum(['gate', 'recruit', 'buff', 'economy', 'heal', 'risk']),
+  upgradable: z.boolean(),
+  /** Can be offered as a gate reward. */
+  reward: z.boolean(),
+  effect: tileEffectSchema,
+});
+
+export const boardSchema = z.object({ id, tiles: z.array(id).min(2) });
+
+export const synergySchema = z.object({
+  id,
+  icon: id,
+  tiles: z.tuple([id, id]),
+  /** tiers[0] needs both tiles at 2 stars, tiers[1] at 3 stars, and so on. */
+  tiers: z.array(modsSchema).min(1),
+});
+
+export const wavePoolSchema = z.object({ id, waves: z.array(z.array(id).min(1)).min(1) });
+
+export const lapSchema = z.object({
+  lap: z.number().int().positive(),
+  act: z.number().int().positive(),
+  /** Picks the board and backdrop art: `board_<theme>` and `bg_<theme>`. */
+  theme: id,
+  wavePool: id,
+  /** Multiplies enemy HP and attack: the sawtooth difficulty curve (CLAUDE.md §5). */
+  enemyScale: z.number().positive(),
+  gate: z.object({ kind: z.enum(['elite', 'boss']), monsters: z.array(id).min(1) }),
+  /** Dangerous ground laid over random tiles when the lap begins. */
+  hazard: z.object({ kind: id, count: z.number().int().positive() }).optional(),
+});
+
+export const hazardSchema = z.object({
+  id,
+  icon: id,
+  /** The tile underneath gives nothing while the hazard lies on it. */
+  blocksTile: z.boolean(),
+  instants: z.array(instantSchema).min(1),
+});
+export type HazardDef = z.infer<typeof hazardSchema>;
+
+export const leaderSchema = z.object({ id, icon: id, pawn: id, portrait: id, startingUnits: z.array(id), mods: modsSchema });
+
+export const relicSchema = z.object({
+  id,
+  icon: id,
+  mods: modsSchema,
+  onPickup: z.array(instantSchema).optional(),
+  /** Each one cancels a heart loss from a team wipe. */
+  wipeShields: z.number().int().positive().optional(),
+});
+
+export const faceSchema = z.object({
+  id,
+  icon: id,
+  effect: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('crit') }),
+    z.object({ kind: z.literal('warp') }),
+    z.object({ kind: z.literal('double_tile') }),
+    z.object({ kind: z.literal('instants'), instants: z.array(instantSchema).min(1) }),
+  ]),
+});
+
+export const shopItemSchema = z.object({
+  id,
+  icon: id,
+  cost: z.number().int().positive(),
+  effect: z.discriminatedUnion('kind', [z.object({ kind: z.literal('instant'), instant: instantSchema }), z.object({ kind: z.literal('relic') })]),
+});
+
+export const fateSchema = z.object({ id, good: z.boolean(), instant: instantSchema });
+
+/** Ascension: each level adds one more handicap on top of all the lower ones. */
+export const ascensionSchema = z.object({ level: z.number().int().positive(), mods: modsSchema });
+
+/** Meta progression unlocks options, never raw power (CLAUDE.md §5). */
+export const unlockSchema = z.object({
+  id,
+  kind: z.enum(['leader', 'tile', 'face', 'board']),
+  target: id,
+  condition: z.discriminatedUnion('type', [
+    z.object({ type: z.literal('reach_lap'), lap: z.number().int().positive() }),
+    z.object({ type: z.literal('wins'), count: z.number().int().positive() }),
+  ]),
+});
+
+export type AscensionDef = z.infer<typeof ascensionSchema>;
+export type UnlockDef = z.infer<typeof unlockSchema>;
+export type LeaderDef = z.infer<typeof leaderSchema>;
+export type RelicDef = z.infer<typeof relicSchema>;
+export type FaceDef = z.infer<typeof faceSchema>;
+export type ShopItemDef = z.infer<typeof shopItemSchema>;
+export type FateDef = z.infer<typeof fateSchema>;
+export type Rules = z.infer<typeof rulesSchema>;
+export type UnitDef = z.infer<typeof unitSchema>;
+export type MonsterDef = z.infer<typeof monsterSchema>;
+export type TileDef = z.infer<typeof tileSchema>;
+export type TileEffect = z.infer<typeof tileEffectSchema>;
+export type BoardDef = z.infer<typeof boardSchema>;
+export type SynergyDef = z.infer<typeof synergySchema>;
+export type WavePoolDef = z.infer<typeof wavePoolSchema>;
+export type LapDef = z.infer<typeof lapSchema>;
