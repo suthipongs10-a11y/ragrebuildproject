@@ -22,7 +22,7 @@
 </style>
 <script>
   // the loading screen speaks the device's language before the game (and src/i18n.js) arrives
-  var LANG = (function () { try { var q = new URLSearchParams(location.search).get('lang'); if (q) return q; var s = localStorage.getItem('muayLang'); if (s) return s; return (navigator.languages || [navigator.language]).some(function (x) { return /^zh/i.test(x || ''); }) ? 'zh' : 'th'; } catch (e) { return 'th'; } })();
+  var LANG = (function () { try { var q = new URLSearchParams(location.search).get('lang'); if (q) return q; var s = localStorage.getItem('muayLang'); if (s) return s; var has = function (re) { return (navigator.languages || [navigator.language]).some(function (x) { return re.test(x || ''); }); }; return has(/^zh/i) ? 'zh' : window.MUAY_PORTAL && !has(/^th/i) ? 'en' : 'th'; } catch (e) { return 'th'; } })();
   var EN = {'กำลังโหลดเกม…': 'Loading the game…', 'กำลังเตรียมเวที…': 'Setting up the ring…', 'ลองใหม่': 'Try again', 'ล้างการตั้งค่าเสียงและภาพ แล้วลองใหม่': 'Reset sound and picture settings, then try again',
     'โหลดไม่สำเร็จ (เน็ตหลุดหรือช้า)': 'Could not load (connection lost or slow)', 'เกมเริ่มไม่ได้ ส่งรายงานให้ผู้พัฒนาแล้ว': "The game could not start; a report went to the developer", 'เกมเริ่มช้าผิดปกติ': 'The game is unusually slow to start', 'ลองใหม่อีกครั้ง หรือล้างการตั้งค่า': 'Try again, or reset the settings'};
   var ZH = {'กำลังโหลดเกม…': '正在载入游戏…', 'กำลังเตรียมเวที…': '正在准备拳台…', 'ลองใหม่': '重试', 'ล้างการตั้งค่าเสียงและภาพ แล้วลองใหม่': '重置声音和画面设置，然后重试',
@@ -53,7 +53,7 @@
     if (!failed && !booted()) failed = m;
     if (sent++ >= 5) return;
     var ver = (document.getElementById('ver') || {}).textContent || '';
-    try { navigator.sendBeacon('/api/log', JSON.stringify({msg: String(m).slice(0, 3000), ver: ver})); } catch (e) { /* no beacon */ }
+    try { navigator.sendBeacon((window.MUAY_API || '/api') + '/log', JSON.stringify({msg: String(m).slice(0, 3000), ver: ver})); } catch (e) { /* no beacon */ }
   }
   window.addEventListener('error', function (e) { report((e.message || 'error') + ' @' + (e.filename || '').split('/').pop() + ':' + e.lineno + (e.error && e.error.stack ? '\n' + e.error.stack : '')); });
   window.addEventListener('unhandledrejection', function (e) { var r = e.reason; report('promise: ' + (r && (r.stack || r.message) || r)); });

@@ -1050,5 +1050,7 @@
 "กู้คืนการซื้อ": "Restore purchases",
 "ขั้นสูงสุด": "Top level",
 "คู่ท้าชกของผู้เล่นคนอื่นดูได้เมื่อเกมออนไลน์": "Other players' challenge matches can be watched when the game is online",
-"{s} {n}": "{1} {2}"
+"{s} {n}": "{1} {2}",
+"เริ่มเล่นถือว่ายอมรับ": "By playing you accept the",
+"และ": "and"
 }

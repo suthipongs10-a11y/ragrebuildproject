@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.75', BUILD = 275;
+const VER = '2.76', BUILD = 276;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -188,6 +188,7 @@ function useCount(group, key) { if (!S || !S.use) return; const g = S.use[group]
 // ref, else the site it was linked from, else the shell it runs in, else direct. With the device's language and time
 // zone, in the player's private save (never on the ranking), for the owner's counts (tools/rank-admin.mjs sources).
 function srcNow() {
+  if (window.MUAY_PORTAL) return String(window.MUAY_PORTAL).slice(0, 24); // (its referrer is the portal's own frame)
   try {
     const q = new URLSearchParams(location.search), p = q.get('from') || q.get('utm_source') || q.get('ref');
     if (p) return p.toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24);
@@ -522,6 +523,8 @@ function exhibition() {
 const VOL_TH = [['music', 'ดนตรีปี่กลอง'], ['voice', 'เสียงพากย์และกรรมการ'], ['crowd', 'เสียงคนดู'], ['sfx', 'เสียงชก ระฆัง']];
 // The player's account on the game's website: a code to carry him to another device, taking one in, the documents, and
 // being forgotten. (Inside claude.ai the page has no account of its own.)
+// the policy pages on the game's website (Thai and English), opened in a new tab
+const policyLink = (page, label) => '<a class="link" href="' + WEB + '/' + page + (getLang() === 'th' ? '' : '-en') + '.html" target="_blank" rel="noopener">' + label + '</a>';
 function acctHtml() {
   if (!CLOUD || !CLOUD.acct) return '';
   const v = view || {}, c = v.code && v.code.expires > Date.now() ? v.code : null;
@@ -531,7 +534,7 @@ function acctHtml() {
     claimHtml() +
     '<div class="setrow"><span>ลบบัญชีและข้อมูลทั้งหมด</span><button class="btn" data-act="delacct">' + (v.delSure ? 'กดอีกครั้งเพื่อยืนยัน ลบแล้วกู้คืนไม่ได้' : 'ลบบัญชี') + '</button></div>' +
     (v.acctNote ? '<p class="warn">' + v.acctNote + '</p>' : '') +
-    '<p class="hint"><a class="link" href="' + WEB + '/privacy' + (getLang() === 'th' ? '' : '-' + getLang()) + '.html" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a> · <a class="link" href="' + WEB + '/terms' + (getLang() === 'th' ? '' : '-' + getLang()) + '.html" target="_blank" rel="noopener">ข้อตกลงการใช้งาน</a></p>';
+    '<p class="hint">' + policyLink('privacy', 'นโยบายความเป็นส่วนตัว') + ' · ' + policyLink('terms', 'ข้อตกลงการใช้งาน') + '</p>';
 }
 const claimHtml = () => (CLOUD && CLOUD.acct ? '<div class="setrow"><label for="gCode">มีรหัสจากเครื่องเดิม</label><span class="codein"><input id="gCode" class="inp" maxlength="12" placeholder="รหัส 8 ตัว" autocomplete="off" autocapitalize="characters"><button class="btn" data-act="claim">ใช้รหัส</button></span></div>' : '');
 // a note to the developer from inside the game (the game's own website and the app): it goes to the site's log with the
@@ -589,7 +592,7 @@ function render() {
     else b.innerHTML = rankHtml();
   } catch (e) { // a screen that cannot be drawn says so instead of leaving the last one up; the website reports it
     console.error(e);
-    try { navigator.sendBeacon && location.protocol.startsWith('http') && !window.claude && navigator.sendBeacon('/api/log', JSON.stringify({msg: 'render ' + tab + ': ' + (e && e.stack || e), ver: (document.getElementById('ver') || {}).textContent})); } catch (e2) { /* no report */ }
+    try { navigator.sendBeacon && location.protocol.startsWith('http') && !window.claude && navigator.sendBeacon((window.MUAY_API || '/api') + '/log', JSON.stringify({msg: 'render ' + tab + ': ' + (e && e.stack || e), ver: (document.getElementById('ver') || {}).textContent})); } catch (e2) { /* no report */ }
     b.innerHTML = '<section class="gcard"><h2>หน้านี้แสดงไม่ได้</h2><p class="warn">' + esc(String(e && e.message || e)).slice(0, 160) + '</p><p class="hint">ลองกดเมนูอื่นแล้วกลับมา ถ้ายังเป็นอยู่ให้แจ้งผู้พัฒนา</p></section>';
   }
 }
@@ -626,7 +629,8 @@ function renderCreate() {
     '<p class="hint">ที่เลือกตอนนี้ได้ฟรีทั้งหมด เปลี่ยนทีหลังได้ที่เมนูแต่งตัว (สีและลายอื่นต้องซื้อ)</p>' +
     '<div class="fld">สายมวย</div><div class="styles">' + STYLES.map(s => '<button class="stylecard" data-act="style" data-v="' + s.id + '" aria-pressed="' + (draft.style === s.id) + '">' + art('style-' + s.id, 'pic') + '<b>' + s.th + '</b><span>' + STYLE_NOTE[s.id] + '</span><span class="sp">ท่าไม้ตาย: ' + s.sp.map(k => MOVES[k].th).join(' · ') + '</span></button>').join('') + '</div>' +
     '<div class="statbox r">' + statBars(START[draft.style]) + '</div>' +
-    '<p class="hint" id="gCreateMsg"></p><button class="btn go wide" data-act="create">เริ่มอาชีพ</button></section>' +
+    '<p class="hint" id="gCreateMsg"></p><button class="btn go wide" data-act="create">เริ่มอาชีพ</button>' +
+    '<p class="hint policy">เริ่มเล่นถือว่ายอมรับ ' + policyLink('terms', 'ข้อตกลงการใช้งาน') + ' และ ' + policyLink('privacy', 'นโยบายความเป็นส่วนตัว') + '</p></section>' +
     '<div id="gClaimBox">' + claimBoxHtml() + '</div>';
 }
 // The trophy room: every belt there is (the ones won lit up, with the day and the man beaten for it) and a cup for each
@@ -926,6 +930,7 @@ async function adReward(k, el) {
 function vipOn() { if (S.vip) return; S.vip = true; S.own.colors = Object.keys(API.COLORS); save(); if (CLOUD) pushCloud(); }
 const VIP_PERKS = ['ไม่มีโฆษณาคั่น', 'รับโบนัสจากจุดโฆษณาได้ทันที ไม่ต้องดู', 'ปลดล็อกสีครบทั้ง ' + 9 + ' สี (กางเกง นวม ประเจียด)', 'ดาวทอง ★ หน้าชื่อในตารางอันดับ'];
 function vipHtml() {
+  if (PORTAL && !S.vip) return '';
   if (S.vip) return '<section class="gcard vip"><h2>★ เจ้าของค่าย</h2><p class="hint">ขอบคุณที่สนับสนุนเกม · ' + VIP_PERKS.join(' · ') + '</p></section>';
   const m = MON.mode(), pr = monPrice || '';
   return '<section class="gcard vip"><h2>แพ็กเจ้าของค่าย <small>ซื้อครั้งเดียว ใช้ได้ตลอด</small></h2><ul class="perks">' + VIP_PERKS.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
@@ -1220,6 +1225,11 @@ function beat(m) {
   myDoc(me ? 'answers' : 'challenges', cur => { const list = Object.assign({}, cur.list || {}); if (!list[k]) return null; list[k] = Object.assign({}, list[k], {hb}); return Object.assign({}, cur, {list}); }).catch(() => {});
 }
 const theirBeat = m => { const me = sideOf(m), x = me === 0 ? m.a : me === 1 ? m.e : null; return x && x.hb && typeof x.hb.t === 'number' ? x.hb : null; };
+// PORTAL: the game is a guest on a games portal (CrazyGames: tools/portal-pack.mjs sets MUAY_PORTAL in the page). A portal
+// has its own full-screen button and its own rules (docs/CRAZYGAMES.md): no link to a playable copy elsewhere (the
+// "invite to watch" link), no chat without its moderation settings, no word of another platform (the app's pack), and
+// its updates go through the portal, not version.json.
+const PORTAL = window.MUAY_PORTAL || '';
 const API_BASE = window.MUAY_API || '/api', WEB = window.MUAY_WEB || location.origin; // set by the app's shell (docs/APP_BUILD_GUIDE.md): there the page is a local file
 const siteLog = msg => { try { if (CLOUD && CLOUD.site && navigator.sendBeacon) navigator.sendBeacon(API_BASE + '/log', JSON.stringify({msg, ver: VER})); } catch (e) { /* only a note */ } };
 // A newer build of the game is out (the page on the server changed, or the other side of a match runs a newer one):
@@ -1230,7 +1240,7 @@ function selfUpdate() {
   location.reload();
 }
 async function checkBuild() { // the website says which build it serves now (version.json, written by build.mjs)
-  if (MON.mode() === 'native') return; // the app is updated by its store
+  if (MON.mode() === 'native' || PORTAL) return; // the app is updated by its store, a portal's copy by the portal
   try { const r = await fetch('/version.json', {cache: 'no-store'}), j = r.ok ? await r.json() : null; if (j && j.build > BUILD) CH.stale = true; } catch (e) { /* offline */ }
   if (CH.stale) selfUpdate();
 }
@@ -1307,7 +1317,7 @@ function countOff() { if (!CH.cnt) return; clearInterval(CH.cnt.timer); CH.cnt.e
 // game polls anyway (netdb's rider); a line sent is one request. The server cleans every line and names its sender.
 const CT = {items: [], ids: new Set(), polled: 0, seen: -1, open: false, mute: {}, hid: {}, more: 0, note: '', noteAt: 0, on: null, sending: false, sig: ''};
 try { const v = localStorage.getItem('muayChatSeen'); if (v != null) CT.seen = +v || 0; CT.mute = JSON.parse(localStorage.getItem('muayChatMute') || '{}') || {}; } catch (e) { /* this visit only */ }
-const chatOn = () => !!(S && CLOUD && CLOUD.call && CLOUD.ride && !CLOUD.dead && view !== 'create' && !DR && !SC);
+const chatLive = () => !!(S && CLOUD && CLOUD.call && CLOUD.ride && !CLOUD.dead && view !== 'create' && !DR && !SC), chatOn = () => chatLive() && !PORTAL;
 const chatKeep = () => { try { localStorage.setItem('muayChatSeen', String(CT.seen)); localStorage.setItem('muayChatMute', JSON.stringify(CT.mute)); } catch (e) { /* this visit only */ } };
 function chatAdd(list) {
   let got = false;
@@ -1349,7 +1359,7 @@ function chatUi(fresh) {
   const pill = $('gOnline'), fab = $('gChatBtn'), el = $('gChat'); if (!pill || !fab || !el) return;
   const on = chatOn(); if (!on && CT.open) CT.open = false;
   const n = CT.on ? Math.max(1, CT.on.n) : 0, unread = on && !CT.open ? chatUnread() : 0;
-  pill.hidden = !(on && CT.on); if (!pill.hidden) { const t = 'ออนไลน์ ' + n; if ($('gOnlineN').textContent !== t) $('gOnlineN').textContent = t; }
+  pill.hidden = !(chatLive() && CT.on); if (!pill.hidden) { const t = 'ออนไลน์ ' + n; if ($('gOnlineN').textContent !== t) $('gOnlineN').textContent = t; }
   fab.hidden = !on || CT.open; const bd = $('gChatBadge'); bd.hidden = !unread; if (unread) bd.textContent = unread > 99 ? '99+' : String(unread);
   if (el.hidden === CT.open) { el.hidden = !CT.open; if (CT.open) { chatFit(); fresh = true; CT.sig = ''; } }
   if (!CT.open) return;
@@ -1515,7 +1525,7 @@ function bannersHtml() {
       (!live ? '<div class="mb-cd" data-cd="' + m.start + '"></div>' : busy ? '<div class="mb-w">' + (F ? 'จบไฟต์นี้แล้วกลับค่าย' : 'จบการซ้อมนี้') + ' ระบบพาขึ้นเวทีให้เอง</div>' : '<button class="btn go mb-go" data-act="chwatch" data-v="' + m.key + '">▶ ขึ้นเวทีเลย</button>') +
       '<div class="mb-s">' + API.VENUES[m.venue] + ' · ขึ้นเวที ' + hm(m.start - CH.skew) + (live ? '' : ' · ถึงเวลาแล้วเข้าเวทีให้เอง') + '</div>' +
       (live || m.start - t <= QUIT_UNTIL ? '' : ask ? '<div class="mb-w">ถอนตัวแล้วนัดนี้ถูกยกเลิกทั้งสองฝั่ง ไม่มีการชก</div><div class="mb-row"><button class="btn sm danger" data-act="chquit" data-v="' + m.key + '">ยืนยันถอนตัว</button><button class="btn sm" data-act="chquitno">ไม่ถอน ชกต่อ</button></div>'
-        : '<div class="mb-row"><button class="btn sm" data-act="chquit" data-v="' + m.key + '">ถอนตัว</button>' + (CLOUD.site && !soon ? '<button class="btn sm" data-act="chshare" data-v="' + m.key + '">' + (CH.shared === m.key ? 'คัดลอกลิงก์แล้ว ✓' : 'ชวนเพื่อนมาดู') + '</button>' : '') + '</div>') +
+        : '<div class="mb-row"><button class="btn sm" data-act="chquit" data-v="' + m.key + '">ถอนตัว</button>' + (CLOUD.site && !PORTAL && !soon ? '<button class="btn sm" data-act="chshare" data-v="' + m.key + '">' + (CH.shared === m.key ? 'คัดลอกลิงก์แล้ว ✓' : 'ชวนเพื่อนมาดู') + '</button>' : '') + '</div>') +
       (o && o.b < BUILD ? '<div class="mb-w">เครื่องของ ' + esc(oppName) + ' ยังเป็นเกมรุ่นเก่า กำลังรอให้โหลดรุ่นใหม่</div>' : !on && !live ? '<div class="mb-w">ไม่เข้ามาก็ชกตามแผนที่ตั้งไว้ · ถ้าอีกฝั่งเปิดเกมอยู่แล้วยังไม่ขึ้นว่าออนไลน์ ให้รีเฟรชหนึ่งครั้ง</div>' : '') + '</div>');
   }
   all.filter(x => x.to === CLOUD.uid && !x.a && t < (x.e.quick ? x.e.until : x.e.time)).slice(0, 2).forEach(x => out.push('<div class="matchbar ask" role="alert">' +
@@ -1705,7 +1715,7 @@ function matchRow(m, mineView) {
     state = 'ขึ้นเวที ' + hm(m.start - CH.skew) + ' · อีก <b class="cd" data-cd="' + m.start + '">' + countdown(m.start - t) + '</b>';
     const ask = CH.quitAsk && CH.quitAsk.key === m.key && Date.now() < CH.quitAsk.until;
     if (me >= 0 && m.start - t > QUIT_UNTIL) btn = '<button class="btn" data-act="chquit" data-v="' + m.key + '">' + (ask ? 'ยืนยันถอนตัว (ยกเลิกนัดนี้)' : 'ถอนตัว') + '</button>';
-    if (CLOUD && CLOUD.site) btn += '<button class="btn" data-act="chshare" data-v="' + m.key + '">' + (CH.shared === m.key ? 'คัดลอกลิงก์แล้ว ✓' : 'ชวนเพื่อนมาดู') + '</button>';
+    if (CLOUD && CLOUD.site && !PORTAL) btn += '<button class="btn" data-act="chshare" data-v="' + m.key + '">' + (CH.shared === m.key ? 'คัดลอกลิงก์แล้ว ✓' : 'ชวนเพื่อนมาดู') + '</button>';
   }
   return '<div class="match' + (live ? ' live' : '') + '"><div>' + vs + '</div><div class="hint">' + API.VENUES[m.venue] + ' · ' + state + '</div>' + (btn ? '<div class="rowbtn">' + btn + '</div>' : '') + '</div>';
 }
@@ -2072,7 +2082,7 @@ export function bootGame(api) {
   { const nw = $('gNews'); if (nw) { nw.addEventListener('click', onClick); $('gNewsRun').addEventListener('animationiteration', () => { if (NW.next != null) newsSet(NW.next); }); } } // a changed line waits for the run on screen to end
   $('gNav').addEventListener('click', onClick); $('gBody').addEventListener('change', onChange); $('gBody').addEventListener('input', onInput);
   chatBuild();
-  const h = document.querySelector('.app h1'); if (h) { h.firstChild.textContent = 'MUAY '; h.querySelector('span').textContent = 'MANAGER'; h.insertAdjacentHTML('afterbegin', '<i class="ui logo" data-ui="logo" role="img" aria-label="MUAY MANAGER"></i>'); h.classList.add('glogo'); $('ver').textContent = 'ต้นแบบ ' + VER; }
+  const h = document.querySelector('.app h1'); if (h) { h.firstChild.textContent = 'MUAY '; h.querySelector('span').textContent = 'MANAGER'; h.insertAdjacentHTML('afterbegin', '<i class="ui logo" data-ui="logo" role="img" aria-label="MUAY MANAGER"></i>'); h.classList.add('glogo'); $('ver').textContent = PORTAL ? 'v' + VER : 'ต้นแบบ ' + VER; }
   window.GAME = {skipLeft: () => (S ? skipLeft() : 0), chat: () => ({open: CT.open, on: CT.on, unread: chatUnread(), polled: CT.polled, items: chatShown().map(x => x.name + ': ' + x.msg)}), news: () => newsAll().map(x => x.tag + ': ' + x.html.replace(/<[^>]+>/g, '')), newsLoad, drill: () => DR, press: drillPress, save: () => S, scene: () => SC, scenePress, uid: () => (CLOUD ? CLOUD.uid : null), match: applyMatch, fight: () => F, cup: () => { const d = PC.data, c = d && d.next; return !c ? null : {k: c.k, phase: cupPhase(now()), age: Date.now() - PC.at, busy: PC.busy, entries: c.entries.length, cup: now() >= c.close ? cupOf(c) : null, prev: d.prev && d.prev.entries.length >= CUP_MIN ? cupOf(d.prev) : null}; }, rest: sec => { if (F && F.phase === 'break') F.restEnd = now() + sec * 1000; }}; // for automated checks
   MON.price().then(pr => { monPrice = pr; if (pr && S && !F && !DR && !SC && tab === 'home' && view !== 'create') render(); }); if (S) vipSync(); // the store's price, and what it says is owned
   S = loadLocal(); setMode(false);

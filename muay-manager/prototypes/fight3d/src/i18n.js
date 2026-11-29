@@ -23,6 +23,8 @@ export function pickLang() {
   if (!l) try { l = localStorage.getItem(KEY); } catch (e) { /* blocked storage: Thai */ }
   // nothing chosen yet: a device set to Chinese starts in Chinese (Simplified; the only Chinese there is)
   if (!l) try { if ((navigator.languages || [navigator.language]).some(x => /^zh/i.test(x || ''))) l = 'zh'; } catch (e) { /* no navigator */ }
+  // a guest on a games portal (game.js PORTAL): its players are the world's, so English unless the device is Thai
+  if (!l && typeof window !== 'undefined' && window.MUAY_PORTAL) { let th = false; try { th = (navigator.languages || [navigator.language]).some(x => /^th/i.test(x || '')); } catch (e) { /* no navigator */ } if (!th) l = 'en'; }
   return LANGS[l] ? l : 'th';
 }
 export const getLang = () => lang;

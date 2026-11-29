@@ -28,6 +28,8 @@
     "e2e:spare-key": "node tools/e2e/spare-key.mjs",
     "test:plausible": "node tools/plausible-test.mjs",
     "itch": "node tools/itch-pack.mjs",
+    "portal": "node tools/portal-pack.mjs",
+    "e2e:portal": "node tools/e2e/portal.mjs",
     "clips:find": "node tools/clips/find-fights.mjs",
     "clips:render": "node tools/clips/render.mjs"
   },
