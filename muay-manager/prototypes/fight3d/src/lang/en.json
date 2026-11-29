@@ -1158,5 +1158,7 @@
 "ได้ปลา {n} ตัว": "caught {1} fish",
 "ในยก {n} ในแมตช์ท้าชก": "in round {1}, in a challenge match",
 "ใหม่": "New",
-"ส่งคำท้าถึง {x} แล้ว นัดขึ้นเวที {x}": "Challenge sent to {1}. In the ring at {2}"
+"ส่งคำท้าถึง {x} แล้ว นัดขึ้นเวที {x}": "Challenge sent to {1}. In the ring at {2}",
+"เจออะไรแปลก ๆ หรืออยากให้มีอะไรเพิ่ม เขียนบอกได้เลย": "Found something odd, or want something added? Tell us here",
+"ค่าพลังเฉลี่ย {n}": "rating {1}"
 }
