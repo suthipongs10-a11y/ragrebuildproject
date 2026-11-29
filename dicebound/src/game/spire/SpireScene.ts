@@ -13,6 +13,8 @@ import type { GameAssets } from '../assets';
 import { TEXT } from '../layout';
 import { COLOR, UI_COLOR } from '../theme';
 import { label } from '../ui/widgets';
+import { Tweener } from '../anim/tween';
+import { FxLayer } from '../views/FxLayer';
 import { ChoiceOverlay, type ChoiceButton, type ChoiceCard } from '../views/ChoiceOverlay';
 import { SpireCombatView } from './SpireCombatView';
 import { modsText, rewardText, slotName } from './spireText';
@@ -26,6 +28,10 @@ export interface SpireHooks {
 const FLOAT = { rise: 70, ms: 900, stagger: 110 };
 const TOP = { x: 40, y: 22, noteY: 60 };
 const PERCENT = 100;
+/** Effects are drawn at 256px; these scale them to what they decorate. */
+const FX_SCALE = { slot: 0.9, dice: 1.2, combo: 2.2, overdrive: 3, death: 1.4 };
+const BIG_COMBO_FROM = 2.5;
+const DEATH_FX = ['fx_bone_shatter', 'fx_gear_burst', 'fx_feather_storm'];
 const SOUND: Partial<Record<SpireEvent['type'], string>> = { rolled: 'dice_roll', death: 'death', heal: 'heal', heart: 'heart_lost', overdrive: 'jackpot', fightWon: 'wave_clear', gained: 'upgrade', dieBroken: 'bad' };
 
 interface Float { text: Text; age: number; delay: number }
@@ -38,6 +44,8 @@ export class SpireScene extends Container {
   private readonly top = label('', TEXT.body, UI_COLOR.text, true);
   private readonly note = label('', TEXT.small, UI_COLOR.gold, true);
   private readonly floats: Float[] = [];
+  private readonly tweener = new Tweener();
+  private readonly fx: FxLayer;
   private selected: number[] = [];
   private focus = 0;
 
@@ -57,13 +65,14 @@ export class SpireScene extends Container {
       overdrive: () => this.send({ type: 'overdrive' }),
       endTurn: () => this.send({ type: 'endTurn' }),
     });
+    this.fx = new FxLayer(assets, this.tweener);
     this.overlay = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'));
     this.top.position.set(TOP.x, TOP.y);
     this.note.position.set(TOP.x, TOP.noteY);
     const back = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(COLOR.background);
     // Stops clicks falling through to the board game underneath.
     back.eventMode = 'static';
-    this.addChild(back, this.combat, this.overlay, this.top, this.note);
+    this.addChild(back, this.combat, this.fx, this.overlay, this.top, this.note);
     const first = createSpireRun(content, seed, { heroes });
     this.state = first.state;
     this.refresh();
@@ -77,10 +86,12 @@ export class SpireScene extends Container {
   private send(action: SpireAction): void {
     try {
       const step = applySpireAction(this.content, this.state, action);
+      // Enemies that die vanish from the redraw, so remember where they stood.
+      const before = new Map(this.combat.anchors);
       this.state = step.state;
       this.selected = this.selected.filter((uid) => this.state.combat?.pool.some((die) => die.uid === uid && !die.locked && !die.slot));
       this.refresh();
-      this.play(step.events);
+      this.play(step.events, before);
     } catch (error) {
       if (!(error instanceof IllegalActionError)) throw error;
       this.hooks.sound('bad');
@@ -216,10 +227,18 @@ export class SpireScene extends Container {
   }
 
   /** Numbers and sounds for what just happened; the picture itself already shows the new state. */
-  private play(events: SpireEvent[]): void {
+  private play(events: SpireEvent[], before: Map<string, { x: number; y: number }>): void {
     const notes: string[] = [];
     let order = 0;
+    const at = (key: string): { x: number; y: number } => this.combat.anchors.get(key) ?? before.get(key) ?? { x: DESIGN_WIDTH / 2, y: DESIGN_HEIGHT / 2 };
+    const zone = Math.floor((this.state.floor - 1) / this.content.rules.zoneLength);
     for (const event of events) {
+      if (event.type === 'slot') void this.fx.play('fx_dice_slot', at(`h${event.hero}`).x, at(`h${event.hero}`).y + 200, FX_SCALE.slot);
+      else if (event.type === 'combo' && event.id) void this.fx.play(event.mult >= BIG_COMBO_FROM ? 'fx_combo_big' : 'fx_combo_small', DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2, FX_SCALE.combo);
+      else if (event.type === 'diceHit') void this.fx.play(event.kind === 'steal' ? 'fx_dice_steal' : 'fx_dice_lock', at('tray').x, at('tray').y, FX_SCALE.dice);
+      else if (event.type === 'overdrive') void this.fx.play('fx_overdrive', DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2, FX_SCALE.overdrive);
+      else if (event.type === 'death' && event.side === 'enemy') void this.fx.play(DEATH_FX[zone] ?? 'fx_bone_shatter', at(String(event.target)).x, at(String(event.target)).y, FX_SCALE.death);
+      else if (event.type === 'enemyActs' && event.kind === 'attack_all') void this.fx.play('fx_card_flurry', at('h1').x, at('h1').y + 100, FX_SCALE.combo);
       const sound = SOUND[event.type];
       if (sound) this.hooks.sound(sound);
       if (event.type === 'damage' && event.amount + event.blocked > 0) {
@@ -239,6 +258,7 @@ export class SpireScene extends Container {
   }
 
   update(deltaMs: number): void {
+    this.tweener.tick(deltaMs);
     for (let i = this.floats.length - 1; i >= 0; i -= 1) {
       const float = this.floats[i];
       if (!float) continue;

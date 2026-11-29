@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import { t } from '../../app/i18n';
+import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
 import type { SpireContent } from '../../data/spireContent';
 import { combatOf, rerollCostPct, slotCapacity } from '../../sim/spire/dice';
 import { activeSlots, turnCombo } from '../../sim/spire/resolve';
@@ -24,6 +25,8 @@ export const SPIRE_LAYOUT = {
 /** Die body colour by type, so a glass die never looks like a bone one. */
 const DIE_COLOR: Record<string, number> = { bone: 0xf4e3c1, iron: 0x9aa7b5, glass: 0x9fe8ff, cursed: 0x8a4fc7, gold: 0xf2b134, storm: 0x6f8cff };
 const ZONE_COLOR = [0x2b1a2e, 0x1d2a33, 0x1c2547];
+/** How much the scene is darkened so panels and text stay readable on top of it. */
+const SCENE_DIM = 0.45;
 const FOCUS_LINE = 5;
 
 export interface Target { x: number; y: number; w: number; h: number; press: () => void }
@@ -101,7 +104,15 @@ export class SpireCombatView extends Container {
     this.anchors.clear();
     const combat = combatOf(ctx);
     const L = SPIRE_LAYOUT;
-    this.addChild(new Graphics().rect(0, 0, 1920, 1080).fill(ZONE_COLOR[zone - 1] ?? ZONE_COLOR[0] ?? 0));
+    this.addChild(new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(ZONE_COLOR[zone - 1] ?? ZONE_COLOR[0] ?? 0));
+    const scene = `bg_${this.content.zones[zone - 1]?.theme ?? ''}`;
+    if (this.assets.hasImage(scene)) {
+      const back = new Sprite(this.assets.image(scene));
+      back.anchor.set(0.5);
+      back.scale.set(Math.max(DESIGN_WIDTH / back.texture.width, DESIGN_HEIGHT / back.texture.height));
+      back.position.set(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2);
+      this.addChild(back, new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: SCENE_DIM }));
+    }
 
     const foes = combat.enemies.filter((enemy) => enemy.hp > 0);
     foes.forEach((enemy, i) => {
@@ -184,6 +195,7 @@ export class SpireCombatView extends Container {
       if (!die.locked && die.value > 0) this.clickable(view, L.tray.die, L.tray.die, () => this.handlers.die(die.uid));
     });
 
+    this.anchors.set('tray', { x: L.tray.x + (combat.pool.length * (L.tray.die + L.tray.gap)) / 2, y: L.tray.y + L.tray.die / 2 });
     const combo = turnCombo(ctx, active);
     const mult = Math.round(combo.mult * 100) / 100;
     const banner = label(combo.id ? t('spire.ui.combo_now', { name: t(`spire.combo.${combo.id}`), mult }) : t('spire.ui.no_combo', { mult }), TEXT.title, combo.id ? UI_COLOR.gold : UI_COLOR.dim, true);

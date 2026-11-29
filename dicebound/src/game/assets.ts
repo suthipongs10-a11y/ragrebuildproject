@@ -23,6 +23,7 @@ const NEAREST_ATLASES = ['ui', 'effects'];
 export class GameAssets {
   private readonly textures = new Map<string, Texture>();
   private readonly images = new Map<string, Texture>();
+  private readonly standIns = new Set<string>();
   private manifest: AssetManifest = { atlases: {}, frames: {}, images: {} };
 
   constructor(private readonly base: string) {}
@@ -42,18 +43,29 @@ export class GameAssets {
     for (const [id, frame] of Object.entries(this.manifest.frames)) {
       const atlas = atlasTextures.get(frame.atlas);
       if (!atlas) continue;
+      if (frame.placeholder) this.standIns.add(id);
       this.textures.set(id, new Texture({ source: atlas.source, frame: new Rectangle(frame.x, frame.y, frame.w, frame.h) }));
     }
+    await this.loadImages(imageIds);
+  }
+
+  /** Standalone images a mode needs only once it is opened. */
+  async loadImages(imageIds: string[]): Promise<void> {
     await Promise.all(
       imageIds.map(async (id) => {
         const record = this.manifest.images[id];
-        if (record) this.images.set(id, await Assets.load<Texture>(`${this.base}${record.file}`));
+        if (record && !this.images.has(id)) this.images.set(id, await Assets.load<Texture>(`${this.base}${record.file}`));
       }),
     );
   }
 
+  /** True only for real art: a frame the pipeline filled with a flat colour does not count. */
   has(id: string): boolean {
-    return this.textures.has(id);
+    return this.textures.has(id) && !this.standIns.has(id);
+  }
+
+  hasImage(id: string): boolean {
+    return this.images.has(id);
   }
 
   /** A missing id shows Pixi's white texture instead of crashing the scene. */
