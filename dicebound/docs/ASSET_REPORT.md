@@ -209,10 +209,10 @@ No automatic warnings.
 | boss_fortuna_a.png | 3/3 ok | connected blobs | 0.80 | 512x512 per cell |
 | boss_fortuna_b.png | 3/3 ok | connected blobs | 0.80 | 512x512 per cell |
 | boss_fortuna_intro.png | 1/1 ok | whole image | 1.00 | 1536x1024 |
-| char_trickster_sheet.png | 4/4 ok | connected blobs | 0.84 | 256x256 per cell |
-| portrait_trickster.png | 1/1 ok | trimmed to artwork | 0.27 | 256x256 |
-| char_bard_sheet.png | 4/4 ok | connected blobs | 0.70 | 256x256 per cell |
-| portrait_bard.png | 1/1 ok | trimmed to artwork | 0.27 | 256x256 |
+| char_trickster_sheet.png | 4/4 ok | connected blobs | 0.85 | 256x256 per cell |
+| portrait_trickster.png | 1/1 ok | trimmed to artwork | 0.29 | 256x256 |
+| char_bard_sheet.png | 4/4 ok | connected blobs | 0.71 | 256x256 per cell |
+| portrait_bard.png | 1/1 ok | trimmed to artwork | 0.29 | 256x256 |
 | spire_dice_blank.png | 6/6 ok | blobs grouped by grid cell | 0.48 | 128x128 each |
 | spire_slot_rules.png | 9/9 ok | blobs grouped by grid cell | 0.51 | 128x128 each |
 | spire_intents.png | 9/9 ok | blobs grouped by grid cell | 0.44 | 128x128 each |

@@ -702,19 +702,19 @@
   },
   "portrait_trickster": {
    "atlas": "atlases/spire-4.webp",
-   "x": 925,
+   "x": 720,
    "y": 1292,
-   "w": 221,
-   "h": 256,
+   "w": 256,
+   "h": 251,
    "anchor": "center",
    "blend": "normal"
   },
   "portrait_bard": {
    "atlas": "atlases/spire-4.webp",
-   "x": 720,
+   "x": 978,
    "y": 1292,
-   "w": 203,
-   "h": 256,
+   "w": 256,
+   "h": 246,
    "anchor": "center",
    "blend": "normal"
   },
@@ -1665,7 +1665,7 @@
   },
   "icons_spire_relics_0": {
    "atlas": "atlases/spire-4.webp",
-   "x": 1148,
+   "x": 1236,
    "y": 1292,
    "w": 128,
    "h": 128,
@@ -1674,7 +1674,7 @@
   },
   "icons_spire_relics_1": {
    "atlas": "atlases/spire-4.webp",
-   "x": 1278,
+   "x": 1366,
    "y": 1292,
    "w": 128,
    "h": 128,
@@ -1683,7 +1683,7 @@
   },
   "icons_spire_relics_2": {
    "atlas": "atlases/spire-4.webp",
-   "x": 1408,
+   "x": 1496,
    "y": 1292,
    "w": 128,
    "h": 128,
@@ -1692,7 +1692,7 @@
   },
   "icons_spire_relics_3": {
    "atlas": "atlases/spire-4.webp",
-   "x": 1538,
+   "x": 1626,
    "y": 1292,
    "w": 128,
    "h": 128,
@@ -1701,7 +1701,7 @@
   },
   "icons_spire_relics_4": {
    "atlas": "atlases/spire-4.webp",
-   "x": 1668,
+   "x": 1756,
    "y": 1292,
    "w": 128,
    "h": 128,
@@ -1710,7 +1710,7 @@
   },
   "icons_spire_relics_5": {
    "atlas": "atlases/spire-4.webp",
-   "x": 1798,
+   "x": 1886,
    "y": 1292,
    "w": 128,
    "h": 128,
