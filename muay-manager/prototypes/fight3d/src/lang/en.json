@@ -1160,5 +1160,10 @@
 "ใหม่": "New",
 "ส่งคำท้าถึง {x} แล้ว นัดขึ้นเวที {x}": "Challenge sent to {1}. In the ring at {2}",
 "เจออะไรแปลก ๆ หรืออยากให้มีอะไรเพิ่ม เขียนบอกได้เลย": "Found something odd, or want something added? Tell us here",
-"ค่าพลังเฉลี่ย {n}": "rating {1}"
+"ค่าพลังเฉลี่ย {n}": "rating {1}",
+"ไฟต์แรกของคุณ": "Your first fight",
+"คืนนี้ที่เวทีงานวัด พบ": "Tonight at the temple fair, against",
+"สาย{s} · พี่เลี้ยงเตรียมแผนไว้ให้แล้ว แค่กดแล้วดูนักมวยของคุณชก": "({1}) · your corner has a plan ready: tap and watch your fighter go",
+"▶ ขึ้นชกไฟต์แรก": "▶ Fight your first bout",
+"ซ้อม เลือกแผน และหาคู่ชกเองได้หลังไฟต์นี้": "Training, game plans and choosing your own fights come after this one"
 }

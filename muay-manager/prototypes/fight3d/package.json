@@ -30,6 +30,7 @@
     "itch": "node tools/itch-pack.mjs",
     "portal": "node tools/portal-pack.mjs",
     "e2e:portal": "node tools/e2e/portal.mjs",
+    "e2e:first": "node tools/e2e/first-fight.mjs",
     "i18n:corpus": "node tools/i18n-corpus.mjs en && node tools/i18n-corpus.mjs zh",
     "clips:find": "node tools/clips/find-fights.mjs",
     "clips:render": "node tools/clips/render.mjs"
