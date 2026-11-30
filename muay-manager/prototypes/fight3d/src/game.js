@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.79', BUILD = 279;
+const VER = '2.80', BUILD = 280;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -477,8 +477,8 @@ function rankedOpp() {
 const statBars = (st, cls, ref) => KEYS.map(k => '<div class="stat"><span>' + STAT_TH[k] + '</span><span class="t"><i style="width:' + clamp(st[k], 0, 100) + '%"></i></span><span class="v">' + Math.floor(st[k]) + (ref && Math.floor(st[k]) !== Math.floor(ref[k]) ? '' : '') + '</span></div>').join('');
 const styleTh = id => STYLES.find(s => s.id === id).th;
 const seg = (group, map, cur) => '<div class="segs">' + Object.keys(map).map(k => '<button class="btn seg sm" data-act="plan" data-g="' + group + '" data-v="' + k + '" aria-pressed="' + (k === cur) + '">' + map[k] + '</button>').join('') + '</div>';
-function planPicker(p) { return '<div class="plan"><div class="row"><span class="lab">ท่าที</span>' + seg('ag', PLAN.ag, p.ag) + '</div><div class="row"><span class="lab">ระยะ</span>' + seg('range', PLAN.range, p.range) + '</div><div class="row"><span class="lab">เป้าเน้น</span>' + seg('target', PLAN.target, p.target) + '</div>' + (p.ag === 'balanced' ? '<p class="hint">ดูเชิง: ยกสุดท้ายนักมวยจะเร่งออกอาวุธเองถ้าแต้มตาม และเน้นตั้งรับเองถ้าแต้มนำ สั่งเดินตีหรือตั้งรับไว้จะทำตามคำสั่ง</p>' : '') + '</div>'; }
-const planText = p => PLAN.ag[p.ag] + ' · ' + PLAN.range[p.range] + ' · เน้น' + PLAN.target[p.target];
+function planPicker(p) { return '<div class="plan"><div class="row"><span class="lab">ท่าที</span>' + seg('ag', PLAN.ag, p.ag) + '</div><div class="row"><span class="lab">ระยะ</span>' + seg('range', PLAN.range, p.range) + '</div><div class="row"><span class="lab">เป้าเน้น</span>' + seg('target', PLAN.target, p.target) + '</div><div class="row"><span class="lab">คู่ชกเซ</span>' + seg('fin', PLAN.fin, p.fin || 'rush') + '</div>' + '<p class="hint">' + (p.fin === 'steady' ? 'ชกตามจังหวะ: ตามซ้ำแบบเลือกเป้าที่เปิด เปลืองแรงน้อย โดนสวนยาก แต่ปิดเกมได้น้อยกว่า' : 'ลุยปิดเกม: โหมอาวุธเป็นชุดหวังน็อก เปลืองแรงกว่า และเสี่ยงโดนสวนกลับ') + '</p>' + (p.ag === 'balanced' ? '<p class="hint">ดูเชิง: ยกสุดท้ายนักมวยจะเร่งออกอาวุธเองถ้าแต้มตาม และเน้นตั้งรับเองถ้าแต้มนำ สั่งเดินตีหรือตั้งรับไว้จะทำตามคำสั่ง</p>' : '') + '</div>'; }
+const planText = p => PLAN.ag[p.ag] + ' · ' + PLAN.range[p.range] + ' · เน้น' + PLAN.target[p.target] + ' · ' + PLAN.fin[p.fin === 'steady' ? 'steady' : 'rush'];
 // a drawn image from assets/ui (embedded in the game page as CSS); without the art it takes no space
 const art = (name, cls) => '<i class="ui ' + (cls || '') + '" data-ui="' + name + '" aria-hidden="true"></i>';
 function topBar() {
@@ -2062,7 +2062,7 @@ function onClick(e) {
     if (navigator.share && !window.MuayDesktop) navigator.share({title: 'Muay Manager', text: inLang('มาดูมวยคู่นี้สดด้วยกัน'), url}).then(done, () => {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => {});
   }
   else if (act === 'chwatch') watchMatch(v);
-  else if (act === 'quick') { if (!F || !QUICK[v] || (F.live && !(F.rest && !F.rest.locked))) return; F.plan = Object.assign({}, QUICK[v][1]); if (F.live) sendRoundPlan(); render(); }
+  else if (act === 'quick') { if (!F || !QUICK[v] || (F.live && !(F.rest && !F.rest.locked))) return; F.plan = Object.assign({}, F.plan, QUICK[v][1]); if (F.live) sendRoundPlan(); render(); } // a quick order leaves the follow-up order as it was
   else if (act === 'splearn') { const cost = SP_LEARN[Math.min(SP_LEARN.length - 1, Math.max(0, S.spOwn.length - 2))]; if (S.spOwn.includes(v) || !SPECIALS.includes(v) || S.money < cost) return; S.money -= cost; S.spOwn.push(v); view = {note: 'เรียนท่าไม้ตาย ' + MOVES[v].th + ' จากครูแล้ว'}; save(); topBar(); render(); }
   else if (act === 'spup') { const lv = spLv(v); if (!S.spOwn.includes(v) || lv >= SP_MAX || S.money < SP_UP[lv] || S.slots < 1) return; S.money -= SP_UP[lv]; S.slots--; S.spLv[v] = lv + 1; S.fatigue = clamp(S.fatigue + SP_UP_FAT, 0, 100); view = {note: 'ฝึก' + MOVES[v].th + 'ได้ขั้น ' + (lv + 1) + ' แล้ว'}; save(); topBar(); render(); }
   else if (act === 'sp') { if (!S.spOwn.includes(v)) return; if (S.sp.includes(v)) { if (S.sp.length > 1) S.sp = S.sp.filter(k => k !== v); } else { S.sp.push(v); if (S.sp.length > 2) S.sp.shift(); } save(); render(); }

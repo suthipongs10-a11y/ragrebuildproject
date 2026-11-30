@@ -229,7 +229,7 @@ function layout() {
 
 // ---------- fight state ----------
 let fansHype = 0; // the crowd's floor while the player's cheering section is in (startFight)
-let fight = null, TL = null, EV = [], playT = 0, stopT = 0, mode = 'live', evi = 0, speed = 1, hype = 0, shake = 0, zoomKick = 0, realT = 0;
+let fight = null, TL = null, EV = [], playT = 0, stopT = 0, mode = 'live', evi = 0, speed = 1, hype = 0, shake = 0, zoomKick = 0, realT = 0, hurtRoarT = -9;
 let replays = [], rpi = 0, curRp = null, tvCuts = [], builtAs = '', slowWins = [], moments = [], marks = null, resultShown = false, galleryOn = false, frozen = false;
 let CFG = {seed: 1, specs: null, plans: null};                      // what the current fight was simulated from
 const HOOK = {onRoundBreak: null, onOver: null, onCeremony: null}, pausedRounds = new Set(); // set by the game layer
@@ -305,7 +305,7 @@ function buildFight() {
     if (e.type === 'move' && e.special) marks.specials.push({t0: e.t, t1: (e.hit ? e.hit.t : e.tHit) + .75, by: e.by, hit: e.hit});
     else if (e.type === 'hit') { marks.hits.push(e.t); if (e.res === 'hit' && e.sev >= 3) marks.bigHits.push(e); if (e.res === 'hit' && round && (!round.best || e.raw + (e.special ? 8 : 0) > round.best.raw + (round.best.special ? 8 : 0))) round.best = e; }
     else if (e.type === 'stun') { stunOpen[e.on] = {t0: e.t, t1: e.t + e.dur, on: e.on}; marks.stuns.push(stunOpen[e.on]); }
-    else if (e.type === 'stun_end' && stunOpen[e.on]) { stunOpen[e.on].t1 = e.t; stunOpen[e.on] = null; }
+    else if (e.type === 'stun_end' && stunOpen[e.on]) { stunOpen[e.on].t1 = e.t; if (e.fight) stunOpen[e.on].back = e.t; stunOpen[e.on] = null; }
     else if (e.type === 'kd') { kdOpen = {t0: e.t + .5, t1: fight.duration, on: e.on, by: e.by, t: e.t, up: null}; marks.kds.push(kdOpen); if (stunOpen[e.on]) { stunOpen[e.on].t1 = e.t; stunOpen[e.on] = null; } if (round) round.kd = e; }
     else if (e.type === 'getup' && kdOpen && !e.thrown) { kdOpen.t1 = e.t + .5; kdOpen.up = e.t; kdOpen = null; }
     else if (e.type === 'ko') { marks.ko = e; if (kdOpen) { kdOpen.t1 = e.t; } }
@@ -581,7 +581,9 @@ function handle(e) {
         if (!rp) {
           const nx = EV[evi], covered = nx && nx.t === e.t && (nx.type === 'kd' || nx.type === 'ko' || nx.type === 'stun'); // that label takes the spot
           if (OPT.labels >= 1 && (s >= 3 || m.inClinch && m.sfx === 'elbow') && !e.special && !covered) pop((m.inClinch && m.sfx === 'elbow' ? 'ศอก' : m.th) + '!', p.clone().add(tmpV2.set(0, .32, 0)), 'gold');
-          if (OPT.labels >= 2 && e.counter) pop('สวน!', p.clone().add(tmpV2.set(0, .55, 0)), 'small red');
+          const back = e.counter && marks.stuns.some(st => st.on === e.by && st.back != null && e.t >= st.back && e.t - st.back < 1.6); // hurt a moment ago, and he lands one
+          if (back) { hype = 1; audio.roar(1.1); audio.shout(1); if (OPT.labels >= 1) pop('สวนกลับ!', p.clone().add(tmpV2.set(0, .55, 0)), 'red big', 1.2); }
+          else if (OPT.labels >= 2 && e.counter) pop('สวน!', p.clone().add(tmpV2.set(0, .55, 0)), 'small red');
           else if (OPT.labels >= 2 && e.crit) pop('จังๆ!', p.clone().add(tmpV2.set(0, .55, 0)), 'small red');
           if (OPT.labels >= 1 && e.chain >= 3) { const c = $('combo'); c.textContent = e.chain + ' HIT'; c.className = 'combo ' + (e.by ? 'b' : 'r'); c.hidden = false; c.style.animation = 'none'; void c.offsetWidth; c.style.animation = ''; }
         }
@@ -812,6 +814,8 @@ function frame(ts) {
   const adv = advance(dt);
   shake *= Math.pow(.0006, dt); zoomKick *= Math.pow(.002, dt);
   hype = Math.max(fansHype, hype - dt * .3);
+  // a man hurt and the other after him: the stand is on its feet for as long as it lasts, with a fresh swell every second or two
+  if (marks.stuns.some(st => playT >= st.t0 && playT < st.t1)) { hype = Math.max(hype, .92); if (mode !== 'replay' && adv > 0 && Math.abs(playT - hurtRoarT) > 1.4) { hurtRoarT = playT; audio.roar(.7); audio.shout(.8); } }
   poseFighters(playT); ropes(playT, dt);
   const pre = playT < marks.introEnd - .25;
   for (let i = 0; i < 2; i++) {

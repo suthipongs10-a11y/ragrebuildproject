@@ -122,7 +122,7 @@ export const RULES = {
   // men sooner); it takes pivotTime seconds and brings the pair pivotShift (cm) back toward the middle
   pivotNear: 30, pivotRate: 1.3, pivotTime: 1.9, pivotShift: 95,
   startX: 85,
-  dmgScale: .137,          // global damage multiplier
+  dmgScale: .151,          // global damage multiplier
   dmgStat: [.6, .8],       // a blow's power: this much whatever the stat, plus this much times the stat (0-1)
   statSpread: .56,         // how much of the gap between the two men's stats counts in the ring (sim.js ringStats)
   statGap: [.12, .4], statSpreadFar: 1, // ... for men within 12% of each other on paper; from there more of it counts, all of it from 40% apart
@@ -146,16 +146,29 @@ export const RULES = {
   // stun
   // (owner, round 62: men shook off clean shots too easily. A flush shot dazes more surely, the daze lasts longer, and for
   // a few seconds after it he is still groggy: slower hands and feet, easier to put down.)
-  stunMin: 19, stunSpan: 30, stunWearDiv: 400, stunRest: 3.5, stunDurMin: 2.1, stunDurSpan: 1.5,
+  // (30 Nov 2026, the hurt episode below: rarer and longer. 2.5 a fight on average, from none to seven; was 4.9 of 2.9 s.)
+  stunMin: 29, stunSpan: 36, stunWearDiv: 400, stunRest: 10, stunDurMin: 4.5, stunDurSpan: 3,
+  // A hurt man and the man going after him (owner, 30 Nov 2026: "nobody follows up, and he is himself again at once";
+  // in a real ring the one ahead pours it on, and the hurt one covers up, backs away and hangs on until his head clears).
+  // The daze above is that episode: he reels for hurtReel seconds with no defence, then brings the guard up and gives
+  // ground at hurtBack while the other throws; a covered-up man stops much of what comes at his head (shellHead + his
+  // defence x shellDef), less of what comes at his body. The chaser's corner says how he goes about it (PLAN.fin):
+  // "rush" throws without a pause and each blow costs finRushSt of its stamina; "steady" leaves finSteadyCool between
+  // blows and works the open targets. A hurt man who has just stopped a blow may fire back as the other recovers:
+  // hurtCounter a blocked blow, more against a man who has punched himself out (under gasSt stamina: x hurtCounterGas)
+  // or who is rushing (x hurtCounterRush; x hurtCounterSteady against a steady one), and it takes hurtCounterSt stamina.
+  hurtReel: .7, hurtBack: 30, shellHead: .52, shellDef: .42, shellBody: .3, shellBodyDef: .25, shellLeg: .6,
+  finRushSt: 1.15, finRushWalk: 1.45, finRushCombo: .55, finSteadyWalk: 1.15, finSteadyCool: .5, finSteadyBody: 1.7, finSteadyLeg: 1.3, gasSt: 30,
+  hurtCounter: .036, hurtCounterGas: 3, hurtCounterRush: 1.5, hurtCounterSteady: .6, hurtCounterSt: 12,
   stunClean: 1.35,       // a flush shot (a counter or right on the button) dazes this much more surely
   groggyTime: 4.5, groggyDef: .7, groggyKd: 1.25, groggyWalk: .75,
   rockHold: .25,         // a heavy shot to the head that does not daze still rocks him: this much longer before he is himself again
   kdMoveRaw: 13, kdMoveClean: 2, // a move's own knockdown chance (MOVES kd) needs this much behind it, and counts double when flush
   // knockdown: only head shots put a fighter down
-  kdRaw: 21, kdChance: .015, kdStunRaw: 10, kdStunChance: .08, kdLowHp: 25, kdLowChance: .02,
-  kdWearDiv: 600, outBase: .46, outRawDiv: 50, outHpDiv: 300,
+  kdRaw: 21, kdChance: .03, kdStunRaw: 10, kdStunChance: .04, kdLowHp: 25, kdLowChance: .05, // (30 Nov 2026: a hurt man now covers up, so less per blow on him (was .08) and more in the open (were .015 and .02))
+  kdWearDiv: 600, outBase: .5, outRawDiv: 50, outHpDiv: 300,
   // a clean shot (counter or flush) is what usually ends a Muay Thai fight
-  kdClean: .04, outClean: .1, kdSpecialMul: .8,
+  kdClean: .07, outClean: .1, kdSpecialMul: .8,
   // clinch: knees thrown, time before the referee breaks it, chance the held fighter shakes loose after each knee
   clinchKneesMin: 2, clinchKneesSpan: 3, clinchMax: 3.8, clinchEscape: .12, clinchDist: 48,
   clinchEnter: .7, clinchShove: 22, // chance a reach for the neck ties the other man up; otherwise he is shoved back this far (cm)
@@ -196,9 +209,10 @@ export const RULES = {
 export const PLAN = {
   ag: {attack: 'เดินตี', balanced: 'ดูเชิง', counter: 'ตั้งรับ'},
   range: {out: 'วงนอก', mixed: 'ตามจังหวะ', in: 'วงใน'},
-  target: {head: 'หัว', body: 'ลำตัว', leg: 'ขา', mixed: 'ผสม'}
+  target: {head: 'หัว', body: 'ลำตัว', leg: 'ขา', mixed: 'ผสม'},
+  fin: {rush: 'ลุยปิดเกม', steady: 'ชกตามจังหวะ'} // when the other man is hurt (RULES hurt…)
 };
-export const PLAN_DEFAULT = {ag: 'balanced', range: 'mixed', target: 'mixed'};
+export const PLAN_DEFAULT = {ag: 'balanced', range: 'mixed', target: 'mixed', fin: 'rush'};
 // signature moves a fighter can carry, and the highest level of one
 export const SPECIALS = ['spChop', 'spHanu', 'spKick', 'spCroc', 'spFly'], SP_MAX = 3;
 // The rest between rounds of the player's own fight: the next round starts by itself after this many seconds, unless he asks it to wait
@@ -231,8 +245,8 @@ export const PLAN_RULES = {
 
 // How a computer-run fighter of each style fights. The player's corner advice is measured against these (tools/plans.mjs).
 export const STYLE_PLAN = {
-  puncher: {ag: 'attack', range: 'mixed', target: 'head'}, kicker: {ag: 'balanced', range: 'out', target: 'mixed'},
-  clinch: {ag: 'balanced', range: 'mixed', target: 'body'}, tech: {ag: 'counter', range: 'mixed', target: 'mixed'}
+  puncher: {ag: 'attack', range: 'mixed', target: 'head', fin: 'rush'}, kicker: {ag: 'balanced', range: 'out', target: 'mixed', fin: 'steady'},
+  clinch: {ag: 'balanced', range: 'mixed', target: 'body', fin: 'rush'}, tech: {ag: 'counter', range: 'mixed', target: 'mixed', fin: 'steady'}
 };
 
 // Rules that differ by venue. Rope-bound fists instead of gloves: every blow does more, and a guard stops less of it.

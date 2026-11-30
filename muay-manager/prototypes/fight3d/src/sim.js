@@ -3,7 +3,7 @@
 // The presenter only plays this back; it never decides an outcome.
 import { MOVES, COMBOS, STYLES, FIRST, CAMP, STAT_TH, RULES, PLAN_DEFAULT, PLAN_RULES } from './data.js';
 
-export const SIM_VERSION = 'proto-0.21';
+export const SIM_VERSION = 'proto-0.22';
 export const TICK_FIELDS = 9; // x, hp, st, sp, state, wearHead, wearBody, wearLeg, points
 export const STATE = {intro:0, idle:1, move:2, hit:3, block:4, stun:5, down:6, getup:7, ko:8, win:9, rest:10, cover:11, clinch:12, clinched:13, caught:14, thrown:15};
 
@@ -67,7 +67,7 @@ export function simulate(opts) {
       hp: 100, st: 100, sp: 0, kd: 0, pts: 0, pts0: 0, dmg: 0, state: 'intro', cool: 0, plan: null, planT: 0,
       pt: 0, pd: .001, to: 'guard', q: [], qi: 0, mv: null, mvKey: null, hold: 0, inv: 0, lunge: 0,
       combo: null, ci: 0, chain: 0, chainT: 0, lastRes: null, spi: 0,
-      wearHead: 0, wearBody: 0, wearLeg: 0, stunT: 0, stunCd: 0, stunFlip: 0, tough: 0, groggy: 0,
+      wearHead: 0, wearBody: 0, wearLeg: 0, stunT: 0, stunCd: 0, stunFlip: 0, reel: 0, tough: 0, groggy: 0,
       landed: 0, thrown: 0, used: {}, seen: 0, moveId: 0, coverLvl: null, guards: 0, grab: null, light: false, backT: 0};
   }
   const F = [mk(0, specs[0]), mk(1, specs[1])];
@@ -82,6 +82,7 @@ export function simulate(opts) {
   // last-round instinct, from -1 (well ahead: sits back) to +1 (well behind: presses); 0 before the last round or under an order
   const urge = f => (G.round < K.rounds || planOf(f).ag !== 'balanced') ? 0 : clamp((F[1 - f.i].pts - f.pts) / K.urgePts, -1, 1);
 
+  const finOf = f => planOf(f).fin === 'steady' ? 'steady' : 'rush'; // going after a hurt man (RULES hurt…)
   function setPose(f, name, d, extra) {
     f.to = name; f.pt = 0; f.pd = Math.max(.001, d);
     const p = {t: T, f: f.i, pose: name, d: f.pd};
@@ -96,7 +97,7 @@ export function simulate(opts) {
     const m = MOVES[key];
     f.mv = m; f.mvKey = key; f.q = m.fr; f.qi = 0; f.state = 'move'; f.plan = null; f.lastRes = null;
     const pl = planOf(f);
-    f.st = Math.max(0, f.st - m.st * (pl.ag === 'attack' ? PR.attackSt : pl.ag === 'counter' ? PR.counterSt : 1)); f.thrown++; f.moveId = ++moveSeq;
+    f.st = Math.max(0, f.st - m.st * (pl.ag === 'attack' ? PR.attackSt : pl.ag === 'counter' ? PR.counterSt : 1) * (o.state === 'stun' && !m.grab && finOf(f) === 'rush' ? K.finRushSt : 1)); f.thrown++; f.moveId = ++moveSeq;
     f.used[key] = (f.used[key] || 0) + 1;
     f.light = !m.special && !m.inClinch && K.lightMoves.includes(key) && R() < (1 - paceNow()) * K.lightShare; // a touch to read him, not to hurt
     const sp = moveSpeed(f, m), tHit = T + (m.fr[0][1] + m.fr[1][1]) / sp;
@@ -108,10 +109,10 @@ export function simulate(opts) {
 
   function choose(f, o) {
     if (f.sp >= 100 && f.st > 14) { const list = f.spList.length ? f.spList : f.style.sp, k = list[f.spi % list.length]; f.spi++; return k; }
-    const stunned = o.state === 'stun', I = paceNow();
+    const stunned = o.state === 'stun', I = paceNow(), steadyFin = stunned && o.reel <= 0 && finOf(f) === 'steady'; // steady: the open targets of a covered-up man
     // the style's named combos come with the pace; early on a fighter mostly reads the other man with a short feeler
-    if (!stunned && f.st > 30) {
-      const id = R() < f.style.cc * byPace(K.paceCombo, I) ? pick(f.style.cb) : R() < (1 - I) * K.paceFeel ? pick(K.feelCombos) : null;
+    if ((!stunned || finOf(f) === 'rush') && f.st > 30) { // the rush at a hurt man comes in bunches
+      const id = stunned ? (R() < K.finRushCombo ? pick(f.style.cb) : null) : R() < f.style.cc * byPace(K.paceCombo, I) ? pick(f.style.cb) : R() < (1 - I) * K.paceFeel ? pick(K.feelCombos) : null;
       if (id) {
         f.combo = {id, seq: COMBOS[id].seq}; f.ci = 0;
         emit({type: 'combo', by: f.i, id, n: f.combo.seq.length});
@@ -126,7 +127,7 @@ export function simulate(opts) {
       if (K.probeMoves.includes(k)) v *= probeMul; else if (K.heavyMoves.includes(k)) v *= heavyMul;
       if (f.st < 30 && m.st > 5) v *= .35;
       if (m.grab) { if (G.clinch || f.st < 20) v = 0; else if (stunned) v *= 1.3; }
-      else if (stunned) v *= m.lvl === 'head' ? (m.dmg >= 10 ? 2.4 : 1) : .25;
+      else if (stunned) v *= steadyFin ? (m.lvl === 'head' ? (m.dmg >= 10 ? 1.3 : 1) : m.lvl === 'body' ? K.finSteadyBody : K.finSteadyLeg) : m.lvl === 'head' ? (m.dmg >= 10 ? 2.4 : 1) : .25;
       else if (o.hp < 30 && (k === 'high' || k === 'elbow' || k === 'knee' || k === 'hook')) v *= 1.6;
       if (o.wearLeg > 50 && k === 'low') v *= 1.5;
       if (pl.range === 'out') v *= m.grab ? PR.clinchOut : PR.outMoves.includes(k) ? PR.rangeUp : PR.inMoves.includes(k) ? PR.rangeDown : 1;
@@ -179,7 +180,9 @@ export function simulate(opts) {
     let pB = o.stats.def / 100 * K.blockBase * m.gb, pD = o.stats.spd / 100 * K.dodgeBase;
     if (o.state === 'move') { pB *= .2; pD = 0; }
     else if (o.state === 'hit') { pB *= .35; pD = 0; }
-    else if (o.state === 'stun') { pB *= .3; pD = 0; }
+    else if (o.state === 'stun') { // reeling: no defence to speak of; then covered up: the guard stops much of it, upstairs above all
+      pD = 0; pB = o.reel > 0 ? pB * .3 : m.lvl === 'head' ? K.shellHead + o.stats.def / 100 * K.shellDef : m.lvl === 'body' ? K.shellBody + o.stats.def / 100 * K.shellBodyDef : pB * K.shellLeg;
+    }
     else if (held) { pB *= .6; pD = 0; }
     else if (o.state === 'clinch') { pD = 0; }
     else if (o.state === 'caught') { pB = 0; pD = 0; }
@@ -211,7 +214,10 @@ export function simulate(opts) {
       const dm = m.dmg * K.blockDmg;
       o.hp = Math.max(1, o.hp - dm); o.st = Math.max(0, o.st - 2); // a blocked strike does not score
       if (m.lvl === 'leg') o.wearLeg += m.dmg * .25;
-      if (!held && !onHolder) {
+      if (o.state === 'stun') { // still hurt behind the guard, shoved back by it
+        setPose(o, m.lvl === 'leg' ? 'check' : m.lvl === 'body' ? 'blockBody' : 'block', .06);
+        o.x = clamp(o.x - o.dir * m.push * .4, -LIM, LIM);
+      } else if (!held && !onHolder) {
         o.state = 'block'; o.hold = .2; o.q = []; o.combo = null;
         setPose(o, m.lvl === 'leg' ? 'check' : m.lvl === 'body' ? 'blockBody' : 'block', .06);
         o.x = clamp(o.x - o.dir * m.push * .4, -LIM, LIM);
@@ -221,6 +227,17 @@ export function simulate(opts) {
       }
       f.lastRes = 'block'; emit(Object.assign(base, {res: 'block', dmg: dm}));
       if (m.special) say('<b>' + o.name + '</b> บัง' + m.th + 'ไว้ได้');
+      // The hurt man fires back as the other pulls his blow in: seldom, more often at a man who has punched himself out or
+      // who is throwing everything he has. It ends his covering up either way: he is trading now.
+      if (o.state === 'stun' && o.reel <= 0 && !m.special && o.st >= K.hurtCounterSt && G.phase === 'fight' &&
+          R() < K.hurtCounter * (f.st < K.gasSt ? K.hurtCounterGas : 1) * (finOf(f) === 'rush' ? K.hurtCounterRush : K.hurtCounterSteady) * (.6 + o.stats.pow / 100 * .8)) {
+        const gap = Math.abs(o.x - f.x), key = gap < 80 ? (R() < .5 ? 'elbow' : 'hook') : gap < 98 ? 'cross' : null; // what reaches from here
+        if (key) {
+          o.stunT = 0; o.groggy = K.groggyTime; o.plan = null; o.combo = null;
+          emit({type: 'stun_end', on: o.i, fight: true}); say('<b>' + o.name + '</b> สวนกลับทั้งที่ยังเจ็บ!');
+          startMove(o, f, key);
+        }
+      }
       return;
     }
     const stat = (m.kind === 'punch' ? f.stats.pow : f.stats.kick) / 100;
@@ -290,7 +307,7 @@ export function simulate(opts) {
     if (!wasStun) {
       const score = o.stunCd > 0 ? 0 : raw * (m.stun || 0) * (clean ? K.stunClean : 1) * (1 + o.wearHead / K.stunWearDiv) / chin;
       if (score > K.stunMin && R() < (score - K.stunMin) / K.stunSpan) {
-        o.state = 'stun'; o.stunT = K.stunDurMin + R() * K.stunDurSpan; o.stunFlip = 0; o.stunCd = o.stunT + K.stunRest;
+        o.state = 'stun'; o.stunT = K.stunDurMin + R() * K.stunDurSpan; o.stunFlip = 0; o.reel = K.hurtReel; o.stunCd = o.stunT + K.stunRest;
         emit({type: 'stun', on: o.i, by: f.i, dur: o.stunT});
         say('<b>' + o.name + '</b> เมาหมัด! <b>' + f.name + '</b> ตามถล่ม');
         f.cool = Math.min(f.cool, .05);
@@ -398,7 +415,7 @@ export function simulate(opts) {
         if (f.qi >= f.q.length) {
           f.state = 'idle'; f.mv = null;
           const ag = planOf(f).ag, I = paceNow();
-          f.cool = (o.state === 'stun' || R() < K.chainChance * byPace(K.paceCombo, I)) ? .05 : rnd(K.coolMin, K.coolMax) / (0.8 + f.stats.spd / 250) * (ag === 'attack' ? PR.attackCool : ag === 'counter' ? PR.counterCool : 1) * (K.paceCool[0] + (K.paceCool[1] - K.paceCool[0]) * I) * (1 - K.urgeCool * urge(f));
+          f.cool = o.state === 'stun' ? (finOf(f) === 'rush' ? .05 : K.finSteadyCool) : R() < K.chainChance * byPace(K.paceCombo, I) ? .05 : rnd(K.coolMin, K.coolMax) / (0.8 + f.stats.spd / 250) * (ag === 'attack' ? PR.attackCool : ag === 'counter' ? PR.counterCool : 1) * (K.paceCool[0] + (K.paceCool[1] - K.paceCool[0]) * I) * (1 - K.urgeCool * urge(f));
           if (f.cool > .05 && o.state !== 'stun' && R() < (1 - I) * K.paceBack) f.backT = rnd(.4, .75); // one shot, then straight back out
         } else setPose(f, f.q[f.qi][0], f.q[f.qi][1] / moveSpeed(f, f.mv), f.qi === 1 ? {strike: f.mvKey} : null);
       }
@@ -440,11 +457,13 @@ export function simulate(opts) {
     }
     if (f.state === 'stun') {
       f.stunT -= dt; f.stunFlip -= dt;
-      f.x = clamp(f.x - f.dir * 26 * dt, -LIM, LIM);
+      const reeling = f.reel > 0; f.reel -= dt;
+      f.x = clamp(f.x - f.dir * (reeling ? 26 : K.hurtBack * (1 - Math.min(.45, f.wearLeg / 200))) * dt, -LIM, LIM);
       if (f.stunT <= 0) {
         f.state = 'idle'; setPose(f, 'guard', .3); f.cool = rnd(.3, .6); f.groggy = K.groggyTime;
         emit({type: 'stun_end', on: f.i}); say('<b>' + f.name + '</b> ตั้งหลักได้');
-      } else if (f.stunFlip <= 0 && done) { f.stunFlip = .42; setPose(f, f.to === 'stunA' ? 'stunB' : 'stunA', .38); }
+      } else if (reeling) { if (f.stunFlip <= 0 && done) { f.stunFlip = .42; setPose(f, f.to === 'stunA' ? 'stunB' : 'stunA', .38); } }
+      else if (done && f.to !== 'block') setPose(f, 'block', .2); // covered up: the gloves back to his head after every blow
       return;
     }
     if (f.state === 'down' || f.state === 'ko') { if (done && f.to === 'fall1') setPose(f, 'down', .26); return; }
@@ -505,7 +524,8 @@ export function simulate(opts) {
     }
     const walk = (54 + f.stats.spd * .5) * (f.st < 25 ? .7 : 1) * (1 - Math.min(.45, f.wearLeg / 200)) * (f.style.walk || 1) * (f.groggy > 0 ? K.groggyWalk : 1);
     // the man told to wait holds his ground and lets the other come; the man told to go forward walks him down
-    const ag2 = planOf(f).ag, fwd = walk * (ag2 === 'counter' ? (f.plan ? PR.counterStepIn : PR.counterAdvance) : ag2 === 'attack' ? PR.attackAdvance : 1);
+    const ag2 = planOf(f).ag, fwd = o.state === 'stun' ? walk * (finOf(f) === 'rush' ? K.finRushWalk : K.finSteadyWalk) // he goes after a hurt man whatever his orders were
+      : walk * (ag2 === 'counter' ? (f.plan ? PR.counterStepIn : PR.counterAdvance) : ag2 === 'attack' ? PR.attackAdvance : 1);
     const wk = f.plan ? K.walkPlanK : K.walkK; // eases toward the distance he wants rather than darting to it
     const e = d - want, out = f.backT > 0 || rg === 'out', ee = Math.sign(e) * Math.max(0, Math.abs(e) - (f.plan ? 0 : e < 0 && !out ? K.walkDeadIn : K.walkDead));
     // backing up: a step straight back out after a shot is quick; the man fighting at range gives ground at outBack of his

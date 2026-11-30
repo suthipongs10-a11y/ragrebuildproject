@@ -1165,5 +1165,11 @@
 "คืนนี้ที่เวทีงานวัด พบ": "Tonight at the temple fair, against",
 "สาย{s} · พี่เลี้ยงเตรียมแผนไว้ให้แล้ว แค่กดแล้วดูนักมวยของคุณชก": "({1}) · your corner has a plan ready: tap and watch your fighter go",
 "▶ ขึ้นชกไฟต์แรก": "▶ Fight your first bout",
-"ซ้อม เลือกแผน และหาคู่ชกเองได้หลังไฟต์นี้": "Training, game plans and choosing your own fights come after this one"
+"ซ้อม เลือกแผน และหาคู่ชกเองได้หลังไฟต์นี้": "Training, game plans and choosing your own fights come after this one",
+"ลุยปิดเกม": "Go for the finish",
+"ชกตามจังหวะ": "Pick your shots",
+"คู่ชกเซ": "He's hurt",
+"ลุยปิดเกม: โหมอาวุธเป็นชุดหวังน็อก เปลืองแรงกว่า และเสี่ยงโดนสวนกลับ": "Go for the finish: throw in bunches for the knockout. Costs more stamina, and he may catch you coming in",
+"ชกตามจังหวะ: ตามซ้ำแบบเลือกเป้าที่เปิด เปลืองแรงน้อย โดนสวนยาก แต่ปิดเกมได้น้อยกว่า": "Pick your shots: follow up on the open targets. Saves stamina and is hard to counter, but finishes fewer fights",
+"สวนกลับ!": "Fires back!"
 }
