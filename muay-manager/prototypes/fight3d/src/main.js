@@ -92,6 +92,7 @@ async function loadPair() {
 // The referee for the ceremony after the fight: a body that is not in the ring tonight, dressed as an official.
 const REF_PREF = ['c', 'g', 'k', 'i', 'b', 'j', 'f', 'h', 'a', 'd', 'e', 'l'];
 let REFM = null, refF = null;
+if (typeof window !== 'undefined') window.addEventListener('muay-more', () => { if (MODEL && !REFM) loadRef(); }); // the referee's body may only now be here
 function loadRef() {
   const id = REF_PREF.find(k => ROSTER[k] && !LOOK.some(l => l.fighter === k) && document.getElementById('model-' + k));
   if (!id || (REFM && REFM.id === id)) return;
@@ -958,6 +959,7 @@ window.LAB = {
   cer(t) { if (!cer.on) { seek(marks.over - .02); evi = indexAt(marks.over); if (!startCeremony()) return false; } cerAt = t; return true; }, get fight() { return fight; }, get cfg() { return CFG; }, get clock() { return liveClock ? liveClock() : null; }, get rate() { return clockRate; }, get models() { return MODELS; }, get tl() { return TL; }, three: {scene, camera, renderer}, get t() { return playT; }, get mode() { return mode; },
   get fans() { return arena.fansInfo(); }, setFans: c => { fansHype = c ? +c.hype || 0 : 0; arena.setFans(c); }, // for checks and pictures
   get girl() { return girlF; }, loadGirl, get girlReady() { return !!GIRLM; },
+  get modelOn() { return OPT.fighter === 'model' && !!MODEL && !!(fighters[0] && fighters[0].isModel); }, // the 3D bodies in the ring, not the stand-in built from code (tools/e2e/first-load.mjs)
   get renderer() { return renderer; }, get scene() { return scene; }, get seen() { return stageSeen; },
   get state() { return {frozen, cor: cor.on, corT: +cor.t.toFixed(2), cer: cer.on, mode, playT: +playT.toFixed(2), paused: [...pausedRounds], resultShown}; }, // for checks: what the stage is doing
   // for checks of faces: where the previewed fighter's head is, and what was measured on his face (outfit.js)
@@ -1015,6 +1017,7 @@ function roundStats(n) {
 const API = {
   LOOK, ROSTER, COLORS, PATTERNS, HEADGEAR, HAIR, SKINS, BANDS, BEARDS, HOOK, VENUES, TARGETS, cleanName,
   hasModels: () => !!document.getElementById('model-c'),
+  modelHere: id => !!document.getElementById('model-' + id), // in the page now (the website brings most bodies in after the first load)
   async startFight(cfg) { // cfg: {seed, specs: [player, opponent], plans, looks: [look, look], venue, rules}
     const g = ++sceneGen;
     API.endPreview(); API.drillStop(); OPT.venue = VENUES[cfg.venue] ? cfg.venue : 'stadium';

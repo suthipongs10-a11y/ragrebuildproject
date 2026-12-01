@@ -92,6 +92,16 @@
     msg.textContent = L('กำลังเตรียมเวที…'); bar.style.width = '99%';
     await new Promise(function (ok) { setTimeout(ok, 30); });
     var box = document.createElement('div'); box.id = 'siteAssets'; box.hidden = true; box.innerHTML = both[0]; document.body.appendChild(box);
+    // the rest of the assets (build.mjs: the other bodies, the commentator, the pictures of later screens) come in behind
+    // the game once it is up; the game waits on window.MUAY_MORE for one it needs and picks them up on 'muay-more'
+    window.MUAY_MORE = A.more ? new Promise(function (ok) {
+      var go = function (n) {
+        fetch(A.more).then(function (r) { if (!r.ok) throw new Error(A.more + ' ' + r.status); return r.text(); })
+          .then(function (t) { box.insertAdjacentHTML('beforeend', t); window.dispatchEvent(new Event('muay-more')); ok(true); })
+          .catch(function (e) { if (n < 2) setTimeout(function () { go(n + 1); }, 4000); else { report('more: ' + (e && e.message || e)); ok(false); } });
+      };
+      setTimeout(function () { go(0); }, 300);
+    }) : Promise.resolve(true);
     var s = document.createElement('script'); s.textContent = both[1]; document.body.appendChild(s);
   } catch (e) { report('load: ' + (e && e.message || e)); fail(L('โหลดไม่สำเร็จ (เน็ตหลุดหรือช้า)'), e && e.message || e); return; }
   // the game is up when its menu has replaced the page title; an error before that shows here instead of a frozen page

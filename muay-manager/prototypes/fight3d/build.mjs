@@ -147,10 +147,16 @@ const head = '<!doctype html>\n<html lang="th">\n<head>\n<meta charset="utf-8">\
 rmSync('dist/site', {recursive: true, force: true}); mkdirSync('dist/site/a', {recursive: true});
 const hash = t => createHash('sha256').update(t).digest('hex').slice(0, 16);
 // painted camps (tools/camp-art-import.py) only on the website: the claude.ai page has no room left under its size limit
-let campArt = '';
+let campArt = '', campArtMore = '';
 if (existsSync('assets/camp')) {
   const pack = {}; for (const f of readdirSync('assets/camp').filter(f => /^camp-\d\.webp$/.test(f))) pack[f[5]] = 'data:image/webp;base64,' + readFileSync('assets/camp/' + f).toString('base64');
-  if (Object.keys(pack).length) { campArt = `<script type="application/json" id="camp-art">${JSON.stringify(pack)}</script>`; console.log('camp art', Object.keys(pack).join(','), (campArt.length / 1048576).toFixed(2) + ' MB (website only)'); }
+  if (Object.keys(pack).length) {
+    // a new player's camp (level 1) comes with the first load; the camps he builds later come with the rest (camp-art-more)
+    const first = {}, later = {}; for (const k in pack) (k === '1' ? first : later)[k] = pack[k];
+    campArt = `<script type="application/json" id="camp-art">${JSON.stringify(first)}</script>`;
+    campArtMore = Object.keys(later).length ? `<script type="application/json" id="camp-art-more">${JSON.stringify(later)}</script>` : '';
+    console.log('camp art', Object.keys(pack).join(','), ((campArt.length + campArtMore.length) / 1048576).toFixed(2) + ' MB (website only)');
+  }
 }
 // activity scenes (run, leisure, rest; docs/ACTIVITY_ART_BRIEF.md), website only as well
 let actArt = '';
@@ -170,14 +176,23 @@ if (existsSync('assets/fonts/fonts.json')) {
 }
 const FONT_LINK = /<link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/[^"]*">\n?/;
 const fontTag = fontCss ? '<style>\n' + fontCss + '</style>\n' : null;
-const assetsHtml = models.join('\n') + voiceFull + uiImages + campArt + actArt, assetsName = 'a/' + hash(assetsHtml) + '.html', appName = 'a/' + hash(jsGame) + '.js';
-writeFileSync('dist/site/' + assetsName, assetsHtml); writeFileSync('dist/site/' + appName, jsGame);
+// Two asset files (1 Dec 2026: of a day's CrazyGames visitors three in four left before their fighter was made, most on
+// phones and slow networks, with 23 MB to load first). The first load holds what a new player sees in his first minute:
+// the bodies of the creation screen and of his first fight and its referee (CORE_MODELS; src/game.js keeps the first
+// opponent to them), the fight sounds, the drawn menus and the level-1 camp. The rest (the other bodies, the ring-card
+// girl, the commentator, the ring music, the other camps, the activity pictures) comes in behind it while he plays
+// (site/loader.html sets window.MUAY_MORE; whatever reads one of them waits for it or picks it up on 'muay-more').
+const CORE_MODELS = ['c', 'd', 'g'];
+const firstLoad = t => { const m = /id="model-([a-z]+)"/.exec(t); return m ? CORE_MODELS.includes(m[1]) : /id="sfx-pack"/.test(t); };
+const assetsHtml = models.filter(firstLoad).join('\n') + uiImages + campArt, moreHtml = models.filter(t => !firstLoad(t)).join('\n') + voiceFull + campArtMore + actArt;
+const assetsName = 'a/' + hash(assetsHtml) + '.html', moreName = 'a/' + hash(moreHtml) + '.html', appName = 'a/' + hash(jsGame) + '.js';
+writeFileSync('dist/site/' + assetsName, assetsHtml); writeFileSync('dist/site/' + moreName, moreHtml); writeFileSync('dist/site/' + appName, jsGame);
 const THREE_TAG = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>';
 const threeVer = THREE_TAG.match(/three\.js\/([\d.]+)\//)[1], threeJs = readFileSync('node_modules/three/build/three.min.js'), threeName = 'a/' + hash(threeJs) + '.js';
 if (JSON.parse(readFileSync('node_modules/three/package.json', 'utf8')).version !== threeVer) throw new Error('node_modules/three is not ' + threeVer + ' (the version the game is written for): npm ci');
 writeFileSync('dist/site/' + threeName, threeJs);
-const siteAssets = {assets: '/' + assetsName, app: '/' + appName, three: '/' + threeName,
-  assetsSize: Buffer.byteLength(assetsHtml), appSize: Buffer.byteLength(jsGame), assetsGz: gzipSync(assetsHtml + jsGame).length};
+const siteAssets = {assets: '/' + assetsName, more: '/' + moreName, app: '/' + appName, three: '/' + threeName,
+  assetsSize: Buffer.byteLength(assetsHtml), moreSize: Buffer.byteLength(moreHtml), appSize: Buffer.byteLength(jsGame), assetsGz: gzipSync(assetsHtml + jsGame + threeJs).length};
 const appBlock = THREE_TAG + '\n<script>\n/*__APP__*/\n</script>';
 if (!gameBase.includes(appBlock)) throw new Error('page.html: three.js tag and app script block not found');
 const loader = readFileSync('site/loader.html', 'utf8').replace('/*__SITE_ASSETS__*/null', () => JSON.stringify(siteAssets));
@@ -211,5 +226,6 @@ for (const f of readdirSync('site')) if (f !== 'loader.html') {
   const b = readFileSync('site/' + f); // the policy pages in the game's typefaces too
   writeFileSync('dist/site/' + f, fontTag && f.endsWith('.html') ? b.toString('utf8').replace('</head>', () => fontTag + '</head>') : b);
 }
+console.log('site: first load', assetsName, (siteAssets.assetsSize / 1048576).toFixed(2) + ' MB, then', moreName, (siteAssets.moreSize / 1048576).toFixed(2) + ' MB behind it');
 console.log('site: index.html', (shell.length / 1024).toFixed(0) + ' KB,', assetsName, (siteAssets.assetsSize / 1048576).toFixed(2) + ' MB,', appName, (siteAssets.appSize / 1024).toFixed(0) + ' KB, download ~' + (siteAssets.assetsGz / 1048576).toFixed(1) + ' MB gzip');
 console.log('dist/muay-fight-lab.html with models', (page.length / 1024 / 1024).toFixed(2) + ' MB, dist/muay-manager.html', (game.length / 1024 / 1024).toFixed(2) + ' MB (limit 16)');

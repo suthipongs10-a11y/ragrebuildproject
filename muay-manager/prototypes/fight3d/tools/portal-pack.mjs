@@ -24,15 +24,18 @@ let page = readFileSync(SITE + 'index.html', 'utf8');
 // the files the page uses, and no others
 const used = new Set([...page.matchAll(/\/a\/([0-9a-f]{16}\.[a-z0-9]+)/g)].map(m => m[1]));
 // the assets file without the recorded ring music
+// two of them since 2.81: the first load and the rest behind it (build.mjs); the music may be in either
 const assetsName = (/"assets":"\/a\/([0-9a-f]{16}\.html)"/.exec(page) || [])[1]; if (!assetsName) throw new Error('portal-pack: no assets file named in the page');
+const moreName = (/"more":"\/a\/([0-9a-f]{16}\.html)"/.exec(page) || [])[1];
 const MUSIC_PACK = /<script type="application\/json" id="music-pack">[\s\S]*?<\/script>/;
-let assets = readFileSync(SITE + 'a/' + assetsName, 'utf8'); const had = MUSIC_PACK.test(assets); assets = assets.replace(MUSIC_PACK, '');
-for (const f of used) { if (f === assetsName) writeFileSync(OUT + 'a/' + f, assets); else cpSync(SITE + 'a/' + f, OUT + 'a/' + f); }
+let assets = readFileSync(SITE + 'a/' + assetsName, 'utf8'), more = moreName ? readFileSync(SITE + 'a/' + moreName, 'utf8') : '';
+const had = MUSIC_PACK.test(assets) || MUSIC_PACK.test(more); assets = assets.replace(MUSIC_PACK, ''); more = more.replace(MUSIC_PACK, '');
+for (const f of used) { if (f === assetsName) writeFileSync(OUT + 'a/' + f, assets); else if (f === moreName) writeFileSync(OUT + 'a/' + f, more); else cpSync(SITE + 'a/' + f, OUT + 'a/' + f); }
 for (const f of readdirSync(SITE).filter(f => /^OFL-.*\.txt$/.test(f))) cpSync(SITE + f, OUT + f); // the typefaces' licences go with them
 
 // relative paths
 page = page.replace(/(["'(])\/a\/([0-9a-f]{16}\.[a-z0-9]+)/g, '$1a/$2');
-page = page.replace(/"assetsSize":\d+/, '"assetsSize":' + Buffer.byteLength(assets));
+page = page.replace(/"assetsSize":\d+/, '"assetsSize":' + Buffer.byteLength(assets)).replace(/"moreSize":\d+/, '"moreSize":' + Buffer.byteLength(more));
 // the website's own head lines: its manifest, icons and preview picture
 page = page.replace(/<link rel="(manifest|icon|apple-touch-icon)"[^>]*>\n?/g, '').replace(/<meta (property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\n?/g, '');
 // English for the page's description; the portal shows its own
@@ -52,5 +55,5 @@ const files = []; const walk = d => { for (const f of readdirSync(d)) { const p 
 const total = files.reduce((a, f) => a + f[1], 0), mb = n => (n / 1048576).toFixed(1) + ' MB';
 rmSync(ZIP, {force: true}); execFileSync('zip', ['-q', '-r', '-9', ZIP, '.'], {cwd: OUT});
 console.log(`${PORTAL}: ${files.length} files, ${mb(total)} (limit without the portal's SDK 50 MB; 20 MB for its mobile home page) · zip ${mb(statSync(ZIP).size)}`);
-console.log('  first load: page ' + mb(Buffer.byteLength(page)) + ' + assets ' + mb(Buffer.byteLength(assets)) + ' + game and three.js ' + mb(files.filter(f => f[0].endsWith('.js')).reduce((a, f) => a + f[1], 0)) + (had ? ' · recorded ring music taken out' : ''));
+console.log('  first load: page ' + mb(Buffer.byteLength(page)) + ' + assets ' + mb(Buffer.byteLength(assets)) + (more ? ' (the rest, ' + mb(Buffer.byteLength(more)) + ', behind it)' : '') + ' + game and three.js ' + mb(files.filter(f => f[0].endsWith('.js')).reduce((a, f) => a + f[1], 0)) + (had ? ' · recorded ring music taken out' : ''));
 console.log('  →', OUT, '·', ZIP);

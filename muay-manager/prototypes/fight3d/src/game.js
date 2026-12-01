@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.80', BUILD = 280;
+const VER = '2.81', BUILD = 281;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -618,9 +618,15 @@ function drow(field, label, map, swatch) {
 const claimBoxHtml = () => (CLOUD && CLOUD.acct && !CLOUD.dead ? '<section class="gcard slim"><h2>มีนักมวยอยู่แล้วในเครื่องอื่น</h2>' + claimHtml() + '<p class="hint" id="gClaimMsg">ขอรหัสได้ที่เครื่องเดิม: ตั้งค่า → ย้ายไปเล่นเครื่องอื่น</p></section>' : '');
 // the language of the page (i18n.js): the device's choice; changing it loads the page again
 const langHtml = () => '<section class="gcard slim"><div class="setrow"><span>ภาษา · Language</span><span class="seg2">' + Object.keys(LANGS).map(k => '<button class="btn sm" data-act="lang" data-v="' + k + '" aria-pressed="' + (getLang() === k) + '" lang="' + k + '">' + LANGS[k] + '</button>').join('') + '</span></div></section>';
+// a made-up fighter's name for the creation box, in the letters of the language on screen (the names have English lines)
+const madeUpName = () => inLang(FIRST[Math.floor(Math.random() * FIRST.length)] + ' ' + CAMP[Math.floor(Math.random() * CAMP.length)]);
 function renderCreate() {
   $('gNav').innerHTML = '';
-  $('gBody').innerHTML = langHtml() + '<section class="gcard"><h2>สร้างนักมวยของคุณ</h2>' +
+  if (!draft.named) { draft.name = draft.name || madeUpName(); draft.named = true; }
+  // The quick start (1 Dec 2026: three in four new players on a games portal left before their fighter was made): the
+  // fighter as he stands, straight into his first fight. Everything below can be chosen first, or changed later.
+  const quick = '<section class="gcard hot first"><h2>พร้อมขึ้นเวทีแล้ว</h2><p class="hint">นักมวยของคุณพร้อมแล้ว กดปุ่มเดียวขึ้นชกไฟต์แรกที่เวทีงานวัดได้เลย ชื่อ หน้าตา และสายมวยเปลี่ยนได้ข้างล่าง หรือแต่งทีหลังที่เมนูแต่งตัว</p><button class="btn go wide" data-act="quickstart">▶ ขึ้นชกไฟต์แรกเลย</button></section>';
+  $('gBody').innerHTML = quick + langHtml() + '<section class="gcard"><h2>สร้างนักมวยของคุณ</h2>' +
     '<label class="fld" for="gName">ชื่อนักมวย</label><input id="gName" class="inp" maxlength="24" placeholder="เช่น เพชรน้ำหนึ่ง ศ.ของคุณ" value="' + esc(draft.name) + '">' +
     '<div class="fld">ตัวนักมวย</div><div class="pick">' + Object.keys(API.ROSTER).map(k => '<button class="btn seg sm" data-act="body" data-v="' + k + '" aria-pressed="' + (draft.body === k) + '">' + API.ROSTER[k][0] + '</button>').join('') + '</div>' +
     '<p class="hint">หน้าตาและทรงผมมากับตัวนักมวยแต่ละคน ส่วนสีผิว สีผม หนวดเครา ชุด และประเจียด เลือกเองได้ข้างล่าง ดูบนตัวจริงได้ทันที ไม่มีผลกับฝีมือบนเวที</p>' +
@@ -1975,7 +1981,14 @@ function trainResult(q) {
 }
 const USE_BY_V = {tab: 1, train: 1, pick: 1, quick: 1, body: 1, style: 1, shop: 1, title: 1, fans: 1}; // counted per choice, not just per press
 // an opponent chosen (v: l0-l2 the temple fair, r ranked, c rope-fist, t title, v rival, d defence, u tournament): the plan screen
-function pickOpp(v) { const o = v === 'r' ? rankedOpp() : v === 'c' ? chuekOpp() : v === 't' ? titleOpp() : v === 'v' ? rivalOpp() : v === 'd' ? defenseOpp() : v === 'u' ? tourOpp() : localOpps().find(x => x.id === v); if (!o) return false; F = {opp: o, seed: (S.seed + S.day * 101 + S.rec.w * 7 + S.rec.l * 13 + (v === 'r' ? 5 : v === 'c' ? 9 : v === 't' ? 11 : v === 'v' ? 15 : v === 'd' ? 17 : v === 'u' ? 19 + (S.tour ? S.tour.res.length * 3 : 0) : +v.slice(1))) >>> 0, plan: Object.assign({}, S.plan || PLAN_DEFAULT), phase: 'plan'}; setMode(false); render(); API.preview(Object.assign({fighter: o.body}, o.look), 'guard', o.venue); $('gBody').scrollIntoView({block: 'nearest'}); return true; }
+function pickOpp(v, firstLoad) { const o = v === 'r' ? rankedOpp() : v === 'c' ? chuekOpp() : v === 't' ? titleOpp() : v === 'v' ? rivalOpp() : v === 'd' ? defenseOpp() : v === 'u' ? tourOpp() : localOpps().find(x => x.id === v); if (!o) return false; if (firstLoad && API.modelHere && !API.modelHere(o.body)) o.body = ['d', 'c', 'g'].find(b => b !== S.body && API.modelHere(b)) || o.body; /* the website brings most bodies in after the first load (build.mjs CORE_MODELS): a new player's first opponent is one already here */ F = {opp: o, seed: (S.seed + S.day * 101 + S.rec.w * 7 + S.rec.l * 13 + (v === 'r' ? 5 : v === 'c' ? 9 : v === 't' ? 11 : v === 'v' ? 15 : v === 'd' ? 17 : v === 'u' ? 19 + (S.tour ? S.tour.res.length * 3 : 0) : +v.slice(1))) >>> 0, plan: Object.assign({}, S.plan || PLAN_DEFAULT), phase: 'plan'}; setMode(false); render(); API.preview(Object.assign({fighter: o.body}, o.look), 'guard', o.venue); $('gBody').scrollIntoView({block: 'nearest'}); return true; }
+// The fighter from the creation screen: the name in the box (filled in with a made-up one to begin with), the body, look
+// and style chosen there (the defaults if nothing was touched). False, with the reason under the box, when the name will not do.
+function createFighter() {
+  const raw = $('gName') ? $('gName').value : draft.name, name = API.cleanName(raw);
+  if (name.length < 2) { const m = $('gCreateMsg'), n = $('gName'); if (!m || !n) return false; m.textContent = hasBad(raw) ? 'ชื่อนี้มีคำไม่สุภาพ ตั้งชื่ออื่นนะครับ' : 'ใส่ชื่อนักมวยก่อน (อย่างน้อย 2 ตัวอักษร) ที่ช่องด้านบน'; m.className = 'bad'; n.classList.add('bad'); n.scrollIntoView({block: 'center', behavior: 'smooth'}); n.focus({preventScroll: true}); n.addEventListener('input', () => { n.classList.remove('bad'); m.textContent = ''; }, {once: true}); return false; }
+  S = fix(newSave(name, draft.body, draft.style, draft.look)); useOpen(); save(); go('home'); vipSync(); newsPost([{k: 'new'}]); return true;
+}
 function onClick(e) {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
   const act = el.dataset.act, v = el.dataset.v;
@@ -2001,7 +2014,7 @@ function onClick(e) {
   if (act === 'body') { draft.body = v; if (noBeard(v)) draft.look.beard = 'none'; draft.name = $('gName').value; renderCreate(); previewDraft(); }
   else if (act === 'dlook') { if (!own(LOOK0, el.dataset.f) || (el.dataset.f === 'pattern' && !own(FREE_PATTERNS(), v))) return; draft.look[el.dataset.f] = v; draft.name = $('gName').value; renderCreate(); previewDraft(...faceView(el.dataset.f)); }
   else if (act === 'style') { draft.style = v; draft.name = $('gName').value; renderCreate(); }
-  else if (act === 'create') { const raw = $('gName').value, name = API.cleanName(raw); if (name.length < 2) { const m = $('gCreateMsg'), n = $('gName'); m.textContent = hasBad(raw) ? 'ชื่อนี้มีคำไม่สุภาพ ตั้งชื่ออื่นนะครับ' : 'ใส่ชื่อนักมวยก่อน (อย่างน้อย 2 ตัวอักษร) ที่ช่องด้านบน'; m.className = 'bad'; n.classList.add('bad'); n.scrollIntoView({block: 'center', behavior: 'smooth'}); n.focus({preventScroll: true}); n.addEventListener('input', () => { n.classList.remove('bad'); m.textContent = ''; }, {once: true}); return; } S = fix(newSave(name, draft.body, draft.style, draft.look)); useOpen(); save(); go('home'); vipSync(); newsPost([{k: 'new'}]); }
+  else if (act === 'create' || act === 'quickstart') { if (!createFighter()) return; if (act === 'quickstart' && firstFightDue() && pickOpp('l0', true)) startFight(); }
   else if (act === 'tab') go(v);
   else if (act === 'home') { const live = F && F.live; F = null; API.stop(); CH.seenAt = 0; go('home'); if (CLOUD) loadBoard(); if (!live && !S.vip && ++S.adFights % 3 === 0) MON.interstitial(); } // an advert between screens every third fight of his own, back at the camp (never around a match between players)
   else if (act === 'adr') adReward(v, el);
@@ -2050,7 +2063,7 @@ function onClick(e) {
   else if (act === 'buy') { const cost = pending.items.reduce((a, i) => a + i.price, 0); if (S.money < cost) return; S.money -= cost; pending.items.forEach(i => { if (!S.own[i.kind].includes(i.k)) S.own[i.kind].push(i.k); }); S.look = pending.look; pending = null; save(); render(); showMe(); }
   else if (act === 'cancelbuy') { pending = null; render(); showMe(); }
   else if (act === 'pick') pickOpp(v);
-  else if (act === 'firstfight') { if (!firstFightDue() || !pickOpp('l0')) return; startFight(); } // the new player's first bout: no plan screen, his corner's plan
+  else if (act === 'firstfight') { if (!firstFightDue() || !pickOpp('l0', true)) return; startFight(); } // the new player's first bout: no plan screen, his corner's plan
   else if (act === 'backout') { F = null; go('fight'); }
   else if (act === 'chsend') { const b = board.find(x => x.id === v) || (el.dataset.n ? {name: API.cleanName(el.dataset.n)} : null), w = el.dataset.w || ($('chWhen') || {}).value || 'n30'; if (!b || !CLOUD) return; el.disabled = true; el.textContent = 'กำลังส่ง…'; sendChallenge(v, b.name, w).then(() => { view = {note: 'ส่งคำท้าถึง ' + b.name + ' แล้ว ' + (w === 'now' ? 'รอคำตอบ ' + QUICK_WAIT / 1000 + ' วินาที รับแล้วขึ้นเวทีใน ' + READY / 1000 + ' วินาที' : 'นัดขึ้นเวที ' + hm(whenTime(w) - CH.skew))}; topBar(); render(); }).catch(() => { el.textContent = 'ส่งไม่ได้ ลองใหม่'; el.disabled = false; }); }
   else if (act === 'chyes' || act === 'chno') { if (!CLOUD) return; el.disabled = true; answerChallenge(v, act === 'chyes').then(() => { topBar(); if (idle()) { view = {note: act === 'chyes' ? 'รับคำท้าแล้ว' : 'ปฏิเสธคำท้าแล้ว'}; render(); } }).catch(() => { el.disabled = false; }); }
@@ -2102,7 +2115,7 @@ export function bootGame(api) {
   $('gNav').addEventListener('click', onClick); $('gBody').addEventListener('change', onChange); $('gBody').addEventListener('input', onInput);
   chatBuild();
   const h = document.querySelector('.app h1'); if (h) { h.firstChild.textContent = 'MUAY '; h.querySelector('span').textContent = 'MANAGER'; h.insertAdjacentHTML('afterbegin', '<i class="ui logo" data-ui="logo" role="img" aria-label="MUAY MANAGER"></i>'); h.classList.add('glogo'); $('ver').textContent = PORTAL ? 'v' + VER : 'ต้นแบบ ' + VER; }
-  window.GAME = {skipLeft: () => (S ? skipLeft() : 0), chat: () => ({open: CT.open, on: CT.on, unread: chatUnread(), polled: CT.polled, items: chatShown().map(x => x.name + ': ' + x.msg)}), news: () => newsAll().map(x => x.tag + ': ' + x.html.replace(/<[^>]+>/g, '')), newsLoad, drill: () => DR, press: drillPress, save: () => S, scene: () => SC, scenePress, uid: () => (CLOUD ? CLOUD.uid : null), match: applyMatch, fight: () => F, cup: () => { const d = PC.data, c = d && d.next; return !c ? null : {k: c.k, phase: cupPhase(now()), age: Date.now() - PC.at, busy: PC.busy, entries: c.entries.length, cup: now() >= c.close ? cupOf(c) : null, prev: d.prev && d.prev.entries.length >= CUP_MIN ? cupOf(d.prev) : null}; }, rest: sec => { if (F && F.phase === 'break') F.restEnd = now() + sec * 1000; }}; // for automated checks
+  window.GAME = {fightOpp: () => (F ? F.opp : null), skipLeft: () => (S ? skipLeft() : 0), chat: () => ({open: CT.open, on: CT.on, unread: chatUnread(), polled: CT.polled, items: chatShown().map(x => x.name + ': ' + x.msg)}), news: () => newsAll().map(x => x.tag + ': ' + x.html.replace(/<[^>]+>/g, '')), newsLoad, drill: () => DR, press: drillPress, save: () => S, scene: () => SC, scenePress, uid: () => (CLOUD ? CLOUD.uid : null), match: applyMatch, fight: () => F, cup: () => { const d = PC.data, c = d && d.next; return !c ? null : {k: c.k, phase: cupPhase(now()), age: Date.now() - PC.at, busy: PC.busy, entries: c.entries.length, cup: now() >= c.close ? cupOf(c) : null, prev: d.prev && d.prev.entries.length >= CUP_MIN ? cupOf(d.prev) : null}; }, rest: sec => { if (F && F.phase === 'break') F.restEnd = now() + sec * 1000; }}; // for automated checks
   MON.price().then(pr => { monPrice = pr; if (pr && S && !F && !DR && !SC && tab === 'home' && view !== 'create') render(); }); if (S) vipSync(); // the store's price, and what it says is owned
   S = loadLocal(); setMode(false);
   if (S) { useOpen(); go('home'); } else { view = 'create'; render(); previewDraft(); }
