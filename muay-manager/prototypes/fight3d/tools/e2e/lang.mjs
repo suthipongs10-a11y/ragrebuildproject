@@ -33,7 +33,7 @@ const OVER = `(() => { const vw = innerWidth, out = []; if (document.documentEle
   } return [...new Set(out)]; })()`;
 const mark = async name => { const m = await ev('JSON.stringify([...((window.__i18n && window.__i18n.miss) || new Map()).keys()])'); for (const k of JSON.parse(m)) if (!where[k]) where[k] = screen; for (const o of await ev(OVER)) if (!over[o]) over[o] = screen; if (SHOTS) await page.screenshot({path: S + 'lang-' + LANG + '-' + String(++shot).padStart(2, '0') + '-' + name.replace(/[^a-z]+/gi, '-').slice(0, 30) + '.png'}); screen = name; };
 // what the player sees, screen by screen
-await mark('creation (body, style, looks)'); for (const b of ['f', 'l']) await click(`[data-act=body][data-v=${b}]`, 400); await click('[data-act=create]', 300); // an empty name: the warning
+await mark('creation (body, style, looks)'); for (const b of ['f', 'l']) await click(`[data-act=body][data-v=${b}]`, 400); await ev("document.getElementById('gName').value = ''"); await click('[data-act=create]', 300); // an empty name (the box comes with a made-up one): the warning
 await ev("document.getElementById('gName').value = 'Tester'"); await click('[data-act=create]', 2500);
 await mark('camp'); for (const t of ['train', 'dress', 'fight', 'rank', 'home']) { await click(`[data-act=tab][data-v=${t}]`, 900); await mark(t); }
 for (const v of ['settings', 'watch', 'hall', 'news']) { await click(`[data-act=${v}]`, 700); await mark(v); await click(`[data-act=${v}]`, 400); }
