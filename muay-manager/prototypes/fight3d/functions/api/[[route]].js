@@ -298,7 +298,9 @@ export async function onRequest({request, env, params}) {
     // A challenge or an answer not written for RECENT_DAYS is past: the game drops matches (and ranked-bout notices) three
     // days after their bell (src/data.js LIVE.keepDays, src/game.js VS_KEEP), so the polled lists carry only the live ones
     const recent = coll === 'challenges' || coll === 'answers' ? ' AND updated > ' + (Date.now() - RECENT_DAYS * 864e5) : '';
-    const sql = coll === 'board' && order === 'rp' ? `SELECT id, data FROM docs INDEXED BY board_rp WHERE coll = ?${out_} ORDER BY json_extract(data, '$.rp') ${dir} LIMIT ?`
+    // (the index covers only the board's rows: the planner can use it only when the query names 'board' itself, not a
+    // bound value; "coll = ? AND coll = 'board'" keeps the one binding the query below shares)
+    const sql = coll === 'board' && order === 'rp' ? `SELECT id, data FROM docs INDEXED BY board_rp WHERE coll = ? AND coll = 'board'${out_} ORDER BY json_extract(data, '$.rp') ${dir} LIMIT ?`
       : order && FIELD.test(order) ? `SELECT id, data FROM docs WHERE coll = ?${out_}${recent} ORDER BY json_extract(data, '$.${order}') ${dir} LIMIT ?` : `SELECT id, data FROM docs WHERE coll = ?${out_}${recent} ORDER BY id LIMIT ?`;
     const {results} = await db.prepare(sql).bind(coll, limit).all(), out = {docs: results.map(r => ({id: r.id, data: JSON.parse(r.data)}))};
     // the world chat and who is online ride along with the list every game asks for anyway (chat=<the last line it has>)
