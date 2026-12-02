@@ -17,7 +17,7 @@
 //   POST /api/cup                         body: the fighter entered (JSON object) -> {ok, k}   until the list closes; a second POST replaces the first
 //   DELETE /api/cup                       -> {ok}   withdraw, until the list closes
 import { hasBad, maskBad, scrubNames, NAME_STANDIN } from '../../src/badwords.js'; // the same word list as the game
-const SHARED = new Set(['board', 'challenges', 'answers']);
+const SHARED = new Set(['board', 'challenges', 'answers']), RECENT_DAYS = 4;
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE_LEN = 8; // transfer codes: no letters that read like digits
 const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/, FIELD = /^[A-Za-z0-9_]{1,40}$/, MAX_BODY = 256 * 1024;
 // Any origin may call the API: the game inside the iOS / Android app is a local page (capacitor://localhost, https://localhost).
@@ -56,7 +56,12 @@ async function schema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS marks (pid TEXT PRIMARY KEY, w INTEGER NOT NULL, l INTEGER NOT NULL, d INTEGER NOT NULL, rp REAL NOT NULL, t INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS refused (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, pid TEXT NOT NULL, coll TEXT NOT NULL, why TEXT NOT NULL)'),
     // who is online is asked often: an index on the time each fighter was last seen, so the count reads only those rows
-    db.prepare("CREATE INDEX IF NOT EXISTS board_seen ON docs (json_extract(data, '$.seen')) WHERE coll = 'board'")
+    db.prepare("CREATE INDEX IF NOT EXISTS board_seen ON docs (json_extract(data, '$.seen')) WHERE coll = 'board'"),
+    // the ranking is read top down by rating (every game asks for its top 60): an index on it, so a read is 60 rows and not
+    // every fighter there is, sorted (2 Dec 2026: 1,280 rows a read with 640 fighters, the daily read cap near again)
+    db.prepare("CREATE INDEX IF NOT EXISTS board_rp ON docs (json_extract(data, '$.rp')) WHERE coll = 'board'"),
+    // the challenge lists every open game polls: only what changed in the last days is still a match anyone can see
+    db.prepare('CREATE INDEX IF NOT EXISTS docs_recent ON docs (coll, updated)')
   ]);
   ready = true;
 }
@@ -290,7 +295,11 @@ export async function onRequest({request, env, params}) {
     const u = new URL(request.url), order = u.searchParams.get('order'), dir = u.searchParams.get('dir') === 'desc' ? 'DESC' : 'ASC';
     const limit = Math.max(1, Math.min(1000, +u.searchParams.get('limit') || 300));
     const out_ = SHARED.has(coll) ? ' AND id NOT IN (SELECT pid FROM bans)' : ''; // a banned player is in no shared list
-    const sql = order && FIELD.test(order) ? `SELECT id, data FROM docs WHERE coll = ?${out_} ORDER BY json_extract(data, '$.${order}') ${dir} LIMIT ?` : `SELECT id, data FROM docs WHERE coll = ?${out_} ORDER BY id LIMIT ?`;
+    // A challenge or an answer not written for RECENT_DAYS is past: the game drops matches (and ranked-bout notices) three
+    // days after their bell (src/data.js LIVE.keepDays, src/game.js VS_KEEP), so the polled lists carry only the live ones
+    const recent = coll === 'challenges' || coll === 'answers' ? ' AND updated > ' + (Date.now() - RECENT_DAYS * 864e5) : '';
+    const sql = coll === 'board' && order === 'rp' ? `SELECT id, data FROM docs INDEXED BY board_rp WHERE coll = ?${out_} ORDER BY json_extract(data, '$.rp') ${dir} LIMIT ?`
+      : order && FIELD.test(order) ? `SELECT id, data FROM docs WHERE coll = ?${out_}${recent} ORDER BY json_extract(data, '$.${order}') ${dir} LIMIT ?` : `SELECT id, data FROM docs WHERE coll = ?${out_}${recent} ORDER BY id LIMIT ?`;
     const {results} = await db.prepare(sql).bind(coll, limit).all(), out = {docs: results.map(r => ({id: r.id, data: JSON.parse(r.data)}))};
     // the world chat and who is online ride along with the list every game asks for anyway (chat=<the last line it has>)
     if (coll === 'challenges' && u.searchParams.has('chat')) { out.chat = {items: await chatSince(db, +u.searchParams.get('chat') || 0)}; out.on = await onlineNow(db); }
