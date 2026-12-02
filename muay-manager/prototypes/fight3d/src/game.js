@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.81', BUILD = 281;
+const VER = '2.82', BUILD = 282;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -132,6 +132,7 @@ function fix(s) { // fields added after a save was made
   const u = s.use && typeof s.use === 'object' ? s.use : (s.use = {}); // what the player uses (useCount below)
   if (!Array.isArray(u.days)) u.days = []; for (const k of ['a', 'f', 'end', 'rest']) if (!u[k] || typeof u[k] !== 'object') u[k] = {};
   if (typeof u.sess !== 'number') u.sess = 0; if (typeof u.secs !== 'number') u.secs = 0;
+  if (!s.daily || typeof s.daily !== 'object') s.daily = {last: '', streak: 0}; // the daily reward (dailyDue below)
   if (!s.ad || typeof s.ad !== 'object' || !s.ad.n) s.ad = {d: '', n: {}}; if (typeof s.vip !== 'boolean') s.vip = false; if (typeof s.adFights !== 'number') s.adFights = 0;
   if (s.look && !s.look.skin) s.look.skin = 'natural'; if (s.look && !s.look.band) s.look.band = 'none'; if (s.look && !s.look.beard) s.look.beard = 'none';
   const sp = STYLES.find(x => x.id === s.style).sp;
@@ -659,6 +660,38 @@ function hallHtml() {
     '<div class="rowbtn"><button class="btn" data-act="hall">กลับ</button></div></section>';
 }
 const firstFightDue = () => !!(S && S.rec.w + S.rec.l + (S.rec.d || 0) === 0 && !F && !S.tour && S.fatigue < 90);
+// The daily reward (2 Dec 2026, CrazyGames: one new player in 40 came back the next day; the portal looks for 10-15%).
+// Each real day he opens the game (the device's date) there is one to take at the camp; days in a row climb the ladder
+// to the seventh and stay there; a day missed starts it again. Money only, and fame on the third and seventh days.
+const DAILY = [[300, 0], [400, 0], [500, 2], [600, 0], [800, 0], [1000, 0], [1500, 5]];
+const dayAfter = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+function dailyDue() { // the streak today's reward would make, or 0 when it has been taken
+  if (!S || !S.daily) return 0; const d = realDay(); if (S.daily.last === d) return 0;
+  return S.daily.last === dayAfter(d, -1) ? S.daily.streak + 1 : 1;
+}
+const dailyPrize = n => DAILY[Math.min(n, DAILY.length) - 1];
+const dailyWords = p => '฿ ' + baht(p[0]) + (p[1] ? ' + ★ ' + p[1] : '');
+function dailyHtml() {
+  const n = dailyDue();
+  if (n) return '<section class="gcard hot daily"><h2>รางวัลรายวัน <small>วันที่ ' + n + '</small></h2><div class="dailyrow">' + DAILY.map((p, i) => '<span class="dd' + (i + 1 < Math.min(n, 7) ? ' got' : i + 1 === Math.min(n, 7) ? ' now' : '') + '"><b>' + (i + 1) + '</b>' + dailyWords(p) + '</span>').join('') + '</div><button class="btn go wide" data-act="daily">รับ ' + dailyWords(dailyPrize(n)) + '</button><p class="hint">กลับมาเล่นทุกวันติดกัน รางวัลเพิ่มขึ้นจนถึงวันที่ 7 ขาดวันเดียวเริ่มใหม่</p></section>';
+  return '';
+}
+// what tomorrow brings, once today's is taken: shown on the camp and after a fight, so he knows there is a reason to come back
+const dailyTomorrow = () => (S && S.daily && S.daily.last === realDay() ? 'พรุ่งนี้กลับมารับ ' + dailyWords(dailyPrize(S.daily.streak + 1)) + ' (วันที่ ' + Math.min(S.daily.streak + 1, 7) + ')' : '');
+// The next bout, straight from the result of a temple-fair one (2 Dec 2026, CrazyGames: most new players left after
+// their first fight): the fair's three in turn, the plan he used last, no plan screen; what it pays and how far fame is
+// from the next signature move. Too tired to fight: the way to rest instead.
+function nextFightHtml() {
+  if (!S || !F || F.live || !F.opp || F.opp.kind !== 'local') return '';
+  const nf = S.spOwn.length - 2 < SP_FAME.length && S.spOwn.length < SPECIALS.length ? SP_FAME[S.spOwn.length - 2] : null, lk = SPECIALS.find(k => !S.spOwn.includes(k));
+  const goal = nf && lk ? '<div class="goal"><span>ท่าไม้ตายถัดไป <b>' + MOVES[lk].th + '</b></span><span>★ ' + S.fame + ' / ' + nf + '</span><i style="--p:' + Math.min(100, Math.round(S.fame / nf * 100)) + '%"></i></div>' : '';
+  const tomorrow = dailyTomorrow(), tm = tomorrow ? '<p class="hint">' + tomorrow + '</p>' : '';
+  if (S.fatigue >= 90) return '<section class="gcard hot next"><h2>ล้าเกินไป ต้องพักก่อน</h2><p class="hint">ล้า ' + Math.round(S.fatigue) + '% ขึ้นชกได้เมื่อต่ำกว่า 90% กลับค่ายไปพัก นวด หรือจบวันนอนพัก แล้วมาชกต่อ</p>' + goal + tm + '</section>';
+  const o = localOpps()[nextLocal()];
+  return '<section class="gcard hot next"><h2>ไฟต์ต่อไป</h2><p class="hint">เวทีงานวัด พบ <b>' + esc(o.name) + '</b> สาย' + styleTh(o.style) + ' · ' + o.diff + ' · รางวัล ฿ ' + baht(o.money) + '</p>' + goal +
+    '<button class="btn go wide" data-act="nextfight">▶ ชกไฟต์ต่อไป</button><p class="hint">ล้า ' + Math.round(S.fatigue) + '% · ขึ้นชกได้เมื่อต่ำกว่า 90%</p>' + tm + '</section>';
+}
+const nextLocal = () => (S.rec.w + S.rec.l + (S.rec.d || 0)) % 3; // the fair's three opponents in turn
 function homeHtml() {
   const rows = rankRows(), pos = rows.findIndex(r => r.me) + 1, lg = league(S.rp), next = LEAGUES[lg + 1];
   const goal = next ? 'อีก ' + (next[0] - S.rp) + ' RP จะได้ขึ้น' + next[1] : 'อยู่ระดับสูงสุดแล้ว รักษาอันดับไว้';
@@ -668,7 +701,7 @@ function homeHtml() {
   // minutes had none of them fought, while all 21 who stayed ten minutes or more had: the 3D bout is what keeps them)
   const fo = firstFightDue() ? localOpps()[0] : null, first = fo ? '<section class="gcard hot first"><h2>ไฟต์แรกของคุณ</h2><p class="hint">คืนนี้ที่เวทีงานวัด พบ <b>' + esc(fo.name) + '</b> สาย' + styleTh(fo.style) + ' · พี่เลี้ยงเตรียมแผนไว้ให้แล้ว แค่กดแล้วดูนักมวยของคุณชก</p><button class="btn go wide" data-act="firstfight">▶ ขึ้นชกไฟต์แรก</button><p class="hint">ซ้อม เลือกแผน และหาคู่ชกเองได้หลังไฟต์นี้</p></section>' : '';
   const to = tourOpp(), tourToday = to && S.day >= tourDay(S.tour) ? '<section class="gcard hot"><h2>วันนี้มีชก <small>' + TOURS[S.tour.t].th + '</small></h2><p class="hint">' + to.diff + ' พบ ' + esc(to.name) + ' ต้องขึ้นชกวันนี้ ไม่งั้นแพ้ผ่าน</p><div class="rowbtn"><button class="btn go" data-act="tab" data-v="fight">ไปที่สายการชก</button></div></section>' : '';
-  return (view && view.note ? '<p class="gain">' + view.note + '</p>' : '') + first + tourToday + vsHtml() + (first ? '' : guide) + '<section class="gcard"><h2>' + tagHtml(S.tag) + esc(S.name) + ' <small>สาย' + styleTh(S.style) + '</small></h2>' +
+  return (view && view.note ? '<p class="gain">' + view.note + '</p>' : '') + first + dailyHtml() + tourToday + vsHtml() + (first ? '' : guide) + '<section class="gcard"><h2>' + tagHtml(S.tag) + esc(S.name) + ' <small>สาย' + styleTh(S.style) + '</small></h2>' +
     '<div class="kv"><span>สถิติ</span><b>ชนะ ' + S.rec.w + ' (น็อก ' + S.rec.ko + ') แพ้ ' + S.rec.l + (S.rec.d ? ' เสมอ ' + S.rec.d : '') + '</b><span>อันดับ</span><b>ที่ ' + pos + ' จาก ' + rows.length + ' · ' + LEAGUES[lg][1] + '</b><span>เข็มขัด</span><b>' + (S.belts.length ? '<span class="belts">' + S.belts.map(i => '<span class="belt">' + art('belt-' + (i + 1), 'beltimg') + BELTS[i] + '</span>').join('') + '</span>' : 'ยังไม่มี') + '</b><span>เป้าหมาย</span><b>' + goal + '</b></div>' +
     '<div class="statbox r">' + statBars(S.stats) + '</div><p class="hint">ค่าพลังเฉลี่ย ' + overall(S.stats) + ' · เพดานค่าพลังของค่ายระดับ ' + S.gym + ' คือ ' + cap() + '</p>' +
     '<div class="rowbtn">' + gymNext + '<button class="btn" data-act="hall">ทำเนียบแชมป์ · เข็มขัด ' + S.belts.length + ' ถ้วย ' + S.honors.filter(h => h.k === 'cup').length + '</button></div></section>' +
@@ -1015,8 +1048,8 @@ function resultHtml() {
     '<div class="kv"><span>เงินรางวัล</span><b>+ ฿ ' + baht(r.money) + '</b><span>ชื่อเสียง</span><b>+ ' + r.fame + '</b>' + (r.drp != null ? '<span>คะแนนอันดับ</span><b>' + (r.drp >= 0 ? '+' : '') + r.drp + ' (เป็น ' + S.rp + ')</b>' : '') + '<span>ประสบการณ์เวที</span><b>' + r.xp + '</b><span>ความล้า</span><b>+' + r.fat + '</b></div>' +
     (r.promo ? '<p class="gain">เลื่อนขึ้น' + r.promo + '! โบนัส ฿ ' + baht(r.promoMoney) + '</p>' : '') + r.extra.map(x => '<p class="gain">' + x + '</p>').join('') +
     (r.ad ? '<p class="gain">' + r.ad + '</p>' : r.win ? adBtn('purse', 'รับเงินรางวัลอีก ฿ ' + baht(r.money)) : r.rev ? adBtn('revenge', 'ลุกขึ้นแก้มือทันที (ล้างความล้า +' + r.fat + ' ของไฟต์นี้)') : '') +
-    (view && view.note ? '<p class="hint">' + view.note + '</p>' : '') +
-    '<button class="btn go wide" data-act="home">กลับค่าย</button></section>';
+    (view && view.note ? '<p class="hint">' + view.note + '</p>' : '') + '</section>' + nextFightHtml() +
+    '<section class="gcard slim"><button class="btn wide" data-act="home">กลับค่าย</button></section>';
 }
 function renderFight() {
   $('gNav').innerHTML = '';
@@ -2014,8 +2047,10 @@ function onClick(e) {
   if (act === 'body') { draft.body = v; if (noBeard(v)) draft.look.beard = 'none'; draft.name = $('gName').value; renderCreate(); previewDraft(); }
   else if (act === 'dlook') { if (!own(LOOK0, el.dataset.f) || (el.dataset.f === 'pattern' && !own(FREE_PATTERNS(), v))) return; draft.look[el.dataset.f] = v; draft.name = $('gName').value; renderCreate(); previewDraft(...faceView(el.dataset.f)); }
   else if (act === 'style') { draft.style = v; draft.name = $('gName').value; renderCreate(); }
-  else if (act === 'create' || act === 'quickstart') { if (!createFighter()) return; if (act === 'quickstart' && firstFightDue() && pickOpp('l0', true)) startFight(); }
+  else if (act === 'create' || act === 'quickstart') { if (!createFighter()) return; useCount('a', act); /* counted now: before it there was no save to count in */ if (act === 'quickstart' && firstFightDue() && pickOpp('l0', true)) startFight(); }
   else if (act === 'tab') go(v);
+  else if (act === 'daily') { const n = dailyDue(); if (!n) return; const p = dailyPrize(n); S.money += p[0]; S.fame += p[1]; S.daily = {last: realDay(), streak: n}; const u = unlockSpecials(); view = {note: 'รับรางวัลรายวัน วันที่ ' + n + ': ' + dailyWords(p) + (u ? ' · ' + u : '') + ' · ' + dailyTomorrow()}; save(); topBar(); render(); }
+  else if (act === 'nextfight') { if (!F || F.live || S.fatigue >= 90) return; F = null; API.stop(); CH.seenAt = 0; if (!pickOpp('l' + nextLocal(), true)) { go('fight'); return; } startFight(); }
   else if (act === 'home') { const live = F && F.live; F = null; API.stop(); CH.seenAt = 0; go('home'); if (CLOUD) loadBoard(); if (!live && !S.vip && ++S.adFights % 3 === 0) MON.interstitial(); } // an advert between screens every third fight of his own, back at the camp (never around a match between players)
   else if (act === 'adr') adReward(v, el);
   else if (act === 'xfer') { if (!CLOUD || !CLOUD.acct) return; el.disabled = true; save(); pushCloud().then(() => CLOUD.acct.transferCode()).then(c => { view = Object.assign({settings: true}, c && c.code ? {code: c} : {acctNote: 'ขอรหัสไม่ได้ ลองใหม่อีกครั้ง'}); render(); }, () => { view = {settings: true, acctNote: 'ขอรหัสไม่ได้ ลองใหม่อีกครั้ง'}; render(); }); }
