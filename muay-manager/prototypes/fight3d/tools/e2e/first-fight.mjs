@@ -12,6 +12,7 @@ const browser = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swi
 for (const [w, h, kind] of [[390, 844, 'phone'], [1280, 720, 'computer']]) {
   const page = await (await browser.newContext({viewport: {width: w, height: h}, locale: 'en-US'})).newPage(), errs = [];
   page.on('pageerror', e => errs.push(e.message));
+  await page.addInitScript(() => { window.__skipLockCheck = 1; }); // the first fights cannot be skipped (2.83): checked below
   await page.addInitScript({path: ROOT + 'tools/e2e/mockdb.js'});
   await page.addInitScript(() => { delete window.__mock.store['challenges/other1']; });
   await page.route('**/three.min.js', r => r.fulfill({path: THREE, contentType: 'application/javascript'}));
@@ -31,6 +32,15 @@ for (const [w, h, kind] of [[390, 844, 'phone'], [1280, 720, 'computer']]) {
   ok(on, kind + ': one tap and the fight is on (no plan screen)');
   ok(await ev("GAME.save().plan && GAME.save().plan.ag") === 'balanced', kind + ': with the corner\'s balanced plan');
   await page.waitForTimeout(2500); await page.screenshot({path: S + 'first-fight-' + kind + '-2-fight.png'});
+  // 2.83: a new fighter's first three bouts are watched; the card offers ×2 speed instead of the skip
+  const lock = await ev("(() => { const b = document.getElementById('gBody'); return {skip: !!b.querySelector('[data-act=skip]'), fast: !!b.querySelector('[data-act=speed2]'), text: b.innerText.replace(/\\s+/g, ' ')}; })()");
+  ok(!lock.skip && lock.fast, kind + ': first fight: no skip button, a ×2 speed button instead', JSON.stringify(lock).slice(0, 160));
+  ok(/skipping to the result opens from fight 4/.test(lock.text), kind + ': and it says when skipping opens, in English');
+  await ev("document.querySelector('#gBody [data-act=speed2]').click()"); await page.waitForTimeout(300);
+  ok(await ev("document.getElementById('btnSpeed').getAttribute('aria-pressed') === 'true' && /Speed ×2 · tap for normal/.test(document.querySelector('#gBody [data-act=speed2]').innerText)"), kind + ': the card\'s ×2 runs the fight fast and says so');
+  await ev("document.getElementById('btnSpeed').click()"); await page.waitForTimeout(300);
+  ok(await ev("document.getElementById('btnSpeed').getAttribute('aria-pressed') === 'false' && !/✓/.test(document.querySelector('#gBody [data-act=speed2]').innerText)"), kind + ': the ×2 under the picture and the card\'s agree');
+  await ev("window.MUAY_SKIP_ANY = 1; GAME.redraw()"); // the rest of this check skips, as the other checks do
   await ev("GAME.save().skip = null"); await ev("(() => { const b = document.querySelector('#gBody [data-act=skip]'); if (b) b.click(); })()");
   await page.waitForFunction("!!document.querySelector('#gBody [data-act=home]')", null, {timeout: 120000}).catch(() => {});
   const rec = await ev("(() => { const r = GAME.save().rec; return r.w + r.l + (r.d || 0); })()");

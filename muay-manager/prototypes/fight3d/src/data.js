@@ -257,7 +257,9 @@ export const VENUE_RULES = {
 // "Skip to the result" on the player's own fights: so many a day (the real day, at midnight), more for an advert in the
 // app (adCap adverts, `ad` skips each). Watching other people's fights is never counted. Owner, 20 Nov 2026: one player
 // skipped 109 of 117 fights and made half a million baht in 88 minutes.
-export const SKIP = {free: 10, ad: 5, adCap: 3};
+// learn: a new fighter's first bouts are watched, not skipped (2.83: 2 Dec 2026 on CrazyGames, 68% of bouts skipped and play
+// time halved once a next-fight button made skip, next, skip a loop; the fight scene is what the game is)
+export const SKIP = {free: 10, ad: 5, adCap: 3, learn: 3};
 
 // What money buys besides the camp's five levels (owner, 20 Nov 2026: players had far more money than things to buy).
 // build: bought once, a lasting help, open from a camp level (gym). daily: once per game day, priced by the league

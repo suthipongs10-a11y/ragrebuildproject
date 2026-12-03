@@ -1,5 +1,6 @@
 // In-memory stand-in for the artifact runtime's db and user, for checks of the online challenge flow.
 (() => {
+  if (!window.__skipLockCheck) window.MUAY_SKIP_ANY = 1; // checks skip from the first fight (first-fight.mjs checks the lock)
   const store = {}, subs = [];
   const now = Date.now(), look = {shorts: 'blue', trim: 'white', pattern: 'plain', gloves: 'blue', head: 'none', hair: 'natural'};
   store['board/other1'] = {name: 'คู่แข่ง ออนไลน์', rp: 1010, w: 3, l: 2, ko: 1, body: 'h', style: 'kicker', look, stats: {pow: 45, kick: 58, spd: 50, def: 44, end: 45, chin: 42}, t: now};

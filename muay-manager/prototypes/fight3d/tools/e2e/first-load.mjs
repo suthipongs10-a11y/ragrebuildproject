@@ -15,7 +15,7 @@ ok(!!A.more, 'the page names a second asset file', A.more);
 const first = statSync(ROOT + 'dist/site' + A.assets).size + statSync(ROOT + 'dist/site' + A.app).size + statSync(ROOT + 'dist/site' + A.three).size;
 ok(first < 8 * 1048576, 'the first load (assets, game, three.js) is under 8 MB', (first / 1048576).toFixed(1) + ' MB; the rest ' + (statSync(ROOT + 'dist/site' + A.more).size / 1048576).toFixed(1) + ' MB');
 const browser = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
-const page = await (await browser.newContext({viewport: {width: 390, height: 844}, locale: 'en-US'})).newPage(), errs = [];
+const page = await (await browser.newContext({viewport: {width: 390, height: 844}, locale: 'en-US'})).newPage(), errs = []; await page.addInitScript(() => { window.MUAY_SKIP_ANY = 1; });
 page.on('pageerror', e => errs.push(e.message));
 let moreAt = 0; const t0 = Date.now();
 await page.route('**' + A.more, async r => { await new Promise(ok => setTimeout(ok, HOLD * 1000)); moreAt = Date.now(); await r.continue(); });

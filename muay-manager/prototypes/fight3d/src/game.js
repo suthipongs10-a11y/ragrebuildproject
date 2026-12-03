@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.82', BUILD = 282;
+const VER = '2.83', BUILD = 283;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -892,6 +892,8 @@ const AD = {
   skip:    {cap: SKIP.adCap, th: 'ข้ามไปดูผลได้อีก ' + SKIP.ad + ' ครั้ง'} // out of skips for the day: a few more
 };
 // how many more of his own fights he may skip today (the real day: game days pass with a tap)
+const skipLocked = () => !window.MUAY_SKIP_ANY && !!S && S.rec.w + S.rec.l + (S.rec.d || 0) < SKIP.learn; // checks set MUAY_SKIP_ANY
+const speedOn = () => { const b = document.getElementById('btnSpeed'); return !!b && b.getAttribute('aria-pressed') === 'true'; };
 const skipLeft = () => { if (!S.skip || S.skip.d !== adDay()) S.skip = {d: adDay(), n: 0, add: 0}; return Math.max(0, SKIP.free + S.skip.add - S.skip.n); };
 const adDay = () => { const d = new Date(now()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const adLeft = k => { if (S.ad.d !== adDay()) S.ad = {d: adDay(), n: {}}; return Math.max(0, AD[k].cap - (S.ad.n[k] || 0)); };
@@ -1037,9 +1039,9 @@ function liveHtml() {
     (F.loading ? '<p class="hint">กำลังขึ้นเวที…</p>' : F.clock ? cheerHtml() + (F.me < 0 ? '<div class="rowbtn"><button class="btn" data-act="home">ออกจากการชม</button></div>' : '') + '<p class="hint">ชกสดพร้อมกันทั้งสองฝั่ง ภาพและแต้มเดียวกัน · พักยก ' + LIVE_REST + ' วินาที ' + (F.me >= 0 ? 'เลือกแผนยกถัดไปได้ ' : '') + 'แล้วชกต่อเอง</p>' : '<div class="rowbtn"><button class="btn" data-act="skip">ข้ามไปดูผล</button></div>') + '</section>';
   const sl = skipLeft();
   return '<section class="gcard slim"><div class="kv"><span>แผนตอนนี้</span><b>' + planText(F.plan) + '</b><span>คู่ชก</span><b>' + esc(F.opp.name) + ' · สาย' + styleTh(F.opp.style) + '</b></div>' +
-    '<div class="rowbtn">' + (sl ? '<button class="btn" data-act="skip">ข้ามไปดูผล <small>เหลือ ' + sl + ' ครั้งวันนี้</small></button>' : '<button class="btn" data-act="skip" disabled>ข้ามไปดูผล · วันนี้ใช้ครบแล้ว</button>') +
+    '<div class="rowbtn">' + (skipLocked() ? '<button class="btn" data-act="speed2" aria-pressed="' + speedOn() + '">' + (speedOn() ? '✓ เร็ว ×2 · แตะเพื่อดูปกติ' : 'เร็ว ×2') + '</button>' : sl ? '<button class="btn" data-act="skip">ข้ามไปดูผล <small>เหลือ ' + sl + ' ครั้งวันนี้</small></button>' : '<button class="btn" data-act="skip" disabled>ข้ามไปดูผล · วันนี้ใช้ครบแล้ว</button>') +
     '<button class="btn link" data-act="nobreak" aria-pressed="' + !!S.noBreak + '">' + (S.noBreak ? 'ไม่ต้องหยุดพักยก · แตะเพื่อหยุดแก้แผนทุกพักยก' : 'หยุดพักยกทุกยก · แตะเพื่อไม่ต้องหยุดพักยก') + '</button></div>' +
-    (sl ? '' : adBtn('skip', 'ข้ามได้อีก ' + SKIP.ad + ' ครั้ง') + '<p class="hint">ข้ามไปดูผลได้วันละ ' + SKIP.free + ' ไฟต์ ได้สิทธิ์ใหม่ตอนเที่ยงคืน · กด "เร็ว ×2" ใต้ภาพเพื่อดูเร็วขึ้น</p>') + '</section>';
+    (skipLocked() ? '<p class="hint">ไฟต์แรก ๆ ดูให้จบก่อน · ข้ามไปดูผลได้ตั้งแต่ไฟต์ที่ ' + (SKIP.learn + 1) + '</p>' : sl ? '' : adBtn('skip', 'ข้ามได้อีก ' + SKIP.ad + ' ครั้ง') + '<p class="hint">ข้ามไปดูผลได้วันละ ' + SKIP.free + ' ไฟต์ ได้สิทธิ์ใหม่ตอนเที่ยงคืน · กด "เร็ว ×2" ใต้ภาพเพื่อดูเร็วขึ้น</p>') + '</section>';
 }
 function resultHtml() {
   const r = F.res;
@@ -2119,7 +2121,8 @@ function onClick(e) {
   else if (act === 'nobreak') { S.noBreak = !S.noBreak; save(); render(); }
   else if (act === 'resume') restGo();
   else if (act === 'resthold') { if (F && F.phase === 'break' && !F.live) { F.restHold = true; restStop(); render(); } }
-  else if (act === 'skip') { if (F && !F.live) { if (!skipLeft()) return; S.skip.n++; save(); } if (F) F.skipped = true; API.skip(); } // his own fights count against the day's skips (SKIP)
+  else if (act === 'speed2') { const b = document.getElementById('btnSpeed'); if (b) b.click(); } // the card redraws from that button's click (bootGame)
+  else if (act === 'skip') { if (F && !F.live && skipLocked()) return; if (F && !F.live) { if (!skipLeft()) return; S.skip.n++; save(); } if (F) F.skipped = true; API.skip(); } // his own fights count against the day's skips (SKIP)
   else if (act === 'cupin' || act === 'cupout') {
     if (!CLOUD || !CLOUD.call) return; el.disabled = true;
     (act === 'cupin' ? CLOUD.call('/cup', 'POST', {name: S.name, body: S.body, look: S.look, spec: cupSpec(), plan: cleanPlan(S.plan), rp: S.rp}) : CLOUD.call('/cup', 'DELETE'))
@@ -2149,8 +2152,9 @@ export function bootGame(api) {
   { const nw = $('gNews'); if (nw) { nw.addEventListener('click', onClick); $('gNewsRun').addEventListener('animationiteration', () => { if (NW.next != null) newsSet(NW.next); }); } } // a changed line waits for the run on screen to end
   $('gNav').addEventListener('click', onClick); $('gBody').addEventListener('change', onChange); $('gBody').addEventListener('input', onInput);
   chatBuild();
+  { const sp = $('btnSpeed'); if (sp) sp.addEventListener('click', () => { if (F && !F.live && skipLocked()) render(); }); } // the card's own ×2 (skipLocked) follows the one under the picture
   const h = document.querySelector('.app h1'); if (h) { h.firstChild.textContent = 'MUAY '; h.querySelector('span').textContent = 'MANAGER'; h.insertAdjacentHTML('afterbegin', '<i class="ui logo" data-ui="logo" role="img" aria-label="MUAY MANAGER"></i>'); h.classList.add('glogo'); $('ver').textContent = PORTAL ? 'v' + VER : 'ต้นแบบ ' + VER; }
-  window.GAME = {fightOpp: () => (F ? F.opp : null), skipLeft: () => (S ? skipLeft() : 0), chat: () => ({open: CT.open, on: CT.on, unread: chatUnread(), polled: CT.polled, items: chatShown().map(x => x.name + ': ' + x.msg)}), news: () => newsAll().map(x => x.tag + ': ' + x.html.replace(/<[^>]+>/g, '')), newsLoad, drill: () => DR, press: drillPress, save: () => S, scene: () => SC, scenePress, uid: () => (CLOUD ? CLOUD.uid : null), match: applyMatch, fight: () => F, cup: () => { const d = PC.data, c = d && d.next; return !c ? null : {k: c.k, phase: cupPhase(now()), age: Date.now() - PC.at, busy: PC.busy, entries: c.entries.length, cup: now() >= c.close ? cupOf(c) : null, prev: d.prev && d.prev.entries.length >= CUP_MIN ? cupOf(d.prev) : null}; }, rest: sec => { if (F && F.phase === 'break') F.restEnd = now() + sec * 1000; }}; // for automated checks
+  window.GAME = {fightOpp: () => (F ? F.opp : null), skipLeft: () => (S ? skipLeft() : 0), chat: () => ({open: CT.open, on: CT.on, unread: chatUnread(), polled: CT.polled, items: chatShown().map(x => x.name + ': ' + x.msg)}), news: () => newsAll().map(x => x.tag + ': ' + x.html.replace(/<[^>]+>/g, '')), newsLoad, drill: () => DR, press: drillPress, save: () => S, scene: () => SC, scenePress, uid: () => (CLOUD ? CLOUD.uid : null), match: applyMatch, fight: () => F, cup: () => { const d = PC.data, c = d && d.next; return !c ? null : {k: c.k, phase: cupPhase(now()), age: Date.now() - PC.at, busy: PC.busy, entries: c.entries.length, cup: now() >= c.close ? cupOf(c) : null, prev: d.prev && d.prev.entries.length >= CUP_MIN ? cupOf(d.prev) : null}; }, rest: sec => { if (F && F.phase === 'break') F.restEnd = now() + sec * 1000; }, redraw: () => render()}; // for automated checks
   MON.price().then(pr => { monPrice = pr; if (pr && S && !F && !DR && !SC && tab === 'home' && view !== 'create') render(); }); if (S) vipSync(); // the store's price, and what it says is owned
   S = loadLocal(); setMode(false);
   if (S) { useOpen(); go('home'); } else { view = 'create'; render(); previewDraft(); }

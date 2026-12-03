@@ -14,7 +14,7 @@ const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swif
 const browsers = [], errs = [];
 async function device(tag) {
   const browser = await chromium.launch({args: ARGS}); browsers.push(browser);
-  const page = await (await browser.newContext({viewport: {width: 390, height: 780}})).newPage(); if (process.env.UI_LANG) await hear(page);
+  const page = await (await browser.newContext({viewport: {width: 390, height: 780}})).newPage(); await page.addInitScript(() => { window.MUAY_SKIP_ANY = 1; }); if (process.env.UI_LANG) await hear(page);
   // 403 answers are part of this test: the old device finds out that its key is dead
   page.on('console', m => { if (m.type() === 'error' && !/ERR_FAILED|fonts|403|Failed to load resource/.test(m.text())) errs.push(tag + ': ' + m.text()); });
   page.on('pageerror', e => errs.push(tag + ' PAGEERROR: ' + e.message));
