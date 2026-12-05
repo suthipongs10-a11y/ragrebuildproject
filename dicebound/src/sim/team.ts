@@ -25,13 +25,22 @@ export function unitAtk(content: Content, unit: UnitState): number {
   return scaled(tierStats(content, unit).atk, content.rules.rarity.bonus[unit.rarity].atkPct);
 }
 
-/** Lifts a unit to `rarity` if that is higher; a living unit gains the added max HP. */
-export function raiseRarity(content: Content, state: RunState, unit: UnitState, rarity: Rarity, events: GameEvent[]): void {
-  if (RARITIES.indexOf(rarity) <= RARITIES.indexOf(unit.rarity)) return;
+/** What an omen of `omen` makes of a unit that is `current`: the higher of the two, or the awakened level when they meet at its gate. */
+export function grantedRarity(content: Content, current: Rarity, omen: Rarity): Rarity {
+  const { from, to } = content.rules.rarity.awaken;
+  if (current === from && omen === from) return to;
+  return RARITIES.indexOf(omen) > RARITIES.indexOf(current) ? omen : current;
+}
+
+/** Applies an omen to a unit; a living unit gains the added max HP. */
+export function raiseRarity(content: Content, state: RunState, unit: UnitState, omen: Rarity, events: GameEvent[]): void {
+  const rarity = grantedRarity(content, unit.rarity, omen);
+  if (rarity === unit.rarity) return;
+  const awakened = rarity === content.rules.rarity.awaken.to;
   const before = maxHp(content, state, unit);
   unit.rarity = rarity;
   if (unit.hp > 0) unit.hp += maxHp(content, state, unit) - before;
-  events.push({ type: 'UnitRarityUp', uid: unit.uid, rarity });
+  events.push({ type: 'UnitRarityUp', uid: unit.uid, rarity, awakened });
 }
 
 export function tierForXp(content: Content, xp: number): number {
@@ -75,28 +84,38 @@ export function recruit(content: Content, state: RunState, unitId: string, event
 }
 
 /**
- * Recruit tiles feed XP into one unit of their class: a fallen one (which stands back up),
- * else the weakest that can still grow, otherwise a new recruit if there is room. Mutates the draft state.
- * Returns the unit that took the tile (the one that got the XP, or the revived one when it is maxed), or null.
+ * Who takes a recruit tile of this class: a fallen unit (which stands back up), else the weakest
+ * that can still grow, else 'recruit' if there is room, else nobody. Shared with the omen preview.
  */
-export function gainUnitXp(content: Content, state: RunState, unitId: string, xp: number, events: GameEvent[]): UnitState | null {
+export function tileTaker(content: Content, state: RunState, unitId: string): UnitState | 'recruit' | null {
   const maxTier = content.rules.unitXpForTier.length;
   const mine = state.team.filter((u) => u.unitId === unitId).sort((a, b) => a.xp - b.xp || a.uid - b.uid);
-  // Landing on a class's tile first brings back one of its fallen, so a lost unit is something to aim for.
   const fallen = mine.find((u) => u.hp <= 0);
-  if (fallen) {
-    fallen.hp = Math.max(1, Math.round(maxHp(content, state, fallen) * content.rules.tileReviveShare));
-    fallen.poison = 0;
-    events.push({ type: 'UnitRevived', uid: fallen.uid, hp: fallen.hp });
-  }
-  let unit = fallen && fallen.tier < maxTier ? fallen : mine.find((u) => u.tier < maxTier);
-  if (!unit) {
-    if (fallen) return fallen;
+  if (fallen) return fallen;
+  const growable = mine.find((u) => u.tier < maxTier);
+  if (growable) return growable;
+  return state.team.length < content.rules.teamMax ? 'recruit' : null;
+}
+
+/** Feeds a recruit tile's XP to its taker (see `tileTaker`) and returns that unit, or null. Mutates the draft state. */
+export function gainUnitXp(content: Content, state: RunState, unitId: string, xp: number, events: GameEvent[]): UnitState | null {
+  const taker = tileTaker(content, state, unitId);
+  if (!taker) return null;
+  let unit: UnitState;
+  if (taker === 'recruit') {
     const fresh = recruit(content, state, unitId, events);
     if (!fresh) return null;
     unit = fresh;
     // The recruit itself is the first point of the tile's value.
     xp -= 1;
+  } else {
+    unit = taker;
+    if (unit.hp <= 0) {
+      // Landing on a class's tile first brings back one of its fallen, so a lost unit is something to aim for.
+      unit.hp = Math.max(1, Math.round(maxHp(content, state, unit) * content.rules.tileReviveShare));
+      unit.poison = 0;
+      events.push({ type: 'UnitRevived', uid: unit.uid, hp: unit.hp });
+    }
   }
   addXp(content, state, unit, xp, events);
   return unit;

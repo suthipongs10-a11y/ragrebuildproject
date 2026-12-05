@@ -27,6 +27,7 @@ export const TUNING = {
       advanced: { rings: 4, alpha: 0.6, pulse: 0.12 },
       rare: { rings: 5, alpha: 0.8, pulse: 0.2 },
       legendary: { rings: 7, alpha: 1, pulse: 0.4 },
+      mythic: { rings: 9, alpha: 1, pulse: 0.5 },
     },
     ringStep: 7,
     /** Fill laid over the tile art, as a share of the glow alpha. */

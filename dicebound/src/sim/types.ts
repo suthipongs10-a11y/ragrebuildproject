@@ -177,7 +177,7 @@ export type GameEvent =
   | { type: 'UnitRecruited'; uid: number; unitId: string; hp: number }
   | { type: 'UnitXpGained'; uid: number; xp: number }
   | { type: 'UnitTierUp'; uid: number; tier: number }
-  | { type: 'UnitRarityUp'; uid: number; rarity: Rarity }
+  | { type: 'UnitRarityUp'; uid: number; rarity: Rarity; awakened: boolean }
   | { type: 'TeamHealed'; amounts: Array<{ uid: number; amount: number }> }
   | { type: 'TeamDamaged'; amounts: Array<{ uid: number; amount: number }> }
   | { type: 'BuffApplied'; kind: 'team_atk_pct' | 'team_shield' | 'enemy_atk_pct'; value: number }

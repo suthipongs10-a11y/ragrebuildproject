@@ -91,7 +91,7 @@ describe('unit rarity and the omen', () => {
       const unit = state.team.find((u) => u.uid === recruited.uid);
       expect(unit?.rarity).toBe(expected);
       const ups = eventsOf(events, 'UnitRarityUp');
-      expect(ups).toEqual(expected === 'common' ? [] : [{ type: 'UnitRarityUp', uid: recruited.uid, rarity: expected }]);
+      expect(ups).toEqual(expected === 'common' ? [] : [{ type: 'UnitRarityUp', uid: recruited.uid, rarity: expected, awakened: false }]);
     }
     expect(new Set([0, 0.85, 0.97, 0.999].map((omen) => omenRarity(content, { ...solo, omen }, index))).size).toBeGreaterThan(2);
   });
@@ -128,7 +128,29 @@ describe('unit rarity and the omen', () => {
     expect(unitAtk(content, unit)).toBeCloseTo(tierStats(content, unit).atk * (1 + bonus.atkPct / 100));
     expect(unit.hp).toBe(maxHp(content, state, unit) - 3);
     expect(maxHp(content, state, unit)).toBeGreaterThan(hpBefore);
-    expect(eventsOf(events, 'UnitRarityUp')).toEqual([{ type: 'UnitRarityUp', uid: unit.uid, rarity: 'legendary' }]);
-    expect(rank('legendary')).toBe(RARITIES.length - 1);
+    expect(eventsOf(events, 'UnitRarityUp')).toEqual([{ type: 'UnitRarityUp', uid: unit.uid, rarity: 'legendary', awakened: false }]);
+    expect(rank('legendary')).toBe(RARITIES.indexOf(content.rules.rarity.awaken.from));
+  });
+});
+
+describe('awakening', () => {
+  it('lifts a legendary unit to mythic when a legendary omen meets it, and only then', () => {
+    const state = structuredClone(start());
+    const unit = state.team[0];
+    if (!unit) throw new Error('no starting unit');
+    const events: GameEvent[] = [];
+    raiseRarity(content, state, unit, 'legendary', events);
+    expect(unit.rarity).toBe('legendary');
+    raiseRarity(content, state, unit, 'rare', events);
+    expect(unit.rarity).toBe('legendary');
+    const hp = unit.hp;
+    raiseRarity(content, state, unit, 'legendary', events);
+    expect(unit.rarity).toBe('mythic');
+    expect(unit.hp).toBeGreaterThan(hp);
+    expect(eventsOf(events, 'UnitRarityUp').map((event) => event.awakened)).toEqual([false, true]);
+  });
+
+  it('is never rolled directly', () => {
+    for (const weights of content.rules.rarity.weightsByStars) expect(weights.mythic).toBe(0);
   });
 });

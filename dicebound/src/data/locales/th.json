@@ -140,6 +140,7 @@
   "rarity.advanced": "ขั้นสูง",
   "rarity.rare": "หายาก",
   "rarity.legendary": "ตำนาน",
+  "rarity.mythic": "เทพ",
   "log.rarity_up": "{unit} กลายเป็นระดับ{rarity}!",
   "float.tier": "ขึ้นขั้น",
   "float.shield": "โล่",

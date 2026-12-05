@@ -23,7 +23,7 @@ export const instantSchema = z.object({
 export type Instant = z.infer<typeof instantSchema>;
 
 /** Unit rarity levels, lowest first: a unit's rarity only ever moves up this list. */
-export const RARITIES = ['common', 'advanced', 'rare', 'legendary'] as const;
+export const RARITIES = ['common', 'advanced', 'rare', 'legendary', 'mythic'] as const;
 export const raritySchema = z.enum(RARITIES);
 export type Rarity = z.infer<typeof raritySchema>;
 
@@ -36,6 +36,8 @@ const rarityRulesSchema = z.object({
   bonus: z.record(raritySchema, z.object({ hpPct: z.number().nonnegative(), atkPct: z.number().nonnegative() })),
   /** Chance (percent, summing to 100) of each rarity, by the recruit tile's stars. */
   weightsByStars: z.array(z.record(raritySchema, z.number().nonnegative())).min(1),
+  /** An omen of `from` landing on a unit that already is `from` lifts it to `to`: the top level is earned, not rolled. */
+  awaken: z.object({ from: raritySchema, to: raritySchema }),
 });
 
 export const rulesSchema = z.object({

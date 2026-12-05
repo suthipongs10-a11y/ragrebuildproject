@@ -140,6 +140,7 @@
   "rarity.advanced": "Advanced",
   "rarity.rare": "Rare",
   "rarity.legendary": "Legendary",
+  "rarity.mythic": "Mythic",
   "log.rarity_up": "{unit} becomes {rarity}!",
   "float.tier": "TIER UP",
   "float.shield": "SHIELD",

@@ -12,6 +12,7 @@ export const RARITY_COLOR = {
   advanced: 0x56d26a,
   rare: 0x4aa3ff,
   legendary: 0xffc83a,
+  mythic: 0xff3344,
 } as const;
 
 export const FONT_FAMILY = 'system-ui, "Segoe UI", "Noto Sans Thai", sans-serif';

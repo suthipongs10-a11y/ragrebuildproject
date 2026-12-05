@@ -83,6 +83,10 @@
       "legendary": {
         "hpPct": 40,
         "atkPct": 40
+      },
+      "mythic": {
+        "hpPct": 65,
+        "atkPct": 65
       }
     },
     "weightsByStars": [
@@ -90,20 +94,27 @@
         "common": 80,
         "advanced": 15,
         "rare": 4.5,
-        "legendary": 0.5
+        "legendary": 0.5,
+        "mythic": 0
       },
       {
         "common": 65,
         "advanced": 24,
         "rare": 9,
-        "legendary": 2
+        "legendary": 2,
+        "mythic": 0
       },
       {
         "common": 48,
         "advanced": 30,
         "rare": 16,
-        "legendary": 6
+        "legendary": 6,
+        "mythic": 0
       }
-    ]
+    ],
+    "awaken": {
+      "from": "legendary",
+      "to": "mythic"
+    }
   }
 }
