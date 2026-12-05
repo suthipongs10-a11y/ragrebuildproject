@@ -47,6 +47,7 @@ export const rulesSchema = z.object({
   }),
   hearts: z.number().int().positive(),
   teamMax: z.number().int().positive(),
+  tileReviveShare: z.number().positive().max(1),
   die: z.object({
     min: z.number().int(),
     max: z.number().int(),

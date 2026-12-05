@@ -187,6 +187,7 @@ export type GameEvent =
   | { type: 'TeamWiped' }
   | { type: 'HeartLost'; hearts: number }
   | { type: 'TeamRevived' }
+  | { type: 'UnitRevived'; uid: number; hp: number }
   | { type: 'GateFightEnded'; won: boolean }
   | { type: 'LapStarted'; lap: number }
   | { type: 'RunEnded'; result: 'won' | 'lost' };

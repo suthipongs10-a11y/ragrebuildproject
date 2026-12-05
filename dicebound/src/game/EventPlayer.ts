@@ -68,7 +68,8 @@ export class EventPlayer {
       case 'DiceRolled':
         board.setTarget(null);
         await hud.rollDie(event.value);
-        hud.log(t(event.source === 'forced' || event.source === 'warp' ? 'log.forced' : 'log.rolled', { value: event.value }));
+        // The die and the pawn already show a plain roll and where it landed; the log keeps only what they cannot.
+        if (event.source === 'forced' || event.source === 'warp') hud.log(t('log.forced', { value: event.value }));
         if (event.face) hud.log(t('log.face', { name: t(`face.${event.face}.name`) }));
         if (event.crit) {
           hud.log(t('log.crit'));
@@ -82,17 +83,13 @@ export class EventPlayer {
         void board.playAt(event.to, 'fx_dice_land');
         hud.hideDie();
         return;
-      case 'TileLanded': {
-        const tile = after.board[event.index];
-        if (tile) hud.log(t('log.landed', { tile: `${tileName(tile)} ${stars(event.stars)}` }));
+      case 'TileLanded':
         await board.pulse(event.index);
         return;
-      }
       case 'GoldChanged':
         hud.changeGold(event.total);
         if (event.reason === 'stolen') hud.log(t('log.stolen', { n: -event.delta }));
         else if (event.reason === 'interest') hud.log(t('log.interest', { n: event.delta }));
-        else if (event.reason !== 'kill') hud.log(t(event.delta >= 0 ? 'log.gold_gain' : 'log.gold_loss', { n: Math.abs(event.delta) }));
         if (event.reason === 'tile' || event.reason === 'gamble') void board.playAt(after.position, 'fx_coin_burst');
         return;
       case 'UnitRecruited':
@@ -169,7 +166,6 @@ export class EventPlayer {
         return;
       case 'WaveSpawned':
         hud.setNextWave(event.nextWave);
-        hud.log(t('log.wave'));
         await battle.spawnEnemies(event.enemies);
         return;
       case 'GateFightStarted': {
@@ -227,7 +223,6 @@ export class EventPlayer {
         return;
       }
       case 'WaveCleared':
-        hud.log(t('log.wave_cleared'));
         for (const unit of after.team) battle.actor(unit.uid)?.setPose('victory');
         await tweener.wait(TUNING.banner.in + TUNING.round.gap);
         for (const unit of after.team) if (!battle.actor(unit.uid)?.dead) battle.actor(unit.uid)?.setPose('idle');
@@ -249,6 +244,13 @@ export class EventPlayer {
         }
         await tweener.wait(TUNING.fx.frame * 6);
         return;
+      case 'UnitRevived': {
+        hud.log(t('log.unit_revived', { unit: this.unitName(after, event.uid) }));
+        battle.syncTeam(after);
+        const actor = battle.actor(event.uid);
+        if (actor) await battle.fx.play('fx_revive', actor.x, actor.y - 90);
+        return;
+      }
       case 'GateFightEnded':
         hud.log(t(event.won ? 'log.gate_won' : 'log.gate_lost'));
         if (event.won) await hud.banner('banner_lap_clear');

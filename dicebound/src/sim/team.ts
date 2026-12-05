@@ -60,14 +60,22 @@ export function recruit(content: Content, state: RunState, unitId: string, event
 }
 
 /**
- * Recruit tiles feed XP into one unit of their class: the weakest one that can still
- * grow, otherwise a new recruit if there is room. Mutates the draft state.
+ * Recruit tiles feed XP into one unit of their class: a fallen one (which stands back up),
+ * else the weakest that can still grow, otherwise a new recruit if there is room. Mutates the draft state.
  */
 export function gainUnitXp(content: Content, state: RunState, unitId: string, xp: number, events: GameEvent[]): void {
   const maxTier = content.rules.unitXpForTier.length;
-  const growable = state.team.filter((u) => u.unitId === unitId && u.tier < maxTier).sort((a, b) => a.xp - b.xp || a.uid - b.uid);
-  let unit = growable[0];
+  const mine = state.team.filter((u) => u.unitId === unitId).sort((a, b) => a.xp - b.xp || a.uid - b.uid);
+  // Landing on a class's tile first brings back one of its fallen, so a lost unit is something to aim for.
+  const fallen = mine.find((u) => u.hp <= 0);
+  if (fallen) {
+    fallen.hp = Math.max(1, Math.round(maxHp(content, state, fallen) * content.rules.tileReviveShare));
+    fallen.poison = 0;
+    events.push({ type: 'UnitRevived', uid: fallen.uid, hp: fallen.hp });
+  }
+  let unit = fallen && fallen.tier < maxTier ? fallen : mine.find((u) => u.tier < maxTier);
   if (!unit) {
+    if (fallen) return;
     const fresh = recruit(content, state, unitId, events);
     if (!fresh) return;
     unit = fresh;

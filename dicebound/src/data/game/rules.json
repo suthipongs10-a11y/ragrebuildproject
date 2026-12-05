@@ -1,6 +1,7 @@
 {
   "hearts": 3,
   "teamMax": 6,
+  "tileReviveShare": 0.5,
   "die": {
     "min": 1,
     "max": 6,

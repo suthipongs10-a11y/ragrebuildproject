@@ -144,11 +144,12 @@ export class App {
     }
     rows.push(
       { label: t('menu.new_run'), activate: () => this.openRunSetup() },
-      { label: t('menu.spire'), activate: () => this.spire.openEntry() },
       { label: t('menu.codex'), activate: () => this.openCodex() },
       { label: t('menu.settings'), activate: () => this.openSettings() },
       { label: t('menu.credits'), activate: () => this.menu(t('credits.title'), [{ label: t('menu.back'), activate: () => this.pop() }], () => this.pop(), t('credits.body')) },
     );
+    // The Spire is shelved while the board mode gets the attention; it stays reachable for development.
+    if (import.meta.env.DEV) rows.push({ label: t('menu.spire'), activate: () => this.spire.openEntry() });
     if (desktopBridge()) rows.push({ label: t('menu.quit'), activate: () => this.platform.quit() });
     const note = this.save.profileWasReset ? `${t('menu.save_reset')}\n` : '';
     this.menu(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`);
