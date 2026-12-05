@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.83', BUILD = 283;
+const VER = '2.84', BUILD = 284;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -201,9 +201,13 @@ function srcNow() {
 const FIRST_SRC = (() => { let f = null; try { f = JSON.parse(localStorage.getItem('muaySrc')); } catch (e) { /* none */ } if (!f || !f.s) { f = {s: srcNow(), t: Date.now()}; try { localStorage.setItem('muaySrc', JSON.stringify(f)); } catch (e) { /* this visit */ } } return f; })();
 function useOpen() { if (!S || !S.use) return; const u = S.use, d = realDay(); u.sess++;
   if (!u.src) u.src = FIRST_SRC.s; try { u.lang = String(navigator.language || '').slice(0, 16); u.tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; u.ui = getLang(); } catch (e) { /* no Intl */ } if (!u.first) u.first = d; if (u.days[u.days.length - 1] !== d) u.days = u.days.concat(d).slice(-60); }
-setInterval(() => { if (S && !document.hidden) useSecs += 5; }, 5000);
+setInterval(() => { if (S && !document.hidden) { useSecs += 5; if (useSecs >= USE_SAVE && view !== 'create') save(); } }, 5000); // counted into the save every USE_SAVE s
+const USE_SAVE = 30;
 let cloudTimer = 0, cloudBusy = false, cloudDirty = false;
+// how fast this device draws his fights (pictures a second, over the fight on now): kept in the save for the owner's numbers
+function useFps() { if (!F || F.live || !F.began || !S || !S.use) return; const sec = (performance.now() - F.at0) / 1000; if (sec >= 8) S.use.fps = Math.round((API.frames() - F.fr0) / sec); }
 function save() {
+  useFps();
   if (S.use) { S.use.secs += useSecs; useSecs = 0; const d = realDay(); if (S.use.days[S.use.days.length - 1] !== d) S.use.days = S.use.days.concat(d).slice(-60); }
   S.updatedAt = Date.now();
   if (CLOUD && CLOUD.key && !CLOUD.dead && (!S._k || S._k.id !== CLOUD.key.id)) S._k = CLOUD.key; // a spare of the player's key, on this device only (never sent: pushCloud)
@@ -892,7 +896,9 @@ const AD = {
   skip:    {cap: SKIP.adCap, th: 'ข้ามไปดูผลได้อีก ' + SKIP.ad + ' ครั้ง'} // out of skips for the day: a few more
 };
 // how many more of his own fights he may skip today (the real day: game days pass with a tap)
-const skipLocked = () => !window.MUAY_SKIP_ANY && !!S && S.rec.w + S.rec.l + (S.rec.d || 0) < SKIP.learn; // checks set MUAY_SKIP_ANY
+const skipLocked = () => !window.MUAY_SKIP_ANY && !!S && S.rec.w + S.rec.l + (S.rec.d || 0) < SKIP.learn; // one of his first bouts (checks set MUAY_SKIP_ANY)
+// seconds of the fight still to be seen before the skip opens in those bouts (SKIP.watch); 0 = open
+const skipWait = () => (F && !F.live && skipLocked() ? (F.began ? Math.max(0, Math.ceil(SKIP.watch - (API.fightT() || 0))) : SKIP.watch) : 0);
 const speedOn = () => { const b = document.getElementById('btnSpeed'); return !!b && b.getAttribute('aria-pressed') === 'true'; };
 const skipLeft = () => { if (!S.skip || S.skip.d !== adDay()) S.skip = {d: adDay(), n: 0, add: 0}; return Math.max(0, SKIP.free + S.skip.add - S.skip.n); };
 const adDay = () => { const d = new Date(now()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
@@ -1037,11 +1043,12 @@ function breakHtml() {
 function liveHtml() {
   if (F.live) return '<section class="gcard slim"><div class="kv"><span>' + (F.live.cup ? 'ศึกชิงถ้วยผู้เล่น' + (F.clock ? ' · สด' : '') : F.live.exh ? 'อุ่นเครื่อง' : F.clock ? 'ท้าชก · สด' : 'ท้าชก') + '</span><b>' + esc(F.live.fromName) + ' vs ' + esc(F.live.toName) + '</b><span>เวที</span><b>' + API.VENUES[F.live.venue] + '</b>' + (F.clock && F.me >= 0 ? '<span>แผนตอนนี้</span><b>' + planText(F.plan) + '</b>' : '') + (F.clock ? '<span>ผู้ชม</span><b data-viewers>' + viewers(F.live) + '</b>' : '') + '</div>' +
     (F.loading ? '<p class="hint">กำลังขึ้นเวที…</p>' : F.clock ? cheerHtml() + (F.me < 0 ? '<div class="rowbtn"><button class="btn" data-act="home">ออกจากการชม</button></div>' : '') + '<p class="hint">ชกสดพร้อมกันทั้งสองฝั่ง ภาพและแต้มเดียวกัน · พักยก ' + LIVE_REST + ' วินาที ' + (F.me >= 0 ? 'เลือกแผนยกถัดไปได้ ' : '') + 'แล้วชกต่อเอง</p>' : '<div class="rowbtn"><button class="btn" data-act="skip">ข้ามไปดูผล</button></div>') + '</section>';
-  const sl = skipLeft();
+  const sl = skipLeft(), learn = skipLocked(), wait = skipWait();
   return '<section class="gcard slim"><div class="kv"><span>แผนตอนนี้</span><b>' + planText(F.plan) + '</b><span>คู่ชก</span><b>' + esc(F.opp.name) + ' · สาย' + styleTh(F.opp.style) + '</b></div>' +
-    '<div class="rowbtn">' + (skipLocked() ? '<button class="btn" data-act="speed2" aria-pressed="' + speedOn() + '">' + (speedOn() ? '✓ เร็ว ×2 · แตะเพื่อดูปกติ' : 'เร็ว ×2') + '</button>' : sl ? '<button class="btn" data-act="skip">ข้ามไปดูผล <small>เหลือ ' + sl + ' ครั้งวันนี้</small></button>' : '<button class="btn" data-act="skip" disabled>ข้ามไปดูผล · วันนี้ใช้ครบแล้ว</button>') +
+    '<div class="rowbtn">' + (wait ? '<button class="btn" data-act="skip" disabled>ข้ามไปดูผลได้ใน <b data-skipcd>' + wait + '</b> วินาที</button>' : sl ? '<button class="btn" data-act="skip">ข้ามไปดูผล <small>เหลือ ' + sl + ' ครั้งวันนี้</small></button>' : '<button class="btn" data-act="skip" disabled>ข้ามไปดูผล · วันนี้ใช้ครบแล้ว</button>') +
+    (learn ? '<button class="btn" data-act="speed2" aria-pressed="' + speedOn() + '">' + (speedOn() ? '✓ เร็ว ×2 · แตะเพื่อดูปกติ' : 'เร็ว ×2') + '</button>' : '') +
     '<button class="btn link" data-act="nobreak" aria-pressed="' + !!S.noBreak + '">' + (S.noBreak ? 'ไม่ต้องหยุดพักยก · แตะเพื่อหยุดแก้แผนทุกพักยก' : 'หยุดพักยกทุกยก · แตะเพื่อไม่ต้องหยุดพักยก') + '</button></div>' +
-    (skipLocked() ? '<p class="hint">ไฟต์แรก ๆ ดูให้จบก่อน · ข้ามไปดูผลได้ตั้งแต่ไฟต์ที่ ' + (SKIP.learn + 1) + '</p>' : sl ? '' : adBtn('skip', 'ข้ามได้อีก ' + SKIP.ad + ' ครั้ง') + '<p class="hint">ข้ามไปดูผลได้วันละ ' + SKIP.free + ' ไฟต์ ได้สิทธิ์ใหม่ตอนเที่ยงคืน · กด "เร็ว ×2" ใต้ภาพเพื่อดูเร็วขึ้น</p>') + '</section>';
+    (wait ? '<p class="hint">ดูนักมวยของคุณออกอาวุธสักครู่ · กด "เร็ว ×2" เพื่อดูเร็วขึ้น</p>' : sl ? '' : adBtn('skip', 'ข้ามได้อีก ' + SKIP.ad + ' ครั้ง') + '<p class="hint">ข้ามไปดูผลได้วันละ ' + SKIP.free + ' ไฟต์ ได้สิทธิ์ใหม่ตอนเที่ยงคืน · กด "เร็ว ×2" ใต้ภาพเพื่อดูเร็วขึ้น</p>') + '</section>';
 }
 function resultHtml() {
   const r = F.res;
@@ -1075,8 +1082,10 @@ async function startFight() {
   const o = F.opp; useCount('f', o.kind || 'local');
   const fan = fansOf(S.fans), fp = fan ? fansPrice(fan) : 0; F.fans = null; // the cheering section is paid now, if he has the money
   if (fan && S.money >= fp) { S.money -= fp; F.fans = {id: fan.id, paid: fp}; save(); topBar(); } else if (fan) F.fansShort = true;
+  const f = F; f.began = false; f.fr0 = API.frames(); f.at0 = performance.now(); // pictures a second over this fight go into the save (useFps)
   await API.startFight({fans: F.fans ? {name: S.name, tag: S.tag && titleOf(S.tag) ? titleOf(S.tag).th : '', banners: fan.banners, flags: fan.flags, hype: fan.hype} : null,venue: o.venue, rules: o.kind === 'tour' ? Object.assign({}, VENUE_RULES[o.venue], NO_DRAW) : VENUE_RULES[o.venue] || null, seed: F.seed, specs: [playerSpec(), {name: o.name, first: o.name, style: o.style, stats: o.stats, skin: 1, spLv: oppSpLv(o.style, league(S.rp), o.kind === 'title')}], plans: plansFor(), prize: prizeFor(o),
     looks: [Object.assign({name: S.name, fighter: S.body}, S.look), Object.assign({name: o.name, fighter: o.body}, o.look)]});
+  if (F === f) { f.began = true; if (f.phase === 'live' && skipLocked()) render(); } // its own clock from here (skipWait)
 }
 function onRoundBreak(n, st, left) {
   if (F && F.live) { if (left != null) liveBreak(n, st, left); return; } // a live match: a rest by the clock
@@ -1307,6 +1316,8 @@ const fillCountdowns = () => {
   document.querySelectorAll('[data-cd]').forEach(el => { const left = +el.dataset.cd - t; el.textContent = left > 0 ? countdown(left) : 'เริ่มแล้ว'; });
   document.querySelectorAll('[data-restcd]').forEach(el => { el.textContent = String(Math.max(0, Math.ceil((+el.dataset.restcd - t) / 1000))); });
 };
+// the skip countdown of a new fighter's first bouts (skipWait): the number on the button, then the button itself
+setInterval(() => { const el = document.querySelector('#gBody [data-skipcd]'); if (!el) return; const w = skipWait(); if (w) el.textContent = String(w); else if (F && F.phase === 'live') render(); }, 500);
 // into the ring of a match whose bell has gone, without anybody pressing (not out of another fight or a drill)
 function enterDue(m) { const t = now(); if (!m || t < m.start || t >= m.start + MATCH_LEN || CH.entered.has(m.key) || !idle()) return false; CH.entered.add(m.key); countOff(); watchMatch(m.key); return true; }
 function chTick() {
@@ -2122,7 +2133,7 @@ function onClick(e) {
   else if (act === 'resume') restGo();
   else if (act === 'resthold') { if (F && F.phase === 'break' && !F.live) { F.restHold = true; restStop(); render(); } }
   else if (act === 'speed2') { const b = document.getElementById('btnSpeed'); if (b) b.click(); } // the card redraws from that button's click (bootGame)
-  else if (act === 'skip') { if (F && !F.live && skipLocked()) return; if (F && !F.live) { if (!skipLeft()) return; S.skip.n++; save(); } if (F) F.skipped = true; API.skip(); } // his own fights count against the day's skips (SKIP)
+  else if (act === 'skip') { if (skipWait()) return; if (F && !F.live) { if (!skipLeft()) return; S.skip.n++; save(); } if (F) F.skipped = true; API.skip(); } // his own fights count against the day's skips (SKIP)
   else if (act === 'cupin' || act === 'cupout') {
     if (!CLOUD || !CLOUD.call) return; el.disabled = true;
     (act === 'cupin' ? CLOUD.call('/cup', 'POST', {name: S.name, body: S.body, look: S.look, spec: cupSpec(), plan: cleanPlan(S.plan), rp: S.rp}) : CLOUD.call('/cup', 'DELETE'))

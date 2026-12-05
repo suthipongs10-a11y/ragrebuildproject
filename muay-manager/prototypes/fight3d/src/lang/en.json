@@ -1195,5 +1195,6 @@
 "ล้าเกินไป ต้องพักก่อน": "Too tired: rest first",
 "ล้า {n} ขึ้นชกได้เมื่อต่ำกว่า 90% กลับค่ายไปพัก นวด หรือจบวันนอนพัก แล้วมาชกต่อ": "Fatigue {1}. You can fight below 90%: go back to the camp, rest and get a massage, or end the day, then fight on",
 "✓ เร็ว ×2 · แตะเพื่อดูปกติ": "✓ Speed ×2 · tap for normal speed",
-"ไฟต์แรก ๆ ดูให้จบก่อน · ข้ามไปดูผลได้ตั้งแต่ไฟต์ที่ {n}": "Watch your first fights through · skipping to the result opens from fight {1}"
+"ข้ามไปดูผลได้ใน": "Skip to the result in",
+"ดูนักมวยของคุณออกอาวุธสักครู่ · กด \"เร็ว ×2\" เพื่อดูเร็วขึ้น": "Watch your fighter go to work for a moment · tap \"Speed ×2\" to watch faster"
 }
