@@ -18,7 +18,7 @@ const TIER_BEAM_SCALE = 1.3;
 const TIER_BEAM_FRAMES = 3;
 const TIER_TEXT_LIFT = 30;
 /** Existing audio ids; the cue callback hands them to the app's audio service. */
-const STING_SOUND = { rare: 'upgrade', legendary: 'jackpot' } as const;
+const STING_SOUND = { rare: 'upgrade', legendary: 'jackpot', mythic: 'jackpot' } as const;
 
 /** Presentation for the rarity system: the roll sting and the moment a unit's rarity rises. */
 export class RarityCues {
@@ -42,7 +42,7 @@ export class RarityCues {
     if (after.phase !== 'decide' || after.turnState.roll !== event.value) return;
     const index = (after.position + event.value) % after.board.length;
     const rarity = omenRarity(this.content, after, index);
-    if (rarity !== 'rare' && rarity !== 'legendary') return;
+    if (rarity !== 'rare' && rarity !== 'legendary' && rarity !== 'mythic') return;
     const calm = prefersReducedMotion();
     this.board.setTarget(index, rarity);
     this.cue(STING_SOUND[rarity]);

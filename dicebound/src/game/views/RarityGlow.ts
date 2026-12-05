@@ -6,7 +6,8 @@ import { TEXT } from '../layout';
 import { RARITY_COLOR, UI_COLOR } from '../theme';
 import { label } from '../ui/widgets';
 
-const TAG_RARITY: Rarity = 'legendary';
+/** The levels worth naming on the tile: the two the player will reroll for. */
+const TAGGED: readonly Rarity[] = ['legendary', 'mythic'];
 const RING_RADIUS = 14;
 
 /** Additive halo drawn around the tile the die points at; legendary also gets a name tag. */
@@ -43,9 +44,10 @@ export class RarityGlow extends Container {
       const width = TUNING.rarity.ringStep;
       this.halo.roundRect(-grow, -grow, grow * 2, grow * 2, RING_RADIUS + i * width).stroke({ width, color: RARITY_COLOR[rarity], alpha: (alpha * (rings - i)) / rings });
     }
-    this.tag.visible = rarity === TAG_RARITY;
+    this.tag.visible = TAGGED.includes(rarity);
     this.tagBack.visible = this.tag.visible;
-    if (this.tag.visible) {
+      this.tag.text = t(`rarity.${rarity}`);
+      this.tag.style.fill = RARITY_COLOR[rarity];
       this.tag.text = t(`rarity.${rarity}`);
       // The word is wider than the tile, so it gets a dark plate to stay readable over neighbours.
       const { tagPadX, tagPadY, tagBackAlpha } = TUNING.rarity;
@@ -62,6 +64,6 @@ export class RarityGlow extends Container {
     // Reduced motion keeps the colour but drops the pulsing.
     const wave = prefersReducedMotion() ? 0 : Math.sin((this.clock / TUNING.rarity.pulsePeriod) * Math.PI * 2);
     this.halo.alpha = 1 - pulse * 0.5 + pulse * 0.5 * wave;
-    this.scale.set(this.rarity === TAG_RARITY ? 1 + TUNING.rarity.legendaryScalePulse * wave : 1);
+    this.scale.set(TAGGED.includes(this.rarity) ? 1 + TUNING.rarity.legendaryScalePulse * wave : 1);
   }
 }
