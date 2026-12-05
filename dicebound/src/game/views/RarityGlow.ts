@@ -46,9 +46,9 @@ export class RarityGlow extends Container {
     }
     this.tag.visible = TAGGED.includes(rarity);
     this.tagBack.visible = this.tag.visible;
+    if (this.tag.visible) {
       this.tag.text = t(`rarity.${rarity}`);
       this.tag.style.fill = RARITY_COLOR[rarity];
-      this.tag.text = t(`rarity.${rarity}`);
       // The word is wider than the tile, so it gets a dark plate to stay readable over neighbours.
       const { tagPadX, tagPadY, tagBackAlpha } = TUNING.rarity;
       this.tagBack.clear().roundRect(this.tag.x - this.tag.width / 2 - tagPadX, this.tag.y - this.tag.height - tagPadY, this.tag.width + tagPadX * 2, this.tag.height + tagPadY * 2, tagPadY * 2).fill({ color: UI_COLOR.black, alpha: tagBackAlpha });
