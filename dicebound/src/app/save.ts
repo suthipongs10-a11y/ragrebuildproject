@@ -1,5 +1,8 @@
 import type { SaveStore } from '../platform/storage';
 import type { RunState } from '../sim/types';
+import type { SpireContent } from '../data/spireContent';
+import type { SpireState } from '../sim/spire/types';
+import { parseSpireSave, serializeSpireSave, SPIRE_RUN_FILE } from './spireSave';
 import { defaultProfile, migrateProfile, SAVE_VERSION, type Profile } from './profile';
 
 const PROFILE_FILE = 'profile.json';
@@ -58,9 +61,27 @@ export class SaveService {
     return this.store.remove(RUN_FILE);
   }
 
+  /** The Spire mode's run lives in its own file; a store that fails to read just means "no save". */
+  async loadSpireRun(content: SpireContent): Promise<SpireState | null> {
+    try {
+      return parseSpireSave(content, await this.store.read(SPIRE_RUN_FILE));
+    } catch {
+      return null;
+    }
+  }
+
+  saveSpireRun(state: SpireState): Promise<void> {
+    return this.store.write(SPIRE_RUN_FILE, serializeSpireSave(state));
+  }
+
+  clearSpireRun(): Promise<void> {
+    return this.store.remove(SPIRE_RUN_FILE);
+  }
+
   /** "Reset save" in settings: everything goes. */
   async resetAll(): Promise<Profile> {
     await this.store.remove(RUN_FILE);
+    await this.store.remove(SPIRE_RUN_FILE);
     await this.store.remove(PROFILE_FILE);
     return defaultProfile();
   }

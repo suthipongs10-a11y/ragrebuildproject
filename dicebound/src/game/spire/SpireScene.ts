@@ -27,6 +27,8 @@ export interface SpireHooks {
   sound(id: string): void;
   /** Called once the run is over and the player has chosen where to go. */
   exit(again: boolean): void;
+  /** Once per applied action, with the state the sim returned (not while a turn is still being acted out). */
+  saved(state: SpireState): void;
 }
 
 const TOP = { x: 40, noteY: 60 };
@@ -36,7 +38,6 @@ const BARGAIN_ICON: Record<string, string> = { relic: 'icons_spire_relics_7', di
 
 /** The Spire mode's whole screen. It only reads the sim's state and sends it actions. */
 export class SpireScene extends Container {
-  private state: SpireState;
   private readonly combat: SpireCombatView;
   private readonly overlay: ChoiceOverlay;
   private readonly hud: SpireHud;
@@ -55,8 +56,8 @@ export class SpireScene extends Container {
     private readonly content: SpireContent,
     private readonly assets: GameAssets,
     private readonly hooks: SpireHooks,
-    seed: number,
-    heroes: string[],
+    /** Where the scene picks up: a new run's first fight, or whatever a save held. */
+    private state: SpireState,
   ) {
     super();
     const idle = (run: () => void) => (): void => (this.busy ? this.hurry() : run());
@@ -86,9 +87,15 @@ export class SpireScene extends Container {
     this.intro.anchor.set(0.5);
     this.intro.position.set(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2);
     this.addChild(back, this.combat, this.actors, this.intro, this.overlay, this.chest, this.playback, this.hud, this.note);
-    const first = createSpireRun(content, seed, { heroes });
-    this.state = first.state;
     this.refresh();
+  }
+
+  static start(content: SpireContent, assets: GameAssets, hooks: SpireHooks, seed: number, heroes: string[]): SpireScene {
+    return new SpireScene(content, assets, hooks, createSpireRun(content, seed, { heroes }).state);
+  }
+
+  get current(): SpireState {
+    return this.state;
   }
 
   private ctx(): Ctx {
@@ -105,6 +112,7 @@ export class SpireScene extends Container {
     try {
       const step = applySpireAction(this.content, this.state, action);
       this.state = step.state;
+      this.hooks.saved(this.state);
       this.selected = this.selected.filter((uid) => this.state.combat?.pool.some((die) => die.uid === uid && !die.locked && !die.slot));
       if (SpirePlayback.staged(step.events)) return void this.stage(step.events);
       this.refresh();

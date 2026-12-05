@@ -370,6 +370,7 @@
   "spire.picked": "In the party",
   "spire.start": "Start climbing",
   "spire.back": "Back",
+  "spire.continue": "Continue (floor {floor})",
   "spire.hero.warrior": "Blademaster",
   "spire.hero.knight": "Bulwark",
   "spire.hero.archer": "Windrunner",

@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
 /** Only these files may be touched from the renderer. */
-const ALLOWED = new Set(['profile.json', 'run.json']);
+const ALLOWED = new Set(['profile.json', 'run.json', 'spire-run.json']);
 
 function fileFor(name: string): string {
   if (!ALLOWED.has(name)) throw new Error(`refusing to touch "${name}"`);

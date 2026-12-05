@@ -1,12 +1,8 @@
-import type { Application, Container } from 'pixi.js';
+import type { Application } from 'pixi.js';
 import type { Content } from '../data/content';
-import { loadSpireContent, type SpireContent } from '../data/spireContent';
 import { setReduceMotion } from '../game/anim/tuning';
 import type { GameAssets } from '../game/assets';
 import { GameScene } from '../game/GameScene';
-import { spireLogo } from '../game/spire/SpireArt';
-import { SpireScene } from '../game/spire/SpireScene';
-import { heroSummary } from '../game/spire/spireText';
 import { MenuView, type MenuRow } from '../game/ui/MenuView';
 import { ChoiceOverlay, type ChoiceCard } from '../game/views/ChoiceOverlay';
 import { CodexView } from '../game/views/CodexView';
@@ -19,14 +15,11 @@ import { GLYPHS, Input, type InputAction } from './input';
 import { ascensionText, settingsRows, tipFor, unlockHow, unlockName } from './menus';
 import { available, recordRun, recordSeen, type Profile } from './profile';
 import type { SaveService } from './save';
+import { SpireSession, type Screen } from './spireSession';
 
 const SEED_RANGE = 0x7fffffff;
 /** Lets the result banner land before the summary covers it. */
 const RESULT_DELAY_MS = 1600;
-
-interface Screen extends Container {
-  handle(action: InputAction): void;
-}
 
 /** Everything around the game itself: menus, saving, the profile, sound, input devices. */
 export class App {
@@ -36,9 +29,7 @@ export class App {
   /** Open menus, top one last; the game only gets input when this is empty. */
   private readonly screens: Screen[] = [];
   private savedRun: RunState | null = null;
-  private spire: SpireScene | null = null;
-  private spireContent: SpireContent | null = null;
-  private spireTeam: string[] = [];
+  private readonly spire: SpireSession;
 
   constructor(
     private readonly pixi: Application,
@@ -49,6 +40,14 @@ export class App {
     private readonly audio: AudioService,
     private profile: Profile,
   ) {
+    this.spire = new SpireSession({
+      assets, audio, save,
+      push: (screen) => this.push(screen),
+      pop: () => this.pop(),
+      closeAll: () => this.closeAll(),
+      menu: (title, rows, onBack, body) => this.menu(title, rows, onBack, body),
+      openMainMenu: () => this.openMainMenu(),
+    });
     this.game = this.createGame();
     this.leaderCards = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'));
     this.input = new Input((action) => this.handle(action), (device) => this.game.setDevice(device));
@@ -56,7 +55,7 @@ export class App {
     pixi.ticker.add((ticker) => {
       this.input.poll(performance.now());
       this.game.update(ticker.deltaMS);
-      this.spire?.update(ticker.deltaMS);
+      this.spire.scene?.update(ticker.deltaMS);
     });
     window.addEventListener('blur', () => this.audio.setFocused(false));
     window.addEventListener('focus', () => this.audio.setFocused(true));
@@ -65,6 +64,7 @@ export class App {
 
   async start(): Promise<void> {
     this.savedRun = await this.save.loadRun();
+    await this.spire.load();
     this.openMainMenu();
   }
 
@@ -118,7 +118,7 @@ export class App {
   private handle(action: InputAction): void {
     if (action === 'confirm' || action === 'alt') this.audio.play('click');
     const top = this.screens[this.screens.length - 1];
-    if (top && top === this.spire && action === 'pause') return this.openSpirePause();
+    if (top && top === this.spire.scene && action === 'pause') return this.spire.openPause();
     if (top) return top.handle(action);
     if (action === 'pause') return this.openPause();
     this.game.handle(action);
@@ -144,7 +144,7 @@ export class App {
     }
     rows.push(
       { label: t('menu.new_run'), activate: () => this.openRunSetup() },
-      { label: t('menu.spire'), activate: () => this.openSpireSetup() },
+      { label: t('menu.spire'), activate: () => this.spire.openEntry() },
       { label: t('menu.codex'), activate: () => this.openCodex() },
       { label: t('menu.settings'), activate: () => this.openSettings() },
       { label: t('menu.credits'), activate: () => this.menu(t('credits.title'), [{ label: t('menu.back'), activate: () => this.pop() }], () => this.pop(), t('credits.body')) },
@@ -152,59 +152,6 @@ export class App {
     if (desktopBridge()) rows.push({ label: t('menu.quit'), activate: () => this.platform.quit() });
     const note = this.save.profileWasReset ? `${t('menu.save_reset')}\n` : '';
     this.menu(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`);
-  }
-
-  // ---------- the Spire mode ----------
-
-  private openSpireSetup(): void {
-    const content = (this.spireContent ??= loadSpireContent());
-    const need = content.rules.teamStart;
-    if (this.spireTeam.length !== need) this.spireTeam = Object.keys(content.heroes).slice(0, need);
-    const reopen = (): void => {
-      this.pop();
-      this.openSpireSetup();
-    };
-    const rows: MenuRow[] = Object.values(content.heroes).map((hero) => ({
-      label: t(`spire.hero.${hero.id}`),
-      value: () => (this.spireTeam.includes(hero.id) ? t('spire.picked') : ''),
-      hint: () => heroSummary(hero),
-      activate: () => {
-        // Picking a fourth pushes the oldest pick out, so the party is always the right size.
-        this.spireTeam = this.spireTeam.includes(hero.id) ? this.spireTeam.filter((id) => id !== hero.id) : [...this.spireTeam, hero.id].slice(-need);
-        reopen();
-      },
-    }));
-    rows.push({ label: t('spire.start'), enabled: this.spireTeam.length === need, activate: () => this.startSpire(content) }, { label: t('spire.back'), activate: () => this.pop() });
-    const view = new MenuView(t('spire.pick_team', { n: need }), rows, () => this.pop());
-    const logo = spireLogo(this.assets);
-    if (logo) view.addChild(logo);
-    this.push(view);
-  }
-
-  private startSpire(content: SpireContent): void {
-    this.closeAll();
-    // The zone scenes are big and only this mode uses them, so they load on first entry.
-    void this.assets.loadImages(content.zones.flatMap((zone) => [`bg_${zone.theme}`, ...zone.boss.map((id) => `${content.enemies[id]?.sprite ?? ''}_intro`)]).concat(['ui_spire_victory', 'ui_spire_defeat'])).then(() => this.enterSpire(content));
-  }
-
-  private enterSpire(content: SpireContent): void {
-    const scene = new SpireScene(content, this.assets, {
-      sound: (id) => this.audio.play(id),
-      exit: (again) => {
-        this.spire = null;
-        if (again) this.startSpire(content);
-        else this.openMainMenu();
-      },
-    }, Math.floor(Math.random() * SEED_RANGE), this.spireTeam);
-    this.spire = scene;
-    this.push(scene);
-  }
-
-  private openSpirePause(): void {
-    this.menu(t('spire.ui.quit_run'), [
-      { label: t('spire.ui.no'), activate: () => this.pop() },
-      { label: t('spire.ui.yes'), activate: () => { this.spire = null; this.openMainMenu(); } },
-    ], () => this.pop());
   }
 
   private openCodex(): void {
@@ -235,6 +182,7 @@ export class App {
         void this.save.resetAll().then((fresh) => {
           this.profile = fresh;
           this.savedRun = null;
+          this.spire.forget();
           this.applySettings();
           this.rebuildForLanguage();
           this.openMainMenu();

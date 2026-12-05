@@ -370,6 +370,7 @@
   "spire.picked": "อยู่ในทีม",
   "spire.start": "เริ่มไต่",
   "spire.back": "กลับ",
+  "spire.continue": "เล่นต่อ (ชั้น {floor})",
   "spire.hero.warrior": "Blademaster",
   "spire.hero.knight": "Bulwark",
   "spire.hero.archer": "Windrunner",
