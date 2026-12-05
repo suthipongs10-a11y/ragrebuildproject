@@ -2,10 +2,12 @@ import type { SlotEffect } from '../../data/spireSchema';
 import { detectCombo } from './combo';
 import { combatOf, slotCapacity, startTurn } from './dice';
 import { alive, enemyTurn, hitEnemy, targets } from './enemies';
-import { addGold, healHero, heroDef, livingHeroes, mod, withPct, type Ctx } from './team';
+import { afterSlot, fireCount, itemDamagePct, itemScale, slotPips } from './items';
+import { addGold, healHero, heroDef, livingHeroes, mod, mostHurt, withPct, type Ctx } from './team';
 import type { Combat, PoolDie, SlotRef } from './types';
 
-export interface ActiveSlot { ref: SlotRef; dice: PoolDie[]; pips: number; effects: SlotEffect[]; level: number }
+/** `pips` is what the slot is worth, after the holder's item; `rawPips` is the plain sum of the faces. */
+export interface ActiveSlot { ref: SlotRef; dice: PoolDie[]; pips: number; rawPips: number; effects: SlotEffect[]; level: number }
 
 /** Slots that will fire: a pair slot only counts once both dice are in. */
 export function activeSlots(ctx: Ctx, combat: Combat): ActiveSlot[] {
@@ -15,7 +17,9 @@ export function activeSlots(ctx: Ctx, combat: Combat): ActiveSlot[] {
     heroDef(ctx, hero).slots.forEach((slot, s) => {
       const dice = combat.pool.filter((die) => die.slot?.hero === h && die.slot.slot === s);
       if (dice.length < slotCapacity(slot.rule)) return;
-      out.push({ ref: { hero: h, slot: s }, dice, pips: dice.reduce((sum, die) => sum + die.value, 0), effects: slot.effects, level: hero.levels[s] ?? 1 });
+      const values = dice.map((die) => die.value);
+      const rawPips = values.reduce((sum, value) => sum + value, 0);
+      out.push({ ref: { hero: h, slot: s }, dice, pips: slotPips(ctx.content, hero, values), rawPips, effects: slot.effects, level: hero.levels[s] ?? 1 });
     });
   });
   return out;
@@ -28,11 +32,22 @@ export function turnCombo(ctx: Ctx, slots: ActiveSlot[]): { id: string | null; m
   return { id: combo?.id ?? null, mult: (combo ? combo.mult + mod(ctx, 'comboAdd') : 1) + tunes };
 }
 
+/** Everything that multiplies one firing of a slot: its level, the turn's combo and the holder's item. */
+export function slotScale(ctx: Ctx, slot: ActiveSlot, combo: { id: string | null; mult: number }): number {
+  const hero = ctx.state.team[slot.ref.hero];
+  return (1 + ctx.content.rules.slotLevelBonus * (slot.level - 1)) * combo.mult * itemScale(ctx.content, hero, combo.id);
+}
+
+/** Damage percent bonus for this slot's damage effects: relics plus the holder's item. */
+export function slotDamagePct(ctx: Ctx, slot: ActiveSlot): number {
+  return mod(ctx, 'dmgPct') + itemDamagePct(ctx.content, ctx.state.team[slot.ref.hero]);
+}
+
 function applyEffect(ctx: Ctx, combat: Combat, slot: ActiveSlot, effect: SlotEffect, scale: number): void {
   const amount = 'base' in effect ? Math.max(0, effect.base + effect.perPip * slot.pips) * scale : 0;
   switch (effect.kind) {
     case 'damage':
-      for (const enemy of targets(ctx, combat.enemies, effect.target)) hitEnemy(ctx, enemy, withPct(amount, mod(ctx, 'dmgPct')), slot.pips);
+      for (const enemy of targets(ctx, combat.enemies, effect.target)) hitEnemy(ctx, enemy, withPct(amount, slotDamagePct(ctx, slot)), slot.pips);
       break;
     case 'shield': {
       const gained = Math.round(withPct(amount, mod(ctx, 'shieldPct')));
@@ -41,9 +56,8 @@ function applyEffect(ctx: Ctx, combat: Combat, slot: ActiveSlot, effect: SlotEff
       break;
     }
     case 'heal': {
-      const living = livingHeroes(ctx.state);
-      const ratio = (index: number): number => (ctx.state.team[index]?.hp ?? 0) / (ctx.state.team[index]?.maxHp ?? 1);
-      const who = effect.scope === 'team' ? living : living.slice().sort((a, b) => ratio(a) - ratio(b)).slice(0, 1);
+      const lowest = mostHurt(ctx.state);
+      const who = effect.scope === 'team' ? livingHeroes(ctx.state) : lowest === undefined ? [] : [lowest];
       for (const index of who) healHero(ctx, index, amount);
       break;
     }
@@ -75,9 +89,13 @@ export function playerTurn(ctx: Ctx): boolean {
   if (combo.id) ctx.state.stats.combos[combo.id] = (ctx.state.stats.combos[combo.id] ?? 0) + 1;
   const used = new Set(slots.flatMap((slot) => slot.dice));
   for (const slot of slots) {
-    ctx.events.push({ type: 'slot', hero: slot.ref.hero, slot: slot.ref.slot, pips: slot.pips });
-    const scale = (1 + rules.slotLevelBonus * (slot.level - 1)) * combo.mult;
-    for (const effect of slot.effects) applyEffect(ctx, combat, slot, effect, scale);
+    const scale = slotScale(ctx, slot, combo);
+    const times = fireCount(ctx.content, ctx.state.team[slot.ref.hero], combat.turn);
+    for (let i = 0; i < times; i += 1) {
+      ctx.events.push({ type: 'slot', hero: slot.ref.hero, slot: slot.ref.slot, pips: slot.pips });
+      for (const effect of slot.effects) applyEffect(ctx, combat, slot, effect, scale);
+    }
+    afterSlot(ctx, slot.ref.hero, slot.dice);
   }
   let pips = 0;
   for (const die of used) {

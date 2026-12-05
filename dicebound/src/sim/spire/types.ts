@@ -1,8 +1,15 @@
+import type { ItemRarity } from '../../data/spireSchema';
 import type { RngState } from '../rng';
 
 export interface SlotRef { hero: number; slot: number }
 
-export interface SpireHero { id: string; hp: number; maxHp: number; alive: boolean; /** Level of each skill slot, from 1. */ levels: number[] }
+export interface SpireHero {
+  id: string; hp: number; maxHp: number; alive: boolean;
+  /** Level of each skill slot, from 1. */
+  levels: number[];
+  /** The one item this hero holds. It does nothing while the hero is down. */
+  item: string | null;
+}
 
 export interface OwnedDie { uid: number; type: string }
 
@@ -42,9 +49,11 @@ export interface Combat {
   sealed: SlotRef[];
   /** Gold dropped by enemies killed so far. */
   bounty: number;
+  /** Items dropped this fight, held to the per-fight cap. */
+  drops: number;
 }
 
-export type SpirePhase = 'door' | 'combat' | 'reward' | 'shop' | 'shrine' | 'bargain' | 'gamble' | 'ended';
+export type SpirePhase = 'door' | 'combat' | 'reward' | 'shop' | 'shrine' | 'bargain' | 'gamble' | 'loot' | 'ended';
 
 export interface SpireStats { fights: number; turns: number; bloodRerolls: number; combos: Record<string, number>; doors: Record<string, number> }
 
@@ -75,6 +84,10 @@ export interface SpireState {
   pot: number;
   won: boolean | null;
   stats: SpireStats;
+  /** Dropped items waiting to be equipped or sold, first one first. */
+  loot: string[];
+  /** Where the run goes once the loot is dealt with. */
+  afterLoot: SpirePhase | null;
 }
 
 export type SpireAction =
@@ -93,7 +106,9 @@ export type SpireAction =
   | { type: 'shrineUpgrade'; hero: number; slot: number }
   | { type: 'toggleBargain'; id: string }
   | { type: 'enterBoss' }
-  | { type: 'gamble'; accept: boolean };
+  | { type: 'gamble'; accept: boolean }
+  | { type: 'equipLoot'; hero: number }
+  | { type: 'sellLoot' };
 
 export type SpireEvent =
   | { type: 'floor'; floor: number; zone: number }
@@ -118,6 +133,9 @@ export type SpireEvent =
   | { type: 'gained'; what: 'relic' | 'die' | 'hero' | 'upgrade'; id: string }
   | { type: 'mystery'; id: string }
   | { type: 'gamble'; roll: number; won: boolean }
+  | { type: 'drop'; enemy: number; item: string; rarity: ItemRarity }
+  | { type: 'equipped'; hero: number; item: string; replaced: string | null }
+  | { type: 'sold'; item: string; gold: number }
   | { type: 'ended'; won: boolean };
 
 export interface SpireStep { state: SpireState; events: SpireEvent[] }

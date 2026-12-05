@@ -19,7 +19,7 @@
   "maxSlotLevel": 3,
   "overdriveNeeded": 60,
   "reviveHpShare": 0.5,
-  "enemyGrowthPerFloor": 0.06,
+  "enemyGrowthPerFloor": 0.0864,
   "maxTurns": 40,
   "momentum": [
     1,
@@ -109,5 +109,66 @@
   "treasureGold": 45,
   "doorsShown": 3,
   "rewardsShown": 3,
-  "fallenReviveShare": 0.25
+  "fallenReviveShare": 0.25,
+  "loot": {
+    "maxPerFight": 2,
+    "chance": {
+      "normal": 0.15,
+      "elite": 1,
+      "boss": 1
+    },
+    "weights": {
+      "normal": [
+        {
+          "common": 75,
+          "rare": 22,
+          "legendary": 3
+        },
+        {
+          "common": 55,
+          "rare": 37,
+          "legendary": 8
+        },
+        {
+          "common": 40,
+          "rare": 45,
+          "legendary": 15
+        }
+      ],
+      "elite": [
+        {
+          "common": 0,
+          "rare": 85,
+          "legendary": 15
+        },
+        {
+          "common": 0,
+          "rare": 70,
+          "legendary": 30
+        },
+        {
+          "common": 0,
+          "rare": 55,
+          "legendary": 45
+        }
+      ],
+      "boss": [
+        {
+          "common": 0,
+          "rare": 40,
+          "legendary": 60
+        },
+        {
+          "common": 0,
+          "rare": 25,
+          "legendary": 75
+        },
+        {
+          "common": 0,
+          "rare": 10,
+          "legendary": 90
+        }
+      ]
+    }
+  }
 }

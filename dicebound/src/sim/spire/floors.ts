@@ -10,7 +10,7 @@ export function startFight(ctx: Ctx, kind: FightKind): void {
   const { state } = ctx;
   state.phase = 'combat';
   state.stats.fights += 1;
-  state.combat = { kind, enemies: spawn(ctx, kind), pool: [], turn: 0, freeRerolls: 0, rerollsUsed: 0, bonusRerolls: 0, flipped: false, sealed: [], bounty: 0 };
+  state.combat = { kind, enemies: spawn(ctx, kind), pool: [], turn: 0, freeRerolls: 0, rerollsUsed: 0, bonusRerolls: 0, flipped: false, sealed: [], bounty: 0, drops: 0 };
   ctx.events.push({ type: 'fightStart', kind, enemies: state.combat.enemies.map((enemy) => enemy.uid) });
   startTurn(ctx);
 }

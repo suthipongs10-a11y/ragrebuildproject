@@ -3,6 +3,7 @@ import { IllegalActionError } from '../apply';
 import { createRng } from '../rng';
 import { assign, flip, overdrive, reroll, unassign } from './dice';
 import { advance, fightGold, offerRewards, openDoor, startFight } from './floors';
+import { equipLoot, openLoot, sellLoot } from './items';
 import { endTurn } from './resolve';
 import { addGold, gainDie, gainHero, gainRelic, healTeamShare, makeHero, pick, unownedRelics, upgradeSlot, zoneDef, type Ctx } from './team';
 import type { RewardOption, SpireAction, SpireEvent, SpireState, SpireStep } from './types';
@@ -21,7 +22,7 @@ export function createSpireRun(content: SpireContent, seed: number, options: Spi
   const state: SpireState = {
     mode: 'spire', rng: rng.getState(), phase: 'combat', floor: 1, hearts: rules.hearts, gold: rules.startGold, team: [], dice: [], relics: [],
     nextUid: 1, shield: 0, overdrive: 0, momentum: 0, doors: [], combat: null, rewards: [], shop: [], bargains: [], pot: 0, won: null,
-    stats: { fights: 0, turns: 0, bloodRerolls: 0, combos: {}, doors: {} },
+    stats: { fights: 0, turns: 0, bloodRerolls: 0, combos: {}, doors: {} }, loot: [], afterLoot: null,
   };
   const ctx: Ctx = { content, state, rng, events: [] };
   const heroes = options.heroes ?? Object.keys(content.heroes).slice(0, rules.teamStart);
@@ -60,6 +61,7 @@ function fightWon(ctx: Ctx): void {
   if (kind !== 'boss') {
     addGold(ctx, gold, 'fight');
     offerRewards(ctx, kind);
+    openLoot(ctx);
     return;
   }
   // What the Dealer promised for each handicap is paid before the gamble.
@@ -73,6 +75,7 @@ function fightWon(ctx: Ctx): void {
   state.bargains = [];
   state.pot = gold;
   state.phase = 'gamble';
+  openLoot(ctx);
 }
 
 function buy(ctx: Ctx, action: Extract<SpireAction, { type: 'buy' }>): void {
@@ -162,6 +165,11 @@ function dispatch(ctx: Ctx, action: SpireAction): void {
       offerRewards(ctx, 'boss');
       break;
     }
+    case 'loot':
+      if (action.type === 'equipLoot') equipLoot(ctx, action.hero);
+      else if (action.type === 'sellLoot') sellLoot(ctx);
+      else wrong();
+      break;
     case 'ended': wrong();
   }
 }
