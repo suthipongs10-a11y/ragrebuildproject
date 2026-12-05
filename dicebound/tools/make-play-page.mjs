@@ -8,11 +8,12 @@ const script = /<script type="module"[^>]*src="([^"]+)"/.exec(html)?.[1];
 if (!script) throw new Error('entry script not found in dist/index.html');
 
 const page = `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>DICEBOUND</title>
 <style>
   :root { color-scheme: dark; }
   html, body { margin: 0; height: 100%; background: #000; color: #f4e3c1; overflow: hidden; }
-  #game { position: absolute; inset: 0; display: grid; place-items: center; }
+  #game { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
   canvas { display: block; }
 </style>
 <div id="game"></div>
