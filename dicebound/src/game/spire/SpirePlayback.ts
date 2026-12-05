@@ -12,13 +12,14 @@ import { label } from '../ui/widgets';
 import { FxLayer } from '../views/FxLayer';
 import type { SpireActors } from './SpireActors';
 import type { SpireCombatView } from './SpireCombatView';
+import { popPicture } from './SpireArt';
 import { playDrop } from './SpireDrop';
 import { itemFrame } from './SpireItemBadge';
-import { itemName, modsText } from './spireText';
+import { itemName, modsText, RARITY_COLOR } from './spireText';
 
 const FLOAT = { rise: 70, ms: 900, stagger: 110 };
 /** Effects are drawn at 256px; these scale them to what they decorate. */
-const FX_SCALE = { slot: 0.9, dice: 1.2, combo: 2.2, overdrive: 3, death: 1.4 };
+const FX_SCALE = { slot: 0.9, dice: 1.2, combo: 2.2, overdrive: 3, death: 1.4, drop: 1.3, equip: 2.2 };
 /** Edge of the item frame handed to the drop effect, which scales it to size. */
 const DROP_ICON = 64;
 const BIG_COMBO_FROM = 2.5;
@@ -130,12 +131,19 @@ export class SpirePlayback extends Container {
         case 'drop': {
           this.sound(event.rarity === 'legendary' ? 'jackpot' : 'upgrade');
           this.notes.push(t('spire.ui.dropped', { item: itemName(event.item) }));
+          void this.fx.play('fx_loot_drop', this.at(String(event.enemy)).x, this.at(String(event.enemy)).y, FX_SCALE.drop, RARITY_COLOR[event.rarity]);
           void playDrop(this, this.tweener, itemFrame(this.content, this.assets, event.item, DROP_ICON), this.at(String(event.enemy)), event.rarity);
           break;
         }
         case 'sold': this.notes.push(t('spire.ui.sold_for', { item: itemName(event.item), n: event.gold })); break;
         case 'fightWon': this.actors.cheer(); break;
-        case 'mystery': this.notes.push(t(`spire.event.${event.id}`)); break;
+        case 'equipped': void this.fx.play('fx_item_equip', this.at(`p${event.hero}`).x, this.at(`p${event.hero}`).y, FX_SCALE.equip); break;
+        case 'mystery': {
+          this.notes.push(t(`spire.event.${event.id}`));
+          const icon = `icons_spire_events_${this.content.events.findIndex((candidate) => candidate.id === event.id)}`;
+          if (this.assets.has(icon)) void popPicture(this, this.tweener, this.assets.frame(icon), centre);
+          break;
+        }
         case 'gamble': this.notes.push(t(event.won ? 'spire.ui.gamble_won' : 'spire.ui.gamble_lost', { roll: event.roll })); break;
         case 'heart': this.notes.push(t('spire.ui.heart_lost', { n: event.left })); break;
         case 'dieBroken': this.notes.push(t('spire.ui.broken')); break;

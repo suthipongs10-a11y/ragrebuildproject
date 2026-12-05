@@ -255,31 +255,31 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 | ui_spire_victory.png | 1/1 ok | whole image | 1.00 | 1536x1024 |
 | ui_spire_defeat.png | 1/1 ok | whole image | 1.00 | 1536x1024 |
 | store_itch_cover.png | 1/1 ok | whole image | 1.00 | 630x500 |
-| char_warrior_t1_walk.png | 2/2 ok | connected blobs | 0.51 | 256x256 per cell |
-| char_knight_t1_walk.png | 2/2 ok | connected blobs | 0.40 | 256x256 per cell |
-| char_archer_t1_walk.png | 2/2 ok | connected blobs | 0.43 | 256x256 per cell |
-| char_mage_t1_walk.png | 2/2 ok | connected blobs | 0.38 | 256x256 per cell |
-| char_cleric_t1_walk.png | 2/2 ok | connected blobs | 0.43 | 256x256 per cell |
-| char_trickster_walk.png | 2/2 ok | connected blobs | 0.55 | 256x256 per cell |
+| char_warrior_t1_walk.png | 2/2 ok | connected blobs | 0.38 | 256x256 per cell |
+| char_knight_t1_walk.png | 2/2 ok | connected blobs | 0.36 | 256x256 per cell |
+| char_archer_t1_walk.png | 2/2 ok | connected blobs | 0.36 | 256x256 per cell |
+| char_mage_t1_walk.png | 2/2 ok | connected blobs | 0.33 | 256x256 per cell |
+| char_cleric_t1_walk.png | 2/2 ok | connected blobs | 0.31 | 256x256 per cell |
+| char_trickster_walk.png | 2/2 ok | connected blobs | 0.50 | 256x256 per cell |
 | char_bard_walk.png | 2/2 ok | connected blobs | 0.45 | 256x256 per cell |
 | char_alchemist_walk.png | 2/2 ok | connected blobs | 0.53 | 256x256 per cell |
-| mon_tomb_rat_walk.png | 2/2 ok | connected blobs | 0.68 | 256x256 per cell |
-| mon_bone_gambler_walk.png | 2/2 ok | connected blobs | 0.55 | 256x256 per cell |
-| mon_dice_mimic_walk.png | 2/2 ok | connected blobs | 0.73 | 256x256 per cell |
-| mon_candle_wraith_walk.png | 2/2 ok | connected blobs | 0.67 | 256x256 per cell |
-| mon_gear_sentinel_walk.png | 2/2 ok | connected blobs | 0.65 | 256x256 per cell |
-| mon_coin_golem_walk.png | 2/2 ok | connected blobs | 0.64 | 256x256 per cell |
-| mon_clock_spider_walk.png | 2/2 ok | connected blobs | 0.54 | 256x256 per cell |
-| mon_tinker_bomber_walk.png | 2/2 ok | connected blobs | 0.67 | 256x256 per cell |
-| mon_storm_harpy_walk.png | 2/2 ok | connected blobs | 0.73 | 256x256 per cell |
-| mon_oracle_eye_walk.png | 2/2 ok | connected blobs | 0.66 | 256x256 per cell |
-| mon_cloud_knight_walk.png | 2/2 ok | connected blobs | 0.60 | 256x256 per cell |
-| mon_star_wisp_walk.png | 2/2 ok | connected blobs | 0.76 | 256x256 per cell |
-| elite_pit_boss_walk.png | 2/2 ok | connected blobs | 0.61 | 320x320 per cell |
-| elite_cog_warden_walk.png | 2/2 ok | connected blobs | 0.54 | 320x320 per cell |
-| elite_seraph_dealer_walk.png | 2/2 ok | connected blobs | 0.55 | 320x320 per cell |
+| mon_tomb_rat_walk.png | 2/2 ok | connected blobs | 0.55 | 256x256 per cell |
+| mon_bone_gambler_walk.png | 2/2 ok | connected blobs | 0.46 | 256x256 per cell |
+| mon_dice_mimic_walk.png | 2/2 ok | connected blobs | 0.62 | 256x256 per cell |
+| mon_candle_wraith_walk.png | 2/2 ok | connected blobs | 0.64 | 256x256 per cell |
+| mon_gear_sentinel_walk.png | 2/2 ok | connected blobs | 0.55 | 256x256 per cell |
+| mon_coin_golem_walk.png | 2/2 ok | connected blobs | 0.63 | 256x256 per cell |
+| mon_clock_spider_walk.png | 2/2 ok | connected blobs | 0.51 | 256x256 per cell |
+| mon_tinker_bomber_walk.png | 2/2 ok | connected blobs | 0.52 | 256x256 per cell |
+| mon_storm_harpy_walk.png | 2/2 ok | connected blobs | 0.64 | 256x256 per cell |
+| mon_oracle_eye_walk.png | 2/2 ok | connected blobs | 0.61 | 256x256 per cell |
+| mon_cloud_knight_walk.png | 2/2 ok | connected blobs | 0.41 | 256x256 per cell |
+| mon_star_wisp_walk.png | 2/2 ok | connected blobs | 0.70 | 256x256 per cell |
+| elite_pit_boss_walk.png | 2/2 ok | connected blobs | 0.50 | 320x320 per cell |
+| elite_cog_warden_walk.png | 2/2 ok | connected blobs | 0.51 | 320x320 per cell |
+| elite_seraph_dealer_walk.png | 2/2 ok | connected blobs | 0.51 | 320x320 per cell |
 | boss_baron_snake_eyes_walk.png | 2/2 ok | connected blobs | 0.66 | 512x512 per cell |
-| boss_grand_mechanism_walk.png | 2/2 ok | connected blobs | 0.71 | 512x512 per cell |
+| boss_grand_mechanism_walk.png | 2/2 ok | connected blobs | 0.62 | 512x512 per cell |
 | boss_fortuna_walk.png | 2/2 ok | connected blobs | 0.56 | 512x512 per cell |
 
 ## 5. Review notes (written by hand)

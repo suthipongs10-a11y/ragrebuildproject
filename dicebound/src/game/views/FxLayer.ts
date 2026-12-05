@@ -5,6 +5,8 @@ import type { GameAssets } from '../assets';
 import { TEXT } from '../layout';
 import { FONT_FAMILY, UI_COLOR } from '../theme';
 
+const WHITE = 0xffffff;
+
 /** One-shot effects and floating numbers. Sprites and texts are pooled, never created per hit. */
 export class FxLayer extends Container {
   private readonly spritePool: Sprite[] = [];
@@ -19,8 +21,8 @@ export class FxLayer extends Container {
     this.eventMode = 'none';
   }
 
-  /** Plays a numbered effect (`fx_slash_0..n`) once at a point. Black-backed art is added to the scene. */
-  play(prefix: string, x: number, y: number, scale = 1): Promise<void> {
+  /** Plays a numbered effect (`fx_slash_0..n`) once at a point. Black-backed art is added to the scene; `tint` colours it. */
+  play(prefix: string, x: number, y: number, scale = 1, tint: number = WHITE): Promise<void> {
     let frames = this.sequences.get(prefix);
     if (!frames) {
       frames = this.assets.sequence(prefix);
@@ -33,6 +35,7 @@ export class FxLayer extends Container {
     sprite.position.set(x, y);
     sprite.scale.set(scale);
     sprite.alpha = 1;
+    sprite.tint = tint;
     const sequence = frames;
     sprite.texture = sequence[0] as Texture;
     this.addChild(sprite);

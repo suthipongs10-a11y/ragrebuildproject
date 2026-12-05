@@ -7,17 +7,27 @@ import { UI_COLOR } from '../theme';
 import { label } from '../ui/widgets';
 import { itemDesc, itemName, RARITY_COLOR } from './spireText';
 
-const BADGE = { icon: 52, pad: 5, gap: 10, border: 3, radius: 9, nameScale: 0.85, descScale: 0.68, descY: 15, nameY: -6, descLine: 26, emptyAlpha: 0.5 };
+const BADGE = { icon: 52, innerShare: 0.74, gap: 10, border: 3, radius: 9, nameScale: 0.85, descScale: 0.68, descY: 15, nameY: -6, descLine: 26, emptyAlpha: 0.5 };
 
-/** A rarity-bordered square with the item's art inside; `size` is the outer edge. */
+/** A rarity-framed square with the item's art inside; `size` is the outer edge. */
 export function itemFrame(content: SpireContent, assets: GameAssets, id: string, size: number): Container {
   const def = content.items[id];
   const view = new Container();
-  const color = def ? RARITY_COLOR[def.rarity] : UI_COLOR.panelLine;
-  view.addChild(new Graphics().roundRect(0, 0, size, size, BADGE.radius).fill({ color: UI_COLOR.black, alpha: 0.45 }).stroke({ width: BADGE.border, color }));
+  const frameId = `ui_item_frames_${def ? def.rarity : 'empty'}`;
+  const framed = assets.has(frameId);
+  if (framed) {
+    // The frame art has an opaque dark well, so it goes under the icon.
+    const border = new Sprite(assets.frame(frameId));
+    border.width = size;
+    border.height = size;
+    view.addChild(border);
+  } else {
+    // Without the frame art, fall back to a drawn border in the rarity colour.
+    view.addChild(new Graphics().roundRect(0, 0, size, size, BADGE.radius).fill({ color: UI_COLOR.black, alpha: 0.45 }).stroke({ width: BADGE.border, color: def ? RARITY_COLOR[def.rarity] : UI_COLOR.panelLine }));
+  }
   if (def && assets.has(def.icon)) {
     const art = new Sprite(assets.frame(def.icon));
-    const inner = size - BADGE.pad * 2;
+    const inner = size * BADGE.innerShare;
     art.scale.set(Math.min(inner / art.texture.width, inner / art.texture.height));
     art.anchor.set(0.5);
     art.position.set(size / 2, size / 2);

@@ -24,6 +24,10 @@ interface Actor {
   unit: number;
   seed: number;
   moving: boolean;
+  /** True while the fighter is crossing the field: its walk frames alternate. */
+  walking: boolean;
+  /** Which walk frame is showing (0 or 1); -1 forces the next update to draw one. */
+  step: number;
   gone: boolean;
 }
 
@@ -86,7 +90,7 @@ export class SpireActors extends Container {
       if (!actor) {
         const view = new Sprite();
         view.anchor.set(0.5, 1);
-        actor = { key, base: spot.base, view, x: spot.x, y: spot.y, size: spot.size, face: spot.face, unit: 1, seed: this.actors.size * 370, moving: false, gone: false };
+        actor = { key, base: spot.base, view, x: spot.x, y: spot.y, size: spot.size, face: spot.face, unit: 1, seed: this.actors.size * 370, moving: false, walking: false, step: -1, gone: false };
         this.actors.set(key, actor);
         this.addChild(view);
       }
@@ -102,11 +106,24 @@ export class SpireActors extends Container {
 
   private enter(actor: Actor, alpha: number): void {
     const from = actor.x - actor.face * TUNING.spire.enterFrom;
+    this.startWalk(actor);
     void this.tweener.run(TUNING.spire.enter, (t) => {
       if (actor.moving || actor.view.destroyed) return;
       actor.view.x = lerp(from, actor.x, t);
       actor.view.alpha = alpha * t;
-    }, easeOut);
+    }, easeOut).then(() => this.stopWalk(actor, 'idle'));
+  }
+
+  private startWalk(actor: Actor): void {
+    actor.walking = true;
+    actor.step = -1;
+  }
+
+  /** Leaves the walk cycle for `pose` unless a stronger pose (fallen, hurt mid-move) already took over. */
+  private stopWalk(actor: Actor, pose: string): void {
+    if (!actor.walking || actor.view.destroyed) return;
+    actor.walking = false;
+    if (!actor.gone) this.pose(actor, pose);
   }
 
   /** The middle of a fighter, for numbers and effects. */
@@ -127,13 +144,17 @@ export class SpireActors extends Container {
     const { view } = actor;
     const to = { x: target.x - actor.face * S.reach, y: target.y };
     actor.moving = true;
-    this.pose(actor, pose, 'attack');
+    this.startWalk(actor);
     await this.tweener.run(S.walk, (t) => view.position.set(lerp(actor.x, to.x, t), lerp(actor.y, to.y, t) - arc(t) * S.hop), easeOut);
+    this.stopWalk(actor, pose);
+    this.pose(actor, pose, 'attack');
     impact();
     await this.tweener.wait(S.strike);
     if (view.destroyed) return;
     this.pose(actor, 'idle');
+    this.startWalk(actor);
     await this.tweener.run(S.back, (t) => view.position.set(lerp(to.x, actor.x, t), lerp(to.y, actor.y, t)), easeOut);
+    this.stopWalk(actor, 'idle');
     actor.moving = false;
   }
 
@@ -181,7 +202,12 @@ export class SpireActors extends Container {
   update(deltaMs: number): void {
     this.clock += deltaMs;
     const { breathScale, breathPeriod } = TUNING.idle;
+    const step = Math.floor(this.clock / TUNING.spire.walkStep) % 2;
     for (const actor of this.actors.values()) {
+      if (actor.walking && actor.step !== step && !actor.gone) {
+        actor.step = step;
+        this.pose(actor, step === 0 ? 'walk_walk_a' : 'walk_walk_b');
+      }
       const breath = 1 + Math.sin(((this.clock + actor.seed) / breathPeriod) * FULL_TURN) * breathScale;
       actor.view.scale.set(actor.unit * actor.face, actor.unit * breath);
     }

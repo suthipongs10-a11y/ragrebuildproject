@@ -4,6 +4,7 @@ import { loadSpireContent, type SpireContent } from '../data/spireContent';
 import { setReduceMotion } from '../game/anim/tuning';
 import type { GameAssets } from '../game/assets';
 import { GameScene } from '../game/GameScene';
+import { spireLogo } from '../game/spire/SpireArt';
 import { SpireScene } from '../game/spire/SpireScene';
 import { heroSummary } from '../game/spire/spireText';
 import { MenuView, type MenuRow } from '../game/ui/MenuView';
@@ -174,13 +175,16 @@ export class App {
       },
     }));
     rows.push({ label: t('spire.start'), enabled: this.spireTeam.length === need, activate: () => this.startSpire(content) }, { label: t('spire.back'), activate: () => this.pop() });
-    this.menu(t('spire.pick_team', { n: need }), rows, () => this.pop());
+    const view = new MenuView(t('spire.pick_team', { n: need }), rows, () => this.pop());
+    const logo = spireLogo(this.assets);
+    if (logo) view.addChild(logo);
+    this.push(view);
   }
 
   private startSpire(content: SpireContent): void {
     this.closeAll();
     // The zone scenes are big and only this mode uses them, so they load on first entry.
-    void this.assets.loadImages(content.zones.flatMap((zone) => [`bg_${zone.theme}`, ...zone.boss.map((id) => `${content.enemies[id]?.sprite ?? ''}_intro`)])).then(() => this.enterSpire(content));
+    void this.assets.loadImages(content.zones.flatMap((zone) => [`bg_${zone.theme}`, ...zone.boss.map((id) => `${content.enemies[id]?.sprite ?? ''}_intro`)]).concat(['ui_spire_victory', 'ui_spire_defeat'])).then(() => this.enterSpire(content));
   }
 
   private enterSpire(content: SpireContent): void {

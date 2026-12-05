@@ -52,6 +52,28 @@ export function scaleGroup(entry: ManifestEntry): string {
   return entry.baseId.replace(/_t\d$/, '').replace(/_[ab]$/, '');
 }
 
+const ADD_ON = /_walk$/;
+
+function isAddOn(item: Sliced | undefined): boolean {
+  return item !== undefined && ADD_ON.test(item.entry.baseId);
+}
+
+/**
+ * Extra poses drawn later (walk frames) come out at a different size from the original sheet.
+ * Their scale is set so they stand as tall as that creature's idle pose.
+ */
+function matchedScale(entry: ManifestEntry, pieces: Sliced['pieces'], all: Sliced[]): number | null {
+  if (!ADD_ON.test(entry.baseId) || pieces.length === 0) return null;
+  const idle = `${entry.baseId.replace(ADD_ON, '')}_idle`;
+  for (const other of all) {
+    const piece = other.pieces.find((candidate) => other.ids[candidate.index] === idle);
+    if (!piece || other.result.scale == null) continue;
+    const tallest = Math.max(...pieces.map((own) => own.raster.height));
+    return (piece.raster.height * other.result.scale) / tallest;
+  }
+  return null;
+}
+
 function expectedCount(entry: ManifestEntry): number {
   const s = entry.slice;
   if (s.kind === 'row' || s.kind === 'rows') return s.count;
@@ -146,7 +168,9 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
   // Second pass: one scale per creature / per sheet, then place on the final canvas.
   const groups = new Map<string, Sliced[]>();
   for (const item of sliced) groups.set(scaleGroup(item.entry), [...(groups.get(scaleGroup(item.entry)) ?? []), item]);
-  for (const group of groups.values()) {
+  // Sheets that borrow another sheet's size go last, once that sheet's scale is known.
+  const ordered = [...groups.values()].sort((a, b) => Number(isAddOn(a[0])) - Number(isAddOn(b[0])));
+  for (const group of ordered) {
     const sizes = group.flatMap((item) => item.pieces.map((p) => p.raster));
     for (const item of group) {
       const { entry, pieces, ids, result } = item;
@@ -160,7 +184,8 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
         for (const id of ids) addFrame(entry.pack, { id, raster: solidRaster(w, h, PLACEHOLDER_RGBA), anchor, blend, placeholder: true });
         continue;
       }
-      const scale = target ? sharedScale(sizes, target.width, target.height ?? target.width) : 1;
+      const fit = target ? sharedScale(sizes, target.width, target.height ?? target.width) : 1;
+      const scale = Math.min(fit, matchedScale(entry, pieces, sliced) ?? fit);
       result.scale = scale;
       for (const piece of pieces) {
         const id = ids[piece.index] ?? `${entry.baseId}_${piece.index}`;
