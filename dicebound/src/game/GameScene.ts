@@ -94,6 +94,7 @@ export class GameScene extends Container {
     this.tweener.tick(deltaMs);
     this.battle.update(deltaMs * this.tweener.speed);
     this.board.update(deltaMs);
+    this.player.combos.update(deltaMs);
   }
 
   setSpeed(speed: number): void {
@@ -278,6 +279,7 @@ export class GameScene extends Container {
       showFocus: this.showFocus,
     });
     this.board.setTarget(null);
+    this.player.combos.sync(state, this.busy);
     if (!here) return;
     switch (state.phase) {
       case 'ended':

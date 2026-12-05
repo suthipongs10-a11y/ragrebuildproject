@@ -3,6 +3,7 @@ import type { Content } from '../data/content';
 import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
+import { ComboCues } from './ComboCues';
 import { RarityCues } from './RarityCues';
 import { tileName } from './describe';
 import { TEXT } from './layout';
@@ -34,6 +35,7 @@ export function requiredImages(content: Content): string[] {
 export class ExtraEvents {
   private theme = '';
   readonly rarity: RarityCues;
+  readonly combos: ComboCues;
 
   constructor(
     private readonly content: Content,
@@ -44,6 +46,7 @@ export class ExtraEvents {
     cue: (id: string) => void,
   ) {
     this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
+    this.combos = new ComboCues(content, tweener, board, battle, hud, cue);
   }
 
   /** Swaps the board and backdrop art when a lap belongs to a new act. */
@@ -66,6 +69,12 @@ export class ExtraEvents {
     switch (event.type) {
       case 'UnitRarityUp':
         return this.rarity.rarityUp(event, after);
+      case 'RollCombo':
+        return this.combos.combo(event);
+      case 'TeamShielded':
+        return this.combos.shielded(event);
+      case 'TileChained':
+        return this.combos.chained(event, after);
       case 'ForceDiceChanged':
         if (event.delta > 0) hud.log(t('log.force_dice', { n: event.total }));
         return;

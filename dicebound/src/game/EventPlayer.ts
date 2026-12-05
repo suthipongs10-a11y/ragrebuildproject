@@ -4,6 +4,7 @@ import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { stars, tileName } from './describe';
+import type { ComboCues } from './ComboCues';
 import { CombatFx } from './CombatFx';
 import { bossIntroImage, ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
@@ -28,6 +29,10 @@ export class EventPlayer {
   ) {
     this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
     this.combat = new CombatFx(content, tweener, battle);
+  }
+
+  get combos(): ComboCues {
+    return this.extras.combos;
   }
 
   /** Sets the act's board and backdrop without playing anything (used when a saved run is opened). */

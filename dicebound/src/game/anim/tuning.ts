@@ -101,6 +101,16 @@ export const TUNING = {
     calm: { dim: 0.35, total: 520 },
     shakeDelay: 360,
   },
+  /** Roll combos and tile chains: the recent-rolls strip, the combo banner, the chain preview and the lightning. */
+  combo: {
+    /** Strip centre in board-local pixels: inside the ring, under the die, clear of the tile art. */
+    strip: { centerX: 340, chipY: 459, labelY: 506, chip: 44, gap: 8, pendingGap: 20, radius: 9, digit: 32, line: 3, fill: 0x2a1a35, fillAlpha: 0.88, label: 30, tripleLabel: 34, pulsePeriod: 560, pulseDepth: 0.35 },
+    banner: { in: 170, hold: 700, holdCalm: 380, out: 220, title: 76, tripleTitle: 96, sub: 34, gap: 14, plateAlpha: 0.62, platePadX: 44, platePadY: 18, startScale: 1.45, shake: 0.5 },
+    preview: { outline: 4, outlineAlpha: 0.85, pad: 5, radius: 12, arc: 4, arcAlpha: 0.7, bulge: 0.22, inset: 40, pulsePeriod: 1100, pulseDepth: 0.3 },
+    bolt: { segment: 24, jitter: 15, grow: 110, flicker: 60, redraws: 3, fade: 200, glowWidth: 14, glowAlpha: 0.45, coreWidth: 4.5, inset: 30, calmHold: 140, sparks: 9, sparkLength: 34, sparkSpread: 1.4, sparkWidth: 3, sparkTime: 260, sparkScale: 0.9 },
+    shield: { lift: 40, hold: 220 },
+    chainHold: 90,
+  },
   speeds: [1, 2],
 } as const;
 

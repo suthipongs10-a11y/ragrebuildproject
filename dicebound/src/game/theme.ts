@@ -32,3 +32,16 @@ export const UI_COLOR = {
   dim: 0xa892b8,
   black: 0x000000,
 } as const;
+
+/** Roll-combo colours: triple is the jackpot gold, straight a cool blue, pair a friendly green. */
+export const COMBO_COLOR = {
+  pair: 0x56d26a,
+  straight: 0x4aa3ff,
+  triple: 0xffc83a,
+} as const;
+
+/** The electric look shared by the chain preview and the lightning bolts. */
+export const CHAIN_COLOR = {
+  glow: 0x6fd8ff,
+  core: 0xf2fdff,
+} as const;
