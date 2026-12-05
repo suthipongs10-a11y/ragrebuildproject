@@ -7,11 +7,14 @@ import { arc, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
 import { UI_COLOR } from '../theme';
+import { unitPrefix } from '../unitLook';
 import { Actor } from './Actor';
 import { FxLayer } from './FxLayer';
 
 const FRAME_LINE = 4;
 const BOSS_Z = 5;
+/** Above every fighter's depth (their zIndex is their y), so a raised actor stands out from the dimmed field. */
+export const DIM_Z = 10000;
 /** Spots on the enemy side before newcomers start doubling up. */
 const MAX_SLOTS = 4;
 
@@ -24,6 +27,8 @@ export class BattleView extends Container {
   private readonly enemyIds = new Map<number, string>();
   private elapsed = 0;
   private readonly backdrop = new Sprite();
+  /** Black wash over the field behind a raised actor; alpha is driven by effects such as the awakening. */
+  readonly dim = new Graphics();
   private enemyCount = 0;
   private bossFight = false;
 
@@ -39,7 +44,12 @@ export class BattleView extends Container {
     this.setBackdrop(backdropId);
     const mask = new Graphics().rect(0, 0, width, height).fill(UI_COLOR.black);
     this.fx = new FxLayer(assets, tweener);
+    this.dim.rect(0, 0, width, height).fill(UI_COLOR.black);
+    this.dim.alpha = 0;
+    this.dim.visible = false;
+    this.dim.zIndex = DIM_Z;
     this.actorLayer.sortableChildren = true;
+    this.actorLayer.addChild(this.dim);
     this.world.addChild(backdrop, this.actorLayer, this.fx);
     this.world.mask = mask;
     const frame = new Graphics().rect(0, 0, width, height).stroke({ width: FRAME_LINE, color: UI_COLOR.panelLine });
@@ -101,7 +111,8 @@ export class BattleView extends Container {
     const unit = state.team.find((u) => u.uid === uid);
     const def = unit ? this.content.units[unit.unitId] : undefined;
     if (!unit || !def || this.actors.has(uid)) return;
-    const actor = new Actor(this.assets, this.tweener, `${def.sprite}_t1`, 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
+    const actor = new Actor(this.assets, this.tweener, unitPrefix(this.assets, def.sprite, 'common'), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
+    actor.setTier(1);
     // Starts common: the rarity ring appears when UnitRarityUp plays.
     actor.setHp(hp, hp, 0, false);
     this.actors.set(uid, actor);
@@ -118,18 +129,18 @@ export class BattleView extends Container {
     for (const unit of state.team) {
       const def = this.content.units[unit.unitId];
       if (!def) continue;
-      const prefix = `${def.sprite}_t${unit.tier}`;
       let actor = this.actors.get(unit.uid);
       if (!actor) {
-        actor = new Actor(this.assets, this.tweener, prefix, 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
+        actor = new Actor(this.assets, this.tweener, unitPrefix(this.assets, def.sprite, unit.rarity), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
         this.actors.set(unit.uid, actor);
         this.actorLayer.addChild(actor);
-      } else actor.setPrefix(prefix);
+      }
       if (unit.hp > 0 && actor.dead) actor.revive();
       const slot = line.findIndex((u) => u.uid === unit.uid);
       if (slot >= 0) this.place(actor, this.teamSpot(slot));
       actor.setHp(unit.hp, maxHp(this.content, state, unit), unit.shield, false);
-      actor.setRarity(unit.rarity);
+      actor.setLook(def.sprite, unit.rarity);
+      actor.setTier(unit.tier);
     }
   }
 

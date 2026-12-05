@@ -4,6 +4,7 @@ import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { stars, tileName } from './describe';
+import { CombatFx } from './CombatFx';
 import { bossIntroImage, ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
@@ -11,14 +12,11 @@ import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
 import type { HudView } from './views/HudView';
 
-const HEAD_OFFSET = 150;
-const BOSS_HEAD_OFFSET = 300;
-const HIT_FX: Record<string, string> = { melee: 'fx_slash', backline: 'fx_arrow_hit', aoe: 'fx_magic_burst', healer: 'fx_slash' };
 
 /** Turns the sim's event list into what the player sees, in order, one beat at a time. */
 export class EventPlayer {
-  private lastAreaSource = -1;
   private readonly extras: ExtraEvents;
+  private readonly combat: CombatFx;
 
   constructor(
     private readonly content: Content,
@@ -29,6 +27,7 @@ export class EventPlayer {
     cue: (id: string) => void,
   ) {
     this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
+    this.combat = new CombatFx(content, tweener, battle);
   }
 
   /** Sets the act's board and backdrop without playing anything (used when a saved run is opened). */
@@ -38,7 +37,7 @@ export class EventPlayer {
 
   async play(events: GameEvent[], after: RunState): Promise<void> {
     for (const event of events) await this.playOne(event, after);
-    this.lastAreaSource = -1;
+    this.combat.endBatch();
   }
 
   private unitName(state: RunState, uid: number): string {
@@ -52,11 +51,7 @@ export class EventPlayer {
   }
 
   private headOf(uid: number): { x: number; y: number } {
-    const actor = this.battle.actor(uid);
-    if (!actor) return { x: 0, y: 0 };
-    const id = this.battle.monsterIdOf(uid);
-    const tall = id !== undefined && this.content.monsters[id]?.traits.includes('boss');
-    return { x: actor.x, y: actor.y - (tall ? BOSS_HEAD_OFFSET : HEAD_OFFSET) };
+    return this.combat.headOf(uid);
   }
 
   private async playOne(event: GameEvent, after: RunState): Promise<void> {
@@ -104,22 +99,8 @@ export class EventPlayer {
         battle.fx.float(t('float.xp', { n: event.xp }), head.x, head.y, UI_COLOR.gold, TEXT.small);
         return;
       }
-      case 'UnitTierUp': {
-        const actor = battle.actor(event.uid);
-        const unit = after.team.find((u) => u.uid === event.uid);
-        const def = unit ? this.content.units[unit.unitId] : undefined;
-        if (actor && def) {
-          void battle.fx.play('fx_level_up_beam', actor.x, actor.y - 110, 1.3);
-          await tweener.wait(TUNING.fx.frame * 3);
-          actor.setPrefix(`${def.sprite}_t${event.tier}`);
-          actor.setPose('victory');
-          battle.fx.float(t('float.tier'), actor.x, actor.y - HEAD_OFFSET - 30, UI_COLOR.gold, TEXT.title);
-        }
-        hud.log(t('log.tier_up', { unit: this.unitName(after, event.uid), tier: event.tier }));
-        await hud.banner('banner_level_up');
-        actor?.setPose('idle');
-        return;
-      }
+      case 'UnitTierUp':
+        return this.extras.rarity.tierUp(event, after);
       case 'TeamHealed':
         if (event.amounts.length > 0) hud.log(t('log.healed'));
         for (const { uid, amount } of event.amounts) this.heal(uid, amount);
@@ -182,7 +163,7 @@ export class EventPlayer {
         return;
       }
       case 'UnitAttacked':
-        await this.playAttack(event, after);
+        await this.combat.attack(event, after);
         return;
       case 'UnitHealed':
         battle.actor(event.source)?.setPose('attack');
@@ -211,18 +192,9 @@ export class EventPlayer {
         return;
       }
       case 'BossSpecial': {
-        const actor = battle.actor(event.uid);
         const id = this.battle.monsterIdOf(event.uid);
         hud.log(t('log.special', { name: this.monsterName(event.uid), skill: t(`skill.${id ?? ''}.special`) }));
-        if (actor) {
-          await actor.attack('special');
-          void battle.fx.play('fx_ground_slam', actor.x - 260, actor.y - 40, 2.4);
-          battle.shake(TUNING.shake.heavy);
-          await tweener.wait(TUNING.hurt.hitStop);
-        }
-        // The hits that follow belong to this one swing.
-        this.lastAreaSource = event.uid;
-        return;
+        return this.combat.bossSpecial(event);
       }
       case 'WaveCleared':
         for (const unit of after.team) battle.actor(unit.uid)?.setPose('victory');
@@ -274,29 +246,5 @@ export class EventPlayer {
     actor.changeHp(amount);
     void this.battle.fx.play('fx_holy_heal', actor.x, actor.y - 90, 0.9);
     this.battle.fx.float(`+${amount}`, head.x, head.y, UI_COLOR.heal);
-  }
-
-  private async playAttack(event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState): Promise<void> {
-    const { battle, tweener } = this;
-    const source = battle.actor(event.source);
-    const target = battle.actor(event.target);
-    // One swing can hit several targets: only the first hit plays the wind-up.
-    const sameSwing = event.area && this.lastAreaSource === event.source;
-    if (source && !sameSwing) await source.attack();
-    this.lastAreaSource = event.area ? event.source : -1;
-    if (!target) return;
-    const head = this.headOf(event.target);
-    let fx = 'fx_slash';
-    if (event.side === 'team') {
-      const unit = after.team.find((u) => u.uid === event.source);
-      fx = HIT_FX[(unit && this.content.units[unit.unitId]?.role) ?? 'melee'] ?? fx;
-    }
-    void battle.fx.play(fx, target.x, target.y - 90, event.side === 'enemy' && event.area ? 1.3 : 1);
-    target.hurt();
-    target.changeHp(-event.damage, -event.absorbed);
-    if (event.absorbed > 0) battle.fx.float(t('float.shield'), head.x, head.y - 30, UI_COLOR.shield, TEXT.small);
-    battle.fx.float(String(event.damage), head.x, head.y, event.side === 'team' ? UI_COLOR.damage : UI_COLOR.warn);
-    if (after.turnState.crit && event.side === 'team') battle.shake(TUNING.shake.light);
-    if (!sameSwing) await tweener.wait(TUNING.attack.stagger);
   }
 }
