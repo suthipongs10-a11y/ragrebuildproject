@@ -3,7 +3,7 @@ import type { RunState } from '../sim/types';
 import type { SpireContent } from '../data/spireContent';
 import type { SpireState } from '../sim/spire/types';
 import { parseSpireSave, serializeSpireSave, SPIRE_RUN_FILE } from './spireSave';
-import { defaultProfile, migrateProfile, SAVE_VERSION, type Profile } from './profile';
+import { defaultProfile, migrateProfile, type Profile } from './profile';
 
 const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
