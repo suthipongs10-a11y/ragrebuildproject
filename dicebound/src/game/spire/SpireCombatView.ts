@@ -10,11 +10,12 @@ import type { GameAssets } from '../assets';
 import { TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { Button, label, panel } from '../ui/widgets';
+import { itemBadge } from './SpireItemBadge';
 import { effectText, enemyNotes, intentIcon, intentText, ruleIcon, ruleText, SEALED_ICON } from './spireText';
 
 export const SPIRE_LAYOUT = {
   enemies: { y: 92, right: 1880, width: 300, height: 352, gap: 20, art: 176, artY: 40, nameY: 220, barY: 256, numbersY: 272, notesY: 302, intentIcon: 40 },
-  heroes: { x: 40, y: 452, width: 452, gap: 16, height: 356, art: 110 },
+  heroes: { x: 40, y: 452, width: 452, gap: 16, height: 356, art: 110, textX: 134, right: 12, titleY: 8, barY: 46, itemY: 72 },
   slot: { y: 136, width: 210, height: 206, gap: 8 },
   tray: { x: 40, y: 866, die: 112, gap: 16 },
   buttons: { right: 1880, y: 884, width: 250, height: 84, gap: 14 },
@@ -32,6 +33,14 @@ const RULE_ICON_SIZE = 34;
 const LOCKED_TINT = 0x555555;
 const DARK_DICE = ['iron', 'cursed', 'storm'];
 
+/** Left edge of the i-th of `count` enemy cards; the actors stand on the same spots. */
+export function enemyCardX(count: number, i: number): number {
+  const L = SPIRE_LAYOUT.enemies;
+  return L.right - (count - i) * (L.width + L.gap) + L.gap;
+}
+
+interface Meter { view: Graphics; text: ReturnType<typeof label>; width: number; max: number; color: number; rest: string }
+
 export interface Target { x: number; y: number; w: number; h: number; press: () => void }
 
 export interface CombatHandlers {
@@ -43,9 +52,9 @@ export interface CombatHandlers {
   endTurn(): void;
 }
 
-function bar(width: number, value: number, max: number, color: number): Graphics {
+function bar(width: number, value: number, max: number, color: number, into = new Graphics()): Graphics {
   const { height } = SPIRE_LAYOUT.bar;
-  return new Graphics().roundRect(0, 0, width, height, 4).fill(UI_COLOR.hpBack).roundRect(0, 0, Math.max(0, (width * value) / Math.max(1, max)), height, 4).fill(color);
+  return into.clear().roundRect(0, 0, width, height, 4).fill(UI_COLOR.hpBack).roundRect(0, 0, Math.max(0, (width * value) / Math.max(1, max)), height, 4).fill(color);
 }
 
 /** Draws one fight from the state. Rebuilt after every action: nothing here holds game state. */
@@ -54,6 +63,7 @@ export class SpireCombatView extends Container {
   /** Where numbers should pop: enemy uid or `h<index>` for heroes. */
   readonly anchors = new Map<string, { x: number; y: number }>();
   private readonly ring = new Graphics();
+  private readonly meters = new Map<string, Meter>();
 
   constructor(
     private readonly content: SpireContent,
@@ -117,6 +127,7 @@ export class SpireCombatView extends Container {
     this.removeChildren().forEach((child) => child.destroy({ children: true }));
     this.targets.length = 0;
     this.anchors.clear();
+    this.meters.clear();
     const combat = combatOf(ctx);
     const L = SPIRE_LAYOUT;
     this.addChild(new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(ZONE_COLOR[zone - 1] ?? ZONE_COLOR[0] ?? 0));
@@ -132,10 +143,8 @@ export class SpireCombatView extends Container {
     const foes = combat.enemies.filter((enemy) => enemy.hp > 0);
     foes.forEach((enemy, i) => {
       const card = new Container();
-      card.position.set(L.enemies.right - (foes.length - i) * (L.enemies.width + L.enemies.gap) + L.enemies.gap, L.enemies.y);
+      card.position.set(enemyCardX(foes.length, i), L.enemies.y);
       const name = t(`spire.enemy.${enemy.id}`);
-      const art = this.art(`${this.content.enemies[enemy.id]?.sprite ?? ''}_idle`, L.enemies.art, name);
-      art.position.set((L.enemies.width - L.enemies.art) / 2, L.enemies.artY);
       const intent = intentText(this.content, enemy);
       const plan = label(intent.text, TEXT.small, intent.hostile ? UI_COLOR.warn : UI_COLOR.shield, true);
       plan.style.wordWrap = true; plan.style.wordWrapWidth = L.enemies.width - 16 - L.enemies.intentIcon; plan.position.set(14 + L.enemies.intentIcon, 8);
@@ -145,12 +154,13 @@ export class SpireCombatView extends Container {
       title.style.wordWrap = true; title.style.wordWrapWidth = L.enemies.width - 16; title.position.set(10, L.enemies.nameY);
       const hp = bar(L.enemies.width - 20, enemy.hp, enemy.maxHp, UI_COLOR.hpEnemy);
       hp.position.set(10, L.enemies.barY);
-      const status = [`${enemy.hp}/${enemy.maxHp}`, enemy.shield > 0 ? t('spire.fx.shield', { n: enemy.shield }) : '', enemy.poison > 0 ? t('spire.fx.poison', { n: enemy.poison }) : ''].filter(Boolean).join('  ');
-      const numbers = label(status, TEXT.small, UI_COLOR.text);
+      const status = [enemy.shield > 0 ? t('spire.fx.shield', { n: enemy.shield }) : '', enemy.poison > 0 ? t('spire.fx.poison', { n: enemy.poison }) : ''].filter(Boolean).join('  ');
+      const numbers = label(`${enemy.hp}/${enemy.maxHp}  ${status}`, TEXT.small, UI_COLOR.text);
+      this.meters.set(String(enemy.uid), { view: hp, text: numbers, width: L.enemies.width - 20, max: enemy.maxHp, color: UI_COLOR.hpEnemy, rest: `  ${status}` });
       numbers.scale.set(0.85); numbers.position.set(10, L.enemies.numbersY);
       const notes = label(enemyNotes(this.content, enemy), TEXT.small, UI_COLOR.dim);
       notes.scale.set(0.7); notes.style.wordWrap = true; notes.style.wordWrapWidth = (L.enemies.width - 16) / 0.7; notes.position.set(10, L.enemies.notesY);
-      card.addChild(panel(L.enemies.width, L.enemies.height), art, sign, plan, title, hp, numbers, notes);
+      card.addChild(panel(L.enemies.width, L.enemies.height), sign, plan, title, hp, numbers, notes);
       this.anchors.set(String(enemy.uid), { x: card.x + L.enemies.width / 2, y: card.y + L.enemies.artY + L.enemies.art / 2 });
       this.addChild(card);
     });
@@ -163,16 +173,21 @@ export class SpireCombatView extends Container {
       box.position.set(L.heroes.x + h * (L.heroes.width + L.heroes.gap), L.heroes.y);
       box.alpha = hero.alive ? 1 : 0.4;
       const name = t(`spire.hero.${hero.id}`);
-      const art = this.art(`${def.sprite}_idle`, L.heroes.art, name);
+      const art = this.art(def.portrait, L.heroes.art, name);
       art.position.set(12, 12);
       const title = label(name, TEXT.body, UI_COLOR.text, true);
-      title.position.set(L.heroes.art + 24, 14);
-      const hp = bar(L.heroes.width - L.heroes.art - 40, hero.hp, hero.maxHp, UI_COLOR.hpTeam);
-      hp.position.set(L.heroes.art + 24, 60);
+      title.position.set(L.heroes.textX, L.heroes.titleY);
+      const barWidth = L.heroes.width - L.heroes.textX - L.heroes.right;
+      const hp = bar(barWidth, hero.hp, hero.maxHp, UI_COLOR.hpTeam);
+      hp.position.set(L.heroes.textX, L.heroes.barY);
       const numbers = label(`${hero.hp}/${hero.maxHp}`, TEXT.small, UI_COLOR.text);
-      numbers.position.set(L.heroes.art + 24, 80);
-      box.addChild(panel(L.heroes.width, L.heroes.height), art, title, hp, numbers);
-      this.anchors.set(`h${h}`, { x: box.x + L.heroes.width / 2, y: box.y + 40 });
+      numbers.anchor.set(1, 0);
+      numbers.position.set(L.heroes.width - L.heroes.right, L.heroes.titleY + 4);
+      this.meters.set(`h${h}`, { view: hp, text: numbers, width: barWidth, max: hero.maxHp, color: UI_COLOR.hpTeam, rest: '' });
+      const gear = itemBadge(this.content, this.assets, hero.item, L.heroes.width - L.heroes.textX - L.heroes.right);
+      gear.position.set(L.heroes.textX, L.heroes.itemY);
+      box.addChild(panel(L.heroes.width, L.heroes.height), art, title, hp, numbers, gear);
+      this.anchors.set(`p${h}`, { x: box.x + L.heroes.width / 2, y: box.y + L.slot.y + L.slot.height / 2 });
       this.addChild(box);
       def.slots.forEach((slot, s) => {
         const sealed = combat.sealed.some((ref) => ref.hero === h && ref.slot === s);
@@ -242,6 +257,15 @@ export class SpireCombatView extends Container {
       this.targets.push({ x: button.x, y: button.y, w: L.buttons.width, h: L.buttons.height, press: spec.press });
     });
     this.addChild(this.ring);
+  }
+
+  /** Moves one health bar during playback, before the full redraw catches up. */
+  setHp(key: string, value: number): void {
+    const meter = this.meters.get(key);
+    if (!meter) return;
+    const hp = Math.max(0, Math.min(meter.max, value));
+    bar(meter.width, hp, meter.max, meter.color, meter.view);
+    meter.text.text = `${hp}/${meter.max}${meter.rest}`;
   }
 
   focus(index: number): void {

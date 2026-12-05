@@ -88,6 +88,43 @@ export const spireModsSchema = z
   .strict();
 export const spireRelicSchema = z.object({ id, icon: id, mods: spireModsSchema });
 
+export const ITEM_RARITIES = ['common', 'rare', 'legendary'] as const;
+export const itemRaritySchema = z.enum(ITEM_RARITIES);
+
+/** What a hero's one item does. Everything applies to the holder's own slots and dice, and only while the holder stands. */
+export const itemEffectSchema = z.discriminatedUnion('kind', [
+  /** A die showing `face` in the holder's slots counts as `as` pips. */
+  z.object({ kind: z.literal('faceAs'), face: z.number().int().min(1).max(6), as: z.number().int().min(1).max(12) }),
+  /** Each of the holder's firing slots counts `add` extra pips. */
+  z.object({ kind: z.literal('pips'), add: z.number().int().positive() }),
+  /** The holder's damage +pct. */
+  z.object({ kind: z.literal('damagePct'), pct: z.number().positive() }),
+  /** Each die of that kind in a firing holder slot gives `amount` team shield, or heals the most hurt hero. */
+  z.object({ kind: z.literal('onDie'), match: z.enum(['even', 'odd', 'six']), gain: z.enum(['shield', 'heal']), amount: z.number().positive() }),
+  /** When the turn has a combo, everything the holder's slots do +pct. */
+  z.object({ kind: z.literal('comboPct'), pct: z.number().positive() }),
+  /** The holder's slots fire twice during the first `turns` turns of each fight. */
+  z.object({ kind: z.literal('opener'), turns: z.number().int().positive() }),
+  /** Gold for every die in a firing holder slot. */
+  z.object({ kind: z.literal('goldPerDie'), gold: z.number().int().positive() }),
+  /** Team-wide relic bonuses while the holder stands. Max HP is left out: it would change as heroes fall. */
+  z.object({ kind: z.literal('teamMods'), mods: spireModsSchema.omit({ maxHpPct: true }) }),
+]);
+
+export const itemSchema = z.object({
+  id,
+  rarity: itemRaritySchema,
+  icon: id,
+  /** Gold for selling it, or for the old item when another replaces it. */
+  sell: z.number().int().nonnegative(),
+  effects: z.array(itemEffectSchema).min(1),
+});
+
+const rarityWeightsSchema = z
+  .object({ common: z.number().nonnegative(), rare: z.number().nonnegative(), legendary: z.number().nonnegative() })
+  .refine((w) => w.common + w.rare + w.legendary > 0, 'weights must not all be zero');
+const share = z.number().min(0).max(1);
+
 export const bargainSchema = z.object({
   id,
   effect: z.object({ bossHpPct: z.number().optional(), bossAtkPct: z.number().optional(), noFreeRerolls: z.boolean().optional() }),
@@ -145,6 +182,14 @@ export const spireRulesSchema = z.object({
   doorsShown: z.number().int().positive(),
   rewardsShown: z.number().int().positive(),
   gambleWinFrom: z.number().int().min(1).max(6),
+  loot: z.object({
+    /** Most items one fight can drop. */
+    maxPerFight: z.number().int().nonnegative(),
+    /** Chance a dying enemy of each rank drops an item. */
+    chance: z.object({ normal: share, elite: share, boss: share }),
+    /** Rarity odds per enemy rank, one entry per zone. */
+    weights: z.object({ normal: z.array(rarityWeightsSchema).min(1), elite: z.array(rarityWeightsSchema).min(1), boss: z.array(rarityWeightsSchema).min(1) }),
+  }),
 });
 
 export type SlotRule = z.infer<typeof slotRuleSchema>;
@@ -157,6 +202,9 @@ export type ZoneDef = z.infer<typeof zoneSchema>;
 export type SpireMods = z.infer<typeof spireModsSchema>;
 export type SpireModKey = keyof SpireMods;
 export type SpireRelicDef = z.infer<typeof spireRelicSchema>;
+export type ItemRarity = z.infer<typeof itemRaritySchema>;
+export type ItemEffect = z.infer<typeof itemEffectSchema>;
+export type ItemDef = z.infer<typeof itemSchema>;
 export type BargainDef = z.infer<typeof bargainSchema>;
 export type SpireEventDef = z.infer<typeof spireEventSchema>;
 export type SpireRules = z.infer<typeof spireRulesSchema>;

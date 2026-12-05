@@ -1,3 +1,4 @@
+import { rollDrop } from './items';
 import { hurtHero, livingHeroes, pick, zoneDef, type Ctx } from './team';
 import type { FightKind, SpireEnemy } from './types';
 
@@ -46,6 +47,7 @@ export function hitEnemy(ctx: Ctx, enemy: SpireEnemy, amount: number, pips: numb
 function die(ctx: Ctx, enemy: SpireEnemy): void {
   if (ctx.state.combat) ctx.state.combat.bounty += ctx.content.enemies[enemy.id]?.gold ?? 0;
   ctx.events.push({ type: 'death', side: 'enemy', target: enemy.uid });
+  rollDrop(ctx, enemy);
 }
 
 function strike(ctx: Ctx, enemy: SpireEnemy, scale: number, everyone: boolean): void {

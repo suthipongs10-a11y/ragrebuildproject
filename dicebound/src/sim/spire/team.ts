@@ -1,5 +1,5 @@
 import type { SpireContent } from '../../data/spireContent';
-import type { HeroDef, SpireModKey } from '../../data/spireSchema';
+import type { HeroDef, SpireModKey, SpireMods } from '../../data/spireSchema';
 import type { Rng } from '../rng';
 import type { SlotRef, SpireEvent, SpireHero, SpireState } from './types';
 
@@ -9,7 +9,12 @@ export interface Ctx { content: SpireContent; state: SpireState; rng: Rng; event
 const PERCENT = 100;
 
 export function mod(ctx: Ctx, key: SpireModKey): number {
-  return ctx.state.relics.reduce((sum, id) => sum + (ctx.content.relics[id]?.mods[key] ?? 0), 0);
+  const relics = ctx.state.relics.reduce((sum, id) => sum + (ctx.content.relics[id]?.mods[key] ?? 0), 0);
+  // Some items carry relic bonuses, but only while their holder stands.
+  return ctx.state.team.reduce((sum, hero) => {
+    const effects = hero.alive && hero.item ? (ctx.content.items[hero.item]?.effects ?? []) : [];
+    return effects.reduce((total, effect) => total + (effect.kind === 'teamMods' ? ((effect.mods as SpireMods)[key] ?? 0) : 0), sum);
+  }, relics);
 }
 
 export const withPct = (amount: number, pct: number): number => amount * (1 + pct / PERCENT);
@@ -30,11 +35,13 @@ export function livingHeroes(state: SpireState): number[] {
   return state.team.flatMap((hero, index) => (hero.alive ? [index] : []));
 }
 
-export function addGold(ctx: Ctx, amount: number, source: string): void {
+/** Returns the gold actually gained or lost. */
+export function addGold(ctx: Ctx, amount: number, source: string): number {
   const change = amount > 0 ? Math.round(withPct(amount, mod(ctx, 'goldPct'))) : Math.max(amount, -ctx.state.gold);
-  if (change === 0) return;
+  if (change === 0) return 0;
   ctx.state.gold += change;
   ctx.events.push({ type: 'gold', amount: change, source });
+  return change;
 }
 
 export function healHero(ctx: Ctx, index: number, amount: number): void {
@@ -44,6 +51,12 @@ export function healHero(ctx: Ctx, index: number, amount: number): void {
   if (healed <= 0) return;
   hero.hp += healed;
   ctx.events.push({ type: 'heal', side: 'hero', target: index, amount: healed });
+}
+
+/** The standing hero with the lowest share of HP left. */
+export function mostHurt(state: SpireState): number | undefined {
+  const ratio = (index: number): number => (state.team[index]?.hp ?? 0) / (state.team[index]?.maxHp ?? 1);
+  return livingHeroes(state).sort((a, b) => ratio(a) - ratio(b))[0];
 }
 
 export function healTeamShare(ctx: Ctx, share: number): void {
@@ -94,7 +107,7 @@ export function makeHero(ctx: Ctx, id: string): SpireHero {
   const def = ctx.content.heroes[id];
   if (!def) throw new Error(`unknown hero ${id}`);
   const maxHp = Math.round(withPct(def.hp, mod(ctx, 'maxHpPct')));
-  return { id, hp: maxHp, maxHp, alive: true, levels: def.slots.map(() => 1) };
+  return { id, hp: maxHp, maxHp, alive: true, levels: def.slots.map(() => 1), item: null };
 }
 
 export function gainHero(ctx: Ctx, id: string): void {

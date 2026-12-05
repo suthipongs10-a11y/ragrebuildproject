@@ -3,7 +3,9 @@ import { createRng, type Rng } from '../rng';
 import { applySpireAction, createSpireRun, type SpireRunOptions } from './apply';
 import { canFlip, rerollCostPct, ruleAccepts, slotCapacity } from './dice';
 import { alive } from './enemies';
-import { activeSlots, turnCombo } from './resolve';
+import { ITEM_RARITIES } from '../../data/spireSchema';
+import { fireCount, itemDamagePct } from './items';
+import { activeSlots, slotScale, turnCombo } from './resolve';
 import { heroDef, livingHeroes, upgradable, type Ctx } from './team';
 import type { Combat, DoorKind, PoolDie, RewardOption, SlotRef, SpireAction, SpireEvent, SpireState } from './types';
 
@@ -41,7 +43,7 @@ function incoming(content: SpireContent, combat: Combat, heroes: number): number
 function score(ctx: Ctx, combat: Combat): number {
   const { content, state } = ctx;
   const slots = activeSlots(ctx, combat);
-  const mult = turnCombo(ctx, slots).mult;
+  const combo = turnCombo(ctx, slots);
   const foes = combat.enemies.filter(alive);
   const foeHp = foes.reduce((sum, enemy) => sum + enemy.hp + enemy.shield, 0);
   const missing = state.team.reduce((sum, hero) => sum + (hero.alive ? hero.maxHp - hero.hp : 0), 0);
@@ -49,10 +51,11 @@ function score(ctx: Ctx, combat: Combat): number {
   const used = new Set<PoolDie>();
   for (const slot of slots) {
     slot.dice.forEach((die) => used.add(die));
-    const scale = (1 + content.rules.slotLevelBonus * (slot.level - 1)) * mult;
+    const holder = state.team[slot.ref.hero];
+    const scale = slotScale(ctx, slot, combo) * fireCount(content, holder, combat.turn);
     for (const effect of slot.effects) {
       const amount = 'base' in effect ? Math.max(0, effect.base + effect.perPip * slot.pips) * scale : 0;
-      if (effect.kind === 'damage') damage += amount * (effect.target === 'all' ? foes.length : 1);
+      if (effect.kind === 'damage') damage += amount * (effect.target === 'all' ? foes.length : 1) * (1 + itemDamagePct(content, holder) / PERCENT);
       else if (effect.kind === 'shield') block += amount;
       else if (effect.kind === 'heal') heal += amount * (effect.scope === 'team' ? livingHeroes(state).length : 1);
       else if (effect.kind === 'poison') other += amount * WEIGHT.poison;
@@ -148,6 +151,23 @@ function smartDoor(state: SpireState): number {
   return Math.max(0, state.doors.indexOf(kind ?? 'fight'));
 }
 
+const rarityRank = (content: SpireContent, item: string | null): number => (item ? ITEM_RARITIES.indexOf(content.items[item]?.rarity ?? 'common') : -1);
+
+/** Smart: fill an empty standing hero, else upgrade the weakest held item, else sell. Random: any legal choice. */
+function lootChoice(content: SpireContent, state: SpireState, rng: Rng, smart: boolean): SpireAction {
+  if (!smart) {
+    const pick = rng.int(0, state.team.length);
+    return pick < state.team.length ? { type: 'equipLoot', hero: pick } : { type: 'sellLoot' };
+  }
+  const rank = rarityRank(content, state.loot[0] ?? null);
+  const living = livingHeroes(state);
+  const empty = living.find((h) => !state.team[h]?.item);
+  if (empty !== undefined) return { type: 'equipLoot', hero: empty };
+  const weakest = living.reduce<number | undefined>((best, h) => (best === undefined || rarityRank(content, state.team[h]?.item ?? null) < rarityRank(content, state.team[best]?.item ?? null) ? h : best), undefined);
+  if (weakest !== undefined && rarityRank(content, state.team[weakest]?.item ?? null) < rank) return { type: 'equipLoot', hero: weakest };
+  return { type: 'sellLoot' };
+}
+
 function decide(content: SpireContent, state: SpireState, rng: Rng, smart: boolean): SpireAction[] {
   const any = (count: number): number => rng.int(0, Math.max(0, count - 1));
   const slot = upgradable(ctxOf(content, state, rng))[0];
@@ -178,6 +198,7 @@ function decide(content: SpireContent, state: SpireState, rng: Rng, smart: boole
     case 'shrine': return slot && (smart ? teamHealth(state) >= HURT : rng.next() < HURT) ? [{ type: 'shrineUpgrade', ...slot }] : [{ type: 'shrineHeal' }];
     case 'bargain': return [{ type: 'enterBoss' }];
     case 'gamble': return [{ type: 'gamble', accept: smart ? false : rng.next() < HURT }];
+    case 'loot': return [lootChoice(content, state, rng, smart)];
     case 'ended': return [];
   }
 }

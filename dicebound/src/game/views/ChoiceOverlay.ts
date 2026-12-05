@@ -14,6 +14,8 @@ export interface ChoiceButton {
 export interface ChoiceCard {
   icon: Texture;
   tag: string;
+  /** Colour for the tag line; the dim default when left out. */
+  tagColor?: number;
   title: string;
   body: string;
   footer: string;
@@ -82,7 +84,7 @@ export class ChoiceOverlay extends Container {
         .roundRect(0, 0, CARD.width, CARD.height, CARD.radius)
         .fill({ color: UI_COLOR.panel })
         .stroke({ width: CARD.line, color: card.enabled ? UI_COLOR.gold : UI_COLOR.panelLine });
-      const tag = label(card.tag, TEXT.small, UI_COLOR.dim, true);
+      const tag = label(card.tag, TEXT.small, card.tagColor ?? UI_COLOR.dim, true);
       tag.anchor.set(0.5, 0);
       tag.position.set(CARD.width / 2, CARD.pad - 8);
       const icon = new Sprite(card.icon);
@@ -104,6 +106,9 @@ export class ChoiceOverlay extends Container {
       body.style.align = 'center';
       const footer = label(card.footer, TEXT.label, UI_COLOR.gold, true);
       footer.anchor.set(0.5, 1);
+      footer.style.wordWrap = true;
+      footer.style.wordWrapWidth = CARD.width - CARD.pad * 2;
+      footer.style.align = 'center';
       footer.position.set(CARD.width / 2, CARD.height - CARD.pad + 6);
       view.addChild(back, tag, icon, name, body, footer);
       view.alpha = card.enabled ? 1 : DISABLED_ALPHA;

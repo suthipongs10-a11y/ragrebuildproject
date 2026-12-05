@@ -72,7 +72,10 @@ try {
   }
   gameSummary = `, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps`;
   const spire = loadSpireContent();
-  gameSummary += `; spire: ${Object.keys(spire.heroes).length} heroes, ${Object.keys(spire.enemies).length} enemies, ${spire.rules.floors} floors`;
+  for (const item of Object.values(spire.items)) {
+    if (!assetIds.has(item.icon)) errors.push(`spire item ${item.id}: icon "${item.icon}" is not in assets/manifest.json`);
+  }
+  gameSummary += `; spire: ${Object.keys(spire.heroes).length} heroes, ${Object.keys(spire.enemies).length} enemies, ${Object.keys(spire.items).length} items, ${spire.rules.floors} floors`;
 } catch (error) {
   if (error instanceof ContentError) errors.push(...error.problems);
   else throw error;
