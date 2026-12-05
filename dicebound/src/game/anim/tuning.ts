@@ -18,7 +18,7 @@ export const TUNING = {
   gold: { tick: 260 },
   splash: { fade: 260, hold: 1100 },
   poison: { tint: 0xb3f58a },
-  spire: { walk: 260, strike: 120, back: 220, reach: 120, hop: 28, cast: 280, castHop: 34, enter: 340, enterFrom: 260, cheer: 650, comboHold: 320, hurry: 5, fallenAlpha: 0.35, deathFade: 480 },
+  spire: { walk: 260, strike: 120, back: 220, reach: 120, hop: 28, cast: 280, castHop: 34, enter: 340, enterFrom: 260, cheer: 650, comboHold: 320, hurry: 5, fallenAlpha: 0.35, deathFade: 480, dropToss: 520, dropHeight: 130, dropDrift: 40, dropBounce: 240, dropBounceHeight: 28, dropHold: 1000, dropFade: 380 },
   speeds: [1, 2],
 } as const;
 

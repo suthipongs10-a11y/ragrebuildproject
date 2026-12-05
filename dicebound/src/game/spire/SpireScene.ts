@@ -19,7 +19,7 @@ import { ChoiceOverlay, type ChoiceButton, type ChoiceCard } from '../views/Choi
 import { SpireActors } from './SpireActors';
 import { SpireCombatView } from './SpireCombatView';
 import { SpirePlayback } from './SpirePlayback';
-import { doorIcon, rewardText, slotName } from './spireText';
+import { doorIcon, itemDesc, itemName, rarityName, RARITY_COLOR, rewardText, slotName } from './spireText';
 
 export interface SpireHooks {
   sound(id: string): void;
@@ -229,6 +229,20 @@ export class SpireScene extends Container {
           const on = state.bargains.includes(bargain.id);
           return this.card('', t(`spire.bargain.${bargain.id}.name`), t(`spire.bargain.${bargain.id}.desc`), on ? t('spire.ui.bargain_on') : t('spire.ui.bargain_off'), BARGAIN_ICON[bargain.reward] ?? '', on || state.bargains.length < rules.maxBargains, { type: 'toggleBargain', id: bargain.id });
         }), [button(t('spire.ui.enter_boss'), { type: 'enterBoss' })]);
+        break;
+      }
+      case 'loot': {
+        const id = state.loot[0] ?? '';
+        const item = content.items[id];
+        if (!item) break;
+        const tag = `${rarityName(item.rarity)} - ${itemName(id)}`;
+        this.note.text = `${itemName(id)}: ${itemDesc(id)}`;
+        this.overlay.show(t('spire.ui.loot_title', { left: state.loot.length }), state.team.map((hero, index) => {
+          const held = hero.item ? content.items[hero.item] : undefined;
+          // Giving a hero the item it already has sells the new copy.
+          const footer = !hero.item || !held ? t('spire.ui.loot_empty') : hero.item === id ? t('spire.ui.loot_sell', { n: item.sell }) : t('spire.ui.loot_replaces', { item: itemName(hero.item), n: held.sell });
+          return { ...this.card(tag, t('spire.ui.loot_give', { hero: t(`spire.hero.${hero.id}`) }), itemDesc(id), footer, item.icon, true, { type: 'equipLoot', hero: index }), tagColor: RARITY_COLOR[item.rarity] };
+        }), [button(t('spire.ui.loot_sell', { n: item.sell }), { type: 'sellLoot' })]);
         break;
       }
       case 'gamble':

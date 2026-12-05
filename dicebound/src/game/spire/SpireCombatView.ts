@@ -10,11 +10,12 @@ import type { GameAssets } from '../assets';
 import { TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { Button, label, panel } from '../ui/widgets';
+import { itemBadge } from './SpireItemBadge';
 import { effectText, enemyNotes, intentIcon, intentText, ruleIcon, ruleText, SEALED_ICON } from './spireText';
 
 export const SPIRE_LAYOUT = {
   enemies: { y: 92, right: 1880, width: 300, height: 352, gap: 20, art: 176, artY: 40, nameY: 220, barY: 256, numbersY: 272, notesY: 302, intentIcon: 40 },
-  heroes: { x: 40, y: 452, width: 452, gap: 16, height: 356, art: 110 },
+  heroes: { x: 40, y: 452, width: 452, gap: 16, height: 356, art: 110, textX: 134, right: 12, titleY: 8, barY: 46, itemY: 72 },
   slot: { y: 136, width: 210, height: 206, gap: 8 },
   tray: { x: 40, y: 866, die: 112, gap: 16 },
   buttons: { right: 1880, y: 884, width: 250, height: 84, gap: 14 },
@@ -175,13 +176,17 @@ export class SpireCombatView extends Container {
       const art = this.art(def.portrait, L.heroes.art, name);
       art.position.set(12, 12);
       const title = label(name, TEXT.body, UI_COLOR.text, true);
-      title.position.set(L.heroes.art + 24, 14);
-      const hp = bar(L.heroes.width - L.heroes.art - 40, hero.hp, hero.maxHp, UI_COLOR.hpTeam);
-      hp.position.set(L.heroes.art + 24, 60);
+      title.position.set(L.heroes.textX, L.heroes.titleY);
+      const barWidth = L.heroes.width - L.heroes.textX - L.heroes.right;
+      const hp = bar(barWidth, hero.hp, hero.maxHp, UI_COLOR.hpTeam);
+      hp.position.set(L.heroes.textX, L.heroes.barY);
       const numbers = label(`${hero.hp}/${hero.maxHp}`, TEXT.small, UI_COLOR.text);
-      numbers.position.set(L.heroes.art + 24, 80);
-      this.meters.set(`h${h}`, { view: hp, text: numbers, width: L.heroes.width - L.heroes.art - 40, max: hero.maxHp, color: UI_COLOR.hpTeam, rest: '' });
-      box.addChild(panel(L.heroes.width, L.heroes.height), art, title, hp, numbers);
+      numbers.anchor.set(1, 0);
+      numbers.position.set(L.heroes.width - L.heroes.right, L.heroes.titleY + 4);
+      this.meters.set(`h${h}`, { view: hp, text: numbers, width: barWidth, max: hero.maxHp, color: UI_COLOR.hpTeam, rest: '' });
+      const gear = itemBadge(this.content, this.assets, hero.item, L.heroes.width - L.heroes.textX - L.heroes.right);
+      gear.position.set(L.heroes.textX, L.heroes.itemY);
+      box.addChild(panel(L.heroes.width, L.heroes.height), art, title, hp, numbers, gear);
       this.anchors.set(`p${h}`, { x: box.x + L.heroes.width / 2, y: box.y + L.slot.y + L.slot.height / 2 });
       this.addChild(box);
       def.slots.forEach((slot, s) => {

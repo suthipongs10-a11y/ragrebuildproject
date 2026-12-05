@@ -1,6 +1,6 @@
 import { t } from '../../app/i18n';
 import type { SpireContent } from '../../data/spireContent';
-import type { HeroDef, Intent, SlotEffect, SlotRule, SpireMods } from '../../data/spireSchema';
+import type { HeroDef, Intent, ItemRarity, SlotEffect, SlotRule, SpireMods } from '../../data/spireSchema';
 import type { RewardOption, SpireEnemy, SpireState } from '../../sim/spire/types';
 
 const trim = (value: number): string => String(Math.round(value * 10) / 10);
@@ -89,3 +89,10 @@ export function intentIcon(content: SpireContent, enemy: SpireEnemy): string {
 
 export const ruleIcon = (rule: SlotRule): string => `spire_slot_rules_${RULE_ICON[rule.kind]}`;
 export const doorIcon = (door: string): string => `spire_doors_${DOORS.indexOf(door)}`;
+
+/** One colour per item rarity, shared by the hero panel, the loot screen and the drop effect. */
+export const RARITY_COLOR: Record<ItemRarity, number> = { common: 0xd9d6cf, rare: 0x58a6ff, legendary: 0xffc233 };
+
+export const itemName = (id: string): string => t(`spire.item.${id}.name`);
+export const itemDesc = (id: string): string => t(`spire.item.${id}.desc`);
+export const rarityName = (rarity: ItemRarity): string => t(`spire.rarity.${rarity}`);

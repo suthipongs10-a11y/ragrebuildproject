@@ -12,14 +12,18 @@ import { label } from '../ui/widgets';
 import { FxLayer } from '../views/FxLayer';
 import type { SpireActors } from './SpireActors';
 import type { SpireCombatView } from './SpireCombatView';
-import { modsText } from './spireText';
+import { playDrop } from './SpireDrop';
+import { itemFrame } from './SpireItemBadge';
+import { itemName, modsText } from './spireText';
 
 const FLOAT = { rise: 70, ms: 900, stagger: 110 };
 /** Effects are drawn at 256px; these scale them to what they decorate. */
 const FX_SCALE = { slot: 0.9, dice: 1.2, combo: 2.2, overdrive: 3, death: 1.4 };
+/** Edge of the item frame handed to the drop effect, which scales it to size. */
+const DROP_ICON = 64;
 const BIG_COMBO_FROM = 2.5;
 const DEATH_FX = ['fx_bone_shatter', 'fx_gear_burst', 'fx_feather_storm'];
-const SOUND: Partial<Record<SpireEvent['type'], string>> = { rolled: 'dice_roll', death: 'death', heal: 'heal', heart: 'heart_lost', overdrive: 'jackpot', fightWon: 'wave_clear', gained: 'upgrade', dieBroken: 'bad' };
+const SOUND: Partial<Record<SpireEvent['type'], string>> = { rolled: 'dice_roll', death: 'death', heal: 'heal', heart: 'heart_lost', overdrive: 'jackpot', fightWon: 'wave_clear', gained: 'upgrade', equipped: 'upgrade', dieBroken: 'bad' };
 /** Which pose an enemy strikes for each kind of move; anything else uses its attack pose. */
 const ENEMY_POSE: Record<string, string> = { attack_all: 'special', explode: 'special', windup: 'windup', charge: 'windup', buff: 'enraged' };
 
@@ -42,7 +46,7 @@ export class SpirePlayback extends Container {
 
   constructor(
     private readonly content: SpireContent,
-    assets: GameAssets,
+    private readonly assets: GameAssets,
     private readonly combat: SpireCombatView,
     private readonly actors: SpireActors,
     private readonly tweener: Tweener,
@@ -123,6 +127,13 @@ export class SpirePlayback extends Container {
           this.actors.fall(key);
           break;
         }
+        case 'drop': {
+          this.sound(event.rarity === 'legendary' ? 'jackpot' : 'upgrade');
+          this.notes.push(t('spire.ui.dropped', { item: itemName(event.item) }));
+          void playDrop(this, this.tweener, itemFrame(this.content, this.assets, event.item, DROP_ICON), this.at(String(event.enemy)), event.rarity);
+          break;
+        }
+        case 'sold': this.notes.push(t('spire.ui.sold_for', { item: itemName(event.item), n: event.gold })); break;
         case 'fightWon': this.actors.cheer(); break;
         case 'mystery': this.notes.push(t(`spire.event.${event.id}`)); break;
         case 'gamble': this.notes.push(t(event.won ? 'spire.ui.gamble_won' : 'spire.ui.gamble_lost', { roll: event.roll })); break;
