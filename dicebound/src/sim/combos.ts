@@ -1,0 +1,68 @@
+import type { Content } from '../data/content';
+import { changeGold } from './instant';
+import { maxHp } from './team';
+import type { Combo, GameEvent, RunState } from './types';
+
+/** A pair is two equal values by definition; only the longer patterns take their length from the data. */
+const PAIR_SIZE = 2;
+
+/** The history as it would be after moving with `value`, trimmed to what the rules remember. */
+function withMove(content: Content, state: RunState, value: number): number[] {
+  return [...state.rollHistory, value].slice(-content.rules.rollCombos.history);
+}
+
+const allEqual = (values: number[]): boolean => values.every((v) => v === values[0]);
+const stepsBy = (values: number[], step: number): boolean => values.every((v, i) => i === 0 || v - (values[i - 1] ?? v) === step);
+
+/** The values a combo is made of (its tail of the history). */
+function comboValues(content: Content, history: number[], combo: Combo): number[] {
+  return history.slice(combo === 'pair' ? -PAIR_SIZE : -content.rules.rollCombos.history);
+}
+
+/**
+ * The combo moving now with die value `value` would fire, strongest first, or null.
+ * `value` is the current roll or a force-die face; pass null for a warp, which never counts.
+ * The move itself uses this, so a preview never lies.
+ */
+export function comboPreview(content: Content, state: RunState, value: number | null): Combo | null {
+  if (value === null) return null;
+  const history = withMove(content, state, value);
+  if (history.length >= content.rules.rollCombos.history) {
+    if (allEqual(history)) return 'triple';
+    if (stepsBy(history, 1) || stepsBy(history, -1)) return 'straight';
+  }
+  const tail = history.slice(-PAIR_SIZE);
+  return tail.length === PAIR_SIZE && allEqual(tail) ? 'pair' : null;
+}
+
+/**
+ * Records a move with `value` (null = a warp, which leaves the history alone), fires the combo it
+ * completes and returns it. Triple and straight pay out here; a pair is left for the tile to apply.
+ */
+export function resolveCombo(content: Content, state: RunState, value: number | null, events: GameEvent[]): Combo | null {
+  if (value === null) return null;
+  const combo = comboPreview(content, state, value);
+  const history = withMove(content, state, value);
+  // A pair stays in the history so it can still grow into a triple; the bigger combos spend it.
+  state.rollHistory = combo === 'triple' || combo === 'straight' ? [] : history;
+  if (!combo) return null;
+  events.push({ type: 'RollCombo', kind: combo, values: comboValues(content, history, combo) });
+  const rules = content.rules.rollCombos;
+  if (combo === 'triple') changeGold(content, state, rules.tripleGold, 'tile', events);
+  if (combo === 'straight') {
+    const amounts: Array<{ uid: number; amount: number }> = [];
+    for (const unit of state.team) {
+      if (unit.hp <= 0) continue;
+      const amount = Math.round(maxHp(content, state, unit) * rules.straightShieldShare);
+      unit.shield += amount;
+      amounts.push({ uid: unit.uid, amount });
+    }
+    events.push({ type: 'TeamShielded', amounts });
+  }
+  return combo;
+}
+
+/** What a combo multiplies the landed tile's gifts by. */
+export function comboTileBoost(content: Content, combo: Combo | null): number {
+  return combo === 'pair' ? content.rules.rollCombos.pairMultiplier : 1;
+}

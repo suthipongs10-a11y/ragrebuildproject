@@ -116,5 +116,27 @@
       "from": "legendary",
       "to": "mythic"
     }
+  },
+  "rollCombos": {
+    "history": 3,
+    "pairMultiplier": 1.5,
+    "straightShieldShare": 0.12,
+    "tripleGold": 20,
+    "tripleOmenSteps": 1
+  },
+  "chain": {
+    "maxLinksPerSide": 2,
+    "shares": [
+      0.5,
+      0.34
+    ],
+    "kinds": [
+      "recruit",
+      "xp_all",
+      "gold",
+      "heal_pct",
+      "team_atk_pct",
+      "team_shield"
+    ]
   }
 }

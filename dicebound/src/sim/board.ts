@@ -1,12 +1,14 @@
 import type { Content } from '../data/content';
 import type { TileDef } from '../data/gameSchema';
+import { applyChain, chainTargets } from './chain';
+import { comboTileBoost } from './combos';
 import { drawFate, openShop } from './extras';
 import { applyInstant, changeGold, feedJackpot } from './instant';
 import { discounted, mod } from './mods';
 import type { Rng } from './rng';
 import { omenLevel, omenRarity } from './rarity';
 import { gainUnitXp, keepHpShare, raiseRarity } from './team';
-import type { GameEvent, RunState, TileState } from './types';
+import type { Combo, GameEvent, RunState, TileState } from './types';
 
 const PERCENT = 100;
 
@@ -30,8 +32,18 @@ export function upgradeCost(content: Content, state: RunState): number | null {
   return base === undefined ? null : discounted(content, base, mod(content, state, 'upgradeDiscountPct'));
 }
 
-/** Applies the tile under the pawn. A crit roll doubles what the tile gives, never what it takes. */
-export function applyTile(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+/**
+ * Applies the tile under the pawn, then arcs into its chained neighbours. A crit roll (and a pair)
+ * multiplies what the landed tile gives, never what it takes, and never what a link gives.
+ */
+export function applyTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null = null): void {
+  // Read before anything springs or changes: the arc is the one the player was shown.
+  const links = chainTargets(content, state, state.position);
+  landTile(content, state, rng, events, combo);
+  applyChain(content, state, state.position, links, events);
+}
+
+function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null): void {
   const tile = currentTile(state);
   const effect = tileDef(content, tile).effect;
   events.push({ type: 'TileLanded', index: state.position, tileId: tile.tileId, stars: tile.stars });
@@ -44,13 +56,13 @@ export function applyTile(content: Content, state: RunState, rng: Rng, events: G
     if (hazard.blocksTile) return;
   }
   if (effect.kind === 'none') return;
-  const boost = state.turnState.tileBoost;
+  const boost = state.turnState.tileBoost * comboTileBoost(content, combo);
   const value = effect.values[tile.stars - 1] ?? 0;
 
   switch (effect.kind) {
     case 'recruit': {
       // Read before the XP lands: the omen is tied to the tile as the player saw it.
-      const omen = omenLevel(content, state, tile.stars);
+      const omen = omenLevel(content, state, tile.stars, combo);
       const blocked = omenRarity(content, state, state.position) === null;
       const unit = gainUnitXp(content, state, effect.unit, Math.round(value * boost) + mod(content, state, 'xpBonus'), events);
       if (unit && !blocked) raiseRarity(content, state, unit, omen, events);

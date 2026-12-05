@@ -52,6 +52,9 @@ export interface TurnState {
   passedGate: boolean;
 }
 
+/** A pattern in the last die values the pawn moved with, weakest first. */
+export type Combo = 'pair' | 'straight' | 'triple';
+
 export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'ended';
 
 export type RewardOption = { kind: 'tile'; tileId: string } | { kind: 'relic'; relicId: string } | { kind: 'face'; faceId: string };
@@ -118,6 +121,11 @@ export interface RunState {
    * decides the rarity a recruit tile grants, so the player sees it before choosing to move.
    */
   omen: number;
+  /**
+   * The last die values the pawn actually moved with, oldest first (a force die counts with its
+   * face, a warp neither counts nor breaks it). Patterns in it are roll combos.
+   */
+  rollHistory: number[];
 }
 
 export type Action =
@@ -173,6 +181,9 @@ export type GameEvent =
   | { type: 'ThornsDamage'; source: number; target: number; damage: number }
   | { type: 'PawnMoved'; from: number; to: number; steps: number; passedGate: boolean }
   | { type: 'TileLanded'; index: number; tileId: string; stars: number }
+  | { type: 'RollCombo'; kind: Combo; values: number[] }
+  | { type: 'TeamShielded'; amounts: Array<{ uid: number; amount: number }> }
+  | { type: 'TileChained'; from: number; to: number; share: number }
   | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' }
   | { type: 'UnitRecruited'; uid: number; unitId: string; hp: number }
   | { type: 'UnitXpGained'; uid: number; xp: number }

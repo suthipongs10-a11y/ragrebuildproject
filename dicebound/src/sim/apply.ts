@@ -103,7 +103,7 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       break;
     case 'warp':
       setRoll(content, next, action.face, 'warp', events);
-      movePawn(content, next, rng, events);
+      movePawn(content, next, rng, events, false);
       break;
     case 'move':
       movePawn(content, next, rng, events);

@@ -1,7 +1,8 @@
 import type { Content } from '../../data/content';
+import { comboPreview } from '../combos';
 import { campPrices, paidRerollCost } from '../extras';
 import { maxHp } from '../team';
-import type { Action, RunState } from '../types';
+import type { Action, Combo, RunState } from '../types';
 import type { Bot } from './randomBot';
 
 /** How much the bot wants to land on a tile right now. Hand-tuned, only meant to be sensible. */
@@ -13,6 +14,8 @@ const FORCE_GAIN = 3;
 const RESERVE = { paidReroll: 60, secondReward: 60 };
 /** It pays to dodge a bad tile, not to fish for a slightly better one. */
 const PAID_REROLL_BELOW = -1;
+/** Tie-break between equally good faces: the bot does not aim for combos, but takes one when it is free. */
+const COMBO_ORDER: Array<Combo | null> = [null, 'pair', 'straight', 'triple'];
 const SHOP_PRIORITY = ['relic_crate', 'war_tome', 'force_die', 'potion', 'reroll_charm'];
 /** Rotated by how many rewards were already taken, so a run builds relics, the board and the die. */
 const REWARD_ORDERS = [
@@ -92,7 +95,10 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
     case 'decide': {
       const moveScore = landingScore(content, state, state.turnState.roll ?? 0);
       const picks = [...of('warp'), ...of('forceDie')];
-      const best = picks.map((a) => ({ a, score: landingScore(content, state, a.face) })).sort((x, y) => y.score - x.score)[0];
+      const comboRank = (a: (typeof picks)[number]): number => COMBO_ORDER.indexOf(comboPreview(content, state, a.type === 'warp' ? null : a.face));
+      const best = picks
+        .map((a) => ({ a, score: landingScore(content, state, a.face), combo: comboRank(a) }))
+        .sort((x, y) => y.score - x.score || y.combo - x.combo)[0];
       if (best && best.a.type === 'warp' && best.score > moveScore) return best.a;
       const free = state.rerollsLeft > 0;
       const worthPaying = moveScore <= PAID_REROLL_BELOW && state.gold - paidRerollCost(content, state) >= RESERVE.paidReroll;

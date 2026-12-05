@@ -40,8 +40,37 @@ const rarityRulesSchema = z.object({
   awaken: z.object({ from: raritySchema, to: raritySchema }),
 });
 
+/** Patterns in the last few die values the pawn actually moved with. */
+const rollCombosSchema = z.object({
+  /** Moves remembered; a triple or a straight needs this many in a row (a pair needs two). */
+  history: z.number().int().min(3),
+  /** A pair multiplies what the landed tile gives. */
+  pairMultiplier: z.number().positive(),
+  /** A straight shields every living unit for this share of its max HP. */
+  straightShieldShare: z.number().positive().max(1),
+  /** A triple pays this much gold (raised by gold bonuses like tile gold). */
+  tripleGold: z.number().int().nonnegative(),
+  /** A triple lifts the landing's omen this many rarity levels, never past the highest rollable one. */
+  tripleOmenSteps: z.number().int().nonnegative(),
+});
+
+/** Tile effect kinds the code knows how to arc into a neighbour; anything else stops an arc. */
+export const CHAINABLE_KINDS = ['recruit', 'xp_all', 'gold', 'heal_pct', 'team_atk_pct', 'team_shield'] as const;
+export type ChainableKind = (typeof CHAINABLE_KINDS)[number];
+
+/** A landing arcs into contiguous neighbours of the same tile type. */
+const chainSchema = z.object({
+  maxLinksPerSide: z.number().int().nonnegative(),
+  /** Share of a linked tile's own value it gives, by link distance (1st, 2nd, ...). */
+  shares: z.array(z.number().positive().max(1)),
+  /** Which effect kinds chain at all. */
+  kinds: z.array(z.enum(CHAINABLE_KINDS)),
+});
+
 export const rulesSchema = z.object({
   rarity: rarityRulesSchema,
+  rollCombos: rollCombosSchema,
+  chain: chainSchema,
   startingLeader: id,
   rewardOptions: z.number().int().positive(),
   shopOffers: z.number().int().positive(),
@@ -89,6 +118,7 @@ export const rulesSchema = z.object({
   startingBoard: id,
   startingUnits: z.array(id),
 }).superRefine((rules, ctx) => {
+  if (rules.chain.shares.length < rules.chain.maxLinksPerSide) ctx.addIssue({ code: 'custom', path: ['chain', 'shares'], message: 'needs a share for every link up to maxLinksPerSide' });
   if (rules.rarity.weightsByStars.length !== rules.maxStars) ctx.addIssue({ code: 'custom', path: ['rarity', 'weightsByStars'], message: 'needs maxStars entries' });
   rules.rarity.weightsByStars.forEach((weights, i) => {
     const total = RARITIES.reduce((sum, rarity) => sum + weights[rarity], 0);

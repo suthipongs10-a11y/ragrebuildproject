@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import { playRound } from './battle';
 import { applyTile, placeHazards, upgradeCost } from './board';
+import { resolveCombo } from './combos';
 import { offerReward } from './extras';
 import { applyInstant, changeGold } from './instant';
 import { critMultiplier, mod, rerollsPerLap } from './mods';
@@ -125,7 +126,8 @@ export function afterTile(content: Content, state: RunState, rng: Rng, events: G
   else finishTurn(content, state, rng, events);
 }
 
-export function movePawn(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+/** Moves by the roll in effect. `counts` is false for a warp, which neither makes nor breaks a roll combo. */
+export function movePawn(content: Content, state: RunState, rng: Rng, events: GameEvent[], counts = true): void {
   const steps = state.turnState.roll;
   if (steps === null) throw new Error('no roll to move with');
   const from = state.position;
@@ -133,7 +135,8 @@ export function movePawn(content: Content, state: RunState, rng: Rng, events: Ga
   state.turnState.passedGate = from + steps >= size;
   state.position = (from + steps) % size;
   events.push({ type: 'PawnMoved', from, to: state.position, steps, passedGate: state.turnState.passedGate });
-  applyTile(content, state, rng, events);
+  const combo = resolveCombo(content, state, counts ? steps : null, events);
+  applyTile(content, state, rng, events, combo);
   if (state.shop.length > 0) state.phase = 'shop';
   else afterTile(content, state, rng, events);
 }
