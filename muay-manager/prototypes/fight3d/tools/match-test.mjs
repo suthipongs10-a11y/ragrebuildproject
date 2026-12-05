@@ -11,7 +11,8 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 // plans: anything that is not a choice becomes the default; real choices are kept
 for (const junk of [null, undefined, 7, 'attack', [], {ag: 'win', range: 9, target: null}, {ag: ['attack'], range: ['in']}, {ag: 'constructor', range: 'toString', target: '__proto__'}, {ag: {toString: () => 'attack'}}]) ok(same(cleanPlan(junk), PLAN_DEFAULT), 'plan from ' + JSON.stringify(junk));
-ok(same(cleanPlan({ag: 'attack', range: 'in', target: 'leg', extra: 1}), {ag: 'attack', range: 'in', target: 'leg'}), 'a real plan is kept, extra fields dropped');
+ok(same(cleanPlan({ag: 'attack', range: 'in', target: 'leg', fin: 'steady', extra: 1}), {ag: 'attack', range: 'in', target: 'leg', fin: 'steady'}), 'a real plan is kept, extra fields dropped');
+ok(cleanPlan({ag: 'attack', range: 'in', target: 'leg'}).fin === 'rush' && cleanPlan({fin: 'x'}).fin === 'rush', 'a plan from before the follow-up order (or with a made-up one) goes after a hurt man all out');
 
 // stats: whole numbers 20..100 whatever comes in
 for (const junk of [null, 'x', {pow: 1e9, kick: -5, spd: NaN, def: '77', end: 55.6, chin: null}, {pow: Infinity}, []]) {
@@ -26,8 +27,8 @@ ok(Object.keys(wild.spLv).every(k => SPECIALS.includes(k) && wild.spLv[k] >= 1 &
 ok(same(cleanSpec(null, 'ก'), cleanSpec({}, 'ก')) && cleanSpec('str', 'ก').style === 'tech', 'a fighter from nothing');
 
 // the fight: a round with no plan of its own keeps the one before; the same input gives the same fight
-const A = {name: 'แดง', spec: {style: 'puncher', stats: {pow: 60, kick: 40, spd: 50, def: 45, end: 50, chin: 50}, sp: ['spChop'], spLv: {spChop: 2}}, plans: [{ag: 'attack', range: 'in', target: 'head'}]};
-const B = {name: 'น้ำเงิน', spec: {style: 'kicker', stats: {pow: 40, kick: 60, spd: 50, def: 45, end: 50, chin: 45}}, plans: [{ag: 'counter', range: 'out', target: 'leg'}, null, {ag: 'attack', range: 'mixed', target: 'body'}]};
+const A = {name: 'แดง', spec: {style: 'puncher', stats: {pow: 60, kick: 40, spd: 50, def: 45, end: 50, chin: 50}, sp: ['spChop'], spLv: {spChop: 2}}, plans: [{ag: 'attack', range: 'in', target: 'head', fin: 'rush'}]};
+const B = {name: 'น้ำเงิน', spec: {style: 'kicker', stats: {pow: 40, kick: 60, spd: 50, def: 45, end: 50, chin: 45}}, plans: [{ag: 'counter', range: 'out', target: 'leg', fin: 'steady'}, null, {ag: 'attack', range: 'mixed', target: 'body', fin: 'rush'}]};
 const cfg = matchCfg(4242, [A, B], 'temple');
 ok(same(cfg.plans[0], [A.plans[0], A.plans[0], A.plans[0]]), 'one plan serves all three rounds');
 ok(same(cfg.plans[1], [B.plans[0], B.plans[0], B.plans[2]]), 'a missing round keeps the plan before it');

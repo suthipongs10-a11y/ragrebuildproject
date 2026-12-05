@@ -7,7 +7,7 @@ import { cleanPlan, cleanSpec, cleanStats, own, matchCfg as matchInput } from '.
 import { PLAN_TIPS } from './plantips.js';
 import { simulate, SIM_VERSION } from './sim.js';
 import { hasBad, NAME_STANDIN } from './badwords.js';
-import { getLang, chooseLang, LANGS } from './i18n.js';
+import { getLang, chooseLang, LANGS, T as inLang } from './i18n.js'; // inLang(): Thai put in the page's language, for text that never reaches the page (a share sheet)
 import { siteRuntime } from './netdb.js';
 import * as MON from './mon.js';
 import { sceneArt, playScene, SCENE_KEYS } from './scenes.js';
@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.75', BUILD = 275;
+const VER = '2.83', BUILD = 283;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -132,6 +132,7 @@ function fix(s) { // fields added after a save was made
   const u = s.use && typeof s.use === 'object' ? s.use : (s.use = {}); // what the player uses (useCount below)
   if (!Array.isArray(u.days)) u.days = []; for (const k of ['a', 'f', 'end', 'rest']) if (!u[k] || typeof u[k] !== 'object') u[k] = {};
   if (typeof u.sess !== 'number') u.sess = 0; if (typeof u.secs !== 'number') u.secs = 0;
+  if (!s.daily || typeof s.daily !== 'object') s.daily = {last: '', streak: 0}; // the daily reward (dailyDue below)
   if (!s.ad || typeof s.ad !== 'object' || !s.ad.n) s.ad = {d: '', n: {}}; if (typeof s.vip !== 'boolean') s.vip = false; if (typeof s.adFights !== 'number') s.adFights = 0;
   if (s.look && !s.look.skin) s.look.skin = 'natural'; if (s.look && !s.look.band) s.look.band = 'none'; if (s.look && !s.look.beard) s.look.beard = 'none';
   const sp = STYLES.find(x => x.id === s.style).sp;
@@ -188,6 +189,7 @@ function useCount(group, key) { if (!S || !S.use) return; const g = S.use[group]
 // ref, else the site it was linked from, else the shell it runs in, else direct. With the device's language and time
 // zone, in the player's private save (never on the ranking), for the owner's counts (tools/rank-admin.mjs sources).
 function srcNow() {
+  if (window.MUAY_PORTAL) return String(window.MUAY_PORTAL).slice(0, 24); // (its referrer is the portal's own frame)
   try {
     const q = new URLSearchParams(location.search), p = q.get('from') || q.get('utm_source') || q.get('ref');
     if (p) return p.toLowerCase().replace(/[^a-z0-9_.-]/g, '').slice(0, 24);
@@ -238,7 +240,7 @@ async function cloudInit() {
     const [db, user] = await Promise.all([rt.use('db'), rt.use('user')]);
     const uid = db && user ? await user.id() : null;
     if (!uid) { cloudNote = 'ออฟไลน์ บันทึกในเครื่องนี้'; if (tab === 'rank' || tab === 'home') render(); return; }
-    CLOUD = {db, uid, key: rt.key || null, site: !!rt.site, acct: rt.account || null, call: rt.call || null, ride: rt.ride || null}; CH.skew = rt.skew || 0; cloudNote = 'ออนไลน์'; if (CLOUD.ride) CLOUD.ride('challenges', () => ({chat: CT.polled}), chatGot); if (window.MUAY_GL_TRY) siteLog('gl: the 3D context opened on try ' + window.MUAY_GL_TRY); // acct: moving to another device and being forgotten (the game's own website only)
+    CLOUD = {db, uid, key: rt.key || null, site: !!rt.site, acct: rt.account || null, call: rt.call || null, ride: rt.ride || null}; CH.skew = rt.skew || 0; if (rt.setPace) rt.setPace(pollPace); cloudNote = 'ออนไลน์'; if (CLOUD.ride) CLOUD.ride('challenges', () => ({chat: CT.polled}), chatGot); if (window.MUAY_GL_TRY) siteLog('gl: the 3D context opened on try ' + window.MUAY_GL_TRY); // acct: moving to another device and being forgotten (the game's own website only)
     if (rt.site) { setInterval(checkBuild, 120000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkBuild(); }); checkBuild(); }
     document.addEventListener('visibilitychange', () => presence(document.hidden)); window.addEventListener('pagehide', () => presence(true));
     let snap; try { snap = await db.collection('data/users/' + uid).doc('save').get(); } catch (e) { if (keyDead(e)) return; throw e; }
@@ -476,8 +478,8 @@ function rankedOpp() {
 const statBars = (st, cls, ref) => KEYS.map(k => '<div class="stat"><span>' + STAT_TH[k] + '</span><span class="t"><i style="width:' + clamp(st[k], 0, 100) + '%"></i></span><span class="v">' + Math.floor(st[k]) + (ref && Math.floor(st[k]) !== Math.floor(ref[k]) ? '' : '') + '</span></div>').join('');
 const styleTh = id => STYLES.find(s => s.id === id).th;
 const seg = (group, map, cur) => '<div class="segs">' + Object.keys(map).map(k => '<button class="btn seg sm" data-act="plan" data-g="' + group + '" data-v="' + k + '" aria-pressed="' + (k === cur) + '">' + map[k] + '</button>').join('') + '</div>';
-function planPicker(p) { return '<div class="plan"><div class="row"><span class="lab">ท่าที</span>' + seg('ag', PLAN.ag, p.ag) + '</div><div class="row"><span class="lab">ระยะ</span>' + seg('range', PLAN.range, p.range) + '</div><div class="row"><span class="lab">เป้าเน้น</span>' + seg('target', PLAN.target, p.target) + '</div>' + (p.ag === 'balanced' ? '<p class="hint">ดูเชิง: ยกสุดท้ายนักมวยจะเร่งออกอาวุธเองถ้าแต้มตาม และเน้นตั้งรับเองถ้าแต้มนำ สั่งเดินตีหรือตั้งรับไว้จะทำตามคำสั่ง</p>' : '') + '</div>'; }
-const planText = p => PLAN.ag[p.ag] + ' · ' + PLAN.range[p.range] + ' · เน้น' + PLAN.target[p.target];
+function planPicker(p) { return '<div class="plan"><div class="row"><span class="lab">ท่าที</span>' + seg('ag', PLAN.ag, p.ag) + '</div><div class="row"><span class="lab">ระยะ</span>' + seg('range', PLAN.range, p.range) + '</div><div class="row"><span class="lab">เป้าเน้น</span>' + seg('target', PLAN.target, p.target) + '</div><div class="row"><span class="lab">คู่ชกเซ</span>' + seg('fin', PLAN.fin, p.fin || 'rush') + '</div>' + '<p class="hint">' + (p.fin === 'steady' ? 'ชกตามจังหวะ: ตามซ้ำแบบเลือกเป้าที่เปิด เปลืองแรงน้อย โดนสวนยาก แต่ปิดเกมได้น้อยกว่า' : 'ลุยปิดเกม: โหมอาวุธเป็นชุดหวังน็อก เปลืองแรงกว่า และเสี่ยงโดนสวนกลับ') + '</p>' + (p.ag === 'balanced' ? '<p class="hint">ดูเชิง: ยกสุดท้ายนักมวยจะเร่งออกอาวุธเองถ้าแต้มตาม และเน้นตั้งรับเองถ้าแต้มนำ สั่งเดินตีหรือตั้งรับไว้จะทำตามคำสั่ง</p>' : '') + '</div>'; }
+const planText = p => PLAN.ag[p.ag] + ' · ' + PLAN.range[p.range] + ' · เน้น' + PLAN.target[p.target] + ' · ' + PLAN.fin[p.fin === 'steady' ? 'steady' : 'rush'];
 // a drawn image from assets/ui (embedded in the game page as CSS); without the art it takes no space
 const art = (name, cls) => '<i class="ui ' + (cls || '') + '" data-ui="' + name + '" aria-hidden="true"></i>';
 function topBar() {
@@ -522,6 +524,8 @@ function exhibition() {
 const VOL_TH = [['music', 'ดนตรีปี่กลอง'], ['voice', 'เสียงพากย์และกรรมการ'], ['crowd', 'เสียงคนดู'], ['sfx', 'เสียงชก ระฆัง']];
 // The player's account on the game's website: a code to carry him to another device, taking one in, the documents, and
 // being forgotten. (Inside claude.ai the page has no account of its own.)
+// the policy pages on the game's website (Thai and English), opened in a new tab
+const policyLink = (page, label) => '<a class="link" href="' + WEB + '/' + page + (getLang() === 'th' ? '' : '-en') + '.html" target="_blank" rel="noopener">' + label + '</a>';
 function acctHtml() {
   if (!CLOUD || !CLOUD.acct) return '';
   const v = view || {}, c = v.code && v.code.expires > Date.now() ? v.code : null;
@@ -531,7 +535,7 @@ function acctHtml() {
     claimHtml() +
     '<div class="setrow"><span>ลบบัญชีและข้อมูลทั้งหมด</span><button class="btn" data-act="delacct">' + (v.delSure ? 'กดอีกครั้งเพื่อยืนยัน ลบแล้วกู้คืนไม่ได้' : 'ลบบัญชี') + '</button></div>' +
     (v.acctNote ? '<p class="warn">' + v.acctNote + '</p>' : '') +
-    '<p class="hint"><a class="link" href="' + WEB + '/privacy' + (getLang() === 'th' ? '' : '-' + getLang()) + '.html" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a> · <a class="link" href="' + WEB + '/terms' + (getLang() === 'th' ? '' : '-' + getLang()) + '.html" target="_blank" rel="noopener">ข้อตกลงการใช้งาน</a></p>';
+    '<p class="hint">' + policyLink('privacy', 'นโยบายความเป็นส่วนตัว') + ' · ' + policyLink('terms', 'ข้อตกลงการใช้งาน') + '</p>';
 }
 const claimHtml = () => (CLOUD && CLOUD.acct ? '<div class="setrow"><label for="gCode">มีรหัสจากเครื่องเดิม</label><span class="codein"><input id="gCode" class="inp" maxlength="12" placeholder="รหัส 8 ตัว" autocomplete="off" autocapitalize="characters"><button class="btn" data-act="claim">ใช้รหัส</button></span></div>' : '');
 // a note to the developer from inside the game (the game's own website and the app): it goes to the site's log with the
@@ -589,7 +593,7 @@ function render() {
     else b.innerHTML = rankHtml();
   } catch (e) { // a screen that cannot be drawn says so instead of leaving the last one up; the website reports it
     console.error(e);
-    try { navigator.sendBeacon && location.protocol.startsWith('http') && !window.claude && navigator.sendBeacon('/api/log', JSON.stringify({msg: 'render ' + tab + ': ' + (e && e.stack || e), ver: (document.getElementById('ver') || {}).textContent})); } catch (e2) { /* no report */ }
+    try { navigator.sendBeacon && location.protocol.startsWith('http') && !window.claude && navigator.sendBeacon((window.MUAY_API || '/api') + '/log', JSON.stringify({msg: 'render ' + tab + ': ' + (e && e.stack || e), ver: (document.getElementById('ver') || {}).textContent})); } catch (e2) { /* no report */ }
     b.innerHTML = '<section class="gcard"><h2>หน้านี้แสดงไม่ได้</h2><p class="warn">' + esc(String(e && e.message || e)).slice(0, 160) + '</p><p class="hint">ลองกดเมนูอื่นแล้วกลับมา ถ้ายังเป็นอยู่ให้แจ้งผู้พัฒนา</p></section>';
   }
 }
@@ -615,9 +619,15 @@ function drow(field, label, map, swatch) {
 const claimBoxHtml = () => (CLOUD && CLOUD.acct && !CLOUD.dead ? '<section class="gcard slim"><h2>มีนักมวยอยู่แล้วในเครื่องอื่น</h2>' + claimHtml() + '<p class="hint" id="gClaimMsg">ขอรหัสได้ที่เครื่องเดิม: ตั้งค่า → ย้ายไปเล่นเครื่องอื่น</p></section>' : '');
 // the language of the page (i18n.js): the device's choice; changing it loads the page again
 const langHtml = () => '<section class="gcard slim"><div class="setrow"><span>ภาษา · Language</span><span class="seg2">' + Object.keys(LANGS).map(k => '<button class="btn sm" data-act="lang" data-v="' + k + '" aria-pressed="' + (getLang() === k) + '" lang="' + k + '">' + LANGS[k] + '</button>').join('') + '</span></div></section>';
+// a made-up fighter's name for the creation box, in the letters of the language on screen (the names have English lines)
+const madeUpName = () => inLang(FIRST[Math.floor(Math.random() * FIRST.length)] + ' ' + CAMP[Math.floor(Math.random() * CAMP.length)]);
 function renderCreate() {
   $('gNav').innerHTML = '';
-  $('gBody').innerHTML = langHtml() + '<section class="gcard"><h2>สร้างนักมวยของคุณ</h2>' +
+  if (!draft.named) { draft.name = draft.name || madeUpName(); draft.named = true; }
+  // The quick start (1 Dec 2026: three in four new players on a games portal left before their fighter was made): the
+  // fighter as he stands, straight into his first fight. Everything below can be chosen first, or changed later.
+  const quick = '<section class="gcard hot first"><h2>พร้อมขึ้นเวทีแล้ว</h2><p class="hint">นักมวยของคุณพร้อมแล้ว กดปุ่มเดียวขึ้นชกไฟต์แรกที่เวทีงานวัดได้เลย ชื่อ หน้าตา และสายมวยเปลี่ยนได้ข้างล่าง หรือแต่งทีหลังที่เมนูแต่งตัว</p><button class="btn go wide" data-act="quickstart">▶ ขึ้นชกไฟต์แรกเลย</button></section>';
+  $('gBody').innerHTML = quick + langHtml() + '<section class="gcard"><h2>สร้างนักมวยของคุณ</h2>' +
     '<label class="fld" for="gName">ชื่อนักมวย</label><input id="gName" class="inp" maxlength="24" placeholder="เช่น เพชรน้ำหนึ่ง ศ.ของคุณ" value="' + esc(draft.name) + '">' +
     '<div class="fld">ตัวนักมวย</div><div class="pick">' + Object.keys(API.ROSTER).map(k => '<button class="btn seg sm" data-act="body" data-v="' + k + '" aria-pressed="' + (draft.body === k) + '">' + API.ROSTER[k][0] + '</button>').join('') + '</div>' +
     '<p class="hint">หน้าตาและทรงผมมากับตัวนักมวยแต่ละคน ส่วนสีผิว สีผม หนวดเครา ชุด และประเจียด เลือกเองได้ข้างล่าง ดูบนตัวจริงได้ทันที ไม่มีผลกับฝีมือบนเวที</p>' +
@@ -626,7 +636,8 @@ function renderCreate() {
     '<p class="hint">ที่เลือกตอนนี้ได้ฟรีทั้งหมด เปลี่ยนทีหลังได้ที่เมนูแต่งตัว (สีและลายอื่นต้องซื้อ)</p>' +
     '<div class="fld">สายมวย</div><div class="styles">' + STYLES.map(s => '<button class="stylecard" data-act="style" data-v="' + s.id + '" aria-pressed="' + (draft.style === s.id) + '">' + art('style-' + s.id, 'pic') + '<b>' + s.th + '</b><span>' + STYLE_NOTE[s.id] + '</span><span class="sp">ท่าไม้ตาย: ' + s.sp.map(k => MOVES[k].th).join(' · ') + '</span></button>').join('') + '</div>' +
     '<div class="statbox r">' + statBars(START[draft.style]) + '</div>' +
-    '<p class="hint" id="gCreateMsg"></p><button class="btn go wide" data-act="create">เริ่มอาชีพ</button></section>' +
+    '<p class="hint" id="gCreateMsg"></p><button class="btn go wide" data-act="create">เริ่มอาชีพ</button>' +
+    '<p class="hint policy">เริ่มเล่นถือว่ายอมรับ ' + policyLink('terms', 'ข้อตกลงการใช้งาน') + ' และ ' + policyLink('privacy', 'นโยบายความเป็นส่วนตัว') + '</p></section>' +
     '<div id="gClaimBox">' + claimBoxHtml() + '</div>';
 }
 // The trophy room: every belt there is (the ones won lit up, with the day and the man beaten for it) and a cup for each
@@ -648,13 +659,49 @@ function hallHtml() {
     (S.honors.some(h => h.k === 'pcup') ? '<p class="gain">ถ้วยศึกชิงถ้วยผู้เล่น (ผู้เล่นพบผู้เล่น): ' + S.honors.filter(h => h.k === 'pcup').length + ' ใบ</p>' : '') +
     '<div class="rowbtn"><button class="btn" data-act="hall">กลับ</button></div></section>';
 }
+const firstFightDue = () => !!(S && S.rec.w + S.rec.l + (S.rec.d || 0) === 0 && !F && !S.tour && S.fatigue < 90);
+// The daily reward (2 Dec 2026, CrazyGames: one new player in 40 came back the next day; the portal looks for 10-15%).
+// Each real day he opens the game (the device's date) there is one to take at the camp; days in a row climb the ladder
+// to the seventh and stay there; a day missed starts it again. Money only, and fame on the third and seventh days.
+const DAILY = [[300, 0], [400, 0], [500, 2], [600, 0], [800, 0], [1000, 0], [1500, 5]];
+const dayAfter = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
+function dailyDue() { // the streak today's reward would make, or 0 when it has been taken
+  if (!S || !S.daily) return 0; const d = realDay(); if (S.daily.last === d) return 0;
+  return S.daily.last === dayAfter(d, -1) ? S.daily.streak + 1 : 1;
+}
+const dailyPrize = n => DAILY[Math.min(n, DAILY.length) - 1];
+const dailyWords = p => '฿ ' + baht(p[0]) + (p[1] ? ' + ★ ' + p[1] : '');
+function dailyHtml() {
+  const n = dailyDue();
+  if (n) return '<section class="gcard hot daily"><h2>รางวัลรายวัน <small>วันที่ ' + n + '</small></h2><div class="dailyrow">' + DAILY.map((p, i) => '<span class="dd' + (i + 1 < Math.min(n, 7) ? ' got' : i + 1 === Math.min(n, 7) ? ' now' : '') + '"><b>' + (i + 1) + '</b>' + dailyWords(p) + '</span>').join('') + '</div><button class="btn go wide" data-act="daily">รับ ' + dailyWords(dailyPrize(n)) + '</button><p class="hint">กลับมาเล่นทุกวันติดกัน รางวัลเพิ่มขึ้นจนถึงวันที่ 7 ขาดวันเดียวเริ่มใหม่</p></section>';
+  return '';
+}
+// what tomorrow brings, once today's is taken: shown on the camp and after a fight, so he knows there is a reason to come back
+const dailyTomorrow = () => (S && S.daily && S.daily.last === realDay() ? 'พรุ่งนี้กลับมารับ ' + dailyWords(dailyPrize(S.daily.streak + 1)) + ' (วันที่ ' + Math.min(S.daily.streak + 1, 7) + ')' : '');
+// The next bout, straight from the result of a temple-fair one (2 Dec 2026, CrazyGames: most new players left after
+// their first fight): the fair's three in turn, the plan he used last, no plan screen; what it pays and how far fame is
+// from the next signature move. Too tired to fight: the way to rest instead.
+function nextFightHtml() {
+  if (!S || !F || F.live || !F.opp || F.opp.kind !== 'local') return '';
+  const nf = S.spOwn.length - 2 < SP_FAME.length && S.spOwn.length < SPECIALS.length ? SP_FAME[S.spOwn.length - 2] : null, lk = SPECIALS.find(k => !S.spOwn.includes(k));
+  const goal = nf && lk ? '<div class="goal"><span>ท่าไม้ตายถัดไป <b>' + MOVES[lk].th + '</b></span><span>★ ' + S.fame + ' / ' + nf + '</span><i style="--p:' + Math.min(100, Math.round(S.fame / nf * 100)) + '%"></i></div>' : '';
+  const tomorrow = dailyTomorrow(), tm = tomorrow ? '<p class="hint">' + tomorrow + '</p>' : '';
+  if (S.fatigue >= 90) return '<section class="gcard hot next"><h2>ล้าเกินไป ต้องพักก่อน</h2><p class="hint">ล้า ' + Math.round(S.fatigue) + '% ขึ้นชกได้เมื่อต่ำกว่า 90% กลับค่ายไปพัก นวด หรือจบวันนอนพัก แล้วมาชกต่อ</p>' + goal + tm + '</section>';
+  const o = localOpps()[nextLocal()];
+  return '<section class="gcard hot next"><h2>ไฟต์ต่อไป</h2><p class="hint">เวทีงานวัด พบ <b>' + esc(o.name) + '</b> สาย' + styleTh(o.style) + ' · ' + o.diff + ' · รางวัล ฿ ' + baht(o.money) + '</p>' + goal +
+    '<button class="btn go wide" data-act="nextfight">▶ ชกไฟต์ต่อไป</button><p class="hint">ล้า ' + Math.round(S.fatigue) + '% · ขึ้นชกได้เมื่อต่ำกว่า 90%</p>' + tm + '</section>';
+}
+const nextLocal = () => (S.rec.w + S.rec.l + (S.rec.d || 0)) % 3; // the fair's three opponents in turn
 function homeHtml() {
   const rows = rankRows(), pos = rows.findIndex(r => r.me) + 1, lg = league(S.rp), next = LEAGUES[lg + 1];
   const goal = next ? 'อีก ' + (next[0] - S.rp) + ' RP จะได้ขึ้น' + next[1] : 'อยู่ระดับสูงสุดแล้ว รักษาอันดับไว้';
   const gymNext = S.gym < 5 ? '<button class="btn" data-act="gym">อัปเกรดค่าย ระดับ ' + (S.gym + 1) + ' · ฿ ' + baht(GYM_COST[S.gym]) + '</button>' : '<span class="hint">ค่ายระดับสูงสุดแล้ว</span>';
   const guide = S.rec.w + S.rec.l === 0 ? '<section class="gcard"><h2>เริ่มต้นยังไง</h2><p class="hint">1. ไปที่ "ซ้อม" ใช้แรงซ้อมวันละ 3 ครั้งเพิ่มค่าพลัง<br>2. ไปที่ "หาคู่ชก" ท้าชกเวทีงานวัดเพื่อหาเงินและประสบการณ์ แล้วลองศึกจัดอันดับ<br>3. ก่อนชกเลือกแผน และแก้แผนได้ทุกพักยกตามที่พี่เลี้ยงแนะนำ<br>4. กลับมา "จบวัน นอนพัก" เพื่อลดความล้าและเริ่มวันใหม่</p></section>' : '';
+  // A new player's first fight, one tap from the camp (30 Nov 2026: of 74 new players in two days, the 32 who left within two
+  // minutes had none of them fought, while all 21 who stayed ten minutes or more had: the 3D bout is what keeps them)
+  const fo = firstFightDue() ? localOpps()[0] : null, first = fo ? '<section class="gcard hot first"><h2>ไฟต์แรกของคุณ</h2><p class="hint">คืนนี้ที่เวทีงานวัด พบ <b>' + esc(fo.name) + '</b> สาย' + styleTh(fo.style) + ' · พี่เลี้ยงเตรียมแผนไว้ให้แล้ว แค่กดแล้วดูนักมวยของคุณชก</p><button class="btn go wide" data-act="firstfight">▶ ขึ้นชกไฟต์แรก</button><p class="hint">ซ้อม เลือกแผน และหาคู่ชกเองได้หลังไฟต์นี้</p></section>' : '';
   const to = tourOpp(), tourToday = to && S.day >= tourDay(S.tour) ? '<section class="gcard hot"><h2>วันนี้มีชก <small>' + TOURS[S.tour.t].th + '</small></h2><p class="hint">' + to.diff + ' พบ ' + esc(to.name) + ' ต้องขึ้นชกวันนี้ ไม่งั้นแพ้ผ่าน</p><div class="rowbtn"><button class="btn go" data-act="tab" data-v="fight">ไปที่สายการชก</button></div></section>' : '';
-  return (view && view.note ? '<p class="gain">' + view.note + '</p>' : '') + tourToday + vsHtml() + guide + '<section class="gcard"><h2>' + tagHtml(S.tag) + esc(S.name) + ' <small>สาย' + styleTh(S.style) + '</small></h2>' +
+  return (view && view.note ? '<p class="gain">' + view.note + '</p>' : '') + first + dailyHtml() + tourToday + vsHtml() + (first ? '' : guide) + '<section class="gcard"><h2>' + tagHtml(S.tag) + esc(S.name) + ' <small>สาย' + styleTh(S.style) + '</small></h2>' +
     '<div class="kv"><span>สถิติ</span><b>ชนะ ' + S.rec.w + ' (น็อก ' + S.rec.ko + ') แพ้ ' + S.rec.l + (S.rec.d ? ' เสมอ ' + S.rec.d : '') + '</b><span>อันดับ</span><b>ที่ ' + pos + ' จาก ' + rows.length + ' · ' + LEAGUES[lg][1] + '</b><span>เข็มขัด</span><b>' + (S.belts.length ? '<span class="belts">' + S.belts.map(i => '<span class="belt">' + art('belt-' + (i + 1), 'beltimg') + BELTS[i] + '</span>').join('') + '</span>' : 'ยังไม่มี') + '</b><span>เป้าหมาย</span><b>' + goal + '</b></div>' +
     '<div class="statbox r">' + statBars(S.stats) + '</div><p class="hint">ค่าพลังเฉลี่ย ' + overall(S.stats) + ' · เพดานค่าพลังของค่ายระดับ ' + S.gym + ' คือ ' + cap() + '</p>' +
     '<div class="rowbtn">' + gymNext + '<button class="btn" data-act="hall">ทำเนียบแชมป์ · เข็มขัด ' + S.belts.length + ' ถ้วย ' + S.honors.filter(h => h.k === 'cup').length + '</button></div></section>' +
@@ -845,6 +892,8 @@ const AD = {
   skip:    {cap: SKIP.adCap, th: 'ข้ามไปดูผลได้อีก ' + SKIP.ad + ' ครั้ง'} // out of skips for the day: a few more
 };
 // how many more of his own fights he may skip today (the real day: game days pass with a tap)
+const skipLocked = () => !window.MUAY_SKIP_ANY && !!S && S.rec.w + S.rec.l + (S.rec.d || 0) < SKIP.learn; // checks set MUAY_SKIP_ANY
+const speedOn = () => { const b = document.getElementById('btnSpeed'); return !!b && b.getAttribute('aria-pressed') === 'true'; };
 const skipLeft = () => { if (!S.skip || S.skip.d !== adDay()) S.skip = {d: adDay(), n: 0, add: 0}; return Math.max(0, SKIP.free + S.skip.add - S.skip.n); };
 const adDay = () => { const d = new Date(now()); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 const adLeft = k => { if (S.ad.d !== adDay()) S.ad = {d: adDay(), n: {}}; return Math.max(0, AD[k].cap - (S.ad.n[k] || 0)); };
@@ -926,6 +975,7 @@ async function adReward(k, el) {
 function vipOn() { if (S.vip) return; S.vip = true; S.own.colors = Object.keys(API.COLORS); save(); if (CLOUD) pushCloud(); }
 const VIP_PERKS = ['ไม่มีโฆษณาคั่น', 'รับโบนัสจากจุดโฆษณาได้ทันที ไม่ต้องดู', 'ปลดล็อกสีครบทั้ง ' + 9 + ' สี (กางเกง นวม ประเจียด)', 'ดาวทอง ★ หน้าชื่อในตารางอันดับ'];
 function vipHtml() {
+  if (PORTAL && !S.vip) return '';
   if (S.vip) return '<section class="gcard vip"><h2>★ เจ้าของค่าย</h2><p class="hint">ขอบคุณที่สนับสนุนเกม · ' + VIP_PERKS.join(' · ') + '</p></section>';
   const m = MON.mode(), pr = monPrice || '';
   return '<section class="gcard vip"><h2>แพ็กเจ้าของค่าย <small>ซื้อครั้งเดียว ใช้ได้ตลอด</small></h2><ul class="perks">' + VIP_PERKS.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
@@ -989,9 +1039,9 @@ function liveHtml() {
     (F.loading ? '<p class="hint">กำลังขึ้นเวที…</p>' : F.clock ? cheerHtml() + (F.me < 0 ? '<div class="rowbtn"><button class="btn" data-act="home">ออกจากการชม</button></div>' : '') + '<p class="hint">ชกสดพร้อมกันทั้งสองฝั่ง ภาพและแต้มเดียวกัน · พักยก ' + LIVE_REST + ' วินาที ' + (F.me >= 0 ? 'เลือกแผนยกถัดไปได้ ' : '') + 'แล้วชกต่อเอง</p>' : '<div class="rowbtn"><button class="btn" data-act="skip">ข้ามไปดูผล</button></div>') + '</section>';
   const sl = skipLeft();
   return '<section class="gcard slim"><div class="kv"><span>แผนตอนนี้</span><b>' + planText(F.plan) + '</b><span>คู่ชก</span><b>' + esc(F.opp.name) + ' · สาย' + styleTh(F.opp.style) + '</b></div>' +
-    '<div class="rowbtn">' + (sl ? '<button class="btn" data-act="skip">ข้ามไปดูผล <small>เหลือ ' + sl + ' ครั้งวันนี้</small></button>' : '<button class="btn" data-act="skip" disabled>ข้ามไปดูผล · วันนี้ใช้ครบแล้ว</button>') +
+    '<div class="rowbtn">' + (skipLocked() ? '<button class="btn" data-act="speed2" aria-pressed="' + speedOn() + '">' + (speedOn() ? '✓ เร็ว ×2 · แตะเพื่อดูปกติ' : 'เร็ว ×2') + '</button>' : sl ? '<button class="btn" data-act="skip">ข้ามไปดูผล <small>เหลือ ' + sl + ' ครั้งวันนี้</small></button>' : '<button class="btn" data-act="skip" disabled>ข้ามไปดูผล · วันนี้ใช้ครบแล้ว</button>') +
     '<button class="btn link" data-act="nobreak" aria-pressed="' + !!S.noBreak + '">' + (S.noBreak ? 'ไม่ต้องหยุดพักยก · แตะเพื่อหยุดแก้แผนทุกพักยก' : 'หยุดพักยกทุกยก · แตะเพื่อไม่ต้องหยุดพักยก') + '</button></div>' +
-    (sl ? '' : adBtn('skip', 'ข้ามได้อีก ' + SKIP.ad + ' ครั้ง') + '<p class="hint">ข้ามไปดูผลได้วันละ ' + SKIP.free + ' ไฟต์ ได้สิทธิ์ใหม่ตอนเที่ยงคืน · กด "เร็ว ×2" ใต้ภาพเพื่อดูเร็วขึ้น</p>') + '</section>';
+    (skipLocked() ? '<p class="hint">ไฟต์แรก ๆ ดูให้จบก่อน · ข้ามไปดูผลได้ตั้งแต่ไฟต์ที่ ' + (SKIP.learn + 1) + '</p>' : sl ? '' : adBtn('skip', 'ข้ามได้อีก ' + SKIP.ad + ' ครั้ง') + '<p class="hint">ข้ามไปดูผลได้วันละ ' + SKIP.free + ' ไฟต์ ได้สิทธิ์ใหม่ตอนเที่ยงคืน · กด "เร็ว ×2" ใต้ภาพเพื่อดูเร็วขึ้น</p>') + '</section>';
 }
 function resultHtml() {
   const r = F.res;
@@ -1000,8 +1050,8 @@ function resultHtml() {
     '<div class="kv"><span>เงินรางวัล</span><b>+ ฿ ' + baht(r.money) + '</b><span>ชื่อเสียง</span><b>+ ' + r.fame + '</b>' + (r.drp != null ? '<span>คะแนนอันดับ</span><b>' + (r.drp >= 0 ? '+' : '') + r.drp + ' (เป็น ' + S.rp + ')</b>' : '') + '<span>ประสบการณ์เวที</span><b>' + r.xp + '</b><span>ความล้า</span><b>+' + r.fat + '</b></div>' +
     (r.promo ? '<p class="gain">เลื่อนขึ้น' + r.promo + '! โบนัส ฿ ' + baht(r.promoMoney) + '</p>' : '') + r.extra.map(x => '<p class="gain">' + x + '</p>').join('') +
     (r.ad ? '<p class="gain">' + r.ad + '</p>' : r.win ? adBtn('purse', 'รับเงินรางวัลอีก ฿ ' + baht(r.money)) : r.rev ? adBtn('revenge', 'ลุกขึ้นแก้มือทันที (ล้างความล้า +' + r.fat + ' ของไฟต์นี้)') : '') +
-    (view && view.note ? '<p class="hint">' + view.note + '</p>' : '') +
-    '<button class="btn go wide" data-act="home">กลับค่าย</button></section>';
+    (view && view.note ? '<p class="hint">' + view.note + '</p>' : '') + '</section>' + nextFightHtml() +
+    '<section class="gcard slim"><button class="btn wide" data-act="home">กลับค่าย</button></section>';
 }
 function renderFight() {
   $('gNav').innerHTML = '';
@@ -1104,7 +1154,8 @@ const LIVE_REST = LIVE.rest, LIVE_PICK = LIVE.pick, LIVE_READ = LIVE.read;
 // a "fight now" challenge waits for its answer. ONLINE: a player whose record was touched this recently is shown as online.
 const READY = LIVE.ready * 1e3, QUICK_WAIT = LIVE.quickWait * 1e3, QUIT_UNTIL = LIVE.quitUntil * 1e3, ONLINE = 60e3, PRESENCE = 25e3, COUNT_FROM = 10e3;
 const isOnline = b => !!(b && b.seen && now() - b.seen < ONLINE);
-const agoTh = ms => { const m = Math.max(1, Math.round(ms / 60e3)), th = getLang() === 'th'; return m < 60 ? m + (th ? ' นาทีที่แล้ว' : ' min ago') : m < 1440 ? Math.round(m / 60) + (th ? ' ชม. ที่แล้ว' : ' h ago') : Math.round(m / 1440) + (th ? ' วันที่แล้ว' : (Math.round(m / 1440) > 1 ? ' days ago' : ' day ago')); };
+const agoTh = ms => { const m = Math.max(1, Math.round(ms / 60e3)), l = getLang(), h = Math.round(m / 60), d = Math.round(m / 1440); // spelled here, not in the catalog: it lands inside names and other text kept as it is
+  return l === 'th' ? (m < 60 ? m + ' นาทีที่แล้ว' : m < 1440 ? h + ' ชม. ที่แล้ว' : d + ' วันที่แล้ว') : l === 'zh' ? (m < 60 ? m + ' 分钟前' : m < 1440 ? h + ' 小时前' : d + ' 天前') : m < 60 ? m + ' min ago' : m < 1440 ? h + ' h ago' : d + (d > 1 ? ' days ago' : ' day ago'); };
 // Every PRESENCE ms while the game is on screen; and once with off when it is closed or hidden, so the others see
 // "offline" at their next look instead of after the ONLINE window runs out (that window is for a lost connection).
 // "Start over" asks twice. The first press is remembered here, not on the button: the menu may be redrawn between the two.
@@ -1118,7 +1169,7 @@ function whenTime(k) {
   if (k[0] === 'n') return now() + (+k.slice(1)) * 60e3;
   const d = new Date(); d.setHours(+k.slice(1), 0, 0, 0); if (d.getTime() < Date.now() + 60e3) d.setDate(d.getDate() + 1); return d.getTime() + CH.skew;
 }
-const hm = t => { const d = new Date(t), th = getLang() === 'th'; return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (th ? ' น.' : '') + (new Date(t).toDateString() !== new Date().toDateString() ? (th ? ' พรุ่งนี้' : ' tomorrow') : ''); };
+const hm = t => { const d = new Date(t), th = getLang() === 'th'; return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + (th ? ' น.' : '') + (new Date(t).toDateString() !== new Date().toDateString() ? (th ? ' พรุ่งนี้' : getLang() === 'zh' ? ' 明天' : ' tomorrow') : ''); };
 const countdown = ms => { ms = Math.max(0, ms); const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 // everything from the shared store is someone else's input: cleaned the same way on every viewer, so all run the same fight
 function chSubscribe() {
@@ -1146,6 +1197,17 @@ function matches() {
   return out.sort((x, y) => x.start - y.start);
 }
 const mine = () => CLOUD ? matches().filter(m => m.from === CLOUD.uid || m.to === CLOUD.uid) : [];
+// How often the shared lists (challenges, answers, the chat and who is online riding with them) are asked for again
+// (src/netdb.js setPace). Every poll reads rows of the database and the free plan caps them a day: quick only while
+// something of this player's is under way, slow when he is away from the keys or the tab is hidden.
+let lastInput = Date.now();
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(k => window.addEventListener(k, () => { lastInput = Date.now(); }, {capture: true, passive: true}));
+function pollPace() {
+  if (document.hidden) return 120000;
+  const t = now(), busy = (F && F.live) || mine().some(m => !(m.a && !m.a.accept) && t < m.start + MATCH_LEN && m.start - t < 15 * 60e3);
+  if (busy) return 8000;
+  return Date.now() - lastInput > 3 * 60e3 ? 45000 : 15000;
+}
 // Out of an agreed match before its bell (asked twice): the challenger takes the challenge back, the other side turns
 // its answer to no. The match is then off for both: nobody fights, nothing is won or lost.
 function quitMatch(key, el) {
@@ -1220,6 +1282,11 @@ function beat(m) {
   myDoc(me ? 'answers' : 'challenges', cur => { const list = Object.assign({}, cur.list || {}); if (!list[k]) return null; list[k] = Object.assign({}, list[k], {hb}); return Object.assign({}, cur, {list}); }).catch(() => {});
 }
 const theirBeat = m => { const me = sideOf(m), x = me === 0 ? m.a : me === 1 ? m.e : null; return x && x.hb && typeof x.hb.t === 'number' ? x.hb : null; };
+// PORTAL: the game is a guest on a games portal (CrazyGames: tools/portal-pack.mjs sets MUAY_PORTAL in the page). A portal
+// has its own full-screen button and its own rules (docs/CRAZYGAMES.md): no link to a playable copy elsewhere (the
+// "invite to watch" link), no chat without its moderation settings, no word of another platform (the app's pack), and
+// its updates go through the portal, not version.json.
+const PORTAL = window.MUAY_PORTAL || '';
 const API_BASE = window.MUAY_API || '/api', WEB = window.MUAY_WEB || location.origin; // set by the app's shell (docs/APP_BUILD_GUIDE.md): there the page is a local file
 const siteLog = msg => { try { if (CLOUD && CLOUD.site && navigator.sendBeacon) navigator.sendBeacon(API_BASE + '/log', JSON.stringify({msg, ver: VER})); } catch (e) { /* only a note */ } };
 // A newer build of the game is out (the page on the server changed, or the other side of a match runs a newer one):
@@ -1230,7 +1297,7 @@ function selfUpdate() {
   location.reload();
 }
 async function checkBuild() { // the website says which build it serves now (version.json, written by build.mjs)
-  if (MON.mode() === 'native') return; // the app is updated by its store
+  if (MON.mode() === 'native' || PORTAL) return; // the app is updated by its store, a portal's copy by the portal
   try { const r = await fetch('/version.json', {cache: 'no-store'}), j = r.ok ? await r.json() : null; if (j && j.build > BUILD) CH.stale = true; } catch (e) { /* offline */ }
   if (CH.stale) selfUpdate();
 }
@@ -1307,7 +1374,7 @@ function countOff() { if (!CH.cnt) return; clearInterval(CH.cnt.timer); CH.cnt.e
 // game polls anyway (netdb's rider); a line sent is one request. The server cleans every line and names its sender.
 const CT = {items: [], ids: new Set(), polled: 0, seen: -1, open: false, mute: {}, hid: {}, more: 0, note: '', noteAt: 0, on: null, sending: false, sig: ''};
 try { const v = localStorage.getItem('muayChatSeen'); if (v != null) CT.seen = +v || 0; CT.mute = JSON.parse(localStorage.getItem('muayChatMute') || '{}') || {}; } catch (e) { /* this visit only */ }
-const chatOn = () => !!(S && CLOUD && CLOUD.call && CLOUD.ride && !CLOUD.dead && view !== 'create' && !DR && !SC);
+const chatLive = () => !!(S && CLOUD && CLOUD.call && CLOUD.ride && !CLOUD.dead && view !== 'create' && !DR && !SC), chatOn = () => chatLive() && !PORTAL;
 const chatKeep = () => { try { localStorage.setItem('muayChatSeen', String(CT.seen)); localStorage.setItem('muayChatMute', JSON.stringify(CT.mute)); } catch (e) { /* this visit only */ } };
 function chatAdd(list) {
   let got = false;
@@ -1349,7 +1416,7 @@ function chatUi(fresh) {
   const pill = $('gOnline'), fab = $('gChatBtn'), el = $('gChat'); if (!pill || !fab || !el) return;
   const on = chatOn(); if (!on && CT.open) CT.open = false;
   const n = CT.on ? Math.max(1, CT.on.n) : 0, unread = on && !CT.open ? chatUnread() : 0;
-  pill.hidden = !(on && CT.on); if (!pill.hidden) { const t = 'ออนไลน์ ' + n; if ($('gOnlineN').textContent !== t) $('gOnlineN').textContent = t; }
+  pill.hidden = !(chatLive() && CT.on); if (!pill.hidden) { const t = 'ออนไลน์ ' + n; if ($('gOnlineN').textContent !== t) $('gOnlineN').textContent = t; }
   fab.hidden = !on || CT.open; const bd = $('gChatBadge'); bd.hidden = !unread; if (unread) bd.textContent = unread > 99 ? '99+' : String(unread);
   if (el.hidden === CT.open) { el.hidden = !CT.open; if (CT.open) { chatFit(); fresh = true; CT.sig = ''; } }
   if (!CT.open) return;
@@ -1515,7 +1582,7 @@ function bannersHtml() {
       (!live ? '<div class="mb-cd" data-cd="' + m.start + '"></div>' : busy ? '<div class="mb-w">' + (F ? 'จบไฟต์นี้แล้วกลับค่าย' : 'จบการซ้อมนี้') + ' ระบบพาขึ้นเวทีให้เอง</div>' : '<button class="btn go mb-go" data-act="chwatch" data-v="' + m.key + '">▶ ขึ้นเวทีเลย</button>') +
       '<div class="mb-s">' + API.VENUES[m.venue] + ' · ขึ้นเวที ' + hm(m.start - CH.skew) + (live ? '' : ' · ถึงเวลาแล้วเข้าเวทีให้เอง') + '</div>' +
       (live || m.start - t <= QUIT_UNTIL ? '' : ask ? '<div class="mb-w">ถอนตัวแล้วนัดนี้ถูกยกเลิกทั้งสองฝั่ง ไม่มีการชก</div><div class="mb-row"><button class="btn sm danger" data-act="chquit" data-v="' + m.key + '">ยืนยันถอนตัว</button><button class="btn sm" data-act="chquitno">ไม่ถอน ชกต่อ</button></div>'
-        : '<div class="mb-row"><button class="btn sm" data-act="chquit" data-v="' + m.key + '">ถอนตัว</button>' + (CLOUD.site && !soon ? '<button class="btn sm" data-act="chshare" data-v="' + m.key + '">' + (CH.shared === m.key ? 'คัดลอกลิงก์แล้ว ✓' : 'ชวนเพื่อนมาดู') + '</button>' : '') + '</div>') +
+        : '<div class="mb-row"><button class="btn sm" data-act="chquit" data-v="' + m.key + '">ถอนตัว</button>' + (CLOUD.site && !PORTAL && !soon ? '<button class="btn sm" data-act="chshare" data-v="' + m.key + '">' + (CH.shared === m.key ? 'คัดลอกลิงก์แล้ว ✓' : 'ชวนเพื่อนมาดู') + '</button>' : '') + '</div>') +
       (o && o.b < BUILD ? '<div class="mb-w">เครื่องของ ' + esc(oppName) + ' ยังเป็นเกมรุ่นเก่า กำลังรอให้โหลดรุ่นใหม่</div>' : !on && !live ? '<div class="mb-w">ไม่เข้ามาก็ชกตามแผนที่ตั้งไว้ · ถ้าอีกฝั่งเปิดเกมอยู่แล้วยังไม่ขึ้นว่าออนไลน์ ให้รีเฟรชหนึ่งครั้ง</div>' : '') + '</div>');
   }
   all.filter(x => x.to === CLOUD.uid && !x.a && t < (x.e.quick ? x.e.until : x.e.time)).slice(0, 2).forEach(x => out.push('<div class="matchbar ask" role="alert">' +
@@ -1562,7 +1629,7 @@ function cupPhase(t) {
   const T = cupTimes(cup, c.start, d.gap); return 'on' + T.filter(x => t >= x.start).length + '.' + T.filter(x => t >= x.end).length + (t >= c.start + 4 * d.gap + 2000 ? 'x' : ''); // x: the server now lists it as the cup before
 }
 const whenTh = t => getLang() === 'th' ? new Date(t - CH.skew).toLocaleString('th-TH', {weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}) + ' น.'
-  : new Date(t - CH.skew).toLocaleString('en-GB', {weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); // the date in the language on screen
+  : new Date(t - CH.skew).toLocaleString(getLang() === 'zh' ? 'zh-CN' : 'en-GB', {weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}); // the date in the language on screen
 function cupBracket(cup, start, gap, t) {
   const T = cupTimes(cup, start, gap);
   return cup.res.map((list, r) => {
@@ -1705,7 +1772,7 @@ function matchRow(m, mineView) {
     state = 'ขึ้นเวที ' + hm(m.start - CH.skew) + ' · อีก <b class="cd" data-cd="' + m.start + '">' + countdown(m.start - t) + '</b>';
     const ask = CH.quitAsk && CH.quitAsk.key === m.key && Date.now() < CH.quitAsk.until;
     if (me >= 0 && m.start - t > QUIT_UNTIL) btn = '<button class="btn" data-act="chquit" data-v="' + m.key + '">' + (ask ? 'ยืนยันถอนตัว (ยกเลิกนัดนี้)' : 'ถอนตัว') + '</button>';
-    if (CLOUD && CLOUD.site) btn += '<button class="btn" data-act="chshare" data-v="' + m.key + '">' + (CH.shared === m.key ? 'คัดลอกลิงก์แล้ว ✓' : 'ชวนเพื่อนมาดู') + '</button>';
+    if (CLOUD && CLOUD.site && !PORTAL) btn += '<button class="btn" data-act="chshare" data-v="' + m.key + '">' + (CH.shared === m.key ? 'คัดลอกลิงก์แล้ว ✓' : 'ชวนเพื่อนมาดู') + '</button>';
   }
   return '<div class="match' + (live ? ' live' : '') + '"><div>' + vs + '</div><div class="hint">' + API.VENUES[m.venue] + ' · ' + state + '</div>' + (btn ? '<div class="rowbtn">' + btn + '</div>' : '') + '</div>';
 }
@@ -1948,6 +2015,15 @@ function trainResult(q) {
   S.slots--; mini = null; const done = mission('train'); view = {msg: msg + (done ? ' · ' + done : '')}; save(); render();
 }
 const USE_BY_V = {tab: 1, train: 1, pick: 1, quick: 1, body: 1, style: 1, shop: 1, title: 1, fans: 1}; // counted per choice, not just per press
+// an opponent chosen (v: l0-l2 the temple fair, r ranked, c rope-fist, t title, v rival, d defence, u tournament): the plan screen
+function pickOpp(v, firstLoad) { const o = v === 'r' ? rankedOpp() : v === 'c' ? chuekOpp() : v === 't' ? titleOpp() : v === 'v' ? rivalOpp() : v === 'd' ? defenseOpp() : v === 'u' ? tourOpp() : localOpps().find(x => x.id === v); if (!o) return false; if (firstLoad && API.modelHere && !API.modelHere(o.body)) o.body = ['d', 'c', 'g'].find(b => b !== S.body && API.modelHere(b)) || o.body; /* the website brings most bodies in after the first load (build.mjs CORE_MODELS): a new player's first opponent is one already here */ F = {opp: o, seed: (S.seed + S.day * 101 + S.rec.w * 7 + S.rec.l * 13 + (v === 'r' ? 5 : v === 'c' ? 9 : v === 't' ? 11 : v === 'v' ? 15 : v === 'd' ? 17 : v === 'u' ? 19 + (S.tour ? S.tour.res.length * 3 : 0) : +v.slice(1))) >>> 0, plan: Object.assign({}, S.plan || PLAN_DEFAULT), phase: 'plan'}; setMode(false); render(); API.preview(Object.assign({fighter: o.body}, o.look), 'guard', o.venue); $('gBody').scrollIntoView({block: 'nearest'}); return true; }
+// The fighter from the creation screen: the name in the box (filled in with a made-up one to begin with), the body, look
+// and style chosen there (the defaults if nothing was touched). False, with the reason under the box, when the name will not do.
+function createFighter() {
+  const raw = $('gName') ? $('gName').value : draft.name, name = API.cleanName(raw);
+  if (name.length < 2) { const m = $('gCreateMsg'), n = $('gName'); if (!m || !n) return false; m.textContent = hasBad(raw) ? 'ชื่อนี้มีคำไม่สุภาพ ตั้งชื่ออื่นนะครับ' : 'ใส่ชื่อนักมวยก่อน (อย่างน้อย 2 ตัวอักษร) ที่ช่องด้านบน'; m.className = 'bad'; n.classList.add('bad'); n.scrollIntoView({block: 'center', behavior: 'smooth'}); n.focus({preventScroll: true}); n.addEventListener('input', () => { n.classList.remove('bad'); m.textContent = ''; }, {once: true}); return false; }
+  S = fix(newSave(name, draft.body, draft.style, draft.look)); useOpen(); save(); go('home'); vipSync(); newsPost([{k: 'new'}]); return true;
+}
 function onClick(e) {
   const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
   const act = el.dataset.act, v = el.dataset.v;
@@ -1973,8 +2049,10 @@ function onClick(e) {
   if (act === 'body') { draft.body = v; if (noBeard(v)) draft.look.beard = 'none'; draft.name = $('gName').value; renderCreate(); previewDraft(); }
   else if (act === 'dlook') { if (!own(LOOK0, el.dataset.f) || (el.dataset.f === 'pattern' && !own(FREE_PATTERNS(), v))) return; draft.look[el.dataset.f] = v; draft.name = $('gName').value; renderCreate(); previewDraft(...faceView(el.dataset.f)); }
   else if (act === 'style') { draft.style = v; draft.name = $('gName').value; renderCreate(); }
-  else if (act === 'create') { const raw = $('gName').value, name = API.cleanName(raw); if (name.length < 2) { const m = $('gCreateMsg'), n = $('gName'); m.textContent = hasBad(raw) ? 'ชื่อนี้มีคำไม่สุภาพ ตั้งชื่ออื่นนะครับ' : 'ใส่ชื่อนักมวยก่อน (อย่างน้อย 2 ตัวอักษร) ที่ช่องด้านบน'; m.className = 'bad'; n.classList.add('bad'); n.scrollIntoView({block: 'center', behavior: 'smooth'}); n.focus({preventScroll: true}); n.addEventListener('input', () => { n.classList.remove('bad'); m.textContent = ''; }, {once: true}); return; } S = fix(newSave(name, draft.body, draft.style, draft.look)); useOpen(); save(); go('home'); vipSync(); newsPost([{k: 'new'}]); }
+  else if (act === 'create' || act === 'quickstart') { if (!createFighter()) return; useCount('a', act); /* counted now: before it there was no save to count in */ if (act === 'quickstart' && firstFightDue() && pickOpp('l0', true)) startFight(); }
   else if (act === 'tab') go(v);
+  else if (act === 'daily') { const n = dailyDue(); if (!n) return; const p = dailyPrize(n); S.money += p[0]; S.fame += p[1]; S.daily = {last: realDay(), streak: n}; const u = unlockSpecials(); view = {note: 'รับรางวัลรายวัน วันที่ ' + n + ': ' + dailyWords(p) + (u ? ' · ' + u : '') + ' · ' + dailyTomorrow()}; save(); topBar(); render(); }
+  else if (act === 'nextfight') { if (!F || F.live || S.fatigue >= 90) return; F = null; API.stop(); CH.seenAt = 0; if (!pickOpp('l' + nextLocal(), true)) { go('fight'); return; } startFight(); }
   else if (act === 'home') { const live = F && F.live; F = null; API.stop(); CH.seenAt = 0; go('home'); if (CLOUD) loadBoard(); if (!live && !S.vip && ++S.adFights % 3 === 0) MON.interstitial(); } // an advert between screens every third fight of his own, back at the camp (never around a match between players)
   else if (act === 'adr') adReward(v, el);
   else if (act === 'xfer') { if (!CLOUD || !CLOUD.acct) return; el.disabled = true; save(); pushCloud().then(() => CLOUD.acct.transferCode()).then(c => { view = Object.assign({settings: true}, c && c.code ? {code: c} : {acctNote: 'ขอรหัสไม่ได้ ลองใหม่อีกครั้ง'}); render(); }, () => { view = {settings: true, acctNote: 'ขอรหัสไม่ได้ ลองใหม่อีกครั้ง'}; render(); }); }
@@ -2021,7 +2099,8 @@ function onClick(e) {
   else if (act === 'hit') { const ph = ((performance.now() - mini.t0) / 1100) % 2, x = ph < 1 ? ph : 2 - ph; trainResult(1 - Math.abs(x - .5) * 2); }
   else if (act === 'buy') { const cost = pending.items.reduce((a, i) => a + i.price, 0); if (S.money < cost) return; S.money -= cost; pending.items.forEach(i => { if (!S.own[i.kind].includes(i.k)) S.own[i.kind].push(i.k); }); S.look = pending.look; pending = null; save(); render(); showMe(); }
   else if (act === 'cancelbuy') { pending = null; render(); showMe(); }
-  else if (act === 'pick') { const o = v === 'r' ? rankedOpp() : v === 'c' ? chuekOpp() : v === 't' ? titleOpp() : v === 'v' ? rivalOpp() : v === 'd' ? defenseOpp() : v === 'u' ? tourOpp() : localOpps().find(x => x.id === v); if (!o) return; F = {opp: o, seed: (S.seed + S.day * 101 + S.rec.w * 7 + S.rec.l * 13 + (v === 'r' ? 5 : v === 'c' ? 9 : v === 't' ? 11 : v === 'v' ? 15 : v === 'd' ? 17 : v === 'u' ? 19 + (S.tour ? S.tour.res.length * 3 : 0) : +v.slice(1))) >>> 0, plan: Object.assign({}, S.plan || PLAN_DEFAULT), phase: 'plan'}; setMode(false); render(); API.preview(Object.assign({fighter: o.body}, o.look), 'guard', o.venue); $('gBody').scrollIntoView({block: 'nearest'}); }
+  else if (act === 'pick') pickOpp(v);
+  else if (act === 'firstfight') { if (!firstFightDue() || !pickOpp('l0', true)) return; startFight(); } // the new player's first bout: no plan screen, his corner's plan
   else if (act === 'backout') { F = null; go('fight'); }
   else if (act === 'chsend') { const b = board.find(x => x.id === v) || (el.dataset.n ? {name: API.cleanName(el.dataset.n)} : null), w = el.dataset.w || ($('chWhen') || {}).value || 'n30'; if (!b || !CLOUD) return; el.disabled = true; el.textContent = 'กำลังส่ง…'; sendChallenge(v, b.name, w).then(() => { view = {note: 'ส่งคำท้าถึง ' + b.name + ' แล้ว ' + (w === 'now' ? 'รอคำตอบ ' + QUICK_WAIT / 1000 + ' วินาที รับแล้วขึ้นเวทีใน ' + READY / 1000 + ' วินาที' : 'นัดขึ้นเวที ' + hm(whenTime(w) - CH.skew))}; topBar(); render(); }).catch(() => { el.textContent = 'ส่งไม่ได้ ลองใหม่'; el.disabled = false; }); }
   else if (act === 'chyes' || act === 'chno') { if (!CLOUD) return; el.disabled = true; answerChallenge(v, act === 'chyes').then(() => { topBar(); if (idle()) { view = {note: act === 'chyes' ? 'รับคำท้าแล้ว' : 'ปฏิเสธคำท้าแล้ว'}; render(); } }).catch(() => { el.disabled = false; }); }
@@ -2030,10 +2109,10 @@ function onClick(e) {
   else if (act === 'chquitno') { CH.quitAsk = null; topBar(); if (idle()) render(); }
   else if (act === 'chshare') { // a link that takes whoever opens it to this match (live when it is on, the replay after)
     const url = WEB + '/?watch=' + encodeURIComponent(v), done = () => { CH.shared = v; topBar(); if (idle()) render(); };
-    if (navigator.share && !window.MuayDesktop) navigator.share({title: 'Muay Manager', text: 'มาดูมวยคู่นี้สดด้วยกัน', url}).then(done, () => {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => {});
+    if (navigator.share && !window.MuayDesktop) navigator.share({title: 'Muay Manager', text: inLang('มาดูมวยคู่นี้สดด้วยกัน'), url}).then(done, () => {}); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, () => {});
   }
   else if (act === 'chwatch') watchMatch(v);
-  else if (act === 'quick') { if (!F || !QUICK[v] || (F.live && !(F.rest && !F.rest.locked))) return; F.plan = Object.assign({}, QUICK[v][1]); if (F.live) sendRoundPlan(); render(); }
+  else if (act === 'quick') { if (!F || !QUICK[v] || (F.live && !(F.rest && !F.rest.locked))) return; F.plan = Object.assign({}, F.plan, QUICK[v][1]); if (F.live) sendRoundPlan(); render(); } // a quick order leaves the follow-up order as it was
   else if (act === 'splearn') { const cost = SP_LEARN[Math.min(SP_LEARN.length - 1, Math.max(0, S.spOwn.length - 2))]; if (S.spOwn.includes(v) || !SPECIALS.includes(v) || S.money < cost) return; S.money -= cost; S.spOwn.push(v); view = {note: 'เรียนท่าไม้ตาย ' + MOVES[v].th + ' จากครูแล้ว'}; save(); topBar(); render(); }
   else if (act === 'spup') { const lv = spLv(v); if (!S.spOwn.includes(v) || lv >= SP_MAX || S.money < SP_UP[lv] || S.slots < 1) return; S.money -= SP_UP[lv]; S.slots--; S.spLv[v] = lv + 1; S.fatigue = clamp(S.fatigue + SP_UP_FAT, 0, 100); view = {note: 'ฝึก' + MOVES[v].th + 'ได้ขั้น ' + (lv + 1) + ' แล้ว'}; save(); topBar(); render(); }
   else if (act === 'sp') { if (!S.spOwn.includes(v)) return; if (S.sp.includes(v)) { if (S.sp.length > 1) S.sp = S.sp.filter(k => k !== v); } else { S.sp.push(v); if (S.sp.length > 2) S.sp.shift(); } save(); render(); }
@@ -2042,7 +2121,8 @@ function onClick(e) {
   else if (act === 'nobreak') { S.noBreak = !S.noBreak; save(); render(); }
   else if (act === 'resume') restGo();
   else if (act === 'resthold') { if (F && F.phase === 'break' && !F.live) { F.restHold = true; restStop(); render(); } }
-  else if (act === 'skip') { if (F && !F.live) { if (!skipLeft()) return; S.skip.n++; save(); } if (F) F.skipped = true; API.skip(); } // his own fights count against the day's skips (SKIP)
+  else if (act === 'speed2') { const b = document.getElementById('btnSpeed'); if (b) b.click(); } // the card redraws from that button's click (bootGame)
+  else if (act === 'skip') { if (F && !F.live && skipLocked()) return; if (F && !F.live) { if (!skipLeft()) return; S.skip.n++; save(); } if (F) F.skipped = true; API.skip(); } // his own fights count against the day's skips (SKIP)
   else if (act === 'cupin' || act === 'cupout') {
     if (!CLOUD || !CLOUD.call) return; el.disabled = true;
     (act === 'cupin' ? CLOUD.call('/cup', 'POST', {name: S.name, body: S.body, look: S.look, spec: cupSpec(), plan: cleanPlan(S.plan), rp: S.rp}) : CLOUD.call('/cup', 'DELETE'))
@@ -2072,8 +2152,9 @@ export function bootGame(api) {
   { const nw = $('gNews'); if (nw) { nw.addEventListener('click', onClick); $('gNewsRun').addEventListener('animationiteration', () => { if (NW.next != null) newsSet(NW.next); }); } } // a changed line waits for the run on screen to end
   $('gNav').addEventListener('click', onClick); $('gBody').addEventListener('change', onChange); $('gBody').addEventListener('input', onInput);
   chatBuild();
-  const h = document.querySelector('.app h1'); if (h) { h.firstChild.textContent = 'MUAY '; h.querySelector('span').textContent = 'MANAGER'; h.insertAdjacentHTML('afterbegin', '<i class="ui logo" data-ui="logo" role="img" aria-label="MUAY MANAGER"></i>'); h.classList.add('glogo'); $('ver').textContent = 'ต้นแบบ ' + VER; }
-  window.GAME = {skipLeft: () => (S ? skipLeft() : 0), chat: () => ({open: CT.open, on: CT.on, unread: chatUnread(), polled: CT.polled, items: chatShown().map(x => x.name + ': ' + x.msg)}), news: () => newsAll().map(x => x.tag + ': ' + x.html.replace(/<[^>]+>/g, '')), newsLoad, drill: () => DR, press: drillPress, save: () => S, scene: () => SC, scenePress, uid: () => (CLOUD ? CLOUD.uid : null), match: applyMatch, fight: () => F, cup: () => { const d = PC.data, c = d && d.next; return !c ? null : {k: c.k, phase: cupPhase(now()), age: Date.now() - PC.at, busy: PC.busy, entries: c.entries.length, cup: now() >= c.close ? cupOf(c) : null, prev: d.prev && d.prev.entries.length >= CUP_MIN ? cupOf(d.prev) : null}; }, rest: sec => { if (F && F.phase === 'break') F.restEnd = now() + sec * 1000; }}; // for automated checks
+  { const sp = $('btnSpeed'); if (sp) sp.addEventListener('click', () => { if (F && !F.live && skipLocked()) render(); }); } // the card's own ×2 (skipLocked) follows the one under the picture
+  const h = document.querySelector('.app h1'); if (h) { h.firstChild.textContent = 'MUAY '; h.querySelector('span').textContent = 'MANAGER'; h.insertAdjacentHTML('afterbegin', '<i class="ui logo" data-ui="logo" role="img" aria-label="MUAY MANAGER"></i>'); h.classList.add('glogo'); $('ver').textContent = PORTAL ? 'v' + VER : 'ต้นแบบ ' + VER; }
+  window.GAME = {fightOpp: () => (F ? F.opp : null), skipLeft: () => (S ? skipLeft() : 0), chat: () => ({open: CT.open, on: CT.on, unread: chatUnread(), polled: CT.polled, items: chatShown().map(x => x.name + ': ' + x.msg)}), news: () => newsAll().map(x => x.tag + ': ' + x.html.replace(/<[^>]+>/g, '')), newsLoad, drill: () => DR, press: drillPress, save: () => S, scene: () => SC, scenePress, uid: () => (CLOUD ? CLOUD.uid : null), match: applyMatch, fight: () => F, cup: () => { const d = PC.data, c = d && d.next; return !c ? null : {k: c.k, phase: cupPhase(now()), age: Date.now() - PC.at, busy: PC.busy, entries: c.entries.length, cup: now() >= c.close ? cupOf(c) : null, prev: d.prev && d.prev.entries.length >= CUP_MIN ? cupOf(d.prev) : null}; }, rest: sec => { if (F && F.phase === 'break') F.restEnd = now() + sec * 1000; }, redraw: () => render()}; // for automated checks
   MON.price().then(pr => { monPrice = pr; if (pr && S && !F && !DR && !SC && tab === 'home' && view !== 'create') render(); }); if (S) vipSync(); // the store's price, and what it says is owned
   S = loadLocal(); setMode(false);
   if (S) { useOpen(); go('home'); } else { view = 'create'; render(); previewDraft(); }

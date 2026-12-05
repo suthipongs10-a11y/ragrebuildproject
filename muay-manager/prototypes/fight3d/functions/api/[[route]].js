@@ -17,7 +17,7 @@
 //   POST /api/cup                         body: the fighter entered (JSON object) -> {ok, k}   until the list closes; a second POST replaces the first
 //   DELETE /api/cup                       -> {ok}   withdraw, until the list closes
 import { hasBad, maskBad, scrubNames, NAME_STANDIN } from '../../src/badwords.js'; // the same word list as the game
-const SHARED = new Set(['board', 'challenges', 'answers']);
+const SHARED = new Set(['board', 'challenges', 'answers']), RECENT_DAYS = 4;
 const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', CODE_LEN = 8; // transfer codes: no letters that read like digits
 const SEG = /^[A-Za-z0-9_\-.~:@+]{1,200}$/, FIELD = /^[A-Za-z0-9_]{1,40}$/, MAX_BODY = 256 * 1024;
 // Any origin may call the API: the game inside the iOS / Android app is a local page (capacitor://localhost, https://localhost).
@@ -56,7 +56,12 @@ async function schema(db) {
     db.prepare('CREATE TABLE IF NOT EXISTS marks (pid TEXT PRIMARY KEY, w INTEGER NOT NULL, l INTEGER NOT NULL, d INTEGER NOT NULL, rp REAL NOT NULL, t INTEGER NOT NULL)'),
     db.prepare('CREATE TABLE IF NOT EXISTS refused (id INTEGER PRIMARY KEY AUTOINCREMENT, t INTEGER NOT NULL, pid TEXT NOT NULL, coll TEXT NOT NULL, why TEXT NOT NULL)'),
     // who is online is asked often: an index on the time each fighter was last seen, so the count reads only those rows
-    db.prepare("CREATE INDEX IF NOT EXISTS board_seen ON docs (json_extract(data, '$.seen')) WHERE coll = 'board'")
+    db.prepare("CREATE INDEX IF NOT EXISTS board_seen ON docs (json_extract(data, '$.seen')) WHERE coll = 'board'"),
+    // the ranking is read top down by rating (every game asks for its top 60): an index on it, so a read is 60 rows and not
+    // every fighter there is, sorted (2 Dec 2026: 1,280 rows a read with 640 fighters, the daily read cap near again)
+    db.prepare("CREATE INDEX IF NOT EXISTS board_rp ON docs (json_extract(data, '$.rp')) WHERE coll = 'board'"),
+    // the challenge lists every open game polls: only what changed in the last days is still a match anyone can see
+    db.prepare('CREATE INDEX IF NOT EXISTS docs_recent ON docs (coll, updated)')
   ]);
   ready = true;
 }
@@ -74,7 +79,7 @@ function newsItem(x) {
 // The world chat: short lines from players to everyone. Read along with the challenges list every game already polls (no
 // request of its own); a line costs its sender one request. Kept: the last CHAT.keep lines. A line is cleaned here, not
 // trusted from the page: length, links out, the coarsest words masked. The name is the fighter's, read from the ranking.
-const CHAT = {keep: 200, page: 40, max: 120, gap: 2500, perMin: 8, online: 60e3, cache: 10e3};
+const CHAT = {keep: 200, page: 40, max: 120, gap: 2500, perMin: 8, online: 60e3, cache: 20e3};
 const CHAT_LINK = /(https?:\/\/|www\.)\S+|\b[\w-]+\.(com|net|org|io|co|me|xyz|info|th|ly|gg|tv|cc|app|dev|site|online|shop|club|vip|bet)\b(\/\S*)?/gi;
 function chatClean(v) {
   // control and invisible characters (zero-width, direction marks, line separators) become spaces
@@ -95,11 +100,10 @@ let onlineMemo = {at: 0, v: {n: 0, list: []}};
 async function onlineNow(db) {
   const now = Date.now(); if (now - onlineMemo.at < CHAT.cache) return onlineMemo.v;
   const since = now - CHAT.online;
-  const [c, l] = await db.batch([
-    db.prepare("SELECT COUNT(*) n FROM docs WHERE coll = 'board' AND json_extract(data, '$.seen') > ?").bind(since),
-    db.prepare("SELECT id, json_extract(data, '$.name') name FROM docs WHERE coll = 'board' AND json_extract(data, '$.seen') > ? LIMIT 30").bind(since)
-  ]);
-  onlineMemo = {at: now, v: {n: (c.results[0] || {}).n | 0, list: l.results.map(r => ({id: r.id, name: hasBad(r.name) ? NAME_STANDIN : newsName(r.name).slice(0, 24)}))}};
+  // INDEXED BY: left to itself the planner walks every fighter by the primary key (151 rows read for 1 online, 29 Nov
+  // 2026, the day the free daily read cap came near); the index on seen reads only the ones online. One query, not two.
+  const {results} = await db.prepare("SELECT id, json_extract(data, '$.name') name FROM docs INDEXED BY board_seen WHERE coll = 'board' AND json_extract(data, '$.seen') > ? LIMIT 500").bind(since).all();
+  onlineMemo = {at: now, v: {n: results.length, list: results.slice(0, 30).map(r => ({id: r.id, name: hasBad(r.name) ? NAME_STANDIN : newsName(r.name).slice(0, 24)}))}};
   return onlineMemo.v;
 }
 // ---- what a fighter can be by the game's own rules: a quick guard until the server judges the fights itself
@@ -291,7 +295,13 @@ export async function onRequest({request, env, params}) {
     const u = new URL(request.url), order = u.searchParams.get('order'), dir = u.searchParams.get('dir') === 'desc' ? 'DESC' : 'ASC';
     const limit = Math.max(1, Math.min(1000, +u.searchParams.get('limit') || 300));
     const out_ = SHARED.has(coll) ? ' AND id NOT IN (SELECT pid FROM bans)' : ''; // a banned player is in no shared list
-    const sql = order && FIELD.test(order) ? `SELECT id, data FROM docs WHERE coll = ?${out_} ORDER BY json_extract(data, '$.${order}') ${dir} LIMIT ?` : `SELECT id, data FROM docs WHERE coll = ?${out_} ORDER BY id LIMIT ?`;
+    // A challenge or an answer not written for RECENT_DAYS is past: the game drops matches (and ranked-bout notices) three
+    // days after their bell (src/data.js LIVE.keepDays, src/game.js VS_KEEP), so the polled lists carry only the live ones
+    const recent = coll === 'challenges' || coll === 'answers' ? ' AND updated > ' + (Date.now() - RECENT_DAYS * 864e5) : '';
+    // (the index covers only the board's rows: the planner can use it only when the query names 'board' itself, not a
+    // bound value; "coll = ? AND coll = 'board'" keeps the one binding the query below shares)
+    const sql = coll === 'board' && order === 'rp' ? `SELECT id, data FROM docs INDEXED BY board_rp WHERE coll = ? AND coll = 'board'${out_} ORDER BY json_extract(data, '$.rp') ${dir} LIMIT ?`
+      : order && FIELD.test(order) ? `SELECT id, data FROM docs WHERE coll = ?${out_}${recent} ORDER BY json_extract(data, '$.${order}') ${dir} LIMIT ?` : `SELECT id, data FROM docs WHERE coll = ?${out_}${recent} ORDER BY id LIMIT ?`;
     const {results} = await db.prepare(sql).bind(coll, limit).all(), out = {docs: results.map(r => ({id: r.id, data: JSON.parse(r.data)}))};
     // the world chat and who is online ride along with the list every game asks for anyway (chat=<the last line it has>)
     if (coll === 'challenges' && u.searchParams.has('chat')) { out.chat = {items: await chatSince(db, +u.searchParams.get('chat') || 0)}; out.on = await onlineNow(db); }

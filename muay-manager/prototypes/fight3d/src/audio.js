@@ -140,6 +140,8 @@ export function buildAudio() {
     const bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 650; bp.Q.value = .5;
     crowdGain = AC.createGain(); crowdGain.gain.value = 0; noiseGain = AC.createGain(); src.connect(bp); bp.connect(noiseGain); noiseGain.connect(crowdGain); crowdGain.connect(crowd); src.start();
   }
+  // on the website the commentator and the ring music come in behind the first load (build.mjs): take them when they do
+  if (typeof window !== 'undefined') window.addEventListener('muay-more', () => { if (on && AC && master) { loadVoice(); loadMusic(); } });
   // the recorded clips come in the page as base64 MP3, one list per line
   function loadVoice() {
     if (clips || decoding) return;

@@ -666,7 +666,13 @@ function camp(level) {
 const BACKDROP = {r: 7.5, arc: 1.75, center: Math.PI + .2, bottom: -3.6, top: 5.4};
 let campPack;
 function campArt(V, L) {
-  if (campPack === undefined) { const el = document.getElementById('camp-art'); campPack = el ? JSON.parse(el.textContent) : null; }
+  if (campPack === undefined) { // level 1 comes with the first load, the other camps behind it (camp-art-more, build.mjs)
+    const a = document.getElementById('camp-art'), b = document.getElementById('camp-art-more'), p = Object.assign({}, a ? JSON.parse(a.textContent) : {}, b ? JSON.parse(b.textContent) : {});
+    const v = Object.keys(p).length ? p : null; if (b || !(typeof window !== 'undefined' && window.MUAY_MORE)) campPack = v; else return campArtFrom(V, L, v);
+  }
+  return campArtFrom(V, L, campPack);
+}
+function campArtFrom(V, L, campPack) {
   const src = campPack && (campPack[L] || campPack[Math.min(L, Object.keys(campPack).length)]);
   if (!src) return;
   const img = new Image(), tex = new THREE.Texture(img); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;

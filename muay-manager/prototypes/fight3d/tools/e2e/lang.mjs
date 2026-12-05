@@ -4,13 +4,14 @@
 // usage: node tools/e2e/lang.mjs [en] [--list]     (build first)
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { hear, keepCorpus } from './corpus.mjs';
 const require = createRequire(import.meta.url); const { chromium } = require('playwright');
 const ROOT = new URL('../../', import.meta.url).pathname, S = ROOT + 'dist/e2e/', THREE = ROOT + 'node_modules/three/build/three.min.js'; mkdirSync(S, {recursive: true});
 const LANG = process.argv.slice(2).find(a => !a.startsWith('--')) || 'en', LIST = process.argv.includes('--list'), SHOTS = process.argv.includes('--shots'); let shot = 0;
 writeFileSync(S + 'page.html', '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>' + readFileSync(ROOT + 'dist/muay-manager.html', 'utf8') + '</body></html>');
 const browser = await chromium.launch({args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader']});
 const page = await (await browser.newContext({viewport: {width: 390, height: 844}})).newPage(), errs = [];
-page.on('pageerror', e => errs.push(e.message));
+page.on('pageerror', e => errs.push(e.message)); await hear(page);
 await page.addInitScript({path: ROOT + 'tools/e2e/mockdb.js'});
 await page.route('**/three.min.js', r => r.fulfill({path: THREE, contentType: 'application/javascript'}));
 await page.route('**/fonts.googleapis.com/**', r => r.abort());
@@ -32,7 +33,7 @@ const OVER = `(() => { const vw = innerWidth, out = []; if (document.documentEle
   } return [...new Set(out)]; })()`;
 const mark = async name => { const m = await ev('JSON.stringify([...((window.__i18n && window.__i18n.miss) || new Map()).keys()])'); for (const k of JSON.parse(m)) if (!where[k]) where[k] = screen; for (const o of await ev(OVER)) if (!over[o]) over[o] = screen; if (SHOTS) await page.screenshot({path: S + 'lang-' + LANG + '-' + String(++shot).padStart(2, '0') + '-' + name.replace(/[^a-z]+/gi, '-').slice(0, 30) + '.png'}); screen = name; };
 // what the player sees, screen by screen
-await mark('creation (body, style, looks)'); for (const b of ['f', 'l']) await click(`[data-act=body][data-v=${b}]`, 400); await click('[data-act=create]', 300); // an empty name: the warning
+await mark('creation (body, style, looks)'); for (const b of ['f', 'l']) await click(`[data-act=body][data-v=${b}]`, 400); await ev("document.getElementById('gName').value = ''"); await click('[data-act=create]', 300); // an empty name (the box comes with a made-up one): the warning
 await ev("document.getElementById('gName').value = 'Tester'"); await click('[data-act=create]', 2500);
 await mark('camp'); for (const t of ['train', 'dress', 'fight', 'rank', 'home']) { await click(`[data-act=tab][data-v=${t}]`, 900); await mark(t); }
 for (const v of ['settings', 'watch', 'hall', 'news']) { await click(`[data-act=${v}]`, 700); await mark(v); await click(`[data-act=${v}]`, 400); }
@@ -48,6 +49,7 @@ if (await until(`!!(window.LAB && LAB.fight && LAB.cfg.seed !== ${seen} && docum
   await click('#gBody [data-act=home]', 1500);
 }
 await click('[data-act=tab][data-v=fight]', 700); await mark('fight menu after a fight'); await click('[data-act=tab][data-v=home]', 700); await mark('end');
+keepCorpus('walk');
 const m = JSON.parse(await ev('JSON.stringify([...window.__i18n.miss.entries()])')).sort((a, b) => b[1] - a[1]);
 const thaiLeft = await ev("(() => { const out = []; const w = document.createTreeWalker(document.body, 4); for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement; if (!p || p.closest('script,style')) continue; if (/[\\u0e01-\\u0e3a\\u0e40-\\u0e5b]]/.test(n.nodeValue)) out.push(n.nodeValue.trim().slice(0, 60)); } return out.length; })()");
 writeFileSync(S + 'lang-miss-' + LANG + '.json', JSON.stringify(m.map(([k, n]) => ({text: k, n, screen: where[k] || screen})), null, 1));
@@ -55,4 +57,7 @@ console.log(LANG + ': ' + m.length + ' texts without a line · Thai text nodes o
 writeFileSync(S + 'lang-over-' + LANG + '.json', JSON.stringify(Object.entries(over).map(([what, scr]) => ({what, screen: scr})), null, 1));
 console.log(LANG + ': ' + Object.keys(over).length + ' places where text does not fit at 390 px (dist/e2e/lang-over-' + LANG + '.json)');
 if (LIST) m.forEach(([k, n]) => console.log(String(n).padStart(4), (where[k] || '').padEnd(28), k));
+// a line that was found but still shows Thai (a slot kept as it is): a player's own name is fine, a phrase of the game's is a line to write
+const left = JSON.parse(await ev('JSON.stringify([...(window.__i18n.left || new Map()).entries()])'));
+console.log(LANG + ': ' + left.length + ' lines still showing Thai after translation' + (left.length ? ' (a name a player typed is fine):' : '')); left.forEach(([k, v]) => console.log('     ' + k.slice(0, 70) + '  =>  ' + v.slice(0, 70)));
 await browser.close();

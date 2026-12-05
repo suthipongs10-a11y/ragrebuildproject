@@ -154,6 +154,14 @@ details summary{cursor:pointer;font-family:var(--display);font-size:13px;color:v
 .gcard h2 small{font-family:var(--body);font-weight:500;font-size:12px;color:var(--muted);margin-left:6px}
 .gcard h2.win{color:var(--hp);font-size:24px} .gcard h2.lose{color:var(--bad);font-size:24px} .gcard h2.draw{color:var(--gold);font-size:24px}
 .kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:13.5px}
+/* the daily reward's ladder and the progress to the next signature move (game.js dailyHtml, nextFightHtml) */
+.dailyrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0 10px}
+.dailyrow .dd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:10.5px;line-height:1.2;text-align:center;color:var(--dim, #9a9fb0)}
+.dailyrow .dd b{font-family:var(--display);font-size:14px;color:inherit}
+.dailyrow .dd.got{opacity:.45}
+.dailyrow .dd.now{border-color:var(--gold);color:#fff;background:rgba(242,184,58,.14)}
+.goal{position:relative;display:flex;justify-content:space-between;gap:8px;margin:8px 0 10px;padding:8px 10px 14px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.goal i{position:absolute;left:10px;right:10px;bottom:6px;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--gold) var(--p),rgba(255,255,255,.1) var(--p))}
 .kv span{color:var(--muted)} .kv b{font-weight:600}
 .statbox{display:flex;flex-direction:column;gap:5px;min-width:0}
 .statbox b{font-family:var(--display);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -165,7 +173,7 @@ details summary{cursor:pointer;font-family:var(--display);font-size:13px;color:v
 .btn.wide{flex:1 1 100%;text-align:center;padding:12px}
 .btn:disabled,.act:disabled{opacity:.45;cursor:not-allowed}
 [hidden]{display:none!important} /* id rules below set display; a hidden overlay must stay hidden on any host page */
-.hint{margin:0;font-size:12.5px;color:var(--muted)} .warn{margin:0;font-size:13px;color:var(--warn)} .gain{margin:0;font-size:14px;color:var(--hp);font-weight:600}
+.hint{margin:0;font-size:12.5px;color:var(--muted)} .hint.policy{text-align:center;margin-top:8px} .warn{margin:0;font-size:13px;color:var(--warn)} .gain{margin:0;font-size:14px;color:var(--hp);font-weight:600}
 .link{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:12.5px}
 .fld{font-size:12.5px;color:var(--muted)}
 .inp{box-sizing:border-box;width:100%;font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:9px 10px}

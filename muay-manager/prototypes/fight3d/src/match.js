@@ -9,7 +9,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const own = (map, v) => typeof v === 'string' && Object.prototype.hasOwnProperty.call(map, v);
 
 // A corner's plan as sent by a player: anything that is not one of the choices becomes the default
-export const cleanPlan = p => { p = p || {}; return {ag: own(PLAN.ag, p.ag) ? p.ag : 'balanced', range: own(PLAN.range, p.range) ? p.range : 'mixed', target: own(PLAN.target, p.target) ? p.target : 'mixed'}; };
+export const cleanPlan = p => { p = p || {}; return {ag: own(PLAN.ag, p.ag) ? p.ag : 'balanced', range: own(PLAN.range, p.range) ? p.range : 'mixed', target: own(PLAN.target, p.target) ? p.target : 'mixed', fin: own(PLAN.fin, p.fin) ? p.fin : 'rush'}; };
 // stats as sent by a player: whole numbers from 20 to 100, 40 where one is missing
 export function cleanStats(st) { const o = {}; STAT_KEYS.forEach(k => { o[k] = clamp(Math.round(+(st && st[k]) || 40), 20, 100); }); return o; }
 // a fighter as sent by a player: a known style, cleaned stats, at most three known signature moves at levels 1..SP_MAX

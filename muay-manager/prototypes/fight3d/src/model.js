@@ -46,7 +46,9 @@ const SKULL_BEHIND_BONE = .037;
 const BAND_GAP = .004; // metres between the head and the middle of the headband's cord
 // Models are embedded in the page as <script type="application/json" id="model-x"> blocks.
 export async function loadModel(id, key) {
-  const el = document.getElementById('model-' + id);
+  let el = document.getElementById('model-' + id);
+  // on the website most bodies come in behind the first load (build.mjs, site/loader.html): wait for them
+  if (!el && typeof window !== 'undefined' && window.MUAY_MORE) { await window.MUAY_MORE; el = document.getElementById('model-' + id); }
   if (!el) throw new Error('model ' + id + ' is not in this page');
   const file = JSON.parse(el.textContent);
   const gltf = await new GLTFLoader().parseAsync(toGlb(file.gltf, await gunzip(file.gz)), '');

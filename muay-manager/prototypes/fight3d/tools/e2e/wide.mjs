@@ -18,7 +18,7 @@ const BOX = `(() => { const r = document.getElementById('stage').getBoundingClie
   return {top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), bodyLeft: Math.round(g.left), vh: innerHeight, vw: innerWidth,
     sideways: document.documentElement.scrollWidth > innerWidth + 1, scrollable: document.documentElement.scrollHeight > innerHeight + 40}; })()`;
 for (const [w, h, wide] of SIZES) {
-  const tag = w + '×' + h, page = await (await browser.newContext({viewport: {width: w, height: h}})).newPage();
+  const tag = w + '×' + h, page = await (await browser.newContext({viewport: {width: w, height: h}})).newPage(); await page.addInitScript(() => { window.MUAY_SKIP_ANY = 1; });
   page.on('pageerror', e => errs.push(tag + ': ' + e.message));
   await page.goto(URL0 + (LANG ? '?lang=' + LANG : ''), {timeout: 120000}).catch(() => {});
   await page.waitForFunction("!!window.MUAY && !!document.getElementById('gName')", null, {timeout: 90000});
