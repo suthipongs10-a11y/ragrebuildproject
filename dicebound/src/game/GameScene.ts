@@ -5,6 +5,7 @@ import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../app/viewport';
 import type { Content } from '../data/content';
 import { applyAction, legalActions } from '../sim/apply';
 import { upgradeCost } from '../sim/board';
+import { omenRarity } from '../sim/rarity';
 import { campPrices, paidRerollCost } from '../sim/extras';
 import { createRun, type RunOptions } from '../sim/run';
 import type { Action, GameEvent, RewardOption, RunState } from '../sim/types';
@@ -33,6 +34,8 @@ export interface GameHooks {
   onStable(state: RunState): void;
   onEnded(state: RunState): void;
   onSpeed(speed: number): void;
+  /** A sound the animation wants at this exact moment (an audio id). */
+  onCue(id: string): void;
 }
 
 /** The playable screen: owns the run state, sends actions to the sim and plays back what happened. */
@@ -69,7 +72,7 @@ export class GameScene extends Container {
     this.controls = new ControlsView(assets, (action) => void this.tryAction(action));
     this.controls.position.set(LAYOUT.controls.x, LAYOUT.controls.y);
     this.overlay = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'));
-    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud);
+    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id) => this.hooks.onCue(id));
 
     this.speedButton = new Button(assets.frame('btn_green'), assets.frame('btn_green_pressed'), SPEED_WIDTH, SPEED_HEIGHT, '', () => this.cycleSpeed());
     this.speedButton.position.set(LAYOUT.status.x + LAYOUT.status.width - SPEED_WIDTH - LAYOUT.panelPad, LAYOUT.status.y + LAYOUT.panelPad / 2);
@@ -90,6 +93,7 @@ export class GameScene extends Container {
   update(deltaMs: number): void {
     this.tweener.tick(deltaMs);
     this.battle.update(deltaMs * this.tweener.speed);
+    this.board.update(deltaMs);
   }
 
   setSpeed(speed: number): void {
@@ -302,7 +306,7 @@ export class GameScene extends Container {
         const target = state.board[index];
         if (!target) return;
         // Hidden while the die is still tumbling; shown again once input is back.
-        this.board.setTarget(this.busy ? null : index);
+        this.board.setTarget(this.busy ? null : index, omenRarity(content, state, index));
         return this.setInfo(
           t(landing >= state.board.length ? 'info.target_gate' : 'info.target', { roll, tile: tileName(target), stars: stars(target.stars), effect: tileEffectText(content, target) }),
         );

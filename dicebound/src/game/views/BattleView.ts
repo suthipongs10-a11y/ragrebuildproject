@@ -102,6 +102,7 @@ export class BattleView extends Container {
     const def = unit ? this.content.units[unit.unitId] : undefined;
     if (!unit || !def || this.actors.has(uid)) return;
     const actor = new Actor(this.assets, this.tweener, `${def.sprite}_t1`, 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
+    // Starts common: the rarity ring appears when UnitRarityUp plays.
     actor.setHp(hp, hp, 0, false);
     this.actors.set(uid, actor);
     this.actorLayer.addChild(actor);
@@ -128,6 +129,7 @@ export class BattleView extends Container {
       const slot = line.findIndex((u) => u.uid === unit.uid);
       if (slot >= 0) this.place(actor, this.teamSpot(slot));
       actor.setHp(unit.hp, maxHp(this.content, state, unit), unit.shield, false);
+      actor.setRarity(unit.rarity);
     }
   }
 

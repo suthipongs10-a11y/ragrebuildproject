@@ -1,4 +1,5 @@
 import { Container, Graphics, Sprite, type Text } from 'pixi.js';
+import type { Rarity } from '../../data/gameSchema';
 import type { Content } from '../../data/content';
 import type { RunState } from '../../sim/types';
 import { TUNING } from '../anim/tuning';
@@ -8,6 +9,7 @@ import { LAYOUT, TEXT, tileCenter } from '../layout';
 import { UI_COLOR } from '../theme';
 import { label } from '../ui/widgets';
 import { FxLayer } from './FxLayer';
+import { RarityGlow } from './RarityGlow';
 
 const HIGHLIGHT_LINE = 6;
 const HIGHLIGHT_PAD = 6;
@@ -24,6 +26,7 @@ export class BoardView extends Container {
   private readonly highlight = new Graphics();
   private readonly pawn = new Sprite();
   private readonly size = LAYOUT.board.size;
+  private readonly glow = new RarityGlow((LAYOUT.board.tileSize * (LAYOUT.board.size / LAYOUT.board.sourceSize)) / 2);
 
   constructor(
     private readonly content: Content,
@@ -101,7 +104,7 @@ export class BoardView extends Container {
         this.pots.push(pot);
         this.addChild(icon, hazard, frame, pot);
       });
-      this.addChild(this.highlight, this.pawn, this.fx);
+      this.addChild(this.glow, this.highlight, this.pawn, this.fx);
     }
     state.board.forEach((tile, index) => {
       const def = this.content.tiles[tile.tileId];
@@ -158,12 +161,17 @@ export class BoardView extends Container {
   }
 
   /** Shows where the current roll would land (null hides it). */
-  setTarget(index: number | null): void {
+  setTarget(index: number | null, rarity: Rarity | null = null): void {
     this.highlight.clear();
-    if (index === null) return;
+    if (index === null) return this.glow.show(0, 0, null);
     const { x, y } = this.center(index);
+    this.glow.show(x, y, rarity);
     const half = (LAYOUT.board.tileSize * (this.size / LAYOUT.board.sourceSize)) / 2 + HIGHLIGHT_PAD;
     this.highlight.roundRect(x - half, y - half, half * 2, half * 2, 12).stroke({ width: HIGHLIGHT_LINE, color: UI_COLOR.text });
+  }
+
+  update(deltaMs: number): void {
+    this.glow.update(deltaMs);
   }
 
   /** Hops the pawn tile by tile so the player can count the steps. */

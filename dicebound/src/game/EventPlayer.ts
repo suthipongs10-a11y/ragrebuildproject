@@ -26,8 +26,9 @@ export class EventPlayer {
     private readonly board: BoardView,
     private readonly battle: BattleView,
     private readonly hud: HudView,
+    cue: (id: string) => void,
   ) {
-    this.extras = new ExtraEvents(content, tweener, board, battle, hud);
+    this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
   }
 
   /** Sets the act's board and backdrop without playing anything (used when a saved run is opened). */
@@ -70,6 +71,7 @@ export class EventPlayer {
         await hud.rollDie(event.value);
         // The die and the pawn already show a plain roll and where it landed; the log keeps only what they cannot.
         if (event.source === 'forced' || event.source === 'warp') hud.log(t('log.forced', { value: event.value }));
+        await this.extras.rarity.sting(event, after);
         if (event.face) hud.log(t('log.face', { name: t(`face.${event.face}.name`) }));
         if (event.crit) {
           hud.log(t('log.crit'));

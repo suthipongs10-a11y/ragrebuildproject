@@ -1,9 +1,10 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { TUNING } from '../anim/tuning';
+import type { Rarity } from '../../data/gameSchema';
+import { TUNING, prefersReducedMotion } from '../anim/tuning';
 import { arc, easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
-import { UI_COLOR } from '../theme';
+import { RARITY_COLOR, UI_COLOR } from '../theme';
 
 const HP_RADIUS = 3;
 const WHITE = 0xffffff;
@@ -14,6 +15,8 @@ const POSE_FALLBACK: Record<string, string[]> = { special: ['curse', 'attack'], 
 export class Actor extends Container {
   readonly body = new Sprite();
   private readonly bar = new Graphics();
+  private readonly ring = new Graphics();
+  private ringRarity: Rarity = 'common';
   private hp = 1;
   private maxHp = 1;
   private shownHp = 1;
@@ -33,7 +36,8 @@ export class Actor extends Container {
   ) {
     super();
     this.body.anchor.set(0.5, 1);
-    this.addChild(this.body, this.bar);
+    // Normal blend: an additive ring washes out on bright ground such as the desert.
+    this.addChild(this.ring, this.body, this.bar);
     this.bar.position.set(-barWidth / 2, LAYOUT.hpBar.offsetY);
     this.setPose('idle');
     this.breathSeed = Math.abs(this.hashOf(spritePrefix)) % TUNING.idle.breathPeriod;
@@ -43,6 +47,21 @@ export class Actor extends Container {
     let hash = 0;
     for (let i = 0; i < text.length; i++) hash = (hash * 31 + text.charCodeAt(i)) | 0;
     return hash;
+  }
+
+  /** Coloured ring under the feet; common units carry none. Drawn only when the rarity changes. */
+  setRarity(rarity: Rarity): void {
+    if (rarity === this.ringRarity && (rarity === 'common') === !this.ring.visible) return;
+    this.ringRarity = rarity;
+    this.ring.visible = rarity !== 'common';
+    this.ring.clear();
+    if (rarity === 'common') return;
+    const { rx, ry, line, alpha, fillAlpha } = TUNING.rarity.ring;
+    this.ring.ellipse(0, -ry / 2, rx, ry).fill({ color: RARITY_COLOR[rarity], alpha: fillAlpha }).stroke({ width: line, color: RARITY_COLOR[rarity], alpha });
+  }
+
+  get rarity(): Rarity {
+    return this.ringRarity;
   }
 
   setPrefix(prefix: string): void {
@@ -99,6 +118,7 @@ export class Actor extends Container {
     if (this.dead) return;
     const phase = ((timeMs + this.breathSeed) % TUNING.idle.breathPeriod) / TUNING.idle.breathPeriod;
     this.body.scale.y = 1 + TUNING.idle.breathScale * Math.sin(phase * Math.PI * 2);
+    if (this.ringRarity === 'legendary') this.ring.alpha = prefersReducedMotion() ? 1 : 1 - TUNING.rarity.ring.legendaryPulse * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2));
   }
 
   /** Crouch, lunge forward switching to the attack frame, then spring back. Resolves at the moment of impact. */

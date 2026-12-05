@@ -3,6 +3,7 @@ import type { Content } from '../data/content';
 import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
+import { RarityCues } from './RarityCues';
 import { tileName } from './describe';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
@@ -32,6 +33,7 @@ export function requiredImages(content: Content): string[] {
 /** Playback for the systems added after the core loop: shop, relics, die faces, poison, summons, hazards, acts. */
 export class ExtraEvents {
   private theme = '';
+  readonly rarity: RarityCues;
 
   constructor(
     private readonly content: Content,
@@ -39,7 +41,10 @@ export class ExtraEvents {
     private readonly board: BoardView,
     private readonly battle: BattleView,
     private readonly hud: HudView,
-  ) {}
+    cue: (id: string) => void,
+  ) {
+    this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
+  }
 
   /** Swaps the board and backdrop art when a lap belongs to a new act. */
   enterLap(lap: number, quiet = false): void {
@@ -59,6 +64,8 @@ export class ExtraEvents {
   async play(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
     switch (event.type) {
+      case 'UnitRarityUp':
+        return this.rarity.rarityUp(event, after);
       case 'ForceDiceChanged':
         if (event.delta > 0) hud.log(t('log.force_dice', { n: event.total }));
         return;

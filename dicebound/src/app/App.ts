@@ -81,6 +81,7 @@ export class App {
         this.maybeShowTip(state);
       },
       onEnded: (state) => this.finishRun(state),
+      onCue: (id) => this.audio.play(id),
       onSpeed: (speed) => {
         this.profile.settings.gameSpeed = speed;
         this.audio.apply(this.profile.settings);

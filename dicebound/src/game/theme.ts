@@ -6,6 +6,14 @@ export const COLOR = {
   muted: 0xa38d7d,
 } as const;
 
+/** Rarity colours: one place, used by the omen glow, the unit rings and the log. */
+export const RARITY_COLOR = {
+  common: 0xd9d6dd,
+  advanced: 0x56d26a,
+  rare: 0x4aa3ff,
+  legendary: 0xffc83a,
+} as const;
+
 export const FONT_FAMILY = 'system-ui, "Segoe UI", "Noto Sans Thai", sans-serif';
 
 export const UI_COLOR = {
