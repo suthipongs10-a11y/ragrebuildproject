@@ -64,6 +64,8 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     synergies: {},
     turnState: freshTurn(),
     nextUid: 1,
+    // No omen is drawn before the first roll: starting units are always common.
+    omen: 0,
   };
   // Ascension can shave the starting purse and hearts.
   state.gold = Math.max(0, state.gold + mod(content, state, 'startGold'));

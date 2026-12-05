@@ -6,6 +6,7 @@ import { applyInstant, changeGold } from './instant';
 import { critMultiplier, mod, rerollsPerLap } from './mods';
 import type { Rng } from './rng';
 import { freshTurn } from './run';
+import { drawOmen } from './rarity';
 import { reviveTeam } from './team';
 import type { GameEvent, Phase, RunState } from './types';
 import { drawWave, spawnGate, spawnNextWave } from './waves';
@@ -32,6 +33,7 @@ export function rollDie(content: Content, state: RunState, rng: Rng, source: 'ro
   // A reroll starts the turn's modifiers over, so a discarded face leaves no buff behind.
   state.turnState = freshTurn();
   setRoll(content, state, rng.int(content.rules.die.min, content.rules.die.max), source, events);
+  drawOmen(state, rng);
 }
 
 function endRun(state: RunState, result: 'won' | 'lost', events: GameEvent[]): void {

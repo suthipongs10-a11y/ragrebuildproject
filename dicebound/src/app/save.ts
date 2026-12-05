@@ -8,6 +8,9 @@ import { defaultProfile, migrateProfile, SAVE_VERSION, type Profile } from './pr
 const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
 
+/** Runs are short, so a run saved with an older state shape is dropped rather than migrated. Bump on any RunState change. */
+const RUN_SAVE_VERSION = 2;
+
 interface RunFile {
   saveVersion: number;
   state: RunState;
@@ -45,7 +48,7 @@ export class SaveService {
       if (text === null) return null;
       const file = JSON.parse(text) as Partial<RunFile>;
       // A run saved by a different build is dropped rather than risked: runs are short, profiles are not.
-      if (file.saveVersion !== SAVE_VERSION || !file.state || file.state.phase === 'ended') return null;
+      if (file.saveVersion !== RUN_SAVE_VERSION || !file.state || file.state.phase === 'ended') return null;
       return file.state;
     } catch {
       return null;
@@ -53,7 +56,7 @@ export class SaveService {
   }
 
   saveRun(state: RunState): Promise<void> {
-    const file: RunFile = { saveVersion: SAVE_VERSION, state };
+    const file: RunFile = { saveVersion: RUN_SAVE_VERSION, state };
     return this.store.write(RUN_FILE, JSON.stringify(file));
   }
 

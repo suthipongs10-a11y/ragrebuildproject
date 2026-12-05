@@ -1,7 +1,7 @@
 import type { Content } from '../data/content';
 import { enemyActs, livingEnemies, woundEnemy } from './enemyTurn';
 import { critMultiplier, mod } from './mods';
-import { formation, maxHp, tierStats, unitDef } from './team';
+import { formation, maxHp, tierStats, unitAtk, unitDef } from './team';
 import type { EnemyState, GameEvent, RunState, UnitState } from './types';
 
 const PERCENT = 100;
@@ -18,7 +18,7 @@ function unitActs(content: Content, state: RunState, unit: UnitState, events: Ga
   const def = unitDef(content, unit);
   const stats = tierStats(content, unit);
   const critMult = state.turnState.crit ? critMultiplier(content, state) : 1;
-  const atk = stats.atk * (1 + (mod(content, state, 'teamAtkPct') + state.turnState.teamAtkPct) / PERCENT) * critMult;
+  const atk = unitAtk(content, unit) * (1 + (mod(content, state, 'teamAtkPct') + state.turnState.teamAtkPct) / PERCENT) * critMult;
   const targets = livingEnemies(state);
   if (targets.length === 0) return;
 

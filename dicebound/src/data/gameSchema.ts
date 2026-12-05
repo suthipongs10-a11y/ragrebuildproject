@@ -22,7 +22,24 @@ export const instantSchema = z.object({
 });
 export type Instant = z.infer<typeof instantSchema>;
 
+/** Unit rarity levels, lowest first: a unit's rarity only ever moves up this list. */
+export const RARITIES = ['common', 'advanced', 'rare', 'legendary'] as const;
+export const raritySchema = z.enum(RARITIES);
+export type Rarity = z.infer<typeof raritySchema>;
+
+const PERCENT_TOTAL = 100;
+const WEIGHT_TOLERANCE = 1e-6;
+
+/** Every level must be listed, so a lookup by rarity can never miss. */
+const rarityRulesSchema = z.object({
+  /** Bonus a unit of each rarity has on top of its tier stats. */
+  bonus: z.record(raritySchema, z.object({ hpPct: z.number().nonnegative(), atkPct: z.number().nonnegative() })),
+  /** Chance (percent, summing to 100) of each rarity, by the recruit tile's stars. */
+  weightsByStars: z.array(z.record(raritySchema, z.number().nonnegative())).min(1),
+});
+
 export const rulesSchema = z.object({
+  rarity: rarityRulesSchema,
   startingLeader: id,
   rewardOptions: z.number().int().positive(),
   shopOffers: z.number().int().positive(),
@@ -69,6 +86,12 @@ export const rulesSchema = z.object({
   minDamage: z.number().int().nonnegative(),
   startingBoard: id,
   startingUnits: z.array(id),
+}).superRefine((rules, ctx) => {
+  if (rules.rarity.weightsByStars.length !== rules.maxStars) ctx.addIssue({ code: 'custom', path: ['rarity', 'weightsByStars'], message: 'needs maxStars entries' });
+  rules.rarity.weightsByStars.forEach((weights, i) => {
+    const total = RARITIES.reduce((sum, rarity) => sum + weights[rarity], 0);
+    if (Math.abs(total - PERCENT_TOTAL) > WEIGHT_TOLERANCE) ctx.addIssue({ code: 'custom', path: ['rarity', 'weightsByStars', i], message: `weights sum to ${total}, not 100` });
+  });
 });
 
 const unitTier = z.object({ hp: z.number().positive(), atk: z.number().nonnegative(), armor: z.number().nonnegative(), heal: z.number().positive().optional() });

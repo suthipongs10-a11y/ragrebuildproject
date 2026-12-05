@@ -14,7 +14,7 @@ function enemy(uid: number, monsterId: string, over: Partial<EnemyState> = {}): 
 
 function arena(unitIds: string[], enemies: EnemyState[]): RunState {
   const state = structuredClone(start());
-  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0 }));
+  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: 'common' }));
   for (const unit of state.team) unit.hp = maxHp(content, state, unit);
   state.enemies = enemies;
   state.nextUid = 100;
@@ -96,7 +96,7 @@ describe('acts and hazards', () => {
 
   it('lays hazards when a lap that has them begins, never on the gate', () => {
     const base = start();
-    const strong: RunState = { ...base, lap: 3, position: base.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0 }] };
+    const strong: RunState = { ...base, lap: 3, position: base.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common' }] };
     const { state, events } = forceMove(strong, GOLD_TILE);
     const placed = eventsOf(events, 'HazardsPlaced')[0];
     expect(placed?.kind).toBe('swamp');

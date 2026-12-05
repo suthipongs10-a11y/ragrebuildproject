@@ -17,7 +17,7 @@ function enemy(uid: number, monsterId: string, over: Partial<EnemyState> = {}): 
 /** A battle-ready copy of the state with the given team (full HP) and enemies. */
 function arena(unitIds: string[], enemies: EnemyState[]): RunState {
   const state = structuredClone(start());
-  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0 }));
+  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: 'common' }));
   for (const unit of state.team) unit.hp = maxHp(content, state, unit);
   state.enemies = enemies;
   return state;
@@ -134,7 +134,7 @@ describe('wipes and gates', () => {
       ...base,
       position: base.board.length - 1,
       rerollsLeft: 0,
-      team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0 }],
+      team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common' }],
     };
     const { state, events } = forceMove(strong, GOLD_TILE);
     expect(eventsOf(events, 'GateFightStarted')[0]?.kind).toBe('elite');
@@ -146,7 +146,7 @@ describe('wipes and gates', () => {
 
   it('beating the last gate wins the run, through both forms of the final boss', () => {
     const base = start();
-    const army = ['knight', 'warrior', 'warrior', 'archer', 'archer', 'mage'].map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0 }));
+    const army = ['knight', 'warrior', 'warrior', 'archer', 'archer', 'mage'].map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common' }));
     const strong: RunState = { ...base, lap: content.laps.length, position: base.board.length - 1, team: army, relics: ['war_drum', 'kings_crown'] };
     const { state, events } = forceMove(strong, GOLD_TILE);
     expect(eventsOf(events, 'GateFightStarted')[0]?.kind).toBe('boss');

@@ -4,7 +4,8 @@ import { drawFate, openShop } from './extras';
 import { applyInstant, changeGold, feedJackpot } from './instant';
 import { discounted, mod } from './mods';
 import type { Rng } from './rng';
-import { gainUnitXp, keepHpShare } from './team';
+import { omenRarity } from './rarity';
+import { gainUnitXp, keepHpShare, raiseRarity } from './team';
 import type { GameEvent, RunState, TileState } from './types';
 
 const PERCENT = 100;
@@ -47,9 +48,13 @@ export function applyTile(content: Content, state: RunState, rng: Rng, events: G
   const value = effect.values[tile.stars - 1] ?? 0;
 
   switch (effect.kind) {
-    case 'recruit':
-      gainUnitXp(content, state, effect.unit, Math.round(value * boost) + mod(content, state, 'xpBonus'), events);
+    case 'recruit': {
+      // Read before the XP lands: the omen is tied to the tile as the player saw it.
+      const rarity = omenRarity(content, state, state.position);
+      const unit = gainUnitXp(content, state, effect.unit, Math.round(value * boost) + mod(content, state, 'xpBonus'), events);
+      if (unit && rarity) raiseRarity(content, state, unit, rarity, events);
       break;
+    }
     case 'gold':
       changeGold(content, state, value * boost + mod(content, state, 'tileGoldFlat'), 'tile', events);
       break;

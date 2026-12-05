@@ -1,3 +1,4 @@
+import type { Rarity } from '../data/gameSchema';
 import type { RngState } from './rng';
 
 export interface UnitState {
@@ -11,6 +12,8 @@ export interface UnitState {
   shield: number;
   /** Poison stacks: each round deals this much damage, then drops by one. */
   poison: number;
+  /** Raises max HP and attack; only ever goes up. */
+  rarity: Rarity;
 }
 
 export interface EnemyState {
@@ -110,6 +113,11 @@ export interface RunState {
   synergies: Record<string, number>;
   turnState: TurnState;
   nextUid: number;
+  /**
+   * Drawn in [0, 1) with every natural roll and reroll (forced and warped faces keep it);
+   * decides the rarity a recruit tile grants, so the player sees it before choosing to move.
+   */
+  omen: number;
 }
 
 export type Action =
@@ -169,6 +177,7 @@ export type GameEvent =
   | { type: 'UnitRecruited'; uid: number; unitId: string; hp: number }
   | { type: 'UnitXpGained'; uid: number; xp: number }
   | { type: 'UnitTierUp'; uid: number; tier: number }
+  | { type: 'UnitRarityUp'; uid: number; rarity: Rarity }
   | { type: 'TeamHealed'; amounts: Array<{ uid: number; amount: number }> }
   | { type: 'TeamDamaged'; amounts: Array<{ uid: number; amount: number }> }
   | { type: 'BuffApplied'; kind: 'team_atk_pct' | 'team_shield' | 'enemy_atk_pct'; value: number }

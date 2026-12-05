@@ -65,5 +65,45 @@
     ],
     "secondRewardCost": 120,
     "heartCost": 144
+  },
+  "rarity": {
+    "bonus": {
+      "common": {
+        "hpPct": 0,
+        "atkPct": 0
+      },
+      "advanced": {
+        "hpPct": 10,
+        "atkPct": 10
+      },
+      "rare": {
+        "hpPct": 22,
+        "atkPct": 22
+      },
+      "legendary": {
+        "hpPct": 40,
+        "atkPct": 40
+      }
+    },
+    "weightsByStars": [
+      {
+        "common": 80,
+        "advanced": 15,
+        "rare": 4.5,
+        "legendary": 0.5
+      },
+      {
+        "common": 65,
+        "advanced": 24,
+        "rare": 9,
+        "legendary": 2
+      },
+      {
+        "common": 48,
+        "advanced": 30,
+        "rare": 16,
+        "legendary": 6
+      }
+    ]
   }
 }

@@ -1,5 +1,5 @@
 import type { Content } from '../data/content';
-import type { UnitDef } from '../data/gameSchema';
+import { RARITIES, type Rarity, type UnitDef } from '../data/gameSchema';
 import { mod, scaled } from './mods';
 import type { GameEvent, RunState, UnitState } from './types';
 
@@ -16,7 +16,22 @@ export function tierStats(content: Content, unit: UnitState): UnitDef['tiers'][n
 }
 
 export function maxHp(content: Content, state: RunState, unit: UnitState): number {
-  return Math.round(scaled(tierStats(content, unit).hp, mod(content, state, 'teamHpPct')));
+  const base = scaled(tierStats(content, unit).hp, content.rules.rarity.bonus[unit.rarity].hpPct);
+  return Math.round(scaled(base, mod(content, state, 'teamHpPct')));
+}
+
+/** Attack before team buffs and crits: the tier's attack raised by the unit's rarity. */
+export function unitAtk(content: Content, unit: UnitState): number {
+  return scaled(tierStats(content, unit).atk, content.rules.rarity.bonus[unit.rarity].atkPct);
+}
+
+/** Lifts a unit to `rarity` if that is higher; a living unit gains the added max HP. */
+export function raiseRarity(content: Content, state: RunState, unit: UnitState, rarity: Rarity, events: GameEvent[]): void {
+  if (RARITIES.indexOf(rarity) <= RARITIES.indexOf(unit.rarity)) return;
+  const before = maxHp(content, state, unit);
+  unit.rarity = rarity;
+  if (unit.hp > 0) unit.hp += maxHp(content, state, unit) - before;
+  events.push({ type: 'UnitRarityUp', uid: unit.uid, rarity });
 }
 
 export function tierForXp(content: Content, xp: number): number {
@@ -52,7 +67,7 @@ export function addXp(content: Content, state: RunState, unit: UnitState, xp: nu
 
 export function recruit(content: Content, state: RunState, unitId: string, events: GameEvent[]): UnitState | null {
   if (state.team.length >= content.rules.teamMax) return null;
-  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0 };
+  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: RARITIES[0] };
   state.team.push(unit);
   unit.hp = maxHp(content, state, unit);
   events.push({ type: 'UnitRecruited', uid: unit.uid, unitId, hp: unit.hp });
@@ -62,8 +77,9 @@ export function recruit(content: Content, state: RunState, unitId: string, event
 /**
  * Recruit tiles feed XP into one unit of their class: a fallen one (which stands back up),
  * else the weakest that can still grow, otherwise a new recruit if there is room. Mutates the draft state.
+ * Returns the unit that took the tile (the one that got the XP, or the revived one when it is maxed), or null.
  */
-export function gainUnitXp(content: Content, state: RunState, unitId: string, xp: number, events: GameEvent[]): void {
+export function gainUnitXp(content: Content, state: RunState, unitId: string, xp: number, events: GameEvent[]): UnitState | null {
   const maxTier = content.rules.unitXpForTier.length;
   const mine = state.team.filter((u) => u.unitId === unitId).sort((a, b) => a.xp - b.xp || a.uid - b.uid);
   // Landing on a class's tile first brings back one of its fallen, so a lost unit is something to aim for.
@@ -75,14 +91,15 @@ export function gainUnitXp(content: Content, state: RunState, unitId: string, xp
   }
   let unit = fallen && fallen.tier < maxTier ? fallen : mine.find((u) => u.tier < maxTier);
   if (!unit) {
-    if (fallen) return;
+    if (fallen) return fallen;
     const fresh = recruit(content, state, unitId, events);
-    if (!fresh) return;
+    if (!fresh) return null;
     unit = fresh;
     // The recruit itself is the first point of the tile's value.
     xp -= 1;
   }
   addXp(content, state, unit, xp, events);
+  return unit;
 }
 
 export function healTeam(content: Content, state: RunState, share: number, events: GameEvent[]): void {
