@@ -231,6 +231,7 @@ function layout() {
 // ---------- fight state ----------
 let fansHype = 0; // the crowd's floor while the player's cheering section is in (startFight)
 let fight = null, TL = null, EV = [], playT = 0, stopT = 0, mode = 'live', evi = 0, speed = 1, hype = 0, shake = 0, zoomKick = 0, realT = 0, hurtRoarT = -9;
+let frames = 0; // pictures drawn since the page opened (API.frames: the game notes how fast fights run on this device)
 let replays = [], rpi = 0, curRp = null, tvCuts = [], builtAs = '', slowWins = [], moments = [], marks = null, resultShown = false, galleryOn = false, frozen = false;
 let CFG = {seed: 1, specs: null, plans: null};                      // what the current fight was simulated from
 const HOOK = {onRoundBreak: null, onOver: null, onCeremony: null}, pausedRounds = new Set(); // set by the game layer
@@ -762,7 +763,9 @@ let last = 0, fpsAcc = 0, fpsN = 0;
 function frame(ts) {
   requestAnimationFrame(frame);
   if (!last) last = ts;
-  const dt = Math.min(liveClock ? .5 : .05, (ts - last) / 1000); last = ts; realT += dt; // a live match keeps to the clock on a slow screen too: longer steps, not a slower fight
+  // a live match keeps to the clock on a slow screen too: longer steps, not a slower fight. His own fights keep real time
+  // down to 10 pictures a second (2.84; it was 20: on a slow phone a three-minute fight took six and more)
+  const dt = Math.min(liveClock ? .5 : .1, (ts - last) / 1000); last = ts; realT += dt; frames++;
   layout();
   if (drill && drill.on && W) { // training: the fighter works a target, the game layer calls the strikes
     drill.update(dt, realT, buf[0]); drillF.setWear(0, 0, 0);
@@ -1103,7 +1106,7 @@ const API = {
   drillStop() { if (drill) drill.stop(); if (drillF) { scene.remove(drillF.root); drillF = null; } if (mateF) { scene.remove(mateF.root); mateF = null; } },
   pop(text, cls) { if (drillF) pop(text, drillF.world('head', tmpV).add(tmpV2.set(.3, .42, 0)), cls, .7); },
   endPreview() { if (previewF) { scene.remove(previewF.root); previewF = null; } fighters.forEach(f => { f.root.visible = true; }); },
-  setSpeed(v) { speed = v; }, applyOpt,
+  setSpeed(v) { speed = v; }, applyOpt, frames: () => frames, fightT: () => playT, // the running fight's own clock (the game's skip countdown)
   camp(level) { if (arena) arena.setCamp(level); }, // the camp scene grows with the camp level
   venueNow: () => (arena ? arena.venue : null), // for checks
   music(k) { audio.scene(k); }, // scene music away from the ring (camp, train, calm, night, title, win, lose; null for none)
