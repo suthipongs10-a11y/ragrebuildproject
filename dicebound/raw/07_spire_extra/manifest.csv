@@ -1,0 +1,42 @@
+﻿pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+07_spire_extra,XI-items-common,ไอคอนไอเทมหอคอย — ระดับ Common (8 ชิ้น),icons_spire_items_common.png,1024x1024,alpha,slice 4x2,128x128 each,prompts/01_XI-items-common.md
+07_spire_extra,XI-items-rare,ไอคอนไอเทมหอคอย — ระดับ Rare (8 ชิ้น),icons_spire_items_rare.png,1024x1024,alpha,slice 4x2,128x128 each,prompts/02_XI-items-rare.md
+07_spire_extra,XI-items-legendary,ไอคอนไอเทมหอคอย — ระดับ Legendary (6 ชิ้น),icons_spire_items_legendary.png,1024x1024,alpha,slice 3x2,128x128 each,prompts/03_XI-items-legendary.md
+07_spire_extra,XU-item-frames,กรอบช่องไอเทม 4 ระดับ (ว่าง / common / rare / legendary),ui_item_frames.png,1536x1024,alpha,"slice 4 cells: empty, common, rare, legendary",128x128 per cell,prompts/04_XU-item-frames.md
+07_spire_extra,XU-loot-chest,หีบสมบัติ (ปิด / เปิด),ui_loot_chest.png,1536x1024,alpha,"slice 2 cells: closed, open",256x256 per cell,prompts/05_XU-loot-chest.md
+07_spire_extra,XF-loot-drop,เอฟเฟกต์: ไอเทมดรอป (6 เฟรม),fx_loot_drop.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/06_XF-loot-drop.md
+07_spire_extra,XF-item-equip,เอฟเฟกต์: สวมใส่ไอเทม (6 เฟรม),fx_item_equip.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/07_XF-item-equip.md
+07_spire_extra,XI-hud,ไอคอน HUD โหมดหอคอย (6 ชิ้น),icons_spire_hud.png,1024x1024,alpha,slice 3x2,128x128 each,prompts/08_XI-hud.md
+07_spire_extra,XU-overdrive-bar,แถบโอเวอร์ไดรฟ์ (กรอบ + แถบเติม),ui_overdrive_bar.png,1536x1024,alpha,"slice 2 cells stacked: frame, fill",768x64 per cell,prompts/09_XU-overdrive-bar.md
+07_spire_extra,XI-bargains,ไอคอนข้อแลกเปลี่ยนก่อนบอส (3 ชิ้น),icons_spire_bargains.png,1536x1024,alpha,"slice 3 cells: iron_hide, no_mercy, cold_dice",128x128 each,prompts/10_XI-bargains.md
+07_spire_extra,XI-events,ไอคอนเหตุการณ์สุ่ม (6 ชิ้น),icons_spire_events.png,1024x1024,alpha,slice 3x2,128x128 each,prompts/11_XI-events.md
+07_spire_extra,XU-spire-logo,โลโก้โหมดหอคอย (ไม่มีตัวอักษร),ui_spire_logo.png,1024x1024,alpha,single image,512x512,prompts/12_XU-spire-logo.md
+07_spire_extra,XU-spire-victory,ฉากชนะ: ยอดหอคอยรุ่งอรุณ,ui_spire_victory.png,1536x1024,scene,single image,1536x1024,prompts/13_XU-spire-victory.md
+07_spire_extra,XU-spire-defeat,ฉากแพ้: ตีนหอคอยมืดมิด,ui_spire_defeat.png,1536x1024,scene,single image,1536x1024,prompts/14_XU-spire-defeat.md
+07_spire_extra,XS-itch-cover,ภาพปกหน้าร้าน itch.io,store_itch_cover.png,1536x1024,scene,single image (ครอปกลางภาพเป็น 630x500 อัตราส่วน 1.26),630x500,prompts/15_XS-itch-cover.md
+07_spire_extra,XH-warrior-walk,[หอคอย ฮีโร่] นักดาบ — ท่าเดิน 2 เฟรม,char_warrior_t1_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/16_XH-warrior-walk.md
+07_spire_extra,XH-knight-walk,[หอคอย ฮีโร่] อัศวิน — ท่าเดิน 2 เฟรม,char_knight_t1_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/17_XH-knight-walk.md
+07_spire_extra,XH-archer-walk,[หอคอย ฮีโร่] นักธนู — ท่าเดิน 2 เฟรม,char_archer_t1_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/18_XH-archer-walk.md
+07_spire_extra,XH-mage-walk,[หอคอย ฮีโร่] จอมเวท — ท่าเดิน 2 เฟรม,char_mage_t1_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/19_XH-mage-walk.md
+07_spire_extra,XH-cleric-walk,[หอคอย ฮีโร่] นักบวช — ท่าเดิน 2 เฟรม,char_cleric_t1_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/20_XH-cleric-walk.md
+07_spire_extra,XH-trickster-walk,[หอคอย ฮีโร่] จอมเล่ห์ — ท่าเดิน 2 เฟรม,char_trickster_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/21_XH-trickster-walk.md
+07_spire_extra,XH-bard-walk,[หอคอย ฮีโร่] กวีพเนจร — ท่าเดิน 2 เฟรม,char_bard_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/22_XH-bard-walk.md
+07_spire_extra,XH-alchemist-walk,[หอคอย ฮีโร่] นักเล่นแร่แปรธาตุ — ท่าเดิน 2 เฟรม,char_alchemist_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/23_XH-alchemist-walk.md
+07_spire_extra,XM-tomb_rat-walk,[ทางเลือก] หนูสุสาน — ท่าเดิน 2 เฟรม,mon_tomb_rat_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/24_XM-tomb_rat-walk.md
+07_spire_extra,XM-bone_gambler-walk,[ทางเลือก] นักพนันกระดูก — ท่าเดิน 2 เฟรม,mon_bone_gambler_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/25_XM-bone_gambler-walk.md
+07_spire_extra,XM-dice_mimic-walk,[ทางเลือก] มิมิกลูกเต๋า — ท่าเดิน 2 เฟรม,mon_dice_mimic_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/26_XM-dice_mimic-walk.md
+07_spire_extra,XM-candle_wraith-walk,[ทางเลือก] วิญญาณเทียน — ท่าลอยตัว 2 เฟรม (walk),mon_candle_wraith_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/27_XM-candle_wraith-walk.md
+07_spire_extra,XM-gear_sentinel-walk,[ทางเลือก] ยามฟันเฟือง — ท่าเดิน 2 เฟรม,mon_gear_sentinel_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/28_XM-gear_sentinel-walk.md
+07_spire_extra,XM-coin_golem-walk,[ทางเลือก] โกเลมเหรียญ — ท่าเดิน 2 เฟรม,mon_coin_golem_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/29_XM-coin_golem-walk.md
+07_spire_extra,XM-clock_spider-walk,[ทางเลือก] แมงมุมนาฬิกา — ท่าเดิน 2 เฟรม,mon_clock_spider_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/30_XM-clock_spider-walk.md
+07_spire_extra,XM-tinker_bomber-walk,[ทางเลือก] ช่างระเบิด — ท่าเดิน 2 เฟรม,mon_tinker_bomber_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/31_XM-tinker_bomber-walk.md
+07_spire_extra,XM-storm_harpy-walk,[ทางเลือก] ฮาร์ปี้พายุ — ท่าลอยตัว 2 เฟรม (walk),mon_storm_harpy_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/32_XM-storm_harpy-walk.md
+07_spire_extra,XM-oracle_eye-walk,[ทางเลือก] ดวงตาพยากรณ์ — ท่าลอยตัว 2 เฟรม (walk),mon_oracle_eye_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/33_XM-oracle_eye-walk.md
+07_spire_extra,XM-cloud_knight-walk,[ทางเลือก] อัศวินเมฆ — ท่าเดิน 2 เฟรม,mon_cloud_knight_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/34_XM-cloud_knight-walk.md
+07_spire_extra,XM-star_wisp-walk,[ทางเลือก] ภูตดาว — ท่าลอยตัว 2 เฟรม (walk),mon_star_wisp_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",256x256 per cell,prompts/35_XM-star_wisp-walk.md
+07_spire_extra,XM-pit_boss-walk,[ทางเลือก] เจ้ามือบ่อน — ท่าเดิน 2 เฟรม,elite_pit_boss_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",320x320 per cell,prompts/36_XM-pit_boss-walk.md
+07_spire_extra,XM-cog_warden-walk,[ทางเลือก] ผู้คุมฟันเฟือง — ท่าเดิน 2 เฟรม,elite_cog_warden_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",320x320 per cell,prompts/37_XM-cog_warden-walk.md
+07_spire_extra,XM-seraph_dealer-walk,[ทางเลือก] เทวทูตเจ้ามือ — ท่าลอยตัว 2 เฟรม (walk),elite_seraph_dealer_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",320x320 per cell,prompts/38_XM-seraph_dealer-walk.md
+07_spire_extra,XM-baron_snake_eyes-walk,[ทางเลือก] บารอนสเนคอายส์ — ท่าเดิน 2 เฟรม,boss_baron_snake_eyes_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",512x512 per cell,prompts/39_XM-baron_snake_eyes-walk.md
+07_spire_extra,XM-grand_mechanism-walk,[ทางเลือก] จักรกลมหึมา — ท่าเดิน 2 เฟรม,boss_grand_mechanism_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",512x512 per cell,prompts/40_XM-grand_mechanism-walk.md
+07_spire_extra,XM-fortuna-walk,[ทางเลือก] ฟอร์ทูน่า เจ้ามือคนสุดท้าย — ท่าลอยตัว 2 เฟรม (walk),boss_fortuna_walk.png,1536x1024,alpha,"slice 2 cells: walk_a, walk_b",512x512 per cell,prompts/41_XM-fortuna-walk.md
