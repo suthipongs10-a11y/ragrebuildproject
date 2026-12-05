@@ -12,7 +12,7 @@ let emberDot: GraphicsContext | null = null;
 function sharedEmber(): GraphicsContext {
   if (!emberDot) {
     const { size, color, core } = TUNING.rarity.embers;
-    emberDot = new GraphicsContext().circle(0, 0, size).fill(color).circle(0, 0, size * 0.45).fill(core);
+    emberDot = new GraphicsContext().circle(0, 0, size).fill(color).circle(0, 0, size * 0.55).fill(core);
   }
   return emberDot;
 }
@@ -20,6 +20,8 @@ function sharedEmber(): GraphicsContext {
 /** Soft glow behind a legendary body, plus rising embers for a mythic one. Everything is drawn once; update only moves it. */
 export class RarityAura extends Container {
   private readonly glow = new Graphics();
+  /** Sparks are drawn in front of the body: behind it they would be hidden by the sprite. */
+  readonly front = new Container();
   private readonly embers: Graphics[] = [];
   private rarity: Rarity = 'common';
 
@@ -32,9 +34,11 @@ export class RarityAura extends Container {
     for (let i = 0; i < count; i++) {
       const ember = new Graphics(sharedEmber());
       this.embers.push(ember);
-      this.addChild(ember);
+      this.front.addChild(ember);
     }
+    this.front.eventMode = 'none';
     this.visible = false;
+    this.front.visible = false;
   }
 
   setRarity(rarity: Rarity): void {
@@ -42,6 +46,7 @@ export class RarityAura extends Container {
     this.rarity = rarity;
     const on = rarity === 'legendary' || rarity === 'mythic';
     this.visible = on;
+    this.front.visible = on;
     this.glow.clear();
     for (const ember of this.embers) ember.visible = false;
     if (!on) return;
