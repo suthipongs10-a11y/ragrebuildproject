@@ -42,7 +42,7 @@ export class Actor extends Container {
     super();
     this.body.anchor.set(0.5, 1);
     // Normal blend: an additive ring washes out on bright ground such as the desert.
-    this.addChild(this.aura, this.ring, this.body, this.bar, this.stars);
+    this.addChild(this.aura, this.ring, this.body, this.aura.front, this.bar, this.stars);
     this.bar.position.set(-barWidth / 2, LAYOUT.hpBar.offsetY);
     // Just above the bar: below it, the back row of the formation would be cut by the battlefield's lower edge.
     // Only the team shows a tier, so enemies leave it hidden.

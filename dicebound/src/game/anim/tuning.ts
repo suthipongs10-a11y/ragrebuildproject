@@ -54,7 +54,7 @@ export const TUNING = {
       calmShare: 0.8,
     },
     /** Mythic embers: a fixed pool, each one looping rise-and-fade at its own phase. */
-    embers: { count: 16, size: 5, rise: 190, life: 2400, spreadX: 64, startY: -20, wobble: 9, wobbleSpeed: 0.004, alpha: 0.95, color: 0xd8101e, core: 0xfff0b0 },
+    embers: { count: 16, size: 6.5, rise: 190, life: 2400, spreadX: 64, startY: -20, wobble: 9, wobbleSpeed: 0.004, alpha: 0.95, color: 0xd8101e, core: 0xfff0b0 },
     /** Tier shown as stars under the HP bar. */
     stars: { size: 7, inner: 3, gap: 3, offsetY: 3, color: 0xffd34a, edge: 0x3a1f10, edgeWidth: 1.5 },
   },
