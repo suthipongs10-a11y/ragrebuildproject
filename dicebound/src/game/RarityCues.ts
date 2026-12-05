@@ -1,12 +1,12 @@
 import { t } from '../app/i18n';
 import type { Content } from '../data/content';
-import { omenRarity } from '../sim/rarity';
 import type { GameEvent, RunState } from '../sim/types';
 import { AwakeningFx } from './AwakeningFx';
 import { prefersReducedMotion, TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { RARITY_COLOR, UI_COLOR } from './theme';
 import { TEXT } from './layout';
+import { pathPlan } from './views/pathPlan';
 import { Wings } from './views/Wings';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
@@ -37,18 +37,19 @@ export class RarityCues {
     this.awakening = new AwakeningFx(tweener, battle, cue);
   }
 
-  /** Once the die settles on a rare or legendary omen, the target tile flashes before control returns. */
+  /** Once the die settles the light runs from the pawn to the target tile and ends on its glow; a rare omen adds a burst. */
   async sting(event: Extract<GameEvent, { type: 'DiceRolled' }>, after: RunState): Promise<void> {
     if (after.phase !== 'decide' || after.turnState.roll !== event.value) return;
-    const index = (after.position + event.value) % after.board.length;
-    const rarity = omenRarity(this.content, after, index);
+    const plan = pathPlan(this.content, after, event.value, (index) => this.board.center(index));
+    await this.board.path.chase(plan.points, plan.color, plan.key);
+    const rarity = plan.rarity;
+    this.board.setTarget(plan.target, rarity);
     if (rarity !== 'rare' && rarity !== 'legendary' && rarity !== 'mythic') return;
     const calm = prefersReducedMotion();
-    this.board.setTarget(index, rarity);
     this.cue(STING_SOUND[rarity]);
     // Reduced motion keeps the sound and the glow but skips the flashing burst.
     if (!calm) {
-      const at = this.board.center(index);
+      const at = this.board.center(plan.target);
       void this.board.fx.play('fx_level_up_beam', at.x, at.y, TUNING.rarity.sting.burstScale, RARITY_COLOR[rarity]);
     }
     await this.tweener.wait(calm ? TUNING.rarity.sting.holdCalm : TUNING.rarity.sting.hold);

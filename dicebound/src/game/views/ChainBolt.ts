@@ -1,22 +1,18 @@
 import { Container, Graphics } from 'pixi.js';
+import { LAYOUT } from '../layout';
 import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { easeOut, type Tweener } from '../anim/tween';
 import { CHAIN_COLOR } from '../theme';
+import { arcBetween, arcPoint, arcTangent, type Arc, type Point } from './arcMath';
 
-export interface Point {
-  x: number;
-  y: number;
-}
+const TAU = Math.PI * 2;
+const FLASH_RADIUS = 14;
+const BRANCH_STEPS = 3;
 
-/**
- * The tile an arc to `to` jumps from: the link before it along the same side of the ring, or the
- * landed tile for the first link. This makes a second link look like it hops on along the row.
- */
-export function chainOrigin(from: number, to: number, size: number): number {
-  const forward = (((to - from) % size) + size) % size;
-  if (forward <= size - forward) return forward > 1 ? (from + forward - 1) % size : from;
-  const back = size - forward;
-  return back > 1 ? (((from - back + 1) % size) + size) % size : from;
+interface Shape {
+  main: Point[];
+  /** Each branch leaves the main bolt at main[from] and is only shown once the bolt has reached it. */
+  branches: Array<{ from: number; points: Point[] }>;
 }
 
 /** Small deterministic generator: bolts look random but never touch Math.random. */
@@ -30,88 +26,137 @@ function jitterSource(seed: number): () => number {
   };
 }
 
-/** Pooled lightning bolts and spark bursts, drawn additively over the board. */
+/** Pooled lightning, tile flashes and spark bursts drawn over the board. */
 export class ChainBolts extends Container {
   private readonly pool: Graphics[] = [];
+  private readonly centre: Point = { x: LAYOUT.board.size / 2, y: LAYOUT.board.size / 2 };
   private counter = 0;
 
-  constructor(private readonly tweener: Tweener) {
+  constructor(
+    private readonly tweener: Tweener,
+    private readonly tileHalf: number,
+  ) {
     super();
     this.eventMode = 'none';
   }
 
-  private take(): Graphics {
+  private take(additive: boolean): Graphics {
     const g = this.pool.pop() ?? new Graphics();
-    g.blendMode = 'add';
+    g.blendMode = additive ? 'add' : 'normal';
     g.alpha = 1;
+    g.scale.set(1);
     this.addChild(g);
     return g;
   }
 
   private give(g: Graphics): void {
     g.clear();
+    g.position.set(0, 0);
     this.removeChild(g);
     this.pool.push(g);
   }
 
-  /** A zigzag from a to b, shortened at both ends so it leaves and enters the tile edges. */
-  private path(a: Point, b: Point, rand: () => number): Point[] {
-    const { segment, jitter, inset } = TUNING.combo.bolt;
-    const dx = b.x - a.x;
-    const dy = b.y - a.y;
-    const length = Math.hypot(dx, dy) || 1;
-    const ux = dx / length;
-    const uy = dy / length;
-    const start = { x: a.x + ux * inset, y: a.y + uy * inset };
-    const span = Math.max(1, length - inset * 2);
-    const steps = Math.max(2, Math.round(span / segment));
-    const points: Point[] = [start];
-    for (let i = 1; i < steps; i++) {
-      const off = rand() * jitter;
-      points.push({ x: start.x + ux * span * (i / steps) - uy * off, y: start.y + uy * span * (i / steps) + ux * off });
+  /** The zigzag along an arc (ends fixed, middle jittered across the curve) plus a few short side branches. */
+  private shape(arc: Arc, rand: () => number): Shape {
+    const { segment, jitter, branches, branchLength } = TUNING.combo.bolt;
+    const steps = Math.max(3, Math.round(arc.length / segment));
+    const main: Point[] = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const p = arcPoint(arc, t);
+      const dir = arcTangent(arc, t);
+      const off = i === 0 || i === steps ? 0 : rand() * jitter * Math.sin(Math.PI * t) ** 0.5;
+      main.push({ x: p.x - dir.y * off, y: p.y + dir.x * off });
     }
-    points.push({ x: b.x - ux * inset, y: b.y - uy * inset });
-    return points;
+    const out: Shape = { main, branches: [] };
+    for (let k = 0; k < branches; k++) {
+      const from = 1 + Math.floor(((rand() + 1) / 2) * (steps - 1) * 0.999);
+      const start = main[Math.min(from, steps - 1)];
+      if (!start) continue;
+      const dir = arcTangent(arc, from / steps);
+      // Leave at a slant to either side, then wander on.
+      const slant = (rand() > 0 ? 1 : -1) * (0.5 + Math.abs(rand()) * 0.7);
+      const angle = Math.atan2(dir.y, dir.x) + slant;
+      const length = branchLength * (0.6 + Math.abs(rand()) * 0.4);
+      const points = [start];
+      for (let i = 1; i <= BRANCH_STEPS; i++) {
+        const wobble = rand() * 0.5;
+        points.push({ x: start.x + Math.cos(angle + wobble) * length * (i / BRANCH_STEPS), y: start.y + Math.sin(angle + wobble) * length * (i / BRANCH_STEPS) });
+      }
+      out.branches.push({ from: Math.min(from, steps - 1), points });
+    }
+    return out;
   }
 
-  private draw(g: Graphics, points: Point[], reach: number): void {
-    const { glowWidth, glowAlpha, coreWidth } = TUNING.combo.bolt;
-    const shown = Math.max(2, Math.ceil(points.length * reach));
+  private draw(g: Graphics, shape: Shape, reach: number): void {
+    const { under, underAlpha, glowWidth, glowAlpha, bodyWidth, coreWidth, branchWidth } = TUNING.combo.bolt;
+    const shown = Math.max(2, Math.ceil(shape.main.length * reach));
     g.clear();
-    const first = points[0];
-    if (!first) return;
-    for (const [width, color, alpha] of [[glowWidth, CHAIN_COLOR.glow, glowAlpha], [coreWidth, CHAIN_COLOR.core, 1]] as const) {
+    const layers = [
+      [under, CHAIN_COLOR.under, underAlpha],
+      [glowWidth, CHAIN_COLOR.glow, glowAlpha],
+      [bodyWidth, CHAIN_COLOR.glow, 0.95],
+      [coreWidth, CHAIN_COLOR.core, 1],
+    ] as const;
+    for (const [width, color, alpha] of layers) {
+      const first = shape.main[0];
+      if (!first) return;
       g.moveTo(first.x, first.y);
-      for (let i = 1; i < shown; i++) g.lineTo(points[i]?.x ?? first.x, points[i]?.y ?? first.y);
+      for (let i = 1; i < shown; i++) g.lineTo(shape.main[i]?.x ?? first.x, shape.main[i]?.y ?? first.y);
       g.stroke({ width, color, alpha, join: 'round', cap: 'round' });
+      for (const branch of shape.branches) {
+        const [start, ...rest] = branch.points;
+        if (!start || branch.from >= shown) continue;
+        g.moveTo(start.x, start.y);
+        for (const p of rest) g.lineTo(p.x, p.y);
+        g.stroke({ width: width * branchWidth, color, alpha, join: 'round', cap: 'round' });
+      }
     }
   }
 
-  /** Strikes from a to b: grows along the path, flickers with fresh jitter, then fades on its own. Resolves once it has arrived. */
+  /** Strikes from a to b along an arc across the board: grows, flickers with fresh jitter, then fades on its own. Resolves once it has arrived. */
   async strike(a: Point, b: Point): Promise<void> {
-    const { grow, flicker, redraws, fade, calmHold } = TUNING.combo.bolt;
-    const g = this.take();
+    const { bulge, bulgeMax, inset, grow, flicker, redraws, fade, calmHold } = TUNING.combo.bolt;
+    const arc = arcBetween(a, b, this.centre, bulge, bulgeMax, inset);
+    const g = this.take(false);
     const seed = (this.counter += 1) * 7919;
-    if (prefersReducedMotion()) {
-      this.draw(g, this.path(a, b, jitterSource(seed)), 1);
+    const calm = prefersReducedMotion();
+    if (calm) {
+      this.draw(g, this.shape(arc, jitterSource(seed)), 1);
       await this.tweener.wait(calmHold);
     } else {
-      await this.tweener.run(grow, (v) => this.draw(g, this.path(a, b, jitterSource(seed)), v), easeOut);
+      await this.tweener.run(grow, (v) => this.draw(g, this.shape(arc, jitterSource(seed)), v), easeOut);
       for (let i = 1; i < redraws; i++) {
-        this.draw(g, this.path(a, b, jitterSource(seed + i * 104729)), 1);
+        this.draw(g, this.shape(arc, jitterSource(seed + i * 104729)), 1);
         await this.tweener.wait(flicker);
       }
     }
-    void this.tweener.run(prefersReducedMotion() ? flicker : fade, (v) => (g.alpha = 1 - v)).then(() => this.give(g));
+    void this.tweener.run(calm ? flicker : fade, (v) => (g.alpha = 1 - v)).then(() => this.give(g));
   }
 
-  /** A few short rays thrown out from a point. */
+  /** A bright burst over a whole tile: a white plate that swells and fades. Reduced motion keeps the plate but not the swell. */
+  flash(at: Point): Promise<void> {
+    const { flash, flashAlpha, flashGrow, flashPad } = TUNING.combo.hit;
+    const g = this.take(false);
+    const half = this.tileHalf + flashPad;
+    g.position.set(at.x, at.y);
+    g.roundRect(-half, -half, half * 2, half * 2, FLASH_RADIUS).fill({ color: CHAIN_COLOR.core, alpha: flashAlpha }).stroke({ width: TUNING.combo.preview.outline, color: CHAIN_COLOR.glow });
+    const calm = prefersReducedMotion();
+    return this.tweener
+      .run(calm ? flash / 2 : flash, (v) => {
+        g.alpha = 1 - v;
+        if (!calm) g.scale.set(1 + flashGrow * v);
+      }, easeOut)
+      .then(() => this.give(g));
+  }
+
+  /** Rays thrown out from a point. */
   spark(at: Point): Promise<void> {
     const { sparks, sparkLength, sparkSpread, sparkWidth, sparkTime, sparkScale } = TUNING.combo.bolt;
-    const g = this.take();
+    const g = this.take(true);
     g.position.set(at.x, at.y);
     const rand = jitterSource((this.counter += 1) * 31337);
-    const angles = Array.from({ length: sparks }, (_, i) => (i / sparks) * Math.PI * 2 + rand() * sparkSpread * 0.25);
+    const angles = Array.from({ length: sparks }, (_, i) => (i / sparks) * TAU + rand() * sparkSpread * 0.25);
     return this.tweener
       .run(sparkTime, (v) => {
         g.clear();
@@ -122,9 +167,6 @@ export class ChainBolts extends Container {
         }
         g.stroke({ width: sparkWidth, color: CHAIN_COLOR.core, alpha: 1 - v, cap: 'round' });
       }, easeOut)
-      .then(() => {
-        g.position.set(0, 0);
-        this.give(g);
-      });
+      .then(() => this.give(g));
   }
 }

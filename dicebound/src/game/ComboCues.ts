@@ -10,9 +10,10 @@ import { LAYOUT, TEXT } from './layout';
 import { COMBO_COLOR, UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
-import { chainOrigin, ChainBolts } from './views/ChainBolt';
+import { ChainBolts } from './views/ChainBolt';
 import { ChainPreview } from './views/ChainPreview';
 import { ComboBanner } from './views/ComboBanner';
+import { pathPlan } from './views/pathPlan';
 import type { HudView } from './views/HudView';
 import { RollStrip } from './views/RollStrip';
 
@@ -39,7 +40,7 @@ export class ComboCues {
   ) {
     this.strip = new RollStrip(content.rules.rollCombos.history);
     this.preview = new ChainPreview(this.tileHalf);
-    this.bolts = new ChainBolts(tweener);
+    this.bolts = new ChainBolts(tweener, this.tileHalf);
     this.banner = new ComboBanner(tweener);
     board.addChild(this.preview, this.strip, this.bolts);
     hud.addChild(this.banner);
@@ -50,16 +51,21 @@ export class ComboCues {
     // The tiles are built on the first board sync, after our layers: stay above them.
     for (const layer of [this.preview, this.strip, this.bolts]) if (this.board.children.at(-1) !== layer) this.board.addChild(layer);
     const roll = state.phase === 'decide' && !busy ? state.turnState.roll : null;
+    this.board.shimmer.setActive(state.phase === 'roll' && !busy, state.board.length);
     if (roll === null) {
       this.preview.hide();
+      // While an action plays the light stays where it is (it clears when the pawn moves); once idle it goes.
+      if (!busy) this.board.path.clear();
       if (state.rollHistory.length === 0 || state.phase === 'ended') this.strip.hide();
       else this.strip.show(state.rollHistory, null, null);
       return;
     }
     this.strip.show(state.rollHistory, roll, comboPreview(this.content, state, roll));
-    const size = state.board.length;
-    const target = (state.position + roll) % size;
-    const links = chainTargets(this.content, state, target).map((link) => ({ at: this.board.center(link.index), from: this.board.center(chainOrigin(target, link.index, size)) }));
+    const plan = pathPlan(this.content, state, roll, (index) => this.board.center(index));
+    this.board.path.trail(plan.points, plan.color, plan.key);
+    // Every arc leaves the landed tile; the preview and the bolts curve alike, so what is promised is what strikes.
+    const from = this.board.center(plan.target);
+    const links = chainTargets(this.content, state, plan.target).map((link) => ({ at: this.board.center(link.index), from }));
     this.preview.show(links, { x: LAYOUT.board.size / 2, y: LAYOUT.board.size / 2 });
   }
 
@@ -93,15 +99,17 @@ export class ComboCues {
     await this.tweener.wait(TUNING.combo.shield.hold);
   }
 
-  /** The arc jumps from the landing (or from the link before) to the next tile; its reward plays after it arrives. */
+  /** The arc jumps from its source tile to the linked one (they need not be neighbours); its reward plays after it arrives. */
   async chained(event: Extract<GameEvent, { type: 'TileChained' }>, after: RunState): Promise<void> {
-    const size = after.board.length;
     const tile = after.board[event.to];
     if (tile) this.hud.log(t('log.chain', { tile: tileName(tile) }));
+    const from = this.board.center(event.from);
     const to = this.board.center(event.to);
-    await this.bolts.strike(this.board.center(chainOrigin(event.from, event.to, size)), to);
+    void this.bolts.flash(from);
+    await this.bolts.strike(from, to);
+    void this.bolts.flash(to);
     if (!prefersReducedMotion()) void this.bolts.spark(to);
-    await this.board.pulse(event.to);
+    await this.board.pulse(event.to, TUNING.combo.hit.pop);
     await this.tweener.wait(TUNING.combo.chainHold);
   }
 }

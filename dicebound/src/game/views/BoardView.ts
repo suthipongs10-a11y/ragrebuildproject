@@ -9,6 +9,8 @@ import { LAYOUT, TEXT, tileCenter } from '../layout';
 import { UI_COLOR } from '../theme';
 import { label } from '../ui/widgets';
 import { FxLayer } from './FxLayer';
+import { BoardShimmer } from './BoardShimmer';
+import { PathLight } from './PathLight';
 import { RarityGlow } from './RarityGlow';
 
 const HIGHLIGHT_LINE = 6;
@@ -26,7 +28,12 @@ export class BoardView extends Container {
   private readonly highlight = new Graphics();
   private readonly pawn = new Sprite();
   private readonly size = LAYOUT.board.size;
-  private readonly glow = new RarityGlow((LAYOUT.board.tileSize * (LAYOUT.board.size / LAYOUT.board.sourceSize)) / 2);
+  private readonly tileHalf = (LAYOUT.board.tileSize * (LAYOUT.board.size / LAYOUT.board.sourceSize)) / 2;
+  private readonly glow = new RarityGlow(this.tileHalf, LAYOUT.board.size);
+  /** The running light over the path the pawn will walk. */
+  readonly path: PathLight;
+  /** Idle shimmer round the frame while the board waits for a roll. */
+  readonly shimmer = new BoardShimmer(this.tileHalf, LAYOUT.board.size);
 
   constructor(
     private readonly content: Content,
@@ -41,6 +48,7 @@ export class BoardView extends Container {
     this.setBoardImage(boardImageId);
     this.addChild(this.backdrop, this.links);
     this.fx = new FxLayer(assets, tweener);
+    this.path = new PathLight(this.tileHalf, tweener);
     this.pawn.anchor.set(0.5, 0.92);
   }
 
@@ -104,7 +112,7 @@ export class BoardView extends Container {
         this.pots.push(pot);
         this.addChild(icon, hazard, frame, pot);
       });
-      this.addChild(this.glow, this.highlight, this.pawn, this.fx);
+      this.addChild(this.shimmer, this.path, this.glow, this.highlight, this.pawn, this.fx);
     }
     state.board.forEach((tile, index) => {
       const def = this.content.tiles[tile.tileId];
@@ -166,12 +174,13 @@ export class BoardView extends Container {
     if (index === null) return this.glow.show(0, 0, null);
     const { x, y } = this.center(index);
     this.glow.show(x, y, rarity);
-    const half = (LAYOUT.board.tileSize * (this.size / LAYOUT.board.sourceSize)) / 2 + HIGHLIGHT_PAD;
+    const half = this.tileHalf + HIGHLIGHT_PAD;
     this.highlight.roundRect(x - half, y - half, half * 2, half * 2, 12).stroke({ width: HIGHLIGHT_LINE, color: UI_COLOR.text });
   }
 
   update(deltaMs: number): void {
     this.glow.update(deltaMs);
+    this.shimmer.update(deltaMs);
   }
 
   /** Hops the pawn tile by tile so the player can count the steps. */
@@ -188,12 +197,12 @@ export class BoardView extends Container {
     this.showPawn('idle');
   }
 
-  async pulse(index: number): Promise<void> {
+  async pulse(index: number, peak: number = TUNING.tile.pulseScale): Promise<void> {
     const icon = this.tiles[index];
     if (!icon) return;
     const base = icon.scale.x;
     await this.tweener.run(TUNING.tile.pulse, (t) => {
-      icon.scale.set(base * (1 + (TUNING.tile.pulseScale - 1) * arc(t)));
+      icon.scale.set(base * (1 + (peak - 1) * arc(t)));
     }, easeOut);
     icon.scale.set(base);
   }

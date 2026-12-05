@@ -21,22 +21,29 @@ export const TUNING = {
   spire: { walk: 260, strike: 120, back: 220, reach: 120, hop: 28, cast: 280, castHop: 34, enter: 340, enterFrom: 260, cheer: 650, comboHold: 320, hurry: 5, fallenAlpha: 0.35, deathFade: 480, dropToss: 520, dropHeight: 130, dropDrift: 40, dropBounce: 240, dropBounceHeight: 28, dropHold: 1000, dropFade: 380, walkStep: 110, hudPulse: 900, eventIn: 220, eventHold: 800, eventFade: 320 },
   rarity: {
     pulsePeriod: 900,
-    /** Glow rings are drawn once per target change; alpha and pulse depth are per rarity. */
+    /**
+     * The glow on the tile the die points at, drawn once per target change. The scene is shown at about a third of its
+     * size on a phone, so every width here is meant to survive that: reach = how far the halo spreads past the tile,
+     * border = the bright frame, wash = the colour laid over the tile, pulse = alpha depth, breath = scale pulse.
+     */
     glow: {
-      common: { rings: 3, alpha: 0.3, pulse: 0 },
-      advanced: { rings: 4, alpha: 0.6, pulse: 0.12 },
-      rare: { rings: 5, alpha: 0.8, pulse: 0.2 },
-      legendary: { rings: 7, alpha: 1, pulse: 0.4 },
-      mythic: { rings: 9, alpha: 1, pulse: 0.5 },
+      common: { reach: 36, bands: 6, halo: 0.6, wash: 0.22, border: 10, pulse: 0.2, breath: 0.012, rays: 0, sparks: 0 },
+      advanced: { reach: 52, bands: 7, halo: 0.75, wash: 0.3, border: 12, pulse: 0.28, breath: 0.022, rays: 0, sparks: 0 },
+      rare: { reach: 72, bands: 8, halo: 0.9, wash: 0.36, border: 14, pulse: 0.36, breath: 0.035, rays: 0, sparks: 0 },
+      legendary: { reach: 98, bands: 9, halo: 1, wash: 0.34, border: 17, pulse: 0.4, breath: 0.05, rays: 8, sparks: 6 },
+      mythic: { reach: 124, bands: 10, halo: 1, wash: 0.4, border: 20, pulse: 0.45, breath: 0.065, rays: 12, sparks: 8 },
     },
-    ringStep: 7,
-    /** Fill laid over the tile art, as a share of the glow alpha. */
-    washShare: 0.3,
-    tagInset: 4,
-    tagPadX: 8,
-    tagPadY: 2,
-    tagBackAlpha: 0.78,
-    legendaryScalePulse: 0.05,
+    /** The bright inner line on the frame, as a share of the frame width, and the dark line outside it that keeps the frame crisp on light art. */
+    rim: { share: 0.4, alpha: 0.95, color: 0xffffff, shadow: 0x1c1024, shadowAlpha: 0.55 },
+    /** Rotating light rays behind legendary and mythic: reach past the tile as a share of the halo reach, wedge width in radians, turns per second. */
+    rays: { inner: 0.55, outer: 1.1, wedge: 0.11, alpha: 0.6, spin: 0.09 },
+    /** Twinkling four-point stars orbiting the tile. */
+    sparkle: { size: 28, orbit: 0.55, period: 760, alpha: 0.95 },
+    tagSize: 48,
+    tagGap: 6,
+    tagPadX: 14,
+    tagPadY: 4,
+    tagBackAlpha: 0.82,
     sting: { hold: 480, holdCalm: 120, burstScale: 1.5 },
     up: { burstScale: 1.5, hold: 330 },
     ring: { rx: 68, ry: 19, line: 6, alpha: 1, fillAlpha: 0.45, legendaryPulse: 0.3 },
@@ -103,13 +110,48 @@ export const TUNING = {
   },
   /** Roll combos and tile chains: the recent-rolls strip, the combo banner, the chain preview and the lightning. */
   combo: {
-    /** Strip centre in board-local pixels: inside the ring, under the die, clear of the tile art. */
-    strip: { centerX: 340, chipY: 459, labelY: 506, chip: 44, gap: 8, pendingGap: 20, radius: 9, digit: 32, line: 3, fill: 0x2a1a35, fillAlpha: 0.88, label: 30, tripleLabel: 34, pulsePeriod: 560, pulseDepth: 0.35 },
+    /** Strip centre in board-local pixels: chips sit between the die and the bottom row, the combo name above the die. */
+    strip: { centerX: 340, chipY: 486, labelY: 195, chip: 66, gap: 10, pendingGap: 28, radius: 14, digit: 48, line: 4, fill: 0x2a1a35, fillAlpha: 0.9, label: 45, tripleLabel: 51, pulsePeriod: 560, pulseDepth: 0.35 },
     banner: { in: 170, hold: 700, holdCalm: 380, out: 220, title: 76, tripleTitle: 96, sub: 34, gap: 14, plateAlpha: 0.62, platePadX: 44, platePadY: 18, startScale: 1.45, shake: 0.5 },
-    preview: { outline: 4, outlineAlpha: 0.85, pad: 5, radius: 12, arc: 4, arcAlpha: 0.7, bulge: 0.22, inset: 40, pulsePeriod: 1100, pulseDepth: 0.3 },
-    bolt: { segment: 24, jitter: 15, grow: 110, flicker: 60, redraws: 3, fade: 200, glowWidth: 14, glowAlpha: 0.45, coreWidth: 4.5, inset: 30, calmHold: 140, sparks: 9, sparkLength: 34, sparkSpread: 1.4, sparkWidth: 3, sparkTime: 260, sparkScale: 0.9 },
+    /** Chain preview: outlines, a wash, the arc (glow, body, core) and the pulses that travel along it. */
+    preview: { outline: 9, outlineAlpha: 0.95, wash: 0.22, pad: 6, radius: 14, arc: 6, arcGlow: 24, arcGlowAlpha: 0.3, arcAlpha: 0.9, core: 0xffffff, coreWidth: 2.5, bulge: 0.3, bulgeMax: 90, inset: 22, pulsePeriod: 900, pulseDepth: 0.22, travel: 1000, travelStagger: 0.17, dot: 10, dotGlow: 24, dotGlowAlpha: 0.4 },
+    bolt: {
+      segment: 22,
+      jitter: 17,
+      grow: 140,
+      flicker: 70,
+      redraws: 4,
+      fade: 220,
+      under: 26,
+      underAlpha: 0.5,
+      glowWidth: 38,
+      glowAlpha: 0.3,
+      bodyWidth: 17,
+      coreWidth: 7,
+      branches: 3,
+      branchLength: 62,
+      branchWidth: 0.55,
+      bulge: 0.3,
+      bulgeMax: 90,
+      inset: 16,
+      calmHold: 240,
+      sparks: 12,
+      sparkLength: 58,
+      sparkSpread: 1.4,
+      sparkWidth: 5,
+      sparkTime: 320,
+      sparkScale: 1,
+    },
+    /** The burst on a tile at either end of a bolt, and how far the tile that was hit pops. */
+    hit: { flash: 300, flashAlpha: 0.85, flashGrow: 0.4, flashPad: 8, pop: 1.28 },
     shield: { lift: 40, hold: 220 },
     chainHold: 90,
+  },
+  /** Board-wide light: the running light over the path the pawn will walk, and the idle shimmer round the frame. */
+  boardFx: {
+    path: { step: 85, popTime: 130, pop: 1.18, trailAlpha: 0.68, fill: 0.6, line: 8, pad: 2, radius: 14, settle: 160, head: { bands: 5, reach: 34, alpha: 0.5 }, neutral: 0xfff0c4 },
+    /** Comets crawl round the ring: `count` evenly spaced, each a head plus a fading tail. */
+    shimmer: { count: 2, tail: 3.5, msPerTile: 420, alpha: 0.8, line: 7, fill: 0.16, color: 0xfff0c4, pad: 2, radius: 14, fade: 300 },
   },
   speeds: [1, 2],
 } as const;

@@ -44,4 +44,6 @@ export const COMBO_COLOR = {
 export const CHAIN_COLOR = {
   glow: 0x6fd8ff,
   core: 0xf2fdff,
+  /** A deep blue laid under the bolt so it stays crisp on pale art. */
+  under: 0x14409a,
 } as const;

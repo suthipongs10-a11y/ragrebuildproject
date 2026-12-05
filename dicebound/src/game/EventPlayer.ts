@@ -67,7 +67,9 @@ export class EventPlayer {
         if (event.type === 'RoundStarted' && event.round > 1) await tweener.wait(TUNING.round.gap);
         return;
       case 'DiceRolled':
+        // A reroll or a forced die: the old light goes out before the new one runs.
         board.setTarget(null);
+        board.path.clear();
         await hud.rollDie(event.value);
         // The die and the pawn already show a plain roll and where it landed; the log keeps only what they cannot.
         if (event.source === 'forced' || event.source === 'warp') hud.log(t('log.forced', { value: event.value }));
@@ -81,6 +83,7 @@ export class EventPlayer {
         return;
       case 'PawnMoved':
         board.setTarget(null);
+        board.path.clear();
         await board.movePawn(event.from, event.steps, after.board.length);
         void board.playAt(event.to, 'fx_dice_land');
         hud.hideDie();
