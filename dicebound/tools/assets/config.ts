@@ -2,7 +2,7 @@
 export type ResizeKernel = 'nearest' | 'lanczos';
 
 export const CONFIG = {
-  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire'] as const,
+  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra'] as const,
   rawDir: 'raw',
   outDir: 'assets',
   reportPath: 'docs/ASSET_REPORT.md',

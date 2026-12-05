@@ -7,7 +7,7 @@
 07_spire_extra,XF-loot-drop,เอฟเฟกต์: ไอเทมดรอป (6 เฟรม),fx_loot_drop.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/06_XF-loot-drop.md
 07_spire_extra,XF-item-equip,เอฟเฟกต์: สวมใส่ไอเทม (6 เฟรม),fx_item_equip.png,1536x1024,black,slice 6 frames → additive blend,256x256 per frame,prompts/07_XF-item-equip.md
 07_spire_extra,XI-hud,ไอคอน HUD โหมดหอคอย (6 ชิ้น),icons_spire_hud.png,1024x1024,alpha,slice 3x2,128x128 each,prompts/08_XI-hud.md
-07_spire_extra,XU-overdrive-bar,แถบโอเวอร์ไดรฟ์ (กรอบ + แถบเติม),ui_overdrive_bar.png,1536x1024,alpha,"slice 2 cells stacked: frame, fill",768x64 per cell,prompts/09_XU-overdrive-bar.md
+07_spire_extra,XU-overdrive-bar,แถบโอเวอร์ไดรฟ์ (กรอบ + แถบเติม),ui_overdrive_bar.png,1536x1024,alpha,slice 1x2,768x64 per cell,prompts/09_XU-overdrive-bar.md
 07_spire_extra,XI-bargains,ไอคอนข้อแลกเปลี่ยนก่อนบอส (3 ชิ้น),icons_spire_bargains.png,1536x1024,alpha,"slice 3 cells: iron_hide, no_mercy, cold_dice",128x128 each,prompts/10_XI-bargains.md
 07_spire_extra,XI-events,ไอคอนเหตุการณ์สุ่ม (6 ชิ้น),icons_spire_events.png,1024x1024,alpha,slice 3x2,128x128 each,prompts/11_XI-events.md
 07_spire_extra,XU-spire-logo,โลโก้โหมดหอคอย (ไม่มีตัวอักษร),ui_spire_logo.png,1024x1024,alpha,single image,512x512,prompts/12_XU-spire-logo.md
