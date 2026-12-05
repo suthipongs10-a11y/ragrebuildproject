@@ -75,11 +75,13 @@ describe('tiles', () => {
     state = forceMove(state, KNIGHT_TILE).state;
     expect(state.team.map((u) => u.unitId)).toContain('knight');
     // Back onto the warrior tile three times: 1 starting XP + 3 = tier 2 at 3 XP.
+    // Only the warrior's tier-ups count: the landing also arcs XP into the knight tile.
+    const warriorUid = state.team.find((u) => u.unitId === 'warrior')?.uid;
     let tierUps = 0;
     for (let i = 0; i < 3; i++) {
       const step = forceMove(withDummyWave({ ...state, position: 0 }), WARRIOR_TILE);
       state = step.state;
-      tierUps += eventsOf(step.events, 'UnitTierUp').length;
+      tierUps += eventsOf(step.events, 'UnitTierUp').filter((e) => e.uid === warriorUid).length;
     }
     expect(tierUps).toBe(1);
     expect(state.team.find((u) => u.unitId === 'warrior')?.tier).toBe(2);

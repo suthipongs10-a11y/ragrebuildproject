@@ -58,10 +58,12 @@ const rollCombosSchema = z.object({
 export const CHAINABLE_KINDS = ['recruit', 'xp_all', 'gold', 'heal_pct', 'team_atk_pct', 'team_shield'] as const;
 export type ChainableKind = (typeof CHAINABLE_KINDS)[number];
 
-/** A landing arcs into contiguous neighbours of the same tile type. */
+/** A landing arcs along the ring, hop by hop, into the nearest tiles of the same tile type. */
 const chainSchema = z.object({
   maxLinksPerSide: z.number().int().nonnegative(),
-  /** Share of a linked tile's own value it gives, by link distance (1st, 2nd, ...). */
+  /** How many steps a hop may jump, over any tiles but the gate, to the next tile of the same type. */
+  reach: z.number().int().positive(),
+  /** Share of a linked tile's own value it gives, by hop number (1st, 2nd, ...). */
   shares: z.array(z.number().positive().max(1)),
   /** Which effect kinds chain at all. */
   kinds: z.array(z.enum(CHAINABLE_KINDS)),

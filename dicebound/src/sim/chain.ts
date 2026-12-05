@@ -10,6 +10,11 @@ export interface ChainLink {
   share: number;
 }
 
+/** A link plus the tile its lightning jumps from: the landed tile, or the link before it on that side. */
+export interface ChainHop extends ChainLink {
+  from: number;
+}
+
 /** The sides of the ring an arc runs along. */
 const DIRECTIONS = [1, -1] as const;
 
@@ -30,44 +35,62 @@ function linkAmount(def: TileDef, tile: TileState, share: number): number {
 }
 
 /**
- * The tiles a landing on `index` arcs into, nearest first, alternating sides of the ring.
- * An arc runs over contiguous tiles of the landed tile's type and stops at anything that does
- * not chain; a link whose share rounds to nothing is skipped without breaking the arc.
- * The landing itself uses this, so the preview never lies.
+ * The nearest tile within reach of `from`, going `direction`, that the arc can link at `share`.
+ * Anything in between is jumped over except the gate: lightning never crosses it.
  */
-export function chainTargets(content: Content, state: RunState, index: number): ChainLink[] {
+function nextTarget(content: Content, state: RunState, type: TileDef['type'], from: number, direction: number, share: number, linked: ReadonlySet<number>): number | null {
+  const size = state.board.length;
+  for (let step = 1; step <= content.rules.chain.reach; step++) {
+    const at = (((from + direction * step) % size) + size) % size;
+    const tile = state.board[at];
+    if (!tile || content.tiles[tile.tileId]?.type === 'gate') return null;
+    // A small ring can bring the two arcs together: a tile is only ever linked once.
+    if (linked.has(at)) continue;
+    const def = chainableDef(content, tile);
+    if (def?.type === type && linkAmount(def, tile, share) > 0) return at;
+  }
+  return null;
+}
+
+/**
+ * The hops a landing on `index` arcs through: on each side the lightning jumps to the nearest tile
+ * of the landed tile's type within reach, then on from there, up to maxLinksPerSide. Hops are listed
+ * by hop number, the + side before the - side. A target under a blocking hazard, or whose share
+ * rounds to nothing, is passed over. The landing itself uses this, so the preview never lies.
+ */
+export function chainHops(content: Content, state: RunState, index: number): ChainHop[] {
   const origin = chainableDef(content, state.board[index]);
   if (!origin) return [];
   const { maxLinksPerSide, shares } = content.rules.chain;
-  const size = state.board.length;
-  const seen = new Set([index]);
-  const open = new Set<number>(DIRECTIONS);
-  const links: ChainLink[] = [];
-  for (let distance = 1; distance <= maxLinksPerSide; distance++) {
-    const share = shares[distance - 1] ?? 0;
+  const linked = new Set([index]);
+  const heads = new Map<number, number | null>(DIRECTIONS.map((direction) => [direction, index]));
+  const hops: ChainHop[] = [];
+  for (let hop = 0; hop < maxLinksPerSide; hop++) {
+    const share = shares[hop] ?? 0;
     for (const direction of DIRECTIONS) {
-      if (!open.has(direction)) continue;
-      const at = (((index + direction * distance) % size) + size) % size;
-      const tile = state.board[at];
-      const def = chainableDef(content, tile);
-      // A small ring can bring the two arcs together: a tile is only ever linked once.
-      if (seen.has(at) || !tile || def?.type !== origin.type) {
-        open.delete(direction);
-        continue;
-      }
-      seen.add(at);
-      if (linkAmount(def, tile, share) > 0) links.push({ index: at, share });
+      const from = heads.get(direction) ?? null;
+      if (from === null) continue;
+      const to = nextTarget(content, state, origin.type, from, direction, share, linked);
+      heads.set(direction, to);
+      if (to === null) continue;
+      linked.add(to);
+      hops.push({ from, index: to, share });
     }
   }
-  return links;
+  return hops;
+}
+
+/** The tiles a landing on `index` arcs into, in hop order (see chainHops). */
+export function chainTargets(content: Content, state: RunState, index: number): ChainLink[] {
+  return chainHops(content, state, index).map(({ index: at, share }) => ({ index: at, share }));
 }
 
 /** Fires one link: the tile's own effect at its share. No combo, crit or flat bonus, and a recruit link only feeds XP. */
-function applyLink(content: Content, state: RunState, from: number, link: ChainLink, events: GameEvent[]): void {
+function applyLink(content: Content, state: RunState, link: ChainHop, events: GameEvent[]): void {
   const tile = state.board[link.index];
   const def = chainableDef(content, tile);
   if (!tile || !def) return;
-  events.push({ type: 'TileChained', from, to: link.index, share: link.share });
+  events.push({ type: 'TileChained', from: link.from, to: link.index, share: link.share });
   const amount = linkAmount(def, tile, link.share);
   const effect = def.effect;
   switch (effect.kind) {
@@ -93,7 +116,7 @@ function applyLink(content: Content, state: RunState, from: number, link: ChainL
   }
 }
 
-/** Fires every link of a landing on `from`, worked out before the landing changed anything. */
-export function applyChain(content: Content, state: RunState, from: number, links: ChainLink[], events: GameEvent[]): void {
-  for (const link of links) applyLink(content, state, from, link, events);
+/** Fires every hop of a landing, worked out before the landing changed anything. */
+export function applyChain(content: Content, state: RunState, hops: readonly ChainHop[], events: GameEvent[]): void {
+  for (const hop of hops) applyLink(content, state, hop, events);
 }

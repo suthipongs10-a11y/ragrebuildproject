@@ -1,6 +1,6 @@
 import type { Content } from '../data/content';
 import type { TileDef } from '../data/gameSchema';
-import { applyChain, chainTargets } from './chain';
+import { applyChain, chainHops } from './chain';
 import { comboTileBoost } from './combos';
 import { drawFate, openShop } from './extras';
 import { applyInstant, changeGold, feedJackpot } from './instant';
@@ -33,14 +33,14 @@ export function upgradeCost(content: Content, state: RunState): number | null {
 }
 
 /**
- * Applies the tile under the pawn, then arcs into its chained neighbours. A crit roll (and a pair)
+ * Applies the tile under the pawn, then arcs into the tiles it chains to. A crit roll (and a pair)
  * multiplies what the landed tile gives, never what it takes, and never what a link gives.
  */
 export function applyTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null = null): void {
   // Read before anything springs or changes: the arc is the one the player was shown.
-  const links = chainTargets(content, state, state.position);
+  const hops = chainHops(content, state, state.position);
   landTile(content, state, rng, events, combo);
-  applyChain(content, state, state.position, links, events);
+  applyChain(content, state, hops, events);
 }
 
 function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null): void {

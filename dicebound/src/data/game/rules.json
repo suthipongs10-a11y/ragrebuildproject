@@ -125,9 +125,9 @@
     "tripleOmenSteps": 1
   },
   "chain": {
-    "maxLinksPerSide": 2,
+    "maxLinksPerSide": 1,
+    "reach": 3,
     "shares": [
-      0.5,
       0.34
     ],
     "kinds": [
