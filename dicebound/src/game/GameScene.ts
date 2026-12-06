@@ -97,7 +97,7 @@ export class GameScene extends Container {
 
     this.speedButton = new Button(assets.frame('btn_green'), assets.frame('btn_green_pressed'), SPEED_WIDTH, SPEED_HEIGHT, '', () => this.cycleSpeed());
     this.speedButton.position.set(LAYOUT.status.x + LAYOUT.status.width - SPEED_WIDTH - LAYOUT.panelPad, LAYOUT.status.y + LAYOUT.panelPad / 2);
-    this.addChild(this.battle, this.board, this.controls, this.hud, this.charmBar, this.speedButton, this.inventory, this.overlay, this.charmOffer);
+    this.addChild(this.battle, this.board, this.controls, this.hud, this.charmBar, this.speedButton, this.inventory, this.overlay, this.charmOffer, this.player.dragonCutIn);
     this.setSpeed(1);
   }
 

@@ -1130,5 +1130,22 @@
   "log.helper_crafted": "{name} answers the altar {stars}",
   "log.helper_starred": "{name} grows stronger {stars}",
   "log.helper_dismissed": "{name} is set free",
-  "log.helpers_left": "The helpers leave the field"
+  "log.helpers_left": "The helpers leave the field",
+  "helper.ashmaw.name": "Ashmaw",
+  "helper.ashmaw.desc": "Odd rounds: bites the front enemy.\nEven rounds: fire breath on ALL, 60% ATK.",
+  "helper.ashmaw.title": "The Ember Tyrant",
+  "helper.moonscale.name": "Moonscale",
+  "helper.moonscale.desc": "Odd rounds: strikes the weakest enemy.\nEven rounds: all allies +5% max HP shield.",
+  "helper.moonscale.title": "The Moonlit Warden",
+  "altar.tab_helpers": "Helpers",
+  "altar.tab_dragons": "Dragons",
+  "altar.dragon_locked": "Smelt a Legendary or Divine item to awaken",
+  "altar.dragon_taken": "Only one dragon answers at a time",
+  "altar.dragon_hint": "A dragon takes one of the {max} helper places. Only one dragon may answer in a run at a time.",
+  "altar.locked_short": "Asleep",
+  "altar.tier_full": "Another dragon answers",
+  "log.helper_special": "{name} unleashes {skill}!",
+  "dragon.special.ashmaw": "Fire Breath",
+  "dragon.special.moonscale": "Moon Shield",
+  "dragon.awakened": "A dragon awakens"
 }

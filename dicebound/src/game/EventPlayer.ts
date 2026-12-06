@@ -53,7 +53,12 @@ export class EventPlayer {
     this.skills = new SkillCues(content, tweener, board, battle, hud, cue);
     this.items = new ItemCues(content, tweener, board, battle, hud, cue);
     this.strikes = new StrikeCues(battle, tweener, hud);
-    this.helpers = new HelperCues(battle, hud);
+    this.helpers = new HelperCues(content, battle, hud, this.combat, battle.assets, tweener);
+  }
+
+  /** The dragon awakening cut-in: the scene puts it above everything. */
+  get dragonCutIn(): HelperCues['cutIn'] {
+    return this.helpers.cutIn;
   }
 
   get wind(): WindCues {
@@ -93,7 +98,7 @@ export class EventPlayer {
   private async playOne(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
     this.landing.react(event);
-    if (await this.helpers.play(event)) return;
+    if (await this.helpers.play(event, after)) return;
     if (await this.skills.play(event, after)) return;
     if (await this.items.play(event, after)) return;
     if (await this.charmCues.play(event)) return;

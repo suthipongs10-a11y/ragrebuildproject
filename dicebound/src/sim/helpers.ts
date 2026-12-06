@@ -1,7 +1,7 @@
 import type { Content } from '../data/content';
 import type { HelperDef } from '../data/helperSchema';
 import { DUST_IDS, type DustId } from '../data/itemSchema';
-import { dustOf } from './forge';
+import { dustOf, forgeFlagsOf } from './forge';
 import type { GameEvent, OwnedHelper, RunState } from './types';
 
 const PERCENT = 100;
@@ -26,15 +26,28 @@ export const isHelperUid = (uid: number): boolean => uid <= HELPER_UID_BASE;
 /** HP and ATK multiplier for a helper's stars. */
 export const starMultiplier = (content: Content, stars: number): number => 1 + (content.helpers.starBonusPct * (stars - 1)) / PERCENT;
 
+export type CraftBlock = 'ended' | 'max_stars' | 'locked' | 'tier_full' | 'slots' | 'dust';
+
+/** Whether the run has done what a helper's tier asks before one can be crafted. */
+export function tierUnlocked(content: Content, state: RunState, helperId: string): boolean {
+  const rule = content.helpers.tiers[helperDef(content, helperId).tier];
+  if (rule.requires === 'smelt_legendary') return forgeFlagsOf(state).smeltedLegendary;
+  return true;
+}
+
 /**
  * Why crafting `helperId` is not possible right now, or null when it is.
- * 'max_stars': already at the top star; 'slots': two other helpers are owned; 'dust': not enough dust.
+ * 'max_stars': already at the top star; 'locked': its tier's requirement is unmet; 'tier_full': the run holds as many
+ * of its tier as allowed; 'slots': two other helpers are owned; 'dust': not enough dust.
  */
-export function craftBlock(content: Content, state: RunState, helperId: string): 'ended' | 'max_stars' | 'slots' | 'dust' | null {
+export function craftBlock(content: Content, state: RunState, helperId: string): CraftBlock | null {
   const def = helperDef(content, helperId);
   if (state.phase === 'ended') return 'ended';
   const owned = helpersOf(state).find((h) => h.helperId === helperId);
   if (owned && owned.stars >= content.helpers.maxStars) return 'max_stars';
+  if (!owned && !tierUnlocked(content, state, helperId)) return 'locked';
+  const cap = content.helpers.tiers[def.tier].maxOwned;
+  if (!owned && cap !== undefined && helpersOf(state).filter((h) => helperDef(content, h.helperId).tier === def.tier).length >= cap) return 'tier_full';
   if (!owned && helpersOf(state).length >= content.helpers.maxActive) return 'slots';
   const dust = dustOf(state);
   if (DUST_IDS.some((kind) => dust[kind] < (def.cost[kind] ?? 0))) return 'dust';

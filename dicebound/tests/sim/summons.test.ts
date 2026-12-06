@@ -28,7 +28,8 @@ function fight(state: RunState, rounds = 1): GameEvent[] {
 
 describe('the Summoning Altar', () => {
   it('crafts a helper for its dust cost and lists the action only when it is affordable', () => {
-    for (const id of content.helpers.order) {
+    // Dragons wait for a legendary smelt: dragons.test.ts covers them.
+    for (const id of content.helpers.order.filter((h) => content.helpers.byId[h]?.tier === 'small')) {
       const cost = content.helpers.byId[id]?.cost ?? {};
       const { state, events } = craft(dusted(10), id);
       expect(helpersOf(state)).toEqual([{ helperId: id, stars: 1 }]);

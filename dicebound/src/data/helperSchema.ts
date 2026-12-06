@@ -1,25 +1,39 @@
 import { z } from 'zod';
 import { dustIdSchema, type DustId } from './itemSchema';
-import { damageFx, healFx, poisonFx } from './skillSchema';
+import { damageFx, healFx, poisonFx, shieldFx } from './skillSchema';
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
 
 /**
- * A helper's round, written with the skill vocabulary (skillSchema): plain damage, heal and poison effects,
- * planned like a skill and fired every round. Percentages are of the helper's own ATK / of the healed unit's max HP.
+ * A helper's round, written with the skill vocabulary (skillSchema): plain damage, heal, poison and shield effects,
+ * planned like a skill. Percentages are of the helper's own ATK / of the healed or shielded unit's max HP.
  */
-const helperEffect = z.discriminatedUnion('kind', [damageFx, healFx, poisonFx]);
+const helperEffect = z.discriminatedUnion('kind', [damageFx, healFx, poisonFx, shieldFx]);
 export type HelperEffect = z.infer<typeof helperEffect>;
+
+export const HELPER_TIERS = ['small', 'dragon'] as const;
+export type HelperTier = (typeof HELPER_TIERS)[number];
+
+/**
+ * Rules shared by every helper of a tier. `requires`: what the run must have done before one can be crafted
+ * ('smelt_legendary': smelted a legendary or mythic item). `maxOwned`: helpers of the tier a run may hold at once.
+ */
+const tierRuleSchema = z.object({
+  requires: z.enum(['smelt_legendary']).optional(),
+  maxOwned: z.number().int().positive().optional(),
+});
+export type HelperTierRule = z.infer<typeof tierRuleSchema>;
 
 /**
  * A summoned ally (helpers.json). `hpPct` / `atkPct`: share of the real team's average max HP / attack at battle start.
  * `flying`: single-target enemy attacks skip it while a ground ally stands. `frontline`: stands before the first unit
  * (so it is hit first); other ground helpers stand behind the last one. `firstHitCrit`: its first damage of each battle
  * is a critical hit. `onDeath`: damage (share of its ATK) dealt to one random living enemy as it falls.
+ * `special`: on every `every`-th round of a fight (rounds every, 2*every, ...) it uses these effects instead of `effects`.
  */
 export const helperSchema = z.object({
   id,
-  tier: z.enum(['small']),
+  tier: z.enum(HELPER_TIERS),
   cost: z.partialRecord(dustIdSchema, z.number().int().positive()),
   hpPct: z.number().positive().max(500),
   atkPct: z.number().min(0).max(500),
@@ -28,6 +42,7 @@ export const helperSchema = z.object({
   firstHitCrit: z.boolean().default(false),
   effects: z.array(helperEffect).min(1),
   onDeath: z.object({ atkPct: z.number().positive().max(500) }).optional(),
+  special: z.object({ every: z.number().int().min(2), effects: z.array(helperEffect).min(1) }).optional(),
 });
 export type HelperDef = z.infer<typeof helperSchema>;
 
@@ -38,6 +53,7 @@ export const helpersFileSchema = z.object({
   maxStars: z.number().int().positive(),
   /** HP and ATK added per star above the first, in percent. */
   starBonusPct: z.number().min(0),
+  tiers: z.object({ small: tierRuleSchema, dragon: tierRuleSchema }),
   helpers: z.array(helperSchema).min(1),
 });
 export type HelpersFile = z.infer<typeof helpersFileSchema>;
@@ -47,6 +63,7 @@ export interface HelperContent {
   maxActive: number;
   maxStars: number;
   starBonusPct: number;
+  tiers: Record<HelperTier, HelperTierRule>;
   order: string[];
   byId: Record<string, HelperDef>;
 }
@@ -60,7 +77,8 @@ export function validateHelpers(file: HelpersFile): string[] {
     seen.add(helper.id);
     const cost = Object.values(helper.cost);
     if (cost.length === 0) problems.push(`helpers.json: ${helper.id} needs a cost`);
-    const hits = helper.effects.some((e) => e.kind === 'damage') || helper.onDeath !== undefined;
+    const all = [...helper.effects, ...(helper.special?.effects ?? [])];
+    const hits = all.some((e) => e.kind === 'damage') || helper.onDeath !== undefined;
     if (hits && helper.atkPct <= 0) problems.push(`helpers.json: ${helper.id} deals damage but has no atkPct`);
     if (helper.firstHitCrit && !helper.effects.some((e) => e.kind === 'damage')) problems.push(`helpers.json: ${helper.id} has firstHitCrit but never hits`);
   }
@@ -69,7 +87,7 @@ export function validateHelpers(file: HelpersFile): string[] {
 }
 
 export function indexHelpers(file: HelpersFile): HelperContent {
-  return { maxActive: file.maxActive, maxStars: file.maxStars, starBonusPct: file.starBonusPct, order: file.helpers.map((h) => h.id), byId: Object.fromEntries(file.helpers.map((h) => [h.id, h])) };
+  return { maxActive: file.maxActive, maxStars: file.maxStars, starBonusPct: file.starBonusPct, tiers: file.tiers, order: file.helpers.map((h) => h.id), byId: Object.fromEntries(file.helpers.map((h) => [h.id, h])) };
 }
 
 export type HelperCost = Partial<Record<DustId, number>>;

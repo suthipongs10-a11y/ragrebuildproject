@@ -120,21 +120,31 @@ function strikeEnemy(content: Content, state: RunState, helper: FieldHelper, def
   }
 }
 
+/** The effects a helper uses in `round`: its special on every `special.every`-th round, its plain ones otherwise. */
+export function helperEffectsFor(def: HelperDef, round: number): { effects: HelperDef['effects']; special: boolean } {
+  if (def.special && round % def.special.every === 0) return { effects: def.special.effects, special: true };
+  return { effects: def.effects, special: false };
+}
+
 /** One helper's round: its effects planned like a skill (targets first), then each one landing. */
-function helperActs(content: Content, state: RunState, helper: FieldHelper, events: GameEvent[]): void {
+function helperActs(content: Content, state: RunState, helper: FieldHelper, round: number, events: GameEvent[]): void {
   const foes = livingEnemies(state);
   if (foes.length === 0 || helper.hp <= 0) return;
   const def = helperDef(content, helper.helperId);
+  const { effects, special } = helperEffectsFor(def, round);
   const allies = formation(content, state);
   const weakest = (): UnitState | undefined => lowestBy(allies, (u) => u.hp / maxHp(content, state, u))[0];
-  const plan = planTargets<Foe, EnemyState>(def.effects, helper, allies, foes, { front: () => foes[0], back: () => foes[foes.length - 1], weakest });
-  def.effects.forEach((effect, i) => {
+  const plan = planTargets<Foe, EnemyState>(effects, helper, allies, foes, { front: () => foes[0], back: () => foes[foes.length - 1], weakest });
+  if (special) events.push({ type: 'HelperSpecial', uid: helper.uid, helperId: helper.helperId, round });
+  effects.forEach((effect, i) => {
     const targets = plan[i] ?? [];
     if (effect.kind === 'damage') {
       const raw = (helper.atk * effect.atkPct) / PERCENT;
       for (const target of targets) if (!isFieldHelper(target) && 'monsterId' in target && target.hp > 0) strikeEnemy(content, state, helper, def, target, raw, AREA_TARGETS.has(effect.target), events);
     } else if (effect.kind === 'poison') {
       for (const target of targets) if ('monsterId' in target) poisonEnemy(content, target, effect.stacks, events);
+    } else if (effect.kind === 'shield') {
+      shieldUnits(content, state, targets, effect.maxHpPct, events);
     } else {
       for (const target of targets) {
         if (!('unitId' in target) || target.hp <= 0) continue;
@@ -148,13 +158,22 @@ function helperActs(content: Content, state: RunState, helper: FieldHelper, even
   });
 }
 
+/** The unit shield mechanic: each living real unit reached gains a shield of `pct` of its max HP (helpers are never reached). */
+function shieldUnits(content: Content, state: RunState, targets: Array<Foe | EnemyState>, pct: number, events: GameEvent[]): void {
+  const units = targets.filter((t): t is UnitState => 'unitId' in t && t.hp > 0);
+  if (units.length === 0) return;
+  const amounts = units.map((unit) => ({ uid: unit.uid, amount: Math.round((maxHp(content, state, unit) * pct) / PERCENT) }));
+  units.forEach((unit, i) => (unit.shield += amounts[i]?.amount ?? 0));
+  events.push({ type: 'TeamShielded', amounts });
+}
+
 /**
  * Helpers act on the player's side after every real unit, in the order the run gained them (`state.helpers`).
  * Each acts once a round; a fallen one's on-death effect goes off right after the action that felled it.
  */
-export function helpersTurn(content: Content, state: RunState, events: GameEvent[], rng: Rng): void {
+export function helpersTurn(content: Content, state: RunState, round: number, events: GameEvent[], rng: Rng): void {
   for (const helper of livingHelpers(state)) {
-    helperActs(content, state, helper, events);
+    helperActs(content, state, helper, round, events);
     resolveHelperDeaths(content, state, events, rng);
   }
 }

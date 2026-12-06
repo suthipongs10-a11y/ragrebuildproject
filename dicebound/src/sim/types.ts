@@ -218,6 +218,11 @@ export interface RunState {
   nextItemId: number;
   /** Forge dust by kind (smelted items); a run saved before the forge existed lacks the field, so read it with `dustOf`. */
   dust: Record<DustId, number>;
+  /**
+   * What the forge has seen this run. Absent until the first flag is set (and in runs saved before it existed):
+   * read it with `forgeFlagsOf`. `smeltedLegendary`: a legendary or mythic item was smelted (wakes the dragons).
+   */
+  forgeFlags?: { smeltedLegendary?: boolean };
   /** Helpers owned, in craft order; a run saved before helpers existed lacks the field, so read it with `helpersOf`. */
   helpers: OwnedHelper[];
   /** Only present while a fight resolves inside one action (never between actions, never in a save). */

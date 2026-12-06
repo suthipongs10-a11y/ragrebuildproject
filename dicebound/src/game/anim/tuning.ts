@@ -1,5 +1,6 @@
 import { DROP_TUNING } from './dropTuning';
 import { HELPER_TUNING } from './helperTuning';
+import { DRAGON_TUNING } from './dragonTuning';
 import { DIFFICULTY_TUNING } from './difficultyTuning';
 import { SKILL_TUNING } from './skillTuning';
 import { WIND_TUNING } from './windTuning';
@@ -195,6 +196,8 @@ export const TUNING = {
   wind: WIND_TUNING,
   /** Summoned helpers in battle (see helperTuning.ts). */
   helpers: HELPER_TUNING,
+  /** The altar dragons in battle and their awakening cut-in (see dragonTuning.ts). */
+  dragons: DRAGON_TUNING,
 } as const;
 
 let reduceMotionSetting = false;

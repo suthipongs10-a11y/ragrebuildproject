@@ -1130,5 +1130,22 @@
   "log.helper_crafted": "{name} ตอบรับการอัญเชิญ {stars}",
   "log.helper_starred": "{name} แข็งแกร่งขึ้น {stars}",
   "log.helper_dismissed": "ปล่อย {name} ไปแล้ว",
-  "log.helpers_left": "ผู้ช่วยถอยออกจากสนาม"
+  "log.helpers_left": "ผู้ช่วยถอยออกจากสนาม",
+  "helper.ashmaw.name": "มังกรเพลิงอาชมอว์",
+  "helper.ashmaw.desc": "รอบคี่: กัดศัตรูตัวหน้า\nรอบคู่: พ่นไฟใส่ศัตรูทุกตัว 60% ของพลังโจมตี",
+  "helper.ashmaw.title": "จอมเพลิงอาชมอว์",
+  "helper.moonscale.name": "มังกรจันทราเกล็ดเงิน",
+  "helper.moonscale.desc": "รอบคี่: จู่โจมศัตรูที่ HP ต่ำสุด\nรอบคู่: พวกทุกคนได้โล่ 5% ของ HP สูงสุด",
+  "helper.moonscale.title": "ผู้พิทักษ์แสงจันทร์",
+  "altar.tab_helpers": "ผู้ช่วย",
+  "altar.tab_dragons": "มังกร",
+  "altar.dragon_locked": "หลอมไอเทมระดับตำนานหรือพระเจ้าเพื่อปลุกมังกร",
+  "altar.dragon_hint": "มังกรใช้ที่ของผู้ช่วย 1 จาก {max} ที่ และในรันหนึ่งมีมังกรได้ทีละตัวเท่านั้น",
+  "altar.dragon_taken": "มังกรตอบรับได้ทีละตัวเท่านั้น",
+  "altar.locked_short": "ยังหลับอยู่",
+  "altar.tier_full": "มีมังกรอีกตัวอยู่แล้ว",
+  "log.helper_special": "{name} ใช้ {skill}!",
+  "dragon.special.ashmaw": "ลมหายใจเพลิง",
+  "dragon.special.moonscale": "โล่จันทรา",
+  "dragon.awakened": "มังกรตื่นแล้ว"
 }

@@ -2,6 +2,10 @@
   "maxActive": 2,
   "maxStars": 3,
   "starBonusPct": 25,
+  "tiers": {
+    "small": {},
+    "dragon": { "requires": "smelt_legendary", "maxOwned": 1 }
+  },
   "helpers": [
     {
       "id": "ember_wisp",
@@ -53,6 +57,26 @@
       "flying": false,
       "effects": [{ "kind": "damage", "target": "foe_front", "atkPct": 100 }],
       "onDeath": { "atkPct": 80 }
+    },
+    {
+      "id": "ashmaw",
+      "tier": "dragon",
+      "cost": { "iron": 10, "hide": 10, "gem": 10 },
+      "hpPct": 120,
+      "atkPct": 80,
+      "flying": true,
+      "effects": [{ "kind": "damage", "target": "foe_front", "atkPct": 100 }],
+      "special": { "every": 2, "effects": [{ "kind": "damage", "target": "foe_all", "atkPct": 60 }] }
+    },
+    {
+      "id": "moonscale",
+      "tier": "dragon",
+      "cost": { "iron": 10, "hide": 10, "gem": 10 },
+      "hpPct": 140,
+      "atkPct": 40,
+      "flying": true,
+      "effects": [{ "kind": "damage", "target": "foe_least_hp", "atkPct": 100 }],
+      "special": { "every": 2, "effects": [{ "kind": "shield", "target": "ally_all", "maxHpPct": 5 }] }
     }
   ]
 }

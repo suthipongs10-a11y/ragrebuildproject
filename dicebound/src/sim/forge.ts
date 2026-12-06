@@ -11,6 +11,12 @@ export function dustOf(state: { dust?: Partial<Record<DustId, number>> }): Recor
   return { iron: state.dust?.iron ?? 0, hide: state.dust?.hide ?? 0, gem: state.dust?.gem ?? 0 };
 }
 
+/** The forge's run flags; a run saved before they existed has none set. */
+export const forgeFlagsOf = (state: { forgeFlags?: { smeltedLegendary?: boolean } }): { smeltedLegendary: boolean } => ({ smeltedLegendary: state.forgeFlags?.smeltedLegendary === true });
+
+/** Smelting one of these rarities wakes the dragons for the rest of the run. */
+const AWAKENING_RARITIES: readonly Rarity[] = ['legendary', 'mythic'];
+
 export const dustKind = (content: Content, item: ItemInstance): DustId => content.items.forge.dustBySlot[item.slot];
 
 /** Dust a smelt of `item` gives. */
@@ -57,6 +63,8 @@ export function smeltItem(content: Content, state: RunState, itemId: number, eve
   const dust = dustKind(content, item);
   const amount = smeltYield(content, item);
   addDust(state, dust, amount);
+  // Only written once it is true, so runs that never smelt a top item keep the exact shape they always had.
+  if (AWAKENING_RARITIES.includes(item.rarity)) state.forgeFlags = { ...state.forgeFlags, smeltedLegendary: true };
   events.push({ type: 'ItemSmelted', item, dust, amount });
 }
 

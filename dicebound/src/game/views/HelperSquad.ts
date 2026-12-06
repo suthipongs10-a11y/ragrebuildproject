@@ -5,6 +5,7 @@ import { easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { UI_COLOR } from '../theme';
 import { Actor } from './Actor';
+import { DragonMoves } from './DragonMoves';
 import type { FxLayer } from './FxLayer';
 
 type Summoned = Extract<GameEvent, { type: 'HelpersSummoned' }>['helpers'][number];
@@ -14,6 +15,8 @@ interface Member {
   actor: Actor;
   flying: boolean;
   frontline: boolean;
+  /** An altar dragon: hovers large over the back of the team and swoops in (see DragonMoves). */
+  dragon: boolean;
   /** Hover height of a flyer before its bob. */
   baseY: number;
 }
@@ -28,6 +31,7 @@ export interface SquadHost {
 /** The helpers on the battlefield: ground ones stand in the team line, flyers hover over it with a gentle bob. */
 export class HelperSquad {
   private readonly members = new Map<number, Member>();
+  readonly dragonMoves: DragonMoves;
 
   constructor(
     private readonly content: Content,
@@ -35,7 +39,15 @@ export class HelperSquad {
     private readonly tweener: Tweener,
     private readonly fx: FxLayer,
     private readonly host: SquadHost,
-  ) {}
+  ) {
+    this.dragonMoves = new DragonMoves(assets, tweener, fx);
+  }
+
+  /** The dragon on the field with this uid, if that uid is one. */
+  dragonActor(uid: number): Actor | undefined {
+    const m = this.members.get(uid);
+    return m?.dragon ? m.actor : undefined;
+  }
 
   has(uid: number): boolean {
     return this.members.has(uid);
@@ -49,26 +61,37 @@ export class HelperSquad {
   /** Puts the flyers in their spots over the team; `frontX` is the x of the front of the team line. */
   placeFlyers(frontX: number): void {
     const { fly } = TUNING.helpers;
+    const { spot, smallFlyerX } = TUNING.dragons;
+    const withDragon = [...this.members.values()].some((m) => m.dragon);
     let i = 0;
     for (const m of this.members.values()) {
       if (!m.flying) continue;
-      // At most maxActive (2) helpers exist, one spot each.
-      m.actor.x = frontX + (fly.xs[i % fly.xs.length] ?? 0);
-      m.baseY = fly.y;
-      m.actor.y = fly.y;
-      m.actor.zIndex = fly.y;
-      i++;
+      if (m.dragon) {
+        m.actor.x = frontX + spot.x;
+        m.baseY = spot.y;
+      } else {
+        // At most maxActive (2) helpers exist, one spot each; beside a dragon the small one keeps to the front.
+        m.actor.x = frontX + (withDragon ? smallFlyerX : (fly.xs[i % fly.xs.length] ?? 0));
+        m.baseY = fly.y;
+        i++;
+      }
+      m.actor.y = m.baseY;
+      // The dragon hovers behind the team (drawn under it), small flyers in front.
+      m.actor.zIndex = m.dragon ? 0 : fly.y;
     }
   }
 
   /** Every frame: flyers bob (not with reduced motion). */
   update(elapsed: number): void {
-    const { bob, bobPeriod } = TUNING.helpers.fly;
+    const { fly } = TUNING.helpers;
+    const { dragons } = TUNING;
     const still = prefersReducedMotion();
     let i = 0;
     for (const m of this.members.values()) {
       if (!m.flying || m.actor.dead) continue;
-      m.actor.y = still ? m.baseY : m.baseY + bob * Math.sin(((elapsed / bobPeriod) + i * 0.37) * Math.PI * 2);
+      const bob = m.dragon ? dragons.bob : fly.bob;
+      const period = m.dragon ? dragons.bobPeriod : fly.bobPeriod;
+      m.actor.y = still ? m.baseY : m.baseY + bob * Math.sin(((elapsed / period) + i * 0.37) * Math.PI * 2);
       i++;
     }
   }
@@ -96,6 +119,7 @@ export class HelperSquad {
     this.host.relayout();
     const { portal } = TUNING.helpers;
     await Promise.all(arriving.map(async (m) => {
+      if (m.dragon) return this.dragonMoves.swoopIn(m.actor);
       m.actor.alpha = 0;
       void this.fx.play('fx_summon_portal', m.actor.x, m.actor.y - portal.lift, portal.scale);
       await this.tweener.run(portal.fadeIn, (v) => (m.actor.alpha = v), easeOut);
@@ -105,9 +129,13 @@ export class HelperSquad {
   private make(entry: Summoned): Member {
     const def = this.content.helpers.byId[entry.helperId];
     const flying = def?.flying ?? false;
-    const actor = new Actor(this.assets, this.tweener, `summon_${def?.tier ?? 'small'}_${entry.helperId}`, 1, TUNING.helpers.barWidth, UI_COLOR.hpTeam);
-    actor.scale.set(flying ? TUNING.helpers.flyScale : TUNING.helpers.groundScale);
-    return { helperId: entry.helperId, actor, flying, frontline: def?.frontline ?? false, baseY: 0 };
+    const dragon = def?.tier === 'dragon';
+    const { dragons, helpers } = TUNING;
+    const scale = dragon ? (dragons.scale[entry.helperId] ?? dragons.defaultScale) : flying ? helpers.flyScale : helpers.groundScale;
+    const bar = dragon ? dragons.barWidth / scale : helpers.barWidth;
+    const actor = new Actor(this.assets, this.tweener, `summon_${def?.tier ?? 'small'}_${entry.helperId}`, 1, bar, UI_COLOR.hpTeam);
+    actor.scale.set(scale);
+    return { helperId: entry.helperId, actor, flying, frontline: def?.frontline ?? false, dragon, baseY: 0 };
   }
 
   /** A helper fell: it swirls away instead of leaving a body. */

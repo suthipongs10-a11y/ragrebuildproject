@@ -16,7 +16,7 @@ import { TierStars } from './TierStars';
 const HP_RADIUS = 3;
 const WHITE = 0xffffff;
 /** When a creature has no art for a pose, try these instead, in order, before idle. */
-const POSE_FALLBACK: Record<string, string[]> = { special: ['curse', 'ultimate', 'cast', 'attack'], windup: ['curse', 'cast'], defeated: ['hurt'] };
+const POSE_FALLBACK: Record<string, string[]> = { special: ['curse', 'ultimate', 'cast', 'attack'], windup: ['curse', 'cast'], defeated: ['hurt'], strike: ['attack', 'cast'] };
 
 /** A fighter on the battlefield: sprite, pose frames, HP bar and its own little animations. */
 export class Actor extends Container {

@@ -108,7 +108,7 @@ export function playRound(content: Content, state: RunState, round: number, even
     maybeExtraAction(content, state, unit, events, rng);
     resolveHelperDeaths(content, state, events, rng);
   }
-  helpersTurn(content, state, events, rng);
+  helpersTurn(content, state, round, events, rng);
   if (livingEnemies(state).length === 0) return 'enemiesDead';
   for (const enemy of livingEnemies(state)) {
     // Thorns or an ally's explosion can drop an enemy that was alive when the round's list was made.

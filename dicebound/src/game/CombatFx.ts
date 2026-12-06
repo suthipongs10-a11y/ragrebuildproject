@@ -65,13 +65,19 @@ export class CombatFx {
     return { hit, fx: crit?.fx ?? hit.fx, scale: crit?.scale ?? hit.scale };
   }
 
-  async attack(event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState): Promise<void> {
+  /** The area hits that follow belong to a swing already played (a dragon's breath): no wind-up for them. */
+  beginSwing(uid: number): void {
+    this.areaSource = uid;
+  }
+
+  /** `swing` false: the attacker's move was already played by its own cue (a dragon's bite). */
+  async attack(event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState, swing = true): Promise<void> {
     const { battle, tweener } = this;
     const source = battle.actor(event.source);
     const target = battle.actor(event.target);
     // One swing can hit several targets: only the first hit plays the wind-up.
     const sameSwing = event.area && this.areaSource === event.source;
-    if (source && !sameSwing) await source.attack();
+    if (source && !sameSwing && swing) await source.attack();
     this.areaSource = event.area ? event.source : -1;
     if (!target) return;
     const head = this.headOf(event.target);

@@ -14,10 +14,11 @@ export const damageFx = z.object({ kind: z.literal('damage'), target: foeTarget,
 export const healFx = z.object({ kind: z.literal('heal'), target: allyTarget, maxHpPct: z.number().positive() });
 /** Poison stacks on the foes reached (units poison monsters too: a stack deals 1 damage a round, then fades by one). */
 export const poisonFx = z.object({ kind: z.literal('poison'), target: foeTarget, stacks: z.number().int().positive() });
+/** A shield on the allies reached, worth a share of each one's max HP (it soaks damage before HP does). */
+export const shieldFx = z.object({ kind: z.literal('shield'), target: allyTarget, maxHpPct: z.number().positive() });
 /** Skill building blocks, each one an existing battle mechanic; percentages scale with the skill level. Units and monsters own different ones. */
 const unitSkillEffect = z.discriminatedUnion('kind', [
-  damageFx, healFx, poisonFx,
-  z.object({ kind: z.literal('shield'), target: allyTarget, maxHpPct: z.number().positive() }),
+  damageFx, healFx, poisonFx, shieldFx,
   /** Cleanse washes poison off every living ally; taunt draws the next `attacks` single-target enemy attacks this turn. */
   z.object({ kind: z.literal('cleanse') }),
   z.object({ kind: z.literal('taunt'), attacks: z.number().int().positive() }),

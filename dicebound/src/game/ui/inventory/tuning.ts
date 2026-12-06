@@ -46,14 +46,26 @@ export const INV = {
   altar: {
     entry: { x: 1290, y: 30, w: 440, h: 120 },
     title: { x: 64, y: 40, size: 50 },
-    hint: { x: 64, y: 108, w: 1180, size: 32 },
+    hint: { x: 64, y: 148, w: 1790, size: 28 },
     dust: { x: 1290, y: 52 },
-    card: { y: 192, w: 352, h: 860, gap: 14, pad: 38, bottom: 46, tag: 28, radius: 20, line: 5, ownedLine: 8, back: 0x2e1a3c, art: 172, artY: 140, name: 38, body: 32, stars: 40, gem: 22, costStep: 120, craftH: 110, dismissH: 100, buttonGap: 10, textY: 262, starsY: 218, starSize: 32, starStep: 34, kindRight: 70, starsLeft: 48, kind: 30 },
+    /** Helpers / Dragons tabs between the title and the dust counters (touch targets 110+ tall). */
+    tabs: { x: 500, y: 28, w: 370, h: 112, gap: 16 },
+    card: { y: 196, w: 352, h: 860, gap: 14, pad: 38, bottom: 46, tag: 28, radius: 20, line: 5, ownedLine: 8, back: 0x2e1a3c, art: 172, artY: 140, name: 38, body: 32, stars: 40, gem: 22, costStep: 120, craftH: 110, dismissH: 100, buttonGap: 10, textY: 262, starsY: 218, starSize: 32, starStep: 34, kindRight: 70, starsLeft: 48, kind: 30 },
     /** Helper card art cut (texture pixels of the 360x560 frames): rows above `top` and below `bottomFrom` are kept, `midFrom`..`bottomFrom` stretches. */
     frame: { top: 322, cut: [140, 200], midFrom: 400, bottomFrom: 490 },
     /** The backdrop picture behind the cards and how much black is laid over it. */
     backdropDim: 0.62,
     cost: { icon: 46, gap: 8 },
+    /**
+     * Dragon cards (about two helper cards wide): portrait window on top (the locked line sits over it), stars and kind,
+     * name, stats, the two-line ability, cost, then Craft / Star up beside Dismiss.
+     */
+    dragon: {
+      w: 780, gap: 60, pad: 34, radius: 24, back: 0x2a1636, line: 5, ownedLine: 9, lockedAlpha: 0.45,
+      portrait: { h: 290, radius: 18, back: 0x140a1c, focus: 0.2, lockDim: 0.6 },
+      lockLine: { size: 36, padY: 18, back: 0x000000, backAlpha: 0.72 },
+      starsGap: 30, name: 46, tag: 28, body: 30, lineGap: 6, costGap: 14, buttonH: 112, buttonGap: 16,
+    },
   },
   /** The BAG button on the main screen. */
   bagButton: { x: 1758, y: 44, size: 124, badge: 31, pulse: 1100, pulseScale: 0.14, radius: 22 },

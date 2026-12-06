@@ -1,9 +1,10 @@
-import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
+import { Container, Graphics, Sprite, type Text, type Texture } from 'pixi.js';
 import { t } from '../../../app/i18n';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../../app/viewport';
 import type { Content } from '../../../data/content';
 import { DUST_IDS } from '../../../data/itemSchema';
 import { dustOf } from '../../../sim/forge';
+import type { HelperTier } from '../../../data/helperSchema';
 import { craftBlock, helpersOf } from '../../../sim/helpers';
 import type { Action, RunState } from '../../../sim/types';
 import type { Tweener } from '../../anim/tween';
@@ -12,15 +13,18 @@ import { realFrame } from '../../artStore';
 import { UI_COLOR } from '../../theme';
 import { CloseButton } from './CloseButton';
 import { DustRow } from './DustRow';
+import { buildDragonCard } from './dragonCard';
 import { buildHelperCard, type HelperCardState } from './helperCard';
 import { Btn, dustMark, roundBox, txt } from './kit';
 import { INV } from './tuning';
 
-const BLOCK_TEXT = { dust: 'altar.need_dust', max_stars: 'altar.max_stars', slots: 'altar.slots_full', ended: 'altar.need_dust' } as const;
+const BLOCK_TEXT = { dust: 'altar.need_dust', max_stars: 'altar.max_stars', slots: 'altar.slots_full', ended: 'altar.need_dust', locked: 'altar.locked_short', tier_full: 'altar.tier_full' } as const;
+const TABS: Array<{ tier: HelperTier; key: string }> = [{ tier: 'small', key: 'altar.tab_helpers' }, { tier: 'dragon', key: 'altar.tab_dragons' }];
 
 /**
- * The Summoning Altar: an entry button for the character sheet, and the full-screen panel of helper cards
- * (art, name, what it does, cost in dust, stars owned, Craft / Star up, and Dismiss behind a second tap).
+ * The Summoning Altar: an entry button for the character sheet, and the full-screen panel with two tabs: the helper
+ * cards (art, name, what it does, cost in dust, stars owned, Craft / Star up, and Dismiss behind a second tap) and
+ * the two large dragon cards (see dragonCard.ts).
  */
 export class AltarPanel extends Container {
   /** Goes in the sheet's top row; shown only while management actions are allowed. */
@@ -31,6 +35,9 @@ export class AltarPanel extends Container {
   /** Helper whose Dismiss was tapped once and waits for the confirming tap. */
   private armed: string | null = null;
   private editable = false;
+  private tab: HelperTier = 'small';
+  private readonly tabButtons: Btn[] = [];
+  private readonly hint: Text;
 
   constructor(private readonly content: Content, private readonly assets: GameAssets, tweener: Tweener, private readonly send: (action: Action) => void) {
     super();
@@ -48,13 +55,19 @@ export class AltarPanel extends Container {
     const backdrop = this.backdrop();
     const title = txt(t('altar.title'), a.title.size, UI_COLOR.gold, { bold: true });
     title.position.set(a.title.x, a.title.y);
-    const hint = txt(t('altar.hint', { max: content.helpers.maxActive }), a.hint.size, UI_COLOR.dim, { wrap: a.hint.w });
+    const hint = txt('', a.hint.size, UI_COLOR.dim, { wrap: a.hint.w });
     hint.position.set(a.hint.x, a.hint.y);
+    this.hint = hint;
+    TABS.forEach(({ tier, key }, i) => {
+      const tab = new Btn(a.tabs.w, a.tabs.h, t(key), () => this.showTab(tier));
+      tab.position.set(a.tabs.x + i * (a.tabs.w + a.tabs.gap), a.tabs.y);
+      this.tabButtons.push(tab);
+    });
     this.dust = new DustRow(tweener);
     this.dust.position.set(a.dust.x, a.dust.y);
     const close = new CloseButton(INV.close.w, INV.close.h, () => this.close());
     close.position.set(INV.close.x, INV.close.y);
-    this.addChild(dim, frame, ...(backdrop ? [backdrop] : []), title, hint, this.dust, close, this.cards);
+    this.addChild(dim, frame, ...(backdrop ? [backdrop] : []), title, hint, ...this.tabButtons, this.dust, close, this.cards);
   }
 
   /** The altar picture covering the panel (clipped to its rounded corners) under a dark wash, or null without the art. */
@@ -102,16 +115,41 @@ export class AltarPanel extends Container {
     if (this.visible) this.draw(state);
   }
 
+  private showTab(tier: HelperTier): void {
+    this.tab = tier;
+    this.armed = null;
+    if (this.state) this.draw(this.state);
+  }
+
   private draw(state: RunState): void {
     for (const child of this.cards.removeChildren()) child.destroy({ children: true });
     this.dust.set(dustOf(state));
+    TABS.forEach(({ tier }, i) => this.tabButtons[i]?.setTone(tier === this.tab ? 'forge' : 'neutral'));
+    this.hint.text = t(this.tab === 'dragon' ? 'altar.dragon_hint' : 'altar.hint', { max: this.content.helpers.maxActive });
     const { card } = INV.altar;
-    const order = this.content.helpers.order;
-    const left = INV.panel.x + (INV.panel.w - (order.length * card.w + (order.length - 1) * card.gap)) / 2;
+    const order = this.content.helpers.order.filter((id) => this.content.helpers.byId[id]?.tier === this.tab);
+    const w = this.tab === 'dragon' ? INV.altar.dragon.w : card.w;
+    const gap = this.tab === 'dragon' ? INV.altar.dragon.gap : card.gap;
+    const left = INV.panel.x + (INV.panel.w - (order.length * w + (order.length - 1) * gap)) / 2;
     order.forEach((id, i) => {
-      const view = this.card(state, id);
-      view.position.set(left + i * (card.w + card.gap), card.y);
+      const view = this.tab === 'dragon' ? this.dragonCard(state, id) : this.card(state, id);
+      view.position.set(left + i * (w + gap), card.y);
       this.cards.addChild(view);
+    });
+  }
+
+  private dragonCard(state: RunState, id: string): Container {
+    const owned = helpersOf(state).find((h) => h.helperId === id);
+    const block = craftBlock(this.content, state, id);
+    return buildDragonCard(this.content, this.assets, id, owned, block, {
+      stars: (n, x, y) => this.stars(n, x, y),
+      costRow: (view, helperId, x, y) => this.costRow(view, state, helperId, y, x),
+      craft: () => this.act({ type: 'craftHelper', helperId: id }),
+      dismiss: () => this.dismiss(id),
+      craftText: block ? t(BLOCK_TEXT[block], { max: this.content.helpers.maxActive }) : t(owned ? 'altar.star_up' : 'altar.craft'),
+      dismissText: t(this.armed === id ? 'altar.dismiss_confirm' : 'altar.dismiss'),
+      dismissArmed: this.armed === id,
+      editable: this.editable,
     });
   }
 
@@ -133,7 +171,7 @@ export class AltarPanel extends Container {
       art.alpha = 0.25;
       art.tint = 0x9a9a9a;
     }
-    view.addChild(art, this.stars(owned?.stars ?? 0));
+    view.addChild(art, this.stars(owned?.stars ?? 0, card.starsLeft, card.starsY));
     const kind = txt(t(def?.flying ? 'altar.flying' : 'altar.ground'), card.kind, UI_COLOR.dim, { bold: true });
     kind.anchor.set(1, 0.5);
     kind.position.set(card.w - card.kindRight, card.starsY);
@@ -168,7 +206,7 @@ export class AltarPanel extends Container {
   }
 
   /** The star row under the creature's window: `ui_star_full` for stars owned, `ui_star_empty` for the rest (letters without the art). */
-  private stars(owned: number): Container {
+  private stars(owned: number, x: number, y: number): Container {
     const { card } = INV.altar;
     const max = this.content.helpers.maxStars;
     const row = new Container();
@@ -177,28 +215,28 @@ export class AltarPanel extends Container {
     if (!full || !empty) {
       const text = txt('★'.repeat(owned) + '☆'.repeat(max - owned), card.stars, owned ? UI_COLOR.gold : UI_COLOR.dim, { bold: true });
       text.anchor.set(0, 0.5);
-      text.position.set(card.starsLeft, card.starsY);
+      text.position.set(x, y);
       row.addChild(text);
       return row;
     }
-    const left = card.starsLeft + card.starSize / 2;
+    const left = x + card.starSize / 2;
     for (let i = 0; i < max; i++) {
       const tex: Texture = i < owned ? full : empty;
       const star = new Sprite(tex);
       star.anchor.set(0.5);
       star.scale.set(card.starSize / tex.width);
-      star.position.set(left + i * card.starStep, card.starsY);
+      star.position.set(left + i * card.starStep, y);
       row.addChild(star);
     }
     return row;
   }
 
   /** The craft cost as dust icons with amounts; an amount the player cannot cover turns red. */
-  private costRow(view: Container, state: RunState, id: string, y: number): void {
+  private costRow(view: Container, state: RunState, id: string, y: number, from: number = INV.altar.card.pad): void {
     const { card, cost: size } = INV.altar;
     const cost = this.content.helpers.byId[id]?.cost ?? {};
     const dust = dustOf(state);
-    let x = card.pad + size.icon / 2;
+    let x = from + size.icon / 2;
     for (const kind of DUST_IDS) {
       const need = cost[kind];
       if (need === undefined) continue;

@@ -44,7 +44,8 @@ export class BattleView extends Container {
 
   constructor(
     private readonly content: Content,
-    private readonly assets: GameAssets,
+    /** Shared with the cues that draw over the battle (the dragon cut-in). */
+    readonly assets: GameAssets,
     private readonly tweener: Tweener,
     backdropId: string,
   ) {

@@ -50,6 +50,8 @@ export function requiredImages(content: Content): string[] {
   for (const id of LEVEL_UP_BANNERS) ids.add(id);
   ids.add('bg_chip_tree');
   for (const id of UI_IMAGES) ids.add(id);
+  // Dragon portraits: the altar's dragon cards and the awakening cut-in.
+  for (const id of content.helpers.order) if (content.helpers.byId[id]?.tier === 'dragon') ids.add(`summon_dragon_${id}_portrait`);
   return [...ids];
 }
 

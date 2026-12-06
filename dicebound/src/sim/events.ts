@@ -93,6 +93,8 @@ export type GameEvent =
   | { type: 'HelpersSummoned'; helpers: Array<{ uid: number; helperId: string; hp: number; stars: number }> }
   /** The fight was lost: the helpers still standing leave the field. */
   | { type: 'HelpersLeft'; uids: number[] }
+  /** A helper uses its `special` this round; the hits, shields or heals of it follow as their own events. */
+  | { type: 'HelperSpecial'; uid: number; helperId: string; round: number }
   | { type: 'SkillChosen'; uid: number; skillId: string }
   | { type: 'UnitHealed'; source: number; target: number; amount: number }
   | { type: 'UnitDied'; side: Side; uid: number }
