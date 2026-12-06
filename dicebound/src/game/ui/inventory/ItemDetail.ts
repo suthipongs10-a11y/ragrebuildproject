@@ -162,7 +162,7 @@ export class ItemDetail extends Container {
       sell.setEnabled(m.editable);
       sell.position.set(equipW + gap, 0);
       const smelt = new Btn(sellW, card.buttonH, t('ui.smelt', { n: m.forge.yield }), on.smelt);
-      smelt.setTone('neutral');
+      smelt.setTone('danger');
       smelt.setGem(INV.dust.color[m.forge.dust]);
       smelt.setEnabled(m.editable);
       smelt.position.set(equipW + gap * 2 + sellW, 0);
@@ -177,7 +177,7 @@ export class ItemDetail extends Container {
     const rowY = card.buttonH + INV.forge.gap;
     const upgradeLabel = m.forge.next ? t('ui.upgrade_item', { rarity: t(`rarity.${m.forge.next}`), n: m.forge.cost ?? 0 }) : t('inv.upgrade_top');
     const upgrade = new Btn(inner, card.buttonH, upgradeLabel, on.upgrade);
-    upgrade.setTone('forge');
+    upgrade.setTone('neutral');
     upgrade.setGem(m.forge.next ? INV.dust.color[m.forge.dust] : null);
     upgrade.setEnabled(m.editable && m.forge.canUpgrade);
     upgrade.position.set(0, rowY);

@@ -1,4 +1,5 @@
-import { Container, Graphics, Rectangle, Text } from 'pixi.js';
+import { Container, Graphics, NineSliceSprite, Rectangle, Text } from 'pixi.js';
+import { artStore } from '../../artStore';
 import { FONT_FAMILY, UI_COLOR } from '../../theme';
 import { INV } from './tuning';
 
@@ -52,17 +53,24 @@ export function drawDiamond(g: Graphics, size: number, color: number): Graphics 
   return g.poly([0, -size, size * 0.8, 0, 0, size, -size * 0.8, 0]).fill(color).stroke({ width: Math.max(2, size / 7), color: edge });
 }
 
-/** A big flat button: drawn, not 9-sliced, so its text size and tone are free. */
+const ART_ID: Record<Tone, string> = { equip: 'btn_green', sell: 'btn_gold', forge: 'btn_gold', danger: 'btn_red', neutral: 'btn_purple' };
+
+/** A big button: the HUD's 9-sliced pixel-art frames, with the old flat drawing as the fallback when the art is missing. */
 export class Btn extends Container {
   private readonly face = new Graphics();
+  private art: NineSliceSprite | null = null;
   private readonly caption: Text;
   private enabled = true;
+  private down = false;
   private tone: Tone = 'neutral';
   private readonly gem = new Graphics();
+  private hasGem = false;
+  private text: string;
 
   constructor(private readonly w: number, private readonly h: number, text: string, private readonly onPress: () => void) {
     super();
-    this.caption = txt(text, INV.text.body, UI_COLOR.text, { bold: true, wrap: w - 24, align: 'center' });
+    this.text = text;
+    this.caption = txt(text, INV.text.body, UI_COLOR.text, { bold: true, align: 'center' });
     this.caption.anchor.set(0.5);
     this.addChild(this.face, this.caption, this.gem);
     this.eventMode = 'static';
@@ -72,18 +80,73 @@ export class Btn extends Container {
     this.on('pointertap', () => {
       if (this.enabled) this.onPress();
     });
+    this.on('pointerdown', () => this.press(true));
+    for (const name of ['pointerup', 'pointerupoutside', 'pointerout'] as const) this.on(name, () => this.press(false));
     this.draw();
   }
 
-  private draw(): void {
-    const { color } = INV;
-    const fill = { equip: color.equip, sell: color.sell, danger: color.danger, neutral: color.neutral, forge: color.forge }[this.tone];
-    const edge = { equip: color.equipEdge, sell: color.sellEdge, danger: color.dangerEdge, neutral: color.neutralEdge, forge: color.forgeEdge }[this.tone];
-    this.face.clear().roundRect(0, 0, this.w, this.h, INV.button.radius).fill(fill).stroke({ width: INV.button.line, color: edge });
-    this.caption.position.set(this.w / 2 + (this.hasGem ? INV.forge.captionShift : 0), this.h / 2);
+  private press(down: boolean): void {
+    if (this.down === down) return;
+    this.down = down;
+    this.draw();
   }
 
-  private hasGem = false;
+  /** The frame id for the current tone and state; red has no disabled art, so purple's stands in. */
+  private frameId(): string {
+    const base = ART_ID[this.tone];
+    if (!this.enabled) return base === 'btn_red' ? 'btn_purple_disabled' : `${base}_disabled`;
+    return this.down ? `${base}_pressed` : base;
+  }
+
+  private draw(): void {
+    const store = artStore();
+    const id = this.frameId();
+    if (store?.has(id)) {
+      const { slice } = INV.button;
+      if (!this.art) {
+        this.art = new NineSliceSprite({ texture: store.frame(id), leftWidth: slice, rightWidth: slice, topHeight: slice, bottomHeight: slice });
+        this.art.width = this.w;
+        this.art.height = this.h;
+        this.addChildAt(this.art, 0);
+      }
+      this.art.texture = store.frame(id);
+      this.art.visible = true;
+      this.face.visible = false;
+      this.alpha = 1;
+      this.caption.alpha = this.enabled ? 1 : INV.button.disabledAlpha + 0.3;
+    } else {
+      const { color } = INV;
+      const fill = { equip: color.equip, sell: color.sell, danger: color.danger, neutral: color.neutral, forge: color.forge }[this.tone];
+      const edge = { equip: color.equipEdge, sell: color.sellEdge, danger: color.dangerEdge, neutral: color.neutralEdge, forge: color.forgeEdge }[this.tone];
+      this.face.clear().roundRect(0, 0, this.w, this.h, INV.button.radius).fill(fill).stroke({ width: INV.button.line, color: edge });
+      this.face.visible = true;
+      this.alpha = this.enabled ? 1 : INV.button.disabledAlpha;
+      this.caption.alpha = 1;
+      if (this.art) this.art.visible = false;
+    }
+    const shift = this.hasGem ? INV.forge.captionShift : 0;
+    this.caption.position.set(this.w / 2 + shift, this.h / 2 - INV.button.textLift);
+    this.fit(this.w - 2 * INV.button.padX - Math.abs(shift) * 2);
+  }
+
+  /** Shrinks the caption to one line inside `room`; at the minimum size it wraps instead. */
+  private fit(room: number): void {
+    const style = this.caption.style;
+    style.wordWrap = false;
+    this.caption.text = this.text;
+    let size = INV.text.body;
+    style.fontSize = size;
+    while (this.caption.width > room && size > INV.button.minText) {
+      size -= 1;
+      style.fontSize = size;
+      style.lineHeight = Math.round(size * 1.2);
+      style.stroke = { color: UI_COLOR.black, width: Math.ceil(size / 12) };
+    }
+    if (this.caption.width > room) {
+      style.wordWrap = true;
+      style.wordWrapWidth = room;
+    }
+  }
 
   /** Marks the button with a dust diamond at its left edge (null removes it). */
   setGem(color: number | null): void {
@@ -97,7 +160,8 @@ export class Btn extends Container {
   }
 
   setText(text: string): void {
-    this.caption.text = text;
+    this.text = text;
+    this.draw();
   }
 
   setTone(tone: Tone): void {
@@ -108,7 +172,7 @@ export class Btn extends Container {
 
   setEnabled(enabled: boolean): void {
     this.enabled = enabled;
-    this.alpha = enabled ? 1 : INV.button.disabledAlpha;
     this.cursor = enabled ? 'pointer' : 'default';
+    this.draw();
   }
 }

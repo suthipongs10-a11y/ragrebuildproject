@@ -50,6 +50,6 @@ export const INV = {
   },
   /** The BAG button on the main screen. */
   bagButton: { x: 1758, y: 44, size: 124, badge: 31, pulse: 1100, pulseScale: 0.14, radius: 22 },
-  button: { radius: 20, line: 4, disabledAlpha: 0.4 },
+  button: { radius: 20, line: 4, disabledAlpha: 0.4, slice: 24, padX: 36, minText: 22, textLift: 4 },
   color: { equip: 0x2f8f4f, equipEdge: 0x8cf0a0, sell: 0x8a5a1c, sellEdge: 0xffd36a, danger: 0xa8322c, dangerEdge: 0xff9a90, neutral: 0x4a2f63, neutralEdge: 0x9a78bb, forge: 0x6a3fa8, forgeEdge: 0xcaa6ff, edge: 0x1a0e22 },
 } as const;
