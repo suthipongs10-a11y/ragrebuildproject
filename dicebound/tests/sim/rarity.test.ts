@@ -111,7 +111,7 @@ describe('unit rarity and the omen', () => {
     const state = structuredClone(start(4));
     const events: GameEvent[] = [];
     const maxTier = content.rules.unitXpForTier.length;
-    state.team = Array.from({ length: content.rules.teamMax }, (_, i) => ({ uid: 100 + i, unitId: 'warrior', xp: 99, tier: maxTier, hp: 10, shield: 0, poison: 0, rarity: 'common' as const }));
+    state.team = Array.from({ length: content.rules.teamMax }, (_, i) => ({ uid: 100 + i, unitId: 'warrior', xp: 99, tier: maxTier, hp: 10, shield: 0, poison: 0, rarity: 'common' as const, charge: 0, taunt: 0 }));
     expect(gainUnitXp(content, state, 'warrior', 1, events)).toBeNull();
   });
 

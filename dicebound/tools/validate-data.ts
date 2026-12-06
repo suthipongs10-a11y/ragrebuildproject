@@ -53,6 +53,14 @@ try {
   for (const [kind, ids] of named) {
     for (const id of ids) if (reference && !(`${kind}.${id}.name` in reference)) errors.push(`locales: missing "${kind}.${id}.name"`);
   }
+  // Skills live on their owners (units.json / monsters.json); several monsters may share one skill id.
+  const skills = [...Object.values(content.units), ...Object.values(content.monsters)].flatMap((owner) => (owner.skill ? [owner.skill] : []));
+  for (const id of new Set(skills.map((skill) => skill.id))) {
+    for (const part of ['name', 'desc']) if (reference && !(`skill.${id}.${part}` in reference)) errors.push(`locales: missing "skill.${id}.${part}"`);
+  }
+  for (const unit of Object.values(content.units)) {
+    if (unit.skill && unit.skill.powerByLevel.length !== content.rules.skills.maxLevel) errors.push(`units.json: ${unit.id} skill needs ${content.rules.skills.maxLevel} powerByLevel entries`);
+  }
   for (const item of [...Object.values(content.tiles), ...content.synergies, ...Object.values(content.relics), ...Object.values(content.faces), ...Object.values(content.shopItems)]) {
     if (!assetIds.has(item.icon)) errors.push(`${item.id}: icon "${item.icon}" is not in assets/manifest.json`);
   }

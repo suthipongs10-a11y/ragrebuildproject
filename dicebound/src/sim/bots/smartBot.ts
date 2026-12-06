@@ -16,7 +16,7 @@ const RESERVE = { paidReroll: 60, secondReward: 60 };
 const PAID_REROLL_BELOW = -1;
 /** Tie-break between equally good faces: the bot does not aim for combos, but takes one when it is free. */
 const COMBO_ORDER: Array<Combo | null> = [null, 'pair', 'straight', 'triple'];
-const SHOP_PRIORITY = ['relic_crate', 'war_tome', 'force_die', 'potion', 'reroll_charm'];
+const SHOP_PRIORITY = ['relic_crate', 'war_tome', 'skill_scroll', 'force_die', 'potion', 'reroll_charm'];
 /** Rotated by how many rewards were already taken, so a run builds relics, the board and the die. */
 const REWARD_ORDERS = [
   ['relic', 'tile', 'face'],

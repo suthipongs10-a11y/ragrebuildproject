@@ -1,5 +1,7 @@
 import type { Content } from '../data/content';
 import { changeGold } from './instant';
+import type { Rng } from './rng';
+import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { maxHp } from './team';
 import type { Combo, GameEvent, RunState } from './types';
 
@@ -38,8 +40,9 @@ export function comboPreview(content: Content, state: RunState, value: number | 
 /**
  * Records a move with `value` (null = a warp, which leaves the history alone), fires the combo it
  * completes and returns it. Triple and straight pay out here; a pair is left for the tile to apply.
+ * A triple also raises the skill of a class on the team, picked with the run's rng.
  */
-export function resolveCombo(content: Content, state: RunState, value: number | null, events: GameEvent[]): Combo | null {
+export function resolveCombo(content: Content, state: RunState, value: number | null, events: GameEvent[], rng: Rng): Combo | null {
   if (value === null) return null;
   const combo = comboPreview(content, state, value);
   const history = withMove(content, state, value);
@@ -48,7 +51,11 @@ export function resolveCombo(content: Content, state: RunState, value: number | 
   if (!combo) return null;
   events.push({ type: 'RollCombo', kind: combo, values: comboValues(content, history, combo) });
   const rules = content.rules.rollCombos;
-  if (combo === 'triple') changeGold(content, state, rules.tripleGold, 'tile', events);
+  if (combo === 'triple') {
+    changeGold(content, state, rules.tripleGold, 'tile', events);
+    const unitId = pickClass(rng, raisableClasses(content, state));
+    if (unitId) raiseSkill(content, state, unitId, 'triple', events);
+  }
   if (combo === 'straight') {
     const amounts: Array<{ uid: number; amount: number }> = [];
     for (const unit of state.team) {

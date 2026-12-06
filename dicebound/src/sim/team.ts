@@ -76,7 +76,7 @@ export function addXp(content: Content, state: RunState, unit: UnitState, xp: nu
 
 export function recruit(content: Content, state: RunState, unitId: string, events: GameEvent[]): UnitState | null {
   if (state.team.length >= content.rules.teamMax) return null;
-  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: RARITIES[0] };
+  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: RARITIES[0], charge: 0, taunt: 0 };
   state.team.push(unit);
   unit.hp = maxHp(content, state, unit);
   events.push({ type: 'UnitRecruited', uid: unit.uid, unitId, hp: unit.hp });

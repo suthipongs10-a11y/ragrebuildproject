@@ -16,10 +16,10 @@ const RANDOM_RUNS = 300;
 const LONG_TEST_MS = 120_000;
 const MAX_ACTIONS = 4000;
 
-const dummy = (over: Partial<EnemyState> = {}): EnemyState => ({ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, ...over });
+const dummy = (over: Partial<EnemyState> = {}): EnemyState => ({ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, charge: 0, ...over });
 const calm = (state: RunState): RunState => ({ ...state, enemies: [dummy()] });
 /** One huge fighter standing just before the gate: the next move wins the gate fight. */
-const atGate = (state: RunState): RunState => ({ ...state, position: state.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common' }] });
+const atGate = (state: RunState): RunState => ({ ...state, position: state.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0 }] });
 
 describe('leaders', () => {
   it('the captain brings a knight, the gambler an extra reroll, the merchant cheaper upgrades', () => {

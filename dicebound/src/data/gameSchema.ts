@@ -69,8 +69,12 @@ const chainSchema = z.object({
   kinds: z.array(z.enum(CHAINABLE_KINDS)),
 });
 
+/** Skill gauges: every actor fills at these rates (a normal action / each hit taken); each skill sets its own gauge size. Levels run 1..maxLevel. */
+const skillRulesSchema = z.object({ maxLevel: z.number().int().min(1), chargeOnAct: z.number().int().nonnegative(), chargeOnHurt: z.number().int().nonnegative() });
+
 export const rulesSchema = z.object({
   rarity: rarityRulesSchema,
+  skills: skillRulesSchema,
   rollCombos: rollCombosSchema,
   chain: chainSchema,
   startingLeader: id,
@@ -128,6 +132,46 @@ export const rulesSchema = z.object({
   });
 });
 
+/** Skill targets seen from the caster. `foe_front`: whom a plain attack would hit (a taunt pulls it); `foe_rest`: foes the first damage missed. */
+const allyTarget = z.enum(['self', 'ally_all']);
+const foeTarget = z.enum(['foe_front', 'foe_back', 'foe_all', 'foe_most_hp', 'foe_rest']);
+const [damageFx, healFx] = [z.object({ kind: z.literal('damage'), target: foeTarget, atkPct: z.number().positive() }), z.object({ kind: z.literal('heal'), target: allyTarget, maxHpPct: z.number().positive() })];
+/** Skill building blocks, each one an existing battle mechanic; percentages scale with the skill level. Units and monsters own different ones. */
+const unitSkillEffect = z.discriminatedUnion('kind', [
+  damageFx, healFx,
+  z.object({ kind: z.literal('shield'), target: allyTarget, maxHpPct: z.number().positive() }),
+  /** Cleanse washes poison off every living ally; taunt draws the next `attacks` single-target enemy attacks this turn. */
+  z.object({ kind: z.literal('cleanse') }),
+  z.object({ kind: z.literal('taunt'), attacks: z.number().int().positive() }),
+]);
+/** Enrage is the existing once-per-monster enrage, at this attack bonus. */
+const monsterSkillEffect = z.discriminatedUnion('kind', [
+  damageFx, healFx,
+  z.object({ kind: z.literal('poison'), target: foeTarget, stacks: z.number().int().positive() }),
+  z.object({ kind: z.literal('enrage'), target: allyTarget, atkPct: z.number().positive() }),
+]);
+export type SkillEffect = z.infer<typeof unitSkillEffect> | z.infer<typeof monsterSkillEffect>;
+const skillBase = {
+  /** Locale key stem: `skill.<id>.name` / `.desc`. Monsters may share an id (each keeps its own numbers). */
+  id,
+  /** Gauge size: the skill fires on the caster's first action with this much charge. */
+  charge: z.number().int().positive(),
+  /** 'hurt' holds a full gauge until a heal has someone to heal (or a cleanse someone poisoned). */
+  castWhen: z.enum(['always', 'hurt']).default('always'),
+};
+/** A class skill: `powerByLevel` multiplies every percentage (index 0 = level 1); a legendary caster adds `legendary`, a mythic one `mythic` instead. */
+export const unitSkillSchema = z.object({
+  ...skillBase,
+  effects: z.array(unitSkillEffect).min(1),
+  powerByLevel: z.array(z.number().positive()).min(1),
+  legendary: z.array(unitSkillEffect),
+  mythic: z.array(unitSkillEffect),
+});
+export const monsterSkillSchema = z.object({ ...skillBase, effects: z.array(monsterSkillEffect).min(1) });
+export type UnitSkillDef = z.infer<typeof unitSkillSchema>;
+export type MonsterSkillDef = z.infer<typeof monsterSkillSchema>;
+export type SkillDef = UnitSkillDef | MonsterSkillDef;
+
 const unitTier = z.object({ hp: z.number().positive(), atk: z.number().nonnegative(), armor: z.number().nonnegative(), heal: z.number().positive().optional() });
 export const unitSchema = z.object({
   id,
@@ -137,6 +181,8 @@ export const unitSchema = z.object({
   row: z.number().int().nonnegative(),
   role: z.enum(['melee', 'backline', 'aoe', 'healer']),
   aoeShare: z.number().positive().max(1).optional(),
+  /** Signature skill, cast automatically when the gauge is full. */
+  skill: unitSkillSchema.optional(),
   tiers: z.array(unitTier).min(1),
 });
 
@@ -162,6 +208,8 @@ export const monsterSchema = z.object({
   onDeath: z.object({ spawn: z.array(id).optional(), explode: z.number().positive().optional() }).optional(),
   /** Hits harder once its HP drops below a share. */
   enrage: z.object({ belowPct: z.number().min(1).max(99), atkPct: z.number().positive() }).optional(),
+  /** Cast when its gauge is full; a boss's special still runs on its own cycle. */
+  skill: monsterSkillSchema.optional(),
 });
 
 const values = z.array(z.number().nonnegative());
@@ -251,7 +299,12 @@ export const shopItemSchema = z.object({
   id,
   icon: id,
   cost: z.number().int().positive(),
-  effect: z.discriminatedUnion('kind', [z.object({ kind: z.literal('instant'), instant: instantSchema }), z.object({ kind: z.literal('relic') })]),
+  effect: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('instant'), instant: instantSchema }),
+    z.object({ kind: z.literal('relic') }),
+    /** +1 skill level for a class on the team, chosen when the bazaar opens. */
+    z.object({ kind: z.literal('skill_scroll') }),
+  ]),
 });
 
 export const fateSchema = z.object({ id, good: z.boolean(), instant: instantSchema });

@@ -111,7 +111,10 @@ export function finishTurn(content: Content, state: RunState, rng: Rng, events: 
   state.phase = 'roll';
   if (state.turnState.passedGate) fightGate(content, state, rng, events);
   else fightWave(content, state, rng, events);
-  for (const unit of state.team) unit.shield = 0;
+  for (const unit of state.team) {
+    unit.shield = 0;
+    unit.taunt = 0;
+  }
   state.shop = [];
   // The fights above may have ended the run; the assignment at the top hides that from the type checker.
   if ((state.phase as Phase) === 'ended') return;
@@ -135,7 +138,7 @@ export function movePawn(content: Content, state: RunState, rng: Rng, events: Ga
   state.turnState.passedGate = from + steps >= size;
   state.position = (from + steps) % size;
   events.push({ type: 'PawnMoved', from, to: state.position, steps, passedGate: state.turnState.passedGate });
-  const combo = resolveCombo(content, state, counts ? steps : null, events);
+  const combo = resolveCombo(content, state, counts ? steps : null, events, rng);
   applyTile(content, state, rng, events, combo);
   if (state.shop.length > 0) state.phase = 'shop';
   else afterTile(content, state, rng, events);

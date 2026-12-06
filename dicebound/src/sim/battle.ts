@@ -1,26 +1,22 @@
 import type { Content } from '../data/content';
-import { enemyActs, livingEnemies, woundEnemy } from './enemyTurn';
-import { critMultiplier, mod } from './mods';
-import { formation, maxHp, tierStats, unitAtk, unitDef } from './team';
-import type { EnemyState, GameEvent, RunState, UnitState } from './types';
+import { chargeUnit } from './charge';
+import { enemyActs } from './enemyTurn';
+import { mod } from './mods';
+import { tryTeamCast } from './skills';
+import { hitEnemy, livingEnemies, teamAttack } from './strike';
+import { formation, maxHp, tierStats, unitDef } from './team';
+import type { GameEvent, RunState, UnitState } from './types';
 
 const PERCENT = 100;
 
 export type RoundOutcome = 'ongoing' | 'enemiesDead' | 'teamDead';
 
-function hitEnemy(content: Content, state: RunState, source: UnitState, target: EnemyState, raw: number, area: boolean, events: GameEvent[]): void {
-  const damage = Math.max(content.rules.minDamage, Math.round(raw) - target.armor);
-  events.push({ type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed: 0, area });
-  woundEnemy(content, state, target, damage, events);
-}
-
-function unitActs(content: Content, state: RunState, unit: UnitState, events: GameEvent[]): void {
+/** The plain action of each role: heal the most hurt ally, hit everyone, hit the back, or hit the front. */
+function normalAction(content: Content, state: RunState, unit: UnitState, events: GameEvent[]): void {
   const def = unitDef(content, unit);
   const stats = tierStats(content, unit);
-  const critMult = state.turnState.crit ? critMultiplier(content, state) : 1;
-  const atk = unitAtk(content, unit) * (1 + (mod(content, state, 'teamAtkPct') + state.turnState.teamAtkPct) / PERCENT) * critMult;
+  const atk = teamAttack(content, state, unit);
   const targets = livingEnemies(state);
-  if (targets.length === 0) return;
 
   if (def.role === 'healer' && stats.heal !== undefined) {
     const hurt = formation(content, state)
@@ -40,6 +36,14 @@ function unitActs(content: Content, state: RunState, unit: UnitState, events: Ga
   }
   const target = def.role === 'backline' ? targets[targets.length - 1] : targets[0];
   if (target) hitEnemy(content, state, unit, target, atk, false, events);
+}
+
+/** A full gauge fires the skill in place of the plain action; a plain action fills the gauge. */
+function unitActs(content: Content, state: RunState, unit: UnitState, events: GameEvent[]): void {
+  if (livingEnemies(state).length === 0) return;
+  if (tryTeamCast(content, state, unit, events)) return;
+  normalAction(content, state, unit, events);
+  chargeUnit(content, unit, content.rules.skills.chargeOnAct, events);
 }
 
 /** Poison bites at the end of the round, ignoring armor and shields, then weakens by one. */

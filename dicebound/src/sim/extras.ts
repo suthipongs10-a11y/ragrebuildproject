@@ -2,6 +2,7 @@ import type { Content } from '../data/content';
 import { applyInstant, changeGold } from './instant';
 import { discounted, mod } from './mods';
 import type { Rng } from './rng';
+import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { keepHpShare } from './team';
 import type { GameEvent, RewardOption, RunState } from './types';
 
@@ -39,10 +40,13 @@ export function drawFate(content: Content, state: RunState, rng: Rng, stars: num
 export function openShop(content: Content, state: RunState, rng: Rng, stars: number, events: GameEvent[]): void {
   const discount = (content.rules.shopDiscountByStars[stars - 1] ?? 0) + mod(content, state, 'shopDiscountPct');
   const relicPool = unownedRelics(content, state);
-  const items = Object.values(content.shopItems).filter((item) => item.effect.kind !== 'relic' || relicPool.length > 0);
+  const classes = raisableClasses(content, state);
+  const stocked = (kind: string): boolean => (kind === 'relic' ? relicPool.length > 0 : kind === 'skill_scroll' ? classes.length > 0 : true);
+  const items = Object.values(content.shopItems).filter((item) => stocked(item.effect.kind));
   state.shop = draw(rng, items, content.rules.shopOffers).map((item) => ({
     itemId: item.id,
     relicId: item.effect.kind === 'relic' ? (relicPool[rng.int(0, relicPool.length - 1)] ?? null) : null,
+    unitId: item.effect.kind === 'skill_scroll' ? pickClass(rng, classes) : null,
     cost: discounted(content, item.cost, discount),
     sold: false,
   }));
@@ -62,7 +66,9 @@ export function buy(content: Content, state: RunState, index: number, events: Ga
   offer.sold = true;
   events.push({ type: 'ItemBought', index, itemId: item.id });
   if (item.effect.kind === 'instant') applyInstant(content, state, item.effect.instant, 'effect', events);
-  else if (offer.relicId) gainRelic(content, state, offer.relicId, events);
+  else if (item.effect.kind === 'skill_scroll') {
+    if (offer.unitId) raiseSkill(content, state, offer.unitId, 'shop', events);
+  } else if (offer.relicId) gainRelic(content, state, offer.relicId, events);
 }
 
 /** Draws one new tile, one relic and one special die face. */

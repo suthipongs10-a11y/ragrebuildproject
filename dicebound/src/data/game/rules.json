@@ -138,5 +138,10 @@
       "team_atk_pct",
       "team_shield"
     ]
+  },
+  "skills": {
+    "maxLevel": 5,
+    "chargeOnAct": 1,
+    "chargeOnHurt": 1
   }
 }

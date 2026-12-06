@@ -7,6 +7,7 @@ import { applyInstant, changeGold, feedJackpot } from './instant';
 import { discounted, mod } from './mods';
 import type { Rng } from './rng';
 import { omenLevel, omenRarity } from './rarity';
+import { raiseSkill } from './skillLevels';
 import { gainUnitXp, keepHpShare, raiseRarity } from './team';
 import type { Combo, GameEvent, RunState, TileState } from './types';
 
@@ -66,6 +67,8 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
       const blocked = omenRarity(content, state, state.position) === null;
       const unit = gainUnitXp(content, state, effect.unit, Math.round(value * boost) + mod(content, state, 'xpBonus'), events);
       if (unit && !blocked) raiseRarity(content, state, unit, omen, events);
+      // Nobody left to take it (team full, every one of the class at its top tier): the class's skill grows instead.
+      if (!unit) raiseSkill(content, state, effect.unit, 'recruit_tile', events);
       break;
     }
     case 'gold':

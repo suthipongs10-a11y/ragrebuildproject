@@ -2,6 +2,7 @@ import type { Content } from '../data/content';
 import { placeHazards } from './board';
 import { mod, rerollsPerLap } from './mods';
 import { createRng, createRngState } from './rng';
+import { startingSkillLevels } from './skillLevels';
 import { gainUnitXp } from './team';
 import type { GameEvent, RunState, StepResult, TurnState } from './types';
 import { drawWave, spawnNextWave } from './waves';
@@ -67,6 +68,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     // No omen is drawn before the first roll: starting units are always common.
     omen: 0,
     rollHistory: [],
+    skillLevels: startingSkillLevels(content),
   };
   // Ascension can shave the starting purse and hearts.
   state.gold = Math.max(0, state.gold + mod(content, state, 'startGold'));

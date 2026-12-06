@@ -14,6 +14,10 @@ export interface UnitState {
   poison: number;
   /** Raises max HP and attack; only ever goes up. */
   rarity: Rarity;
+  /** Skill gauge; the class skill fires on the unit's first action once it is full. Emptied when a fight begins. */
+  charge: number;
+  /** Single-target enemy attacks this unit still draws onto itself; cleared at the end of every turn. */
+  taunt: number;
 }
 
 export interface EnemyState {
@@ -27,6 +31,8 @@ export interface EnemyState {
   age: number;
   windingUp: boolean;
   enraged: boolean;
+  /** Skill gauge (only monsters with a skill fill it). */
+  charge: number;
 }
 
 export interface TileState {
@@ -63,6 +69,8 @@ export interface ShopOffer {
   itemId: string;
   /** Set when the item is a relic crate: the relic inside is shown before buying. */
   relicId: string | null;
+  /** Set when the item is a skill scroll: the class it raises, chosen when the bazaar opens. */
+  unitId: string | null;
   cost: number;
   sold: boolean;
 }
@@ -126,6 +134,8 @@ export interface RunState {
    * face, a warp neither counts nor breaks it). Patterns in it are roll combos.
    */
   rollHistory: number[];
+  /** Skill level (1-based) of each class, by unit id: every unit of the class casts at it. */
+  skillLevels: Record<string, number>;
 }
 
 export type Action =
@@ -146,6 +156,10 @@ export type Action =
   | { type: 'skipUpgrade' };
 
 export type Side = 'team' | 'enemy';
+
+/** Which version of a skill went off: a legendary caster adds an extra effect, a mythic one casts the ultimate. */
+export type SkillTier = 'normal' | 'legendary' | 'mythic';
+export type SkillLevelSource = 'recruit_tile' | 'triple' | 'shop';
 
 /** Enough for a view to put the enemy on screen without reading the state. */
 export interface SpawnedEnemy {
@@ -201,6 +215,12 @@ export type GameEvent =
   | { type: 'UnitAttacked'; side: Side; source: number; target: number; damage: number; absorbed: number; area: boolean }
   | { type: 'UnitHealed'; source: number; target: number; amount: number }
   | { type: 'UnitDied'; side: Side; uid: number }
+  /** A skill gauge moved (gain, or emptied by a cast or a new fight). Only actors with a skill have one. */
+  | { type: 'UnitCharge'; side: Side; uid: number; charge: number; max: number }
+  /** Comes before the hits, heals and shields the skill causes, which use their usual events. `targets`: every uid it reaches, in effect order. */
+  | { type: 'SkillCast'; side: Side; source: number; skillId: string; level: number; tier: SkillTier; targets: number[] }
+  | { type: 'TauntApplied'; uid: number; attacks: number }
+  | { type: 'SkillLevelUp'; unitId: string; level: number; source: SkillLevelSource }
   | { type: 'BossWindup'; uid: number }
   | { type: 'BossSpecial'; uid: number }
   | { type: 'WaveCleared' }
