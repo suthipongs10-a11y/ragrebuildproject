@@ -8,6 +8,7 @@ import type { ComboCues } from './ComboCues';
 import type { WindCues } from './WindCues';
 import type { LandingCues } from './LandingCues';
 import { CharmCues, type CharmParts } from './CharmCues';
+import { GainCues } from './GainCues';
 import { DiceCues } from './DiceCues';
 import { CombatFx } from './CombatFx';
 import { SkillCues } from './SkillCues';
@@ -31,6 +32,7 @@ export class EventPlayer {
   private readonly strikes: StrikeCues;
   private readonly charmCues: CharmCues;
   private readonly dice: DiceCues;
+  private readonly gains: GainCues;
 
   constructor(
     private readonly content: Content,
@@ -42,6 +44,7 @@ export class EventPlayer {
     charms: CharmParts,
   ) {
     this.dice = new DiceCues(board);
+    this.gains = new GainCues(content, tweener, board);
     this.charmCues = new CharmCues(tweener, board, hud, charms, cue);
     this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
     this.landing = this.extras.landing;
@@ -91,6 +94,7 @@ export class EventPlayer {
     if (await this.skills.play(event, after)) return;
     if (await this.items.play(event, after)) return;
     if (await this.charmCues.play(event)) return;
+    await this.gains.show(event);
     switch (event.type) {
       case 'RunStarted':
       case 'RoundStarted':

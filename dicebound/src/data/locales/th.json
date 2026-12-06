@@ -1010,5 +1010,19 @@
   "charm.dragons_hoard.name": "คลังมังกร",
   "charm.dragons_hoard.desc": "ทองเริ่ม +40 ทอง +30% แต่ศัตรูโจมตี +12%",
   "charm.free_company_standard.name": "ธงกองอาสา",
-  "charm.free_company_standard.desc": "โจมตี/เลือดทีม +10% ต้นรอบ: ไอเท็ม 2 ดาวกับทอง 10"
+  "charm.free_company_standard.desc": "โจมตี/เลือดทีม +10% ต้นรอบ: ไอเท็ม 2 ดาวกับทอง 10",
+  "gain.atk": "โจมตี +{n}%",
+  "gain.this_turn": "ทั้งทีม ตานี้",
+  "gain.shield": "โล่ +{n}%",
+  "gain.team": "ทั้งทีม",
+  "gain.enemy_atk": "ศัตรูโจมตี +{n}%",
+  "gain.ambush": "โดนซุ่มโจมตี!",
+  "gain.heal": "ฟื้น +{n} HP",
+  "gain.gold": "ทอง +{n}",
+  "gain.fate_good": "โชคดี",
+  "gain.fate_bad": "ลางร้าย",
+  "gain.relic": "เรลิกใหม่",
+  "gain.force_die": "เต๋าบังคับ +{n}",
+  "gain.reroll": "ทอยใหม่ +{n}",
+  "gain.heart": "หัวใจ +1"
 }

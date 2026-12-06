@@ -1010,5 +1010,19 @@
   "charm.dragons_hoard.name": "Dragon's Hoard",
   "charm.dragons_hoard.desc": "Start gold +40, gold +30%, but enemy attack +12%.",
   "charm.free_company_standard.name": "Free Company Standard",
-  "charm.free_company_standard.desc": "Team ATK +10%, HP +10%. Each lap start: a 2-star item and 10 gold."
+  "charm.free_company_standard.desc": "Team ATK +10%, HP +10%. Each lap start: a 2-star item and 10 gold.",
+  "gain.atk": "+{n}% ATK",
+  "gain.this_turn": "Team, this turn",
+  "gain.shield": "Shield +{n}%",
+  "gain.team": "Whole team",
+  "gain.enemy_atk": "Enemies +{n}% ATK",
+  "gain.ambush": "Ambush!",
+  "gain.heal": "+{n} HP",
+  "gain.gold": "+{n} gold",
+  "gain.fate_good": "Good fortune",
+  "gain.fate_bad": "Bad omen",
+  "gain.relic": "New relic",
+  "gain.force_die": "+{n} force die",
+  "gain.reroll": "+{n} reroll",
+  "gain.heart": "+1 heart"
 }

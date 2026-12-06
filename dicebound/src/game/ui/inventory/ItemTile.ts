@@ -1,4 +1,4 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Rectangle } from 'pixi.js';
 import { RARITIES } from '../../../data/gameSchema';
 import type { ItemInstance, ItemSlot } from '../../../sim/types';
 import { prefersReducedMotion } from '../../anim/tuning';
@@ -35,6 +35,8 @@ export class ItemTile extends Container {
     this.addChild(this.back, this.icon, this.marks, this.ring, this.glow);
     this.eventMode = 'static';
     this.cursor = 'pointer';
+    // The framed art is not hit-testable (the icon ignores events), so the whole cell is the tap target.
+    this.hitArea = new Rectangle(0, 0, size, size);
     this.on('pointertap', onTap);
   }
 
