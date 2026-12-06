@@ -1,9 +1,15 @@
 import type { SaveStore } from '../platform/storage';
 import type { RunState } from '../sim/types';
-import { defaultProfile, migrateProfile, SAVE_VERSION, type Profile } from './profile';
+import type { SpireContent } from '../data/spireContent';
+import type { SpireState } from '../sim/spire/types';
+import { parseSpireSave, serializeSpireSave, SPIRE_RUN_FILE } from './spireSave';
+import { defaultProfile, migrateProfile, type Profile } from './profile';
 
 const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
+
+/** Runs are short, so a run saved with an older state shape is dropped rather than migrated. Bump on any RunState change. */
+const RUN_SAVE_VERSION = 8;
 
 interface RunFile {
   saveVersion: number;
@@ -42,7 +48,7 @@ export class SaveService {
       if (text === null) return null;
       const file = JSON.parse(text) as Partial<RunFile>;
       // A run saved by a different build is dropped rather than risked: runs are short, profiles are not.
-      if (file.saveVersion !== SAVE_VERSION || !file.state || file.state.phase === 'ended') return null;
+      if (file.saveVersion !== RUN_SAVE_VERSION || !file.state || file.state.phase === 'ended') return null;
       return file.state;
     } catch {
       return null;
@@ -50,7 +56,7 @@ export class SaveService {
   }
 
   saveRun(state: RunState): Promise<void> {
-    const file: RunFile = { saveVersion: SAVE_VERSION, state };
+    const file: RunFile = { saveVersion: RUN_SAVE_VERSION, state };
     return this.store.write(RUN_FILE, JSON.stringify(file));
   }
 
@@ -58,9 +64,27 @@ export class SaveService {
     return this.store.remove(RUN_FILE);
   }
 
+  /** The Spire mode's run lives in its own file; a store that fails to read just means "no save". */
+  async loadSpireRun(content: SpireContent): Promise<SpireState | null> {
+    try {
+      return parseSpireSave(content, await this.store.read(SPIRE_RUN_FILE));
+    } catch {
+      return null;
+    }
+  }
+
+  saveSpireRun(state: SpireState): Promise<void> {
+    return this.store.write(SPIRE_RUN_FILE, serializeSpireSave(state));
+  }
+
+  clearSpireRun(): Promise<void> {
+    return this.store.remove(SPIRE_RUN_FILE);
+  }
+
   /** "Reset save" in settings: everything goes. */
   async resetAll(): Promise<Profile> {
     await this.store.remove(RUN_FILE);
+    await this.store.remove(SPIRE_RUN_FILE);
     await this.store.remove(PROFILE_FILE);
     return defaultProfile();
   }

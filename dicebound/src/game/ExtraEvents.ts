@@ -1,8 +1,16 @@
+import { LEVEL_UP_BANNERS } from './views/LevelUpBanner';
 import { t } from '../app/i18n';
 import type { Content } from '../data/content';
+import type { LapDef } from '../data/gameSchema';
+import { difficultyOrder, lapsFor, runLaps } from '../sim/difficulty';
 import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
+import { ComboCues } from './ComboCues';
+import { DifficultyCues } from './DifficultyCues';
+import { LandingCues } from './LandingCues';
+import { RarityCues } from './RarityCues';
+import { WindCues } from './WindCues';
 import { tileName } from './describe';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
@@ -11,27 +19,45 @@ import type { BoardView } from './views/BoardView';
 import type { HudView } from './views/HudView';
 
 const HEAD_OFFSET = 150;
+const BOSS_HEAD_OFFSET = 300;
+const WHITE = 0xffffff;
 const POISON_COLOR = 0xb38cff;
 
-export function bossIntroImage(content: Content, monsterId: string): string {
-  // Both forms of the final boss share one introduction picture.
-  return `${(content.monsters[monsterId]?.sprite ?? '').replace(/_p\d$/, '')}_intro`;
+/** Candidate splash pictures for a boss, best first: its intro, else its portrait. Both forms of a two-phase boss share them. */
+export function bossIntroImages(content: Content, monsterId: string): string[] {
+  const base = (content.monsters[monsterId]?.sprite ?? '').replace(/_p\d$/, '');
+  return [`${base}_intro`, `${base}_portrait`];
+}
+
+/** A map lap may bring its own backdrop; otherwise the act theme names it. */
+function backdropOf(lap: LapDef & { backdrop?: string }): string {
+  return lap.backdrop ?? lap.theme;
 }
 
 /** Board and backdrop pictures for every act, plus the boss introductions. */
 export function requiredImages(content: Content): string[] {
   const ids = new Set<string>();
-  for (const lap of content.laps) {
-    ids.add(`board_${lap.theme}`).add(`bg_${lap.theme}`);
+  // Every difficulty's and every map's laps, so no run ever waits on a missing picture.
+  const mapLaps = Object.values(content.maps.laps).flat();
+  for (const lap of [...difficultyOrder(content).flatMap((id) => lapsFor(content, id)), ...mapLaps]) {
+    ids.add(`board_${lap.theme}`).add(`bg_${backdropOf(lap)}`);
     const lead = lap.gate.monsters[0];
-    if (lap.gate.kind === 'boss' && lead) ids.add(bossIntroImage(content, lead));
+    if (lap.gate.kind === 'boss' && lead) for (const id of bossIntroImages(content, lead)) ids.add(id);
   }
+  for (const id of LEVEL_UP_BANNERS) ids.add(id);
+  ids.add('bg_chip_tree');
   return [...ids];
 }
 
 /** Playback for the systems added after the core loop: shop, relics, die faces, poison, summons, hazards, acts. */
 export class ExtraEvents {
   private theme = '';
+  private backdrop = '';
+  readonly rarity: RarityCues;
+  readonly wind: WindCues;
+  readonly combos: ComboCues;
+  readonly landing: LandingCues;
+  private readonly difficulty: DifficultyCues;
 
   constructor(
     private readonly content: Content,
@@ -39,16 +65,31 @@ export class ExtraEvents {
     private readonly board: BoardView,
     private readonly battle: BattleView,
     private readonly hud: HudView,
-  ) {}
+    cue: (id: string) => void,
+  ) {
+    this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
+    this.difficulty = new DifficultyCues(content, tweener, battle, hud);
+    this.landing = new LandingCues(content, board);
+    this.wind = new WindCues(content, tweener, hud);
+    this.combos = new ComboCues(content, tweener, board, battle, hud, cue, this.landing);
+  }
 
   /** Swaps the board and backdrop art when a lap belongs to a new act. */
-  enterLap(lap: number, quiet = false): void {
-    const def = this.content.laps[lap - 1];
-    if (!def || def.theme === this.theme) return;
+  enterLap(lap: number, state: RunState, quiet = false): void {
+    const laps = runLaps(this.content, state);
+    const def = laps[lap - 1];
+    if (!def || (def.theme === this.theme && backdropOf(def) === this.backdrop)) return;
     this.theme = def.theme;
+    this.backdrop = backdropOf(def);
     this.board.setBoardImage(`board_${def.theme}`);
-    this.battle.setBackdrop(`bg_${def.theme}`);
-    if (!quiet) this.hud.log(lap === this.content.laps.length ? t('ui.final') : t('log.act', { act: def.act }));
+    this.battle.setBackdrop(`bg_${this.backdrop}`);
+    if (!quiet) this.hud.log(lap === laps.length ? t('ui.final') : t('log.act', { act: def.act }));
+  }
+
+  /** Bosses stand taller than the rest: numbers go above their heads. */
+  private headOffset(uid: number): number {
+    const id = this.battle.monsterIdOf(uid);
+    return id !== undefined && this.content.monsters[id]?.traits.includes('boss') ? BOSS_HEAD_OFFSET : HEAD_OFFSET;
   }
 
   private monsterName(uid: number): string {
@@ -58,7 +99,15 @@ export class ExtraEvents {
 
   async play(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
+    if (await this.difficulty.play(event)) return;
+    if (await this.wind.play(event, after)) return;
     switch (event.type) {
+      case 'RollCombo':
+        return this.combos.combo(event);
+      case 'TeamShielded':
+        return this.combos.shielded(event);
+      case 'TileChained':
+        return this.combos.chained(event, after);
       case 'ForceDiceChanged':
         if (event.delta > 0) hud.log(t('log.force_dice', { n: event.total }));
         return;
@@ -97,8 +146,9 @@ export class ExtraEvents {
         return;
       }
       case 'PoisonApplied': {
+        // A uid can be a unit or an enemy: both are actors on the field.
         const actor = battle.actor(event.uid);
-        if (actor) battle.fx.float(t('float.poison'), actor.x, actor.y - HEAD_OFFSET - 24, POISON_COLOR, TEXT.small);
+        if (actor) battle.fx.float(t('float.poison'), actor.x, actor.y - this.headOffset(event.uid) - 24, POISON_COLOR, TEXT.small);
         return;
       }
       case 'PoisonTick': {
@@ -106,7 +156,11 @@ export class ExtraEvents {
         if (!actor) return;
         actor.changeHp(-event.damage);
         void battle.fx.play('fx_poison_cloud', actor.x, actor.y - 80, 0.7);
-        battle.fx.float(String(event.damage), actor.x, actor.y - HEAD_OFFSET, POISON_COLOR, TEXT.small);
+        battle.fx.float(String(event.damage), actor.x, actor.y - this.headOffset(event.uid), POISON_COLOR, TEXT.small);
+        actor.body.tint = TUNING.poison.tint;
+        void tweener.wait(TUNING.hurt.duration).then(() => {
+          actor.body.tint = WHITE;
+        });
         return;
       }
       case 'MonsterSummoned': {
@@ -166,6 +220,7 @@ export class ExtraEvents {
       }
       case 'HazardTriggered':
         board.sync(after);
+        board.shake('medium');
         hud.log(t('log.hazard', { name: t(`hazard.${event.kind}.name`) }));
         void board.playAt(event.index, event.kind === 'swamp' ? 'fx_poison_cloud' : 'fx_curse_chains');
         await tweener.wait(TUNING.fx.frame * 5);

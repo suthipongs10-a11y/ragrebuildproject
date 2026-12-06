@@ -5,6 +5,9 @@ import { ContentError, loadContent } from '../src/data/content';
 import { loadSpireContent } from '../src/data/spireContent';
 import { DEFAULT_LOCALE, LOCALES } from '../src/data/locales';
 import { localeSchema, type LocaleTable } from '../src/data/schema';
+import { RARITIES } from '../src/data/gameSchema';
+import { ITEM_SLOTS, ITEM_STATS } from '../src/data/itemSchema';
+import { charmParams } from '../src/data/charmSchema';
 
 const errors: string[] = [];
 
@@ -49,13 +52,54 @@ try {
     ['face', Object.keys(content.faces)],
     ['shop', Object.keys(content.shopItems)],
     ['fate', content.fates.map((f) => f.id)],
+    ['item', Object.keys(content.itemBases)],
+    ['affix', Object.keys(content.affixes)],
   ];
   for (const [kind, ids] of named) {
     for (const id of ids) if (reference && !(`${kind}.${id}.name` in reference)) errors.push(`locales: missing "${kind}.${id}.name"`);
   }
-  for (const item of [...Object.values(content.tiles), ...content.synergies, ...Object.values(content.relics), ...Object.values(content.faces), ...Object.values(content.shopItems)]) {
+  // Skills live on their owners (units.json / monsters.json); several monsters may share one skill id.
+  const skills = [...Object.values(content.units).flatMap((unit) => unit.skills), ...Object.values(content.monsters).flatMap((monster) => (monster.skill ? [monster.skill] : [])), ...Object.values(content.difficulty.skills)];
+  for (const id of new Set(skills.map((skill) => skill.id))) {
+    for (const part of ['name', 'desc']) if (reference && !(`skill.${id}.${part}` in reference)) errors.push(`locales: missing "skill.${id}.${part}"`);
+  }
+  for (const unit of Object.values(content.units)) {
+    for (const skill of unit.skills) if (skill.powerByLevel.length !== content.rules.skills.maxLevel) errors.push(`units.json: ${unit.id} skill ${skill.id} needs ${content.rules.skills.maxLevel} powerByLevel entries`);
+  }
+  for (const affix of Object.keys(content.affixes)) if (reference && !(`affix.${affix}.desc` in reference)) errors.push(`locales: missing "affix.${affix}.desc"`);
+  for (const key of [...ITEM_SLOTS.map((slot) => `slot.${slot}`), ...ITEM_STATS.map((stat) => `stat.${stat}`), ...RARITIES.map((rarity) => `rarity.${rarity}`)]) {
+    if (reference && !(key in reference)) errors.push(`locales: missing "${key}"`);
+  }
+  for (const item of [...Object.values(content.tiles), ...content.synergies, ...Object.values(content.relics), ...Object.values(content.faces), ...Object.values(content.shopItems), ...Object.values(content.itemBases)]) {
     if (!assetIds.has(item.icon)) errors.push(`${item.id}: icon "${item.icon}" is not in assets/manifest.json`);
   }
+  // Charms: name + description, every {placeholder} filled from the charm's own numbers, and a real icon.
+  for (const charm of Object.values(content.charms)) {
+    for (const part of ['name', 'desc']) if (reference && !(`charm.${charm.id}.${part}` in reference)) errors.push(`locales: missing "charm.${charm.id}.${part}"`);
+    const params = charmParams(charm);
+    for (const [, name] of (reference?.[`charm.${charm.id}.desc`] ?? '').matchAll(/\{(\w+)\}/g)) {
+      if (name !== undefined && !(name in params)) errors.push(`locales: "charm.${charm.id}.desc" uses {${name}} but the charm has no such number`);
+    }
+    if (!assetIds.has(charm.icon)) errors.push(`charm ${charm.id}: icon "${charm.icon}" is not in assets/manifest.json`);
+  }
+  // Difficulties: names, descriptions and unlock hints; elite traits and run modifiers named and described; modifier icons real.
+  const described: string[] = [
+    ...Object.keys(content.difficulty.levels).flatMap((id) => [`difficulty.${id}.name`, `difficulty.${id}.desc`, `difficulty.${id}.unlock`]),
+    ...Object.keys(content.difficulty.eliteTraits).flatMap((id) => [`elite.${id}.name`, `elite.${id}.desc`]),
+    ...Object.keys(content.difficulty.modifiers).flatMap((id) => [`modifier.${id}.name`, `modifier.${id}.desc`]),
+    'currency.shards.name',
+    ...content.chipTree.branches.map((b) => `chip.branch.${b}`),
+    ...content.chipTree.order.flatMap((id) => [`chip.${id}.name`, `chip.${id}.desc`]),
+    ...content.maps.order.flatMap((id) => [`map.${id}.name`, `map.${id}.desc`, `map.${id}.unlock`]),
+    ...Object.keys(content.boards).map((id) => `board.${id}.name`),
+  ];
+  for (const key of described) if (reference && !(key in reference)) errors.push(`locales: missing "${key}"`);
+  // A map lap's backdrop must be a real picture (assets/manifest.json images).
+  const imageIds = new Set(Object.keys((JSON.parse(readFileSync(fileURLToPath(new URL('../assets/manifest.json', import.meta.url)), 'utf8')) as { images: object }).images));
+  for (const [set, laps] of Object.entries(content.maps.laps)) {
+    for (const lap of laps) if (lap.backdrop && !imageIds.has(`bg_${lap.backdrop}`)) errors.push(`laps_${set}.json: lap ${lap.lap} backdrop "bg_${lap.backdrop}" is not in assets/manifest.json`);
+  }
+  for (const modifier of Object.values(content.difficulty.modifiers)) if (!assetIds.has(modifier.icon)) errors.push(`modifier ${modifier.id}: icon "${modifier.icon}" is not in assets/manifest.json`);
   const tierCount = content.rules.unitXpForTier.length;
   for (const unit of Object.values(content.units)) {
     for (let tier = 1; tier <= tierCount; tier++) {
@@ -70,7 +114,7 @@ try {
       if (!assetIds.has(`${monster.sprite}_${pose}`)) errors.push(`${monster.id}: missing frame ${monster.sprite}_${pose}`);
     }
   }
-  gameSummary = `, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps`;
+  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers, ${content.chipTree.order.length} chip perks`;
   const spire = loadSpireContent();
   for (const item of Object.values(spire.items)) {
     if (!assetIds.has(item.icon)) errors.push(`spire item ${item.id}: icon "${item.icon}" is not in assets/manifest.json`);

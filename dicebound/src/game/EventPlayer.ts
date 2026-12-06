@@ -4,21 +4,35 @@ import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { stars, tileName } from './describe';
-import { bossIntroImage, ExtraEvents } from './ExtraEvents';
+import type { ComboCues } from './ComboCues';
+import type { WindCues } from './WindCues';
+import type { LandingCues } from './LandingCues';
+import { CharmCues, type CharmParts } from './CharmCues';
+import { GainCues } from './GainCues';
+import { DiceCues } from './DiceCues';
+import { CombatFx } from './CombatFx';
+import { SkillCues } from './SkillCues';
+import { ItemCues } from './itemdrop/ItemCues';
+import { StrikeCues } from './StrikeCues';
+import { bossIntroImages, ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
 import type { HudView } from './views/HudView';
 
-const HEAD_OFFSET = 150;
-const BOSS_HEAD_OFFSET = 300;
-const HIT_FX: Record<string, string> = { melee: 'fx_slash', backline: 'fx_arrow_hit', aoe: 'fx_magic_burst', healer: 'fx_slash' };
 
 /** Turns the sim's event list into what the player sees, in order, one beat at a time. */
 export class EventPlayer {
-  private lastAreaSource = -1;
   private readonly extras: ExtraEvents;
+  private readonly combat: CombatFx;
+  private readonly skills: SkillCues;
+  private readonly landing: LandingCues;
+  private readonly items: ItemCues;
+  private readonly strikes: StrikeCues;
+  private readonly charmCues: CharmCues;
+  private readonly dice: DiceCues;
+  private readonly gains: GainCues;
 
   constructor(
     private readonly content: Content,
@@ -26,18 +40,38 @@ export class EventPlayer {
     private readonly board: BoardView,
     private readonly battle: BattleView,
     private readonly hud: HudView,
+    cue: (id: string) => void,
+    charms: CharmParts,
   ) {
-    this.extras = new ExtraEvents(content, tweener, board, battle, hud);
+    this.dice = new DiceCues(board);
+    this.gains = new GainCues(content, tweener, board);
+    this.charmCues = new CharmCues(tweener, board, hud, charms, cue);
+    this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
+    this.landing = this.extras.landing;
+    this.combat = new CombatFx(content, tweener, battle);
+    this.skills = new SkillCues(content, tweener, board, battle, hud, cue);
+    this.items = new ItemCues(content, tweener, board, battle, hud, cue);
+    this.strikes = new StrikeCues(battle, tweener, hud);
+  }
+
+  get wind(): WindCues {
+    return this.extras.wind;
+  }
+
+  get combos(): ComboCues {
+    return this.extras.combos;
   }
 
   /** Sets the act's board and backdrop without playing anything (used when a saved run is opened). */
-  enterLap(lap: number): void {
-    this.extras.enterLap(lap, true);
+  enterLap(state: RunState): void {
+    this.extras.enterLap(state.lap, state, true);
   }
 
   async play(events: GameEvent[], after: RunState): Promise<void> {
+    this.items.begin(events);
     for (const event of events) await this.playOne(event, after);
-    this.lastAreaSource = -1;
+    this.combat.endBatch();
+    this.skills.endBatch();
   }
 
   private unitName(state: RunState, uid: number): string {
@@ -51,24 +85,32 @@ export class EventPlayer {
   }
 
   private headOf(uid: number): { x: number; y: number } {
-    const actor = this.battle.actor(uid);
-    if (!actor) return { x: 0, y: 0 };
-    const id = this.battle.monsterIdOf(uid);
-    const tall = id !== undefined && this.content.monsters[id]?.traits.includes('boss');
-    return { x: actor.x, y: actor.y - (tall ? BOSS_HEAD_OFFSET : HEAD_OFFSET) };
+    return this.combat.headOf(uid);
   }
 
   private async playOne(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
+    this.landing.react(event);
+    if (await this.skills.play(event, after)) return;
+    if (await this.items.play(event, after)) return;
+    if (await this.charmCues.play(event)) return;
+    await this.gains.show(event);
     switch (event.type) {
       case 'RunStarted':
       case 'RoundStarted':
         if (event.type === 'RoundStarted' && event.round > 1) await tweener.wait(TUNING.round.gap);
         return;
       case 'DiceRolled':
+        // A reroll or a forced die: the old light goes out before the new one runs.
         board.setTarget(null);
+        board.path.clear();
+        this.dice.begin(event);
         await hud.rollDie(event.value);
-        hud.log(t(event.source === 'forced' || event.source === 'warp' ? 'log.forced' : 'log.rolled', { value: event.value }));
+        this.dice.settled(event);
+        this.landing.dieSettled(event, after);
+        // The die and the pawn already show a plain roll and where it landed; the log keeps only what they cannot.
+        if (event.source === 'forced' || event.source === 'warp') hud.log(t('log.forced', { value: event.value }));
+        await this.extras.rarity.sting(event, after);
         if (event.face) hud.log(t('log.face', { name: t(`face.${event.face}.name`) }));
         if (event.crit) {
           hud.log(t('log.crit'));
@@ -78,21 +120,19 @@ export class EventPlayer {
         return;
       case 'PawnMoved':
         board.setTarget(null);
+        board.path.clear();
+        this.landing.clearDie();
         await board.movePawn(event.from, event.steps, after.board.length);
         void board.playAt(event.to, 'fx_dice_land');
         hud.hideDie();
         return;
-      case 'TileLanded': {
-        const tile = after.board[event.index];
-        if (tile) hud.log(t('log.landed', { tile: `${tileName(tile)} ${stars(event.stars)}` }));
-        await board.pulse(event.index);
+      case 'TileLanded':
+        await this.landing.landed(event, after);
         return;
-      }
       case 'GoldChanged':
         hud.changeGold(event.total);
         if (event.reason === 'stolen') hud.log(t('log.stolen', { n: -event.delta }));
         else if (event.reason === 'interest') hud.log(t('log.interest', { n: event.delta }));
-        else if (event.reason !== 'kill') hud.log(t(event.delta >= 0 ? 'log.gold_gain' : 'log.gold_loss', { n: Math.abs(event.delta) }));
         if (event.reason === 'tile' || event.reason === 'gamble') void board.playAt(after.position, 'fx_coin_burst');
         return;
       case 'UnitRecruited':
@@ -105,22 +145,8 @@ export class EventPlayer {
         battle.fx.float(t('float.xp', { n: event.xp }), head.x, head.y, UI_COLOR.gold, TEXT.small);
         return;
       }
-      case 'UnitTierUp': {
-        const actor = battle.actor(event.uid);
-        const unit = after.team.find((u) => u.uid === event.uid);
-        const def = unit ? this.content.units[unit.unitId] : undefined;
-        if (actor && def) {
-          void battle.fx.play('fx_level_up_beam', actor.x, actor.y - 110, 1.3);
-          await tweener.wait(TUNING.fx.frame * 3);
-          actor.setPrefix(`${def.sprite}_t${event.tier}`);
-          actor.setPose('victory');
-          battle.fx.float(t('float.tier'), actor.x, actor.y - HEAD_OFFSET - 30, UI_COLOR.gold, TEXT.title);
-        }
-        hud.log(t('log.tier_up', { unit: this.unitName(after, event.uid), tier: event.tier }));
-        await hud.banner('banner_level_up');
-        actor?.setPose('idle');
-        return;
-      }
+      case 'UnitTierUp':
+        return this.extras.rarity.tierUp(event, after);
       case 'TeamHealed':
         if (event.amounts.length > 0) hud.log(t('log.healed'));
         for (const { uid, amount } of event.amounts) this.heal(uid, amount);
@@ -156,7 +182,7 @@ export class EventPlayer {
         return;
       case 'TileUpgraded': {
         const tile = after.board[event.index];
-        void board.playAt(event.index, 'fx_level_up_beam');
+        void board.playAt(event.index, 'fx_tile_upgrade_star');
         await tweener.wait(TUNING.fx.frame * 3);
         board.sync(after);
         if (tile) hud.log(t('log.upgraded', { tile: tileName(tile), stars: stars(event.stars) }));
@@ -169,7 +195,6 @@ export class EventPlayer {
         return;
       case 'WaveSpawned':
         hud.setNextWave(event.nextWave);
-        hud.log(t('log.wave'));
         await battle.spawnEnemies(event.enemies);
         return;
       case 'GateFightStarted': {
@@ -177,15 +202,17 @@ export class EventPlayer {
         const name = lead ? t(`monster.${lead.monsterId}.name`) : '';
         hud.log(t(event.kind === 'boss' ? 'log.gate_boss' : 'log.gate_elite', { name }));
         if (event.kind === 'boss' && lead) {
-          await hud.splash(bossIntroImage(this.content, lead.monsterId));
+          await hud.splash(bossIntroImages(this.content, lead.monsterId));
           void hud.banner('banner_boss');
         }
         await battle.spawnEnemies(event.enemies);
         return;
       }
       case 'UnitAttacked':
-        await this.playAttack(event, after);
+        await this.combat.attack(event, after);
         return;
+      case 'ExtraAction':
+        return this.strikes.extra(event, after);
       case 'UnitHealed':
         battle.actor(event.source)?.setPose('attack');
         this.heal(event.target, event.amount);
@@ -213,21 +240,11 @@ export class EventPlayer {
         return;
       }
       case 'BossSpecial': {
-        const actor = battle.actor(event.uid);
         const id = this.battle.monsterIdOf(event.uid);
         hud.log(t('log.special', { name: this.monsterName(event.uid), skill: t(`skill.${id ?? ''}.special`) }));
-        if (actor) {
-          await actor.attack('special');
-          void battle.fx.play('fx_ground_slam', actor.x - 260, actor.y - 40, 2.4);
-          battle.shake(TUNING.shake.heavy);
-          await tweener.wait(TUNING.hurt.hitStop);
-        }
-        // The hits that follow belong to this one swing.
-        this.lastAreaSource = event.uid;
-        return;
+        return this.combat.bossSpecial(event);
       }
       case 'WaveCleared':
-        hud.log(t('log.wave_cleared'));
         for (const unit of after.team) battle.actor(unit.uid)?.setPose('victory');
         await tweener.wait(TUNING.banner.in + TUNING.round.gap);
         for (const unit of after.team) if (!battle.actor(unit.uid)?.dead) battle.actor(unit.uid)?.setPose('idle');
@@ -249,13 +266,20 @@ export class EventPlayer {
         }
         await tweener.wait(TUNING.fx.frame * 6);
         return;
+      case 'UnitRevived': {
+        hud.log(t('log.unit_revived', { unit: this.unitName(after, event.uid) }));
+        battle.syncTeam(after);
+        const actor = battle.actor(event.uid);
+        if (actor) await battle.fx.play('fx_revive', actor.x, actor.y - 90);
+        return;
+      }
       case 'GateFightEnded':
         hud.log(t(event.won ? 'log.gate_won' : 'log.gate_lost'));
         if (event.won) await hud.banner('banner_lap_clear');
         return;
       case 'LapStarted':
         hud.log(t('log.lap', { lap: event.lap }));
-        this.extras.enterLap(event.lap);
+        this.extras.enterLap(event.lap, after);
         return;
       default:
         // Everything from the later systems (shop, relics, poison, summons, hazards...) lives next door.
@@ -268,31 +292,7 @@ export class EventPlayer {
     if (!actor) return;
     const head = this.headOf(uid);
     actor.changeHp(amount);
-    void this.battle.fx.play('fx_holy_heal', actor.x, actor.y - 90, 0.9);
+    void this.battle.fx.play('fx_heal_bloom', actor.x, actor.y - TUNING.fx.bloomLift, TUNING.fx.bloomScale);
     this.battle.fx.float(`+${amount}`, head.x, head.y, UI_COLOR.heal);
-  }
-
-  private async playAttack(event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState): Promise<void> {
-    const { battle, tweener } = this;
-    const source = battle.actor(event.source);
-    const target = battle.actor(event.target);
-    // One swing can hit several targets: only the first hit plays the wind-up.
-    const sameSwing = event.area && this.lastAreaSource === event.source;
-    if (source && !sameSwing) await source.attack();
-    this.lastAreaSource = event.area ? event.source : -1;
-    if (!target) return;
-    const head = this.headOf(event.target);
-    let fx = 'fx_slash';
-    if (event.side === 'team') {
-      const unit = after.team.find((u) => u.uid === event.source);
-      fx = HIT_FX[(unit && this.content.units[unit.unitId]?.role) ?? 'melee'] ?? fx;
-    }
-    void battle.fx.play(fx, target.x, target.y - 90, event.side === 'enemy' && event.area ? 1.3 : 1);
-    target.hurt();
-    target.changeHp(-event.damage, -event.absorbed);
-    if (event.absorbed > 0) battle.fx.float(t('float.shield'), head.x, head.y - 30, UI_COLOR.shield, TEXT.small);
-    battle.fx.float(String(event.damage), head.x, head.y, event.side === 'team' ? UI_COLOR.damage : UI_COLOR.warn);
-    if (after.turnState.crit && event.side === 'team') battle.shake(TUNING.shake.light);
-    if (!sameSwing) await tweener.wait(TUNING.attack.stagger);
   }
 }

@@ -1,0 +1,89 @@
+import { t } from '../app/i18n';
+import type { Content } from '../data/content';
+import type { GameEvent, RunState } from '../sim/types';
+import { TUNING } from './anim/tuning';
+import type { Tweener } from './anim/tween';
+import { BOSS_SPECIAL, DEFAULT_HIT, DEFAULT_SPECIAL, ROLE_HIT, UNIT_HIT, type HitFx } from './hitTable';
+import { TEXT } from './layout';
+import { critImpact, showDamage } from './StrikeCues';
+import { UI_COLOR } from './theme';
+import type { BattleView } from './views/BattleView';
+
+const HEAD_OFFSET = 150;
+const BOSS_HEAD_OFFSET = 300;
+const HIT_LIFT = 90;
+
+/** Attacks and boss specials: picks the effect from hitTable and plays swing, impact and numbers. */
+export class CombatFx {
+  /** The attacker whose swing the current run of area hits belongs to. */
+  private areaSource = -1;
+
+  constructor(
+    private readonly content: Content,
+    private readonly tweener: Tweener,
+    private readonly battle: BattleView,
+  ) {}
+
+  /** Called when a batch of events ends. */
+  endBatch(): void {
+    this.areaSource = -1;
+  }
+
+  headOf(uid: number): { x: number; y: number } {
+    const actor = this.battle.actor(uid);
+    if (!actor) return { x: 0, y: 0 };
+    const id = this.battle.monsterIdOf(uid);
+    const tall = id !== undefined && this.content.monsters[id]?.traits.includes('boss');
+    return { x: actor.x, y: actor.y - (tall ? BOSS_HEAD_OFFSET : HEAD_OFFSET) };
+  }
+
+  async bossSpecial(event: Extract<GameEvent, { type: 'BossSpecial' }>): Promise<void> {
+    const actor = this.battle.actor(event.uid);
+    if (actor) {
+      const { cast } = this.specialOf(event.uid);
+      await actor.attack('special');
+      void this.battle.fx.play(cast.fx, actor.x + cast.dx, actor.y + cast.dy, cast.scale);
+      this.battle.shake(TUNING.shake.heavy);
+      await this.tweener.wait(TUNING.hurt.hitStop);
+    }
+    // The hits that follow belong to this one swing.
+    this.areaSource = event.uid;
+  }
+
+  private specialOf(uid: number) {
+    return BOSS_SPECIAL[this.battle.monsterIdOf(uid) ?? ''] ?? DEFAULT_SPECIAL;
+  }
+
+  private hitFor(event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState): { hit: HitFx; fx: string; scale: number } {
+    let hit = DEFAULT_HIT;
+    if (event.side === 'team') {
+      const unit = after.team.find((u) => u.uid === event.source);
+      const def = unit ? this.content.units[unit.unitId] : undefined;
+      hit = (def && UNIT_HIT[def.id]) ?? ROLE_HIT[def?.role ?? 'melee'] ?? DEFAULT_HIT;
+    } else if (event.area) hit = this.specialOf(event.source).hit;
+    const crit = event.side === 'team' && after.turnState.crit ? hit.crit : undefined;
+    return { hit, fx: crit?.fx ?? hit.fx, scale: crit?.scale ?? hit.scale };
+  }
+
+  async attack(event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState): Promise<void> {
+    const { battle, tweener } = this;
+    const source = battle.actor(event.source);
+    const target = battle.actor(event.target);
+    // One swing can hit several targets: only the first hit plays the wind-up.
+    const sameSwing = event.area && this.areaSource === event.source;
+    if (source && !sameSwing) await source.attack();
+    this.areaSource = event.area ? event.source : -1;
+    if (!target) return;
+    const head = this.headOf(event.target);
+    const { hit, fx, scale } = this.hitFor(event, after);
+    void battle.fx.play(fx, target.x, target.y - HIT_LIFT, scale);
+    target.hurt();
+    target.changeHp(-event.damage, -event.absorbed);
+    if (event.absorbed > 0) battle.fx.float(t('float.shield'), head.x, head.y - 30, UI_COLOR.shield, TEXT.small);
+    showDamage(battle, head, event);
+    if (critImpact(battle, target, event)) await tweener.wait(TUNING.hurt.hitStop);
+    else if (after.turnState.crit && event.side === 'team') battle.shake(TUNING.shake.light);
+    if (!sameSwing) await tweener.wait(TUNING.attack.stagger);
+    else if (hit.stagger) await tweener.wait(TUNING.attack.areaStagger);
+  }
+}

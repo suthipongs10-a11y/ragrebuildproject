@@ -1,22 +1,22 @@
 import type { Content } from '../data/content';
-import type { UnitDef } from '../data/gameSchema';
-import { mod, scaled } from './mods';
-import type { GameEvent, RunState, UnitState } from './types';
+import { RARITIES } from '../data/gameSchema';
+import { gearAtk, unitDef, unitStats } from './stats';
+import type { Equipment, GameEvent, RunState, UnitState } from './types';
 
-export function unitDef(content: Content, unit: UnitState): UnitDef {
-  const def = content.units[unit.unitId];
-  if (!def) throw new Error(`unknown unit "${unit.unitId}"`);
-  return def;
-}
-
-export function tierStats(content: Content, unit: UnitState): UnitDef['tiers'][number] {
-  const stats = unitDef(content, unit).tiers[unit.tier - 1];
-  if (!stats) throw new Error(`unit "${unit.unitId}" has no tier ${unit.tier}`);
-  return stats;
-}
+export { tierStats, unitDef } from './stats';
 
 export function maxHp(content: Content, state: RunState, unit: UnitState): number {
-  return Math.round(scaled(tierStats(content, unit).hp, mod(content, state, 'teamHpPct')));
+  return unitStats(content, state, unit).maxHp;
+}
+
+/** Attack before team buffs and crits: the tier's attack raised by what the unit wears. */
+export function unitAtk(content: Content, unit: UnitState): number {
+  return gearAtk(content, unit);
+}
+
+/** A unit with nothing worn. */
+export function emptyEquipment(): Equipment {
+  return { weapon: null, armor: null, accessory: null };
 }
 
 export function tierForXp(content: Content, xp: number): number {
@@ -52,7 +52,8 @@ export function addXp(content: Content, state: RunState, unit: UnitState, xp: nu
 
 export function recruit(content: Content, state: RunState, unitId: string, events: GameEvent[]): UnitState | null {
   if (state.team.length >= content.rules.teamMax) return null;
-  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0 };
+  const skillId = content.units[unitId]?.skills[0]?.id ?? null;
+  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: RARITIES[0], skillId, equipment: emptyEquipment(), charge: 0, taunt: 0 };
   state.team.push(unit);
   unit.hp = maxHp(content, state, unit);
   events.push({ type: 'UnitRecruited', uid: unit.uid, unitId, hp: unit.hp });
@@ -60,21 +61,41 @@ export function recruit(content: Content, state: RunState, unitId: string, event
 }
 
 /**
- * Recruit tiles feed XP into one unit of their class: the weakest one that can still
- * grow, otherwise a new recruit if there is room. Mutates the draft state.
+ * Who takes a recruit tile of this class: a fallen unit (which stands back up), else the weakest
+ * that can still grow, else 'recruit' if there is room, else nobody. Shared with the omen preview.
  */
-export function gainUnitXp(content: Content, state: RunState, unitId: string, xp: number, events: GameEvent[]): void {
+export function tileTaker(content: Content, state: RunState, unitId: string): UnitState | 'recruit' | null {
   const maxTier = content.rules.unitXpForTier.length;
-  const growable = state.team.filter((u) => u.unitId === unitId && u.tier < maxTier).sort((a, b) => a.xp - b.xp || a.uid - b.uid);
-  let unit = growable[0];
-  if (!unit) {
+  const mine = state.team.filter((u) => u.unitId === unitId).sort((a, b) => a.xp - b.xp || a.uid - b.uid);
+  const fallen = mine.find((u) => u.hp <= 0);
+  if (fallen) return fallen;
+  const growable = mine.find((u) => u.tier < maxTier);
+  if (growable) return growable;
+  return state.team.length < content.rules.teamMax ? 'recruit' : null;
+}
+
+/** Feeds a recruit tile's XP to its taker (see `tileTaker`) and returns that unit, or null. Mutates the draft state. */
+export function gainUnitXp(content: Content, state: RunState, unitId: string, xp: number, events: GameEvent[]): UnitState | null {
+  const taker = tileTaker(content, state, unitId);
+  if (!taker) return null;
+  let unit: UnitState;
+  if (taker === 'recruit') {
     const fresh = recruit(content, state, unitId, events);
-    if (!fresh) return;
+    if (!fresh) return null;
     unit = fresh;
     // The recruit itself is the first point of the tile's value.
     xp -= 1;
+  } else {
+    unit = taker;
+    if (unit.hp <= 0) {
+      // Landing on a class's tile first brings back one of its fallen, so a lost unit is something to aim for.
+      unit.hp = Math.max(1, Math.round(maxHp(content, state, unit) * content.rules.tileReviveShare));
+      unit.poison = 0;
+      events.push({ type: 'UnitRevived', uid: unit.uid, hp: unit.hp });
+    }
   }
   addXp(content, state, unit, xp, events);
+  return unit;
 }
 
 export function healTeam(content: Content, state: RunState, share: number, events: GameEvent[]): void {

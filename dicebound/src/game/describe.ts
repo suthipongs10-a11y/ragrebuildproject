@@ -3,6 +3,7 @@ import type { Content } from '../data/content';
 import type { Instant, Mods } from '../data/gameSchema';
 import { upgradeCost } from '../sim/board';
 import type { RunState, TileState } from '../sim/types';
+import { classSkillOf, skillDescription, skillName } from './skillText';
 
 export const stars = (count: number): string => '★'.repeat(count);
 
@@ -18,6 +19,11 @@ export function tileEffectText(content: Content, tile: TileState, starLevel: num
   if (effect.kind === 'recruit') return t('effect.recruit', { unit: t(`unit.${effect.unit}.name`), value });
   if (effect.kind === 'gamble') return t('effect.gamble', { value, lose: effect.loseGold });
   if (effect.kind === 'shop') return t('effect.shop', { value: content.rules.shopDiscountByStars[starLevel - 1] ?? 0 });
+  if (effect.kind === 'wind_vane') {
+    const nudges = effect.nudges[starLevel - 1] ?? 0;
+    // Only the gifts this star level gives: a 1-star vane just turns the wind.
+    return [t('effect.wind_vane'), ...(value > 0 ? [t('effect.wind_vane_reroll', { n: value })] : []), ...(nudges > 0 ? [t('effect.wind_vane_nudge', { n: nudges })] : [])].join(' · ');
+  }
   if (effect.kind === 'fate') return t('effect.fate', { value: content.rules.fateGoodChanceByStars[starLevel - 1] ?? 0 });
   return t(`effect.${effect.kind}`, { value });
 }
@@ -54,8 +60,15 @@ export function relicText(content: Content, relicId: string): string {
   return lines.join('\n');
 }
 
-export function shopItemText(content: Content, itemId: string, relicId: string | null): { name: string; body: string } {
+export function shopItemText(content: Content, itemId: string, relicId: string | null, unitId: string | null = null, state: RunState | null = null): { name: string; body: string } {
   const item = content.shopItems[itemId];
+  if (item?.effect.kind === 'skill_scroll') {
+    const skill = unitId && state ? classSkillOf(content, state, unitId) : undefined;
+    if (!unitId || !skill || !state) return { name: t(`shop.${itemId}.name`), body: t('shop.skill_scroll.any') };
+    const from = state.skillLevels[unitId] ?? 1;
+    const body = t('shop.skill_scroll.body', { from, to: from + 1, desc: skillDescription(skill, from + 1) });
+    return { name: t('shop.skill_scroll.title', { unit: t(`unit.${unitId}.name`), skill: skillName(skill.id) }), body };
+  }
   if (item?.effect.kind === 'relic' && relicId) return { name: t(`relic.${relicId}.name`), body: relicText(content, relicId) };
   return { name: t(`shop.${itemId}.name`), body: item?.effect.kind === 'instant' ? instantText(item.effect.instant) : '' };
 }

@@ -1,6 +1,7 @@
-import { Container, Graphics, type Text } from 'pixi.js';
+import { Container, Graphics, Sprite, type Text } from 'pixi.js';
 import type { InputAction } from '../../app/input';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
+import { artStore } from '../artStore';
 import { TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { label } from './widgets';
@@ -15,6 +16,14 @@ export interface MenuRow {
   /** Shown under the list while the row is focused. */
   hint?: () => string;
   enabled?: boolean;
+  /** Frame id of a small emblem drawn left of the value (pack 09 art); nothing when it returns null or the art is missing. */
+  icon?: () => string | null;
+}
+
+/** A line under the body text with a small picture before it (the Bone Chip count). */
+export interface BodyTail {
+  text: string;
+  frame: string;
 }
 
 const ROW = { width: 760, height: 62, gap: 8, radius: 10 };
@@ -24,11 +33,14 @@ const DIM_ALPHA = 0.86;
 const DISABLED_ALPHA = 0.4;
 const HINT_GAP = 30;
 const BODY_WIDTH = 1100;
+const EMBLEM = 46;
+const TAIL_ICON = 52;
+const TAIL_GAP = 12;
 
 /** A vertical list driven by up/down/left/right/confirm/cancel — the same on mouse, keyboard and gamepad. */
 export class MenuView extends Container {
   private focus = 0;
-  private readonly rowViews: Array<{ back: Graphics; value: Text | null }> = [];
+  private readonly rowViews: Array<{ back: Graphics; value: Text | null; emblem: Sprite | null }> = [];
   private readonly hintText: Text;
 
   constructor(
@@ -37,6 +49,7 @@ export class MenuView extends Container {
     private readonly onBack: (() => void) | null,
     /** Optional block of running text under the title (credits, unlock lists). */
     body = '',
+    tail: BodyTail | null = null,
   ) {
     super();
     const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: DIM_ALPHA });
@@ -57,6 +70,7 @@ export class MenuView extends Container {
       this.addChild(text);
       y += text.height + HINT_GAP;
     }
+    if (tail) y += this.addTail(tail, y - HINT_GAP - 20);
     const left = (DESIGN_WIDTH - ROW.width) / 2;
     rows.forEach((row, index) => {
       const view = new Container();
@@ -67,6 +81,12 @@ export class MenuView extends Container {
       name.position.set(24, ROW.height / 2);
       view.addChild(back, name);
       let value: Text | null = null;
+      let emblem: Sprite | null = null;
+      if (row.icon) {
+        emblem = new Sprite();
+        emblem.anchor.set(0.5);
+        view.addChild(emblem);
+      }
       if (row.value) {
         value = label('', TEXT.label, UI_COLOR.gold, true);
         value.anchor.set(1, 0.5);
@@ -84,7 +104,7 @@ export class MenuView extends Container {
         else this.handle('confirm');
         this.refresh();
       });
-      this.rowViews.push({ back, value });
+      this.rowViews.push({ back, value, emblem });
       this.addChild(view);
     });
     this.hintText = label('', TEXT.small, UI_COLOR.dim);
@@ -96,6 +116,26 @@ export class MenuView extends Container {
     this.addChild(this.hintText);
     this.focus = Math.max(0, rows.findIndex((row) => row.enabled !== false));
     this.refresh();
+  }
+
+  /** Adds the picture-and-text line under the body; returns the height it used. */
+  private addTail(tail: BodyTail, y: number): number {
+    const text = label(tail.text, TEXT.body, UI_COLOR.text);
+    text.anchor.set(0, 0.5);
+    const art = artStore();
+    const has = !!art?.has(tail.frame);
+    const width = (has ? TAIL_ICON + TAIL_GAP : 0) + text.width;
+    const left = (DESIGN_WIDTH - width) / 2;
+    if (has && art) {
+      const icon = new Sprite(art.frame(tail.frame));
+      icon.width = icon.height = TAIL_ICON;
+      icon.anchor.set(0, 0.5);
+      icon.position.set(left, y + TAIL_ICON / 2);
+      this.addChild(icon);
+    }
+    text.position.set(left + (has ? TAIL_ICON + TAIL_GAP : 0), y + TAIL_ICON / 2);
+    this.addChild(text);
+    return TAIL_ICON + TAIL_GAP;
   }
 
   private setFocus(index: number): void {
@@ -121,6 +161,16 @@ export class MenuView extends Container {
         .fill({ color: UI_COLOR.panel, alpha: focused ? 1 : 0.7 })
         .stroke({ width: focused ? 4 : 2, color: focused ? UI_COLOR.gold : UI_COLOR.panelLine });
       if (view.value && row?.value) view.value.text = row.adjust ? `‹ ${row.value()} ›` : row.value();
+      if (view.emblem) {
+        const id = row?.icon?.() ?? null;
+        const art = id ? artStore() : null;
+        view.emblem.visible = !!id && !!art?.has(id);
+        if (id && art?.has(id) && view.value) {
+          view.emblem.texture = art.frame(id);
+          view.emblem.width = view.emblem.height = EMBLEM;
+          view.emblem.position.set(ROW.width - 24 - view.value.width - EMBLEM / 2 - TAIL_GAP, ROW.height / 2);
+        }
+      }
     });
     this.hintText.text = this.rows[this.focus]?.hint?.() ?? '';
   }

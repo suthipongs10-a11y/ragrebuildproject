@@ -1,0 +1,83 @@
+{
+  "offer": {
+    "max": 6,
+    "offerCount": 3,
+    "offerAtStart": true,
+    "afterGateLaps": [2, 4, 6, 8],
+    "skipGold": 20,
+    "rarityWeights": [
+      {"fromLap": 1, "weights": {"common": 60, "advanced": 30, "rare": 10, "legendary": 0, "mythic": 0}},
+      {"fromLap": 3, "weights": {"common": 40, "advanced": 35, "rare": 20, "legendary": 5, "mythic": 0}},
+      {"fromLap": 5, "weights": {"common": 25, "advanced": 35, "rare": 25, "legendary": 12, "mythic": 3}},
+      {"fromLap": 7, "weights": {"common": 15, "advanced": 30, "rare": 30, "legendary": 18, "mythic": 7}},
+      {"fromLap": 9, "weights": {"common": 10, "advanced": 25, "rare": 30, "legendary": 23, "mythic": 12}}
+    ]
+  },
+  "charms": [
+    {"id": "spare_pip", "icon": "icon_reroll", "rarity": "common", "stackable": true, "botValue": 3, "effects": [{"kind": "mods", "mods": {"rerollsPerLap": 1}}]},
+    {"id": "tilting_thumb", "icon": "icon_double_dice", "rarity": "common", "stackable": true, "botValue": 3, "effects": [{"kind": "mods", "mods": {"nudgesPerLap": 1}}]},
+    {"id": "hoarders_knot", "icon": "icons_spire_relics_0", "rarity": "common", "botValue": 1, "effects": [{"kind": "rule", "rule": "nudge_carry"}]},
+    {"id": "copper_ace", "icon": "icon_gold", "rarity": "common", "botValue": 2, "effects": [{"kind": "trigger", "on": "move", "when": {"values": [1]}, "gives": [{"kind": "instant", "instant": {"kind": "gold", "value": 12}}]}]},
+    {"id": "hagglers_seal", "icon": "icons_spire_relics_1", "rarity": "common", "botValue": 2, "effects": [{"kind": "mods", "mods": {"shopDiscountPct": 20}}]},
+    {"id": "bottomless_satchel", "icon": "icons_spire_items_common_0", "rarity": "common", "stackable": true, "botValue": 1, "effects": [{"kind": "mods", "mods": {"inventorySlots": 2}}]},
+    {"id": "pawnbrokers_ring", "icon": "icons_spire_items_common_1", "rarity": "common", "botValue": 1, "effects": [{"kind": "mods", "mods": {"sellPct": 100}}]},
+    {"id": "ladder_purse", "icon": "icons_spire_items_common_2", "rarity": "common", "botValue": 2, "effects": [{"kind": "trigger", "on": "combo", "when": {"combos": ["straight"]}, "gives": [{"kind": "instant", "instant": {"kind": "gold", "value": 25}}]}]},
+    {"id": "pilgrims_tithe", "icon": "icons_spire_items_common_3", "rarity": "common", "botValue": 2, "effects": [{"kind": "trigger", "on": "lapStart", "gives": [{"kind": "instant", "instant": {"kind": "gold", "value": 15}}]}]},
+
+    {"id": "twin_path_coin", "icon": "icons_spire_relics_2", "rarity": "advanced", "botValue": 3, "effects": [
+      {"kind": "trigger", "on": "move", "when": {"parity": "even"}, "every": 2, "gives": [{"kind": "xp_weakest", "value": 1}]},
+      {"kind": "trigger", "on": "move", "when": {"parity": "odd"}, "gives": [{"kind": "instant", "instant": {"kind": "gold", "value": 5}}]}
+    ]},
+    {"id": "long_spark", "icon": "icons_spire_items_rare_0", "rarity": "advanced", "botValue": 2, "effects": [{"kind": "mods", "mods": {"chainReach": 1}}]},
+    {"id": "storm_thread", "icon": "icons_spire_items_rare_1", "rarity": "advanced", "botValue": 2, "effects": [{"kind": "mods", "mods": {"chainSharePct": 50}}]},
+    {"id": "gate_conductor", "icon": "icons_spire_items_rare_2", "rarity": "advanced", "botValue": 1, "effects": [{"kind": "rule", "rule": "cross_gate"}, {"kind": "mods", "mods": {"chainReach": 1}}]},
+    {"id": "sixfold_fury", "icon": "icon_attack", "rarity": "advanced", "botValue": 3, "effects": [{"kind": "trigger", "on": "move", "when": {"values": [6]}, "gives": [{"kind": "team_charge", "value": 2}]}]},
+    {"id": "tally_stone", "icon": "icons_spire_relics_3", "rarity": "advanced", "botValue": 3, "effects": [{"kind": "trigger", "on": "move", "every": 8, "gives": [{"kind": "item", "stars": 2, "steps": 0}]}]},
+    {"id": "iron_soles", "icon": "icons_spire_items_common_4", "rarity": "advanced", "botValue": 2, "effects": [
+      {"kind": "rule", "rule": "risk_ward", "value": 50},
+      {"kind": "trigger", "on": "land", "when": {"tileTypes": ["risk"]}, "gives": [{"kind": "instant", "instant": {"kind": "team_shield", "value": 15}}]}
+    ]},
+
+    {"id": "echo_bell", "icon": "icons_spire_relics_4", "rarity": "rare", "botValue": 4, "effects": [{"kind": "rule", "rule": "pair_as_triple", "perLap": 1}]},
+    {"id": "triad_crown", "icon": "icons_spire_items_rare_3", "rarity": "rare", "botValue": 2, "effects": [{"kind": "mods", "mods": {"tripleOmenSteps": 1}}]},
+    {"id": "starforge_ember", "icon": "icons_spire_items_rare_4", "rarity": "rare", "botValue": 3, "effects": [{"kind": "mods", "mods": {"topStarRarity": 1}}]},
+    {"id": "homecoming_lantern", "icon": "icons_spire_relics_5", "rarity": "rare", "botValue": 3, "effects": [{"kind": "rule", "rule": "revisit_boost", "value": 2}]},
+    {"id": "fortune_knot", "icon": "icons_spire_items_rare_5", "rarity": "rare", "botValue": 3, "effects": [{"kind": "trigger", "on": "combo", "gives": [{"kind": "nudge", "value": 1}]}]},
+
+    {"id": "gatekeepers_codex", "icon": "icons_spire_items_legendary_0", "rarity": "legendary", "botValue": 5, "effects": [{"kind": "trigger", "on": "gateWon", "gives": [{"kind": "skill_level", "value": 1}]}]},
+    {"id": "kindled_spirits", "icon": "icons_spire_items_legendary_1", "rarity": "legendary", "botValue": 5, "effects": [{"kind": "mods", "mods": {"battleChargePct": 40}}]},
+    {"id": "idol_of_avarice", "icon": "icons_spire_items_legendary_2", "rarity": "legendary", "cursed": true, "botValue": 2, "effects": [{"kind": "mods", "mods": {"dropChancePct": 100, "hearts": -1}}]},
+    {"id": "leaden_die", "icon": "icons_spire_relics_6", "rarity": "legendary", "cursed": true, "botValue": 1, "effects": [{"kind": "rule", "rule": "roll_shift", "value": 1}, {"kind": "rule", "rule": "no_rerolls"}]},
+
+    {"id": "sovereigns_pip", "icon": "icons_spire_relics_7", "rarity": "mythic", "botValue": 6, "effects": [{"kind": "trigger", "on": "combo", "gives": [{"kind": "instant", "instant": {"kind": "force_die", "value": 1}}]}]},
+    {"id": "endless_echo", "icon": "icons_spire_relics_8", "rarity": "mythic", "botValue": 7, "effects": [{"kind": "rule", "rule": "pair_as_triple", "perLap": 2}]},
+    {"id": "rattlebox", "icon": "icons_spire_items_common_0", "rarity": "common", "stackable": true, "botValue": 1, "effects": [{"kind": "mods", "mods": {"battleChargePct": 8}}]},
+    {"id": "ones_penny", "icon": "icon_gold", "rarity": "common", "botValue": 1, "effects": [{"kind": "trigger", "on": "move", "when": {"values": [1]}, "gives": [{"kind": "instant", "instant": {"kind": "gold", "value": 6}}]}]},
+    {"id": "chalk_link", "icon": "icons_spire_items_common_1", "rarity": "common", "stackable": true, "botValue": 2, "effects": [{"kind": "mods", "mods": {"chainSharePct": 8}}]},
+    {"id": "lucky_splinter", "icon": "icons_spire_items_common_2", "rarity": "common", "stackable": true, "botValue": 1, "effects": [{"kind": "mods", "mods": {"luckPct": 6}}]},
+    {"id": "stepping_stones", "icon": "icons_spire_items_common_3", "rarity": "advanced", "botValue": 2, "effects": [{"kind": "trigger", "on": "move", "when": {"values": [2, 3]}, "perLap": 3, "gives": [{"kind": "instant", "instant": {"kind": "team_shield", "value": 6}}]}]},
+    {"id": "pairing_ribbon", "icon": "icons_spire_relics_0", "rarity": "advanced", "botValue": 3, "effects": [{"kind": "trigger", "on": "combo", "when": {"combos": ["pair"]}, "gives": [{"kind": "instant", "instant": {"kind": "heal_pct", "value": 5}}, {"kind": "team_charge", "value": 1}]}]},
+    {"id": "lap_whistle", "icon": "icon_double_dice", "rarity": "advanced", "botValue": 3, "effects": [{"kind": "trigger", "on": "lapStart", "gives": [{"kind": "instant", "instant": {"kind": "force_die", "value": 1}}]}]},
+    {"id": "straight_edge", "icon": "icon_attack", "rarity": "advanced", "cursed": true, "botValue": 3, "effects": [{"kind": "mods", "mods": {"enemyAtkPct": 6}}, {"kind": "trigger", "on": "combo", "when": {"combos": ["straight"]}, "gives": [{"kind": "instant", "instant": {"kind": "team_atk_pct", "value": 12}}, {"kind": "team_charge", "value": 2}]}]},
+    {"id": "triplet_cache", "icon": "icons_spire_items_rare_2", "rarity": "rare", "botValue": 4, "effects": [{"kind": "trigger", "on": "combo", "when": {"combos": ["triple"]}, "perLap": 1, "gives": [{"kind": "item", "stars": 2, "steps": 1}]}]},
+    {"id": "spark_relay", "icon": "icons_spire_items_rare_3", "rarity": "rare", "botValue": 3, "effects": [{"kind": "mods", "mods": {"chainSharePct": 10}}, {"kind": "trigger", "on": "land", "when": {"tileTypes": ["buff"]}, "every": 2, "gives": [{"kind": "team_charge", "value": 2}]}]},
+    {"id": "gamblers_cube", "icon": "icons_spire_items_legendary_0", "rarity": "legendary", "cursed": true, "botValue": 4, "effects": [{"kind": "rule", "rule": "no_rerolls"}, {"kind": "mods", "mods": {"nudgesPerLap": 2}}, {"kind": "trigger", "on": "combo", "gives": [{"kind": "instant", "instant": {"kind": "team_atk_pct", "value": 12}}, {"kind": "nudge", "value": 1}]}]},
+    {"id": "grand_chain_loom", "icon": "icons_spire_items_legendary_1", "rarity": "legendary", "botValue": 5, "effects": [{"kind": "mods", "mods": {"chainReach": 1, "chainSharePct": 20}}, {"kind": "trigger", "on": "combo", "gives": [{"kind": "team_charge", "value": 3}]}]},
+    {"id": "hollow_kings_die", "icon": "icons_spire_relics_8", "rarity": "mythic", "cursed": true, "botValue": 5, "effects": [{"kind": "rule", "rule": "pair_as_triple", "perLap": 1}, {"kind": "mods", "mods": {"enemyHpPct": 15}}, {"kind": "trigger", "on": "combo", "perLap": 2, "gives": [{"kind": "skill_level", "value": 1}]}]},
+    {"id": "mending_thimble", "icon": "icons_spire_items_common_0", "rarity": "common", "stackable": true, "botValue": 2, "effects": [{"kind": "mods", "mods": {"healPct": 8}}]},
+    {"id": "brass_buckler", "icon": "icons_spire_items_common_1", "rarity": "common", "stackable": true, "botValue": 2, "effects": [{"kind": "mods", "mods": {"teamArmor": 2}}]},
+    {"id": "tin_tankard", "icon": "icon_gold", "rarity": "common", "stackable": true, "botValue": 2, "effects": [{"kind": "mods", "mods": {"tileGoldFlat": 2}}]},
+    {"id": "whetstone_chip", "icon": "icon_attack", "rarity": "common", "stackable": true, "botValue": 2, "effects": [{"kind": "mods", "mods": {"teamAtkPct": 6}}]},
+    {"id": "anvil_ledger", "icon": "icons_spire_items_common_2", "rarity": "advanced", "botValue": 3, "effects": [{"kind": "mods", "mods": {"upgradeDiscountPct": 15}}]},
+    {"id": "thorn_pauldron", "icon": "icons_spire_items_common_3", "rarity": "advanced", "stackable": true, "botValue": 3, "effects": [{"kind": "mods", "mods": {"thorns": 3, "teamHpPct": 5}}]},
+    {"id": "salvage_hook", "icon": "icons_spire_items_common_4", "rarity": "advanced", "botValue": 3, "effects": [{"kind": "trigger", "on": "gateWon", "gives": [{"kind": "instant", "instant": {"kind": "gold", "value": 8}}]}]},
+    {"id": "glass_pennant", "icon": "icons_spire_items_rare_0", "rarity": "advanced", "cursed": true, "botValue": 2, "effects": [{"kind": "mods", "mods": {"teamAtkPct": 14, "enemyAtkPct": 10}}]},
+    {"id": "magpie_cloak", "icon": "icons_spire_items_rare_1", "rarity": "rare", "botValue": 4, "effects": [{"kind": "mods", "mods": {"goldPct": 10, "dropChancePct": 12}}]},
+    {"id": "veterans_banner", "icon": "icons_spire_items_rare_2", "rarity": "rare", "botValue": 4, "effects": [{"kind": "trigger", "on": "land", "when": {"tileTypes": ["recruit"]}, "perLap": 2, "gives": [{"kind": "xp_weakest", "value": 2}, {"kind": "instant", "instant": {"kind": "team_atk_pct", "value": 5}}]}]},
+    {"id": "smiths_oath", "icon": "icons_spire_items_rare_3", "rarity": "rare", "botValue": 4, "effects": [{"kind": "trigger", "on": "land", "when": {"tileTypes": ["economy"]}, "every": 3, "gives": [{"kind": "item", "stars": 1, "steps": 0}]}]},
+    {"id": "gilded_shackles", "icon": "icons_spire_items_rare_4", "rarity": "rare", "cursed": true, "botValue": 3, "effects": [{"kind": "mods", "mods": {"goldPct": 25, "enemyHpPct": 10}}]},
+    {"id": "last_stand_hearth", "icon": "icons_spire_items_legendary_0", "rarity": "legendary", "botValue": 5, "effects": [{"kind": "mods", "mods": {"hearts": 1}}, {"kind": "trigger", "on": "lapStart", "gives": [{"kind": "instant", "instant": {"kind": "heal_pct", "value": 5}}, {"kind": "instant", "instant": {"kind": "team_shield", "value": 8}}]}]},
+    {"id": "dragons_hoard", "icon": "icons_spire_items_legendary_1", "rarity": "legendary", "cursed": true, "botValue": 3, "effects": [{"kind": "mods", "mods": {"startGold": 40, "goldPct": 30, "enemyAtkPct": 12}}]},
+    {"id": "free_company_standard", "icon": "icons_spire_relics_0", "rarity": "mythic", "botValue": 5, "effects": [{"kind": "mods", "mods": {"teamAtkPct": 10, "teamHpPct": 10}}, {"kind": "trigger", "on": "lapStart", "gives": [{"kind": "item", "stars": 2, "steps": 0}, {"kind": "instant", "instant": {"kind": "gold", "value": 10}}]}]}
+  ]
+}

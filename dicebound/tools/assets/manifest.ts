@@ -6,7 +6,8 @@ export type Background = 'alpha' | 'magenta' | 'black' | 'scene' | 'tile';
 
 export type SliceSpec =
   | { kind: 'row'; count: number; names: string[] | null }
-  | { kind: 'grid'; cols: number; rows: number; names: string[] | null }
+  /** `used` < cols*rows: the trailing cells are meant to be empty. `names` are full asset ids, in reading order. */
+  | { kind: 'grid'; cols: number; rows: number; names: string[] | null; used: number | null }
   | { kind: 'rows'; count: number }
   | { kind: 'single' }
   | { kind: 'reference' };
@@ -76,6 +77,16 @@ export function parseSlice(text: string): SliceSpec {
   if (/^(single image|tileable)/.test(text)) return { kind: 'single' };
   const rows = /^slice (\d+) rows/.exec(text);
   if (rows) return { kind: 'rows', count: Number(rows[1]) };
+  // "slice 4x3 used 11: id_a, id_b, ..." (names optional, "used" optional)
+  const listed = /^slice (\d+)x(\d+)(?: used (\d+))?(?:: (.+))?$/.exec(text);
+  if (listed && (listed[3] || listed[4])) {
+    const names = listed[4] ? listed[4].split(',').map((name) => name.trim()) : null;
+    const cols = Number(listed[1]);
+    const rows = Number(listed[2]);
+    const used = listed[3] ? Number(listed[3]) : null;
+    if (names && names.length !== (used ?? cols * rows)) throw new Error(`Slice spec lists ${names.length} names for ${used ?? cols * rows} pieces: "${text}"`);
+    return { kind: 'grid', cols, rows, names, used };
+  }
   const grid = /^slice (\d+)x(\d+)/.exec(text);
   if (grid) {
     const cols = Number(grid[1]);
@@ -87,7 +98,7 @@ export function parseSlice(text: string): SliceSpec {
       const last = Number(range[3]);
       names = Array.from({ length: last - first + 1 }, (_, i) => `${range[1]}_${first + i}`);
     }
-    return { kind: 'grid', cols, rows: rowCount, names };
+    return { kind: 'grid', cols, rows: rowCount, names, used: null };
   }
   const row = /^slice (\d+) (?:frames|cells)[^:]*(?::\s*(.+))?$/.exec(text);
   if (row) {

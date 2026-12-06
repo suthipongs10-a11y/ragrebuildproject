@@ -1,0 +1,22 @@
+[
+  {"lap": 1, "act": 1, "theme": "act1_desert", "wavePool": "act1", "enemyScale": 0.7, "gate": {"kind": "elite", "monsters": ["alpha_wolf"]}},
+  {"lap": 2, "act": 1, "theme": "act1_desert", "wavePool": "act1_hard", "enemyScale": 0.82, "gate": {"kind": "elite", "monsters": ["alpha_wolf", "sand_wolf", "sand_wolf"]}},
+  {"lap": 3, "act": 1, "theme": "act1_desert", "wavePool": "act1_hard", "enemyScale": 0.92, "gate": {"kind": "elite", "monsters": ["alpha_wolf", "cactus_brute", "scorpion"]}},
+  {"lap": 4, "act": 1, "theme": "act1_desert", "wavePool": "act1_hard", "enemyScale": 0.92, "gate": {"kind": "boss", "monsters": ["stone_golem"]}},
+  {"lap": 5, "act": 2, "theme": "act2_swamp", "wavePool": "act2", "enemyScale": 0.88, "gate": {"kind": "elite", "monsters": ["giant_spider"]}, "hazard": {"kind": "swamp", "count": 2}},
+  {"lap": 6, "act": 2, "theme": "act2_swamp", "wavePool": "act2_hard", "enemyScale": 1.0, "gate": {"kind": "elite", "monsters": ["giant_spider", "bat", "bat"]}, "hazard": {"kind": "swamp", "count": 2}},
+  {"lap": 7, "act": 2, "theme": "act2_swamp", "wavePool": "act2_hard", "enemyScale": 1.1, "gate": {"kind": "boss", "monsters": ["swamp_witch"]}, "hazard": {"kind": "swamp", "count": 2}},
+  {"lap": 8, "act": 2, "theme": "act2_swamp", "wavePool": "act2_hard", "enemyScale": 1.15, "gate": {"kind": "elite", "monsters": ["giant_spider", "poison_toad", "mushroom_shaman"]}, "hazard": {"kind": "swamp", "count": 3}},
+  {"lap": 9, "act": 2, "theme": "act2_swamp", "wavePool": "act2_hard", "enemyScale": 1.22, "gate": {"kind": "boss", "monsters": ["swamp_witch", "bog_zombie"]}, "hazard": {"kind": "swamp", "count": 3}},
+  {"lap": 10, "act": 3, "theme": "act3_castle", "wavePool": "act3", "enemyScale": 1.08, "gate": {"kind": "elite", "monsters": ["dark_captain"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 11, "act": 3, "theme": "act3_castle", "wavePool": "act3_hard", "enemyScale": 1.2, "gate": {"kind": "elite", "monsters": ["dark_captain", "imp", "imp"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 12, "act": 3, "theme": "act3_castle", "wavePool": "act3_hard", "enemyScale": 1.3, "gate": {"kind": "boss", "monsters": ["fire_dragon"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 13, "act": 3, "theme": "act3_castle", "wavePool": "act3_hard", "enemyScale": 1.36, "gate": {"kind": "elite", "monsters": ["dark_captain", "gargoyle", "necromancer"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 14, "act": 3, "theme": "act3_castle", "wavePool": "act3_hard", "enemyScale": 1.46, "gate": {"kind": "boss", "monsters": ["fire_dragon", "imp", "imp"]}, "hazard": {"kind": "curse", "count": 3}},
+  {"lap": 15, "act": 4, "theme": "final_void", "wavePool": "final", "enemyScale": 1.56, "gate": {"kind": "elite", "monsters": ["dark_captain", "giant_spider"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 16, "act": 4, "theme": "final_void", "wavePool": "final_hard", "enemyScale": 1.68, "gate": {"kind": "boss", "monsters": ["stone_golem", "skeleton_knight", "skeleton_knight"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 17, "act": 4, "theme": "final_void", "wavePool": "final_hard", "enemyScale": 1.76, "gate": {"kind": "boss", "monsters": ["swamp_witch", "mushroom_shaman", "bog_zombie"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 18, "act": 4, "theme": "final_void", "wavePool": "final_hard", "enemyScale": 1.84, "gate": {"kind": "elite", "monsters": ["dark_captain", "alpha_wolf", "giant_spider"]}, "hazard": {"kind": "curse", "count": 3}},
+  {"lap": 19, "act": 4, "theme": "final_void", "wavePool": "final_hard", "enemyScale": 1.94, "gate": {"kind": "boss", "monsters": ["fire_dragon", "gargoyle"]}, "hazard": {"kind": "curse", "count": 3}},
+  {"lap": 20, "act": 4, "theme": "final_void", "wavePool": "final_hard", "enemyScale": 2.08, "gate": {"kind": "boss", "monsters": ["dice_demon"]}, "hazard": {"kind": "curse", "count": 3}}
+]

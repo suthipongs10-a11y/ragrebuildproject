@@ -17,7 +17,9 @@ import { TUNING } from '../anim/tuning';
 import { Tweener } from '../anim/tween';
 import { ChoiceOverlay, type ChoiceButton, type ChoiceCard } from '../views/ChoiceOverlay';
 import { SpireActors } from './SpireActors';
+import { fitCover } from './SpireArt';
 import { SpireCombatView } from './SpireCombatView';
+import { SpireHud } from './SpireHud';
 import { SpirePlayback } from './SpirePlayback';
 import { doorIcon, itemDesc, itemName, rarityName, RARITY_COLOR, rewardText, slotName } from './spireText';
 
@@ -25,19 +27,21 @@ export interface SpireHooks {
   sound(id: string): void;
   /** Called once the run is over and the player has chosen where to go. */
   exit(again: boolean): void;
+  /** Once per applied action, with the state the sim returned (not while a turn is still being acted out). */
+  saved(state: SpireState): void;
 }
 
-const TOP = { x: 40, y: 22, noteY: 60 };
-const PERCENT = 100;
+const TOP = { x: 40, noteY: 60 };
+const CHEST = { x: 1400, y: 62, height: 150 };
 const SHOP_ICON = { potion: 'icon_potion', upgrade: 'icon_star', die: 'spire_dice_blank_0', relic: 'icons_spire_relics_7' };
 const BARGAIN_ICON: Record<string, string> = { relic: 'icons_spire_relics_7', die: 'spire_dice_blank_4', gold: 'icon_gold' };
 
 /** The Spire mode's whole screen. It only reads the sim's state and sends it actions. */
 export class SpireScene extends Container {
-  private state: SpireState;
   private readonly combat: SpireCombatView;
   private readonly overlay: ChoiceOverlay;
-  private readonly top = label('', TEXT.body, UI_COLOR.text, true);
+  private readonly hud: SpireHud;
+  private readonly chest = new Sprite();
   private readonly note = label('', TEXT.small, UI_COLOR.gold, true);
   private readonly tweener = new Tweener();
   private readonly actors: SpireActors;
@@ -52,8 +56,8 @@ export class SpireScene extends Container {
     private readonly content: SpireContent,
     private readonly assets: GameAssets,
     private readonly hooks: SpireHooks,
-    seed: number,
-    heroes: string[],
+    /** Where the scene picks up: a new run's first fight, or whatever a save held. */
+    private state: SpireState,
   ) {
     super();
     const idle = (run: () => void) => (): void => (this.busy ? this.hurry() : run());
@@ -68,17 +72,30 @@ export class SpireScene extends Container {
     this.actors = new SpireActors(content, assets, this.tweener);
     this.playback = new SpirePlayback(content, assets, this.combat, this.actors, this.tweener, (id) => hooks.sound(id));
     this.overlay = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'));
-    this.top.position.set(TOP.x, TOP.y);
+    this.hud = new SpireHud(assets);
+    this.chest.anchor.set(0.5, 0);
+    this.chest.visible = false;
+    if (assets.has('ui_loot_chest_open')) {
+      this.chest.texture = assets.frame('ui_loot_chest_open');
+      this.chest.scale.set(CHEST.height / this.chest.texture.height);
+      this.chest.position.set(CHEST.x, CHEST.y);
+    }
     this.note.position.set(TOP.x, TOP.noteY);
     const back = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(COLOR.background);
     // Stops clicks falling through to the board game underneath.
     back.eventMode = 'static';
     this.intro.anchor.set(0.5);
     this.intro.position.set(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2);
-    this.addChild(back, this.combat, this.actors, this.intro, this.playback, this.overlay, this.top, this.note);
-    const first = createSpireRun(content, seed, { heroes });
-    this.state = first.state;
+    this.addChild(back, this.combat, this.actors, this.intro, this.overlay, this.chest, this.playback, this.hud, this.note);
     this.refresh();
+  }
+
+  static start(content: SpireContent, assets: GameAssets, hooks: SpireHooks, seed: number, heroes: string[]): SpireScene {
+    return new SpireScene(content, assets, hooks, createSpireRun(content, seed, { heroes }).state);
+  }
+
+  get current(): SpireState {
+    return this.state;
   }
 
   private ctx(): Ctx {
@@ -95,6 +112,7 @@ export class SpireScene extends Container {
     try {
       const step = applySpireAction(this.content, this.state, action);
       this.state = step.state;
+      this.hooks.saved(this.state);
       this.selected = this.selected.filter((uid) => this.state.combat?.pool.some((die) => die.uid === uid && !die.locked && !die.slot));
       if (SpirePlayback.staged(step.events)) return void this.stage(step.events);
       this.refresh();
@@ -174,18 +192,13 @@ export class SpireScene extends Container {
     const { state, content } = this;
     const { rules } = content;
     const zone = Math.floor((state.floor - 1) / rules.zoneLength) + 1;
-    const streak = rules.momentum[Math.min(state.momentum, rules.momentum.length - 1)] ?? 1;
-    this.top.text = [
-      t('spire.ui.floor', { floor: state.floor, max: rules.floors }), t(`spire.zone.${zone}`), t('spire.ui.hearts', { n: state.hearts }), t('spire.ui.gold', { n: state.gold }),
-      t('spire.ui.momentum', { n: streak }), t('spire.ui.shield', { n: state.shield }), t('spire.ui.overdrive', { n: Math.floor((state.overdrive / rules.overdriveNeeded) * PERCENT) }),
-    ].join('   ');
+    this.hud.set(state, content, zone);
+    this.chest.visible = state.phase === 'loot' && this.assets.has('ui_loot_chest_open');
     this.combat.visible = state.combat !== null;
     const portrait = `${content.enemies[content.zones[zone - 1]?.boss[0] ?? '']?.sprite ?? ''}_intro`;
-    this.intro.visible = state.phase === 'bargain' && this.assets.hasImage(portrait);
-    if (this.intro.visible) {
-      this.intro.texture = this.assets.image(portrait);
-      this.intro.scale.set(Math.max(DESIGN_WIDTH / this.intro.texture.width, DESIGN_HEIGHT / this.intro.texture.height));
-    }
+    const backdrop = state.phase === 'bargain' ? portrait : state.phase === 'ended' ? (state.won ? 'ui_spire_victory' : 'ui_spire_defeat') : '';
+    this.intro.visible = backdrop !== '' && this.assets.hasImage(backdrop);
+    if (this.intro.visible) fitCover(this.intro, this.assets.image(backdrop));
     this.actors.visible = state.combat !== null;
     if (state.combat) {
       this.combat.draw(state, this.ctx(), this.selected, zone);
@@ -227,7 +240,7 @@ export class SpireScene extends Container {
         this.note.text = rule ? t(`spire.house.${rule}`) : '';
         this.overlay.show(t('spire.ui.bargain_title', { boss: t(`spire.enemy.${boss}`) }), content.bargains.map((bargain) => {
           const on = state.bargains.includes(bargain.id);
-          return this.card('', t(`spire.bargain.${bargain.id}.name`), t(`spire.bargain.${bargain.id}.desc`), on ? t('spire.ui.bargain_on') : t('spire.ui.bargain_off'), BARGAIN_ICON[bargain.reward] ?? '', on || state.bargains.length < rules.maxBargains, { type: 'toggleBargain', id: bargain.id });
+          return this.card('', t(`spire.bargain.${bargain.id}.name`), t(`spire.bargain.${bargain.id}.desc`), on ? t('spire.ui.bargain_on') : t('spire.ui.bargain_off'), this.assets.has(`icons_spire_bargains_${bargain.id}`) ? `icons_spire_bargains_${bargain.id}` : BARGAIN_ICON[bargain.reward] ?? '', on || state.bargains.length < rules.maxBargains, { type: 'toggleBargain', id: bargain.id });
         }), [button(t('spire.ui.enter_boss'), { type: 'enterBoss' })]);
         break;
       }
@@ -265,6 +278,7 @@ export class SpireScene extends Container {
     this.tweener.tick(deltaMs);
     this.actors.update(deltaMs);
     this.playback.update(deltaMs);
+    this.hud.update(deltaMs);
   }
 
   handle(action: InputAction): void {

@@ -1,6 +1,7 @@
 {
   "hearts": 3,
   "teamMax": 6,
+  "tileReviveShare": 0.5,
   "die": {
     "min": 1,
     "max": 6,
@@ -9,6 +10,9 @@
     "forcedDieCanCrit": false
   },
   "rerollsPerLap": 2,
+  "nudge": {
+    "perLap": 1
+  },
   "startForceDice": 1,
   "forceDicePerGateWon": 1,
   "startGold": 30,
@@ -64,5 +68,32 @@
     ],
     "secondRewardCost": 120,
     "heartCost": 144
+  },
+  "rollCombos": {
+    "history": 3,
+    "pairMultiplier": 1.5,
+    "straightShieldShare": 0.12,
+    "tripleGold": 20,
+    "tripleOmenSteps": 1
+  },
+  "chain": {
+    "maxLinksPerSide": 1,
+    "reach": 3,
+    "shares": [
+      0.34
+    ],
+    "kinds": [
+      "recruit",
+      "xp_all",
+      "gold",
+      "heal_pct",
+      "team_atk_pct",
+      "team_shield"
+    ]
+  },
+  "skills": {
+    "maxLevel": 5,
+    "chargeOnAct": 1,
+    "chargeOnHurt": 1
   }
 }

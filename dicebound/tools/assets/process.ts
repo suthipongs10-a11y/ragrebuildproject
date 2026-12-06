@@ -3,7 +3,7 @@ import { CONFIG } from './config';
 import namesJson from './names.json';
 import { placeOnCanvas, resizeRaster, sharedScale, solidRaster, type Anchor } from './compose';
 import type { ManifestEntry } from './manifest';
-import { alphaStats, loadRaster, type Raster } from './pixels';
+import { alphaStats, keyMagenta, loadRaster, type KeyStats, type Raster } from './pixels';
 import { sliceAlphaRow, sliceBlackRow, sliceBlackRows, sliceGrid, sliceTiles, trimAlpha, type Piece, type SliceResult } from './slice';
 
 export interface Frame {
@@ -52,10 +52,32 @@ export function scaleGroup(entry: ManifestEntry): string {
   return entry.baseId.replace(/_t\d$/, '').replace(/_[ab]$/, '');
 }
 
+const ADD_ON = /_walk$/;
+
+function isAddOn(item: Sliced | undefined): boolean {
+  return item !== undefined && ADD_ON.test(item.entry.baseId);
+}
+
+/**
+ * Extra poses drawn later (walk frames) come out at a different size from the original sheet.
+ * Their scale is set so they stand as tall as that creature's idle pose.
+ */
+function matchedScale(entry: ManifestEntry, pieces: Sliced['pieces'], all: Sliced[]): number | null {
+  if (!ADD_ON.test(entry.baseId) || pieces.length === 0) return null;
+  const idle = `${entry.baseId.replace(ADD_ON, '')}_idle`;
+  for (const other of all) {
+    const piece = other.pieces.find((candidate) => other.ids[candidate.index] === idle);
+    if (!piece || other.result.scale == null) continue;
+    const tallest = Math.max(...pieces.map((own) => own.raster.height));
+    return (piece.raster.height * other.result.scale) / tallest;
+  }
+  return null;
+}
+
 function expectedCount(entry: ManifestEntry): number {
   const s = entry.slice;
   if (s.kind === 'row' || s.kind === 'rows') return s.count;
-  if (s.kind === 'grid') return s.cols * s.rows;
+  if (s.kind === 'grid') return s.used ?? s.cols * s.rows;
   return s.kind === 'single' ? 1 : 0;
 }
 
@@ -77,6 +99,10 @@ function frameIds(entry: ManifestEntry, count: number): string[] {
   });
 }
 
+function keyMethod(stats: KeyStats): string {
+  return ` + magenta key (${stats.despilled} edge px recoloured)`;
+}
+
 function runSlice(entry: ManifestEntry, raster: Raster): SliceResult {
   const s = entry.slice;
   const black = entry.background === 'black';
@@ -84,7 +110,7 @@ function runSlice(entry: ManifestEntry, raster: Raster): SliceResult {
   if (s.kind === 'rows') return sliceBlackRows(raster, s.count);
   if (s.kind === 'grid') {
     if (entry.background === 'tile') return sliceTiles(raster, s.cols, s.rows);
-    return sliceGrid(raster, s.cols, s.rows, black ? 'black' : 'alpha');
+    return sliceGrid(raster, s.cols, s.rows, black ? 'black' : 'alpha', s.used);
   }
   throw new Error(`runSlice called for ${s.kind}`);
 }
@@ -116,8 +142,16 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
       sliced.push({ entry, pieces: [], ids: frameIds(entry, expected), result: results.at(-1) as EntryResult });
       continue;
     }
-    const raster = await loadRaster(entry.rawPath);
+    let raster = await loadRaster(entry.rawPath);
     base.rawSize = `${raster.width}x${raster.height}`;
+    let keyNote = '';
+    if (entry.background === 'magenta') {
+      const keyed = keyMagenta(raster, CONFIG.magentaHaloFiles.includes(entry.file));
+      raster = keyed.raster;
+      keyNote = keyMethod(keyed.stats);
+      if (keyed.stats.residue > 0) base.warnings.push(`${keyed.stats.residue} pixels still look magenta after the key — check the edges for a pink fringe`);
+      if (keyed.stats.dropped > 0) base.warnings.push(`${keyed.stats.dropped} pink edge pixels had no clean neighbour and were removed`);
+    }
     if (entry.background === 'alpha' && alphaStats(raster).transparent < 0.02) {
       base.warnings.push('manifest says alpha but the image is opaque — background was not removed');
     }
@@ -126,7 +160,7 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
       const single = await processSingle(entry, raster);
       if (single.image) images.push(single.image);
       if (single.frame) addFrame(entry.pack, single.frame);
-      results.push({ ...base, got: 1, method: single.method, scale: single.scale, warnings: [...base.warnings, ...single.warnings] });
+      results.push({ ...base, got: 1, method: single.method + keyNote, scale: single.scale, warnings: [...base.warnings, ...single.warnings] });
       continue;
     }
 
@@ -135,7 +169,7 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
       ...base,
       status: cut.failure ? 'failed' : 'ok',
       got: cut.pieces.length,
-      method: cut.method,
+      method: cut.method + keyNote,
       warnings: [...base.warnings, ...cut.warnings],
       failure: cut.failure,
     };
@@ -146,7 +180,9 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
   // Second pass: one scale per creature / per sheet, then place on the final canvas.
   const groups = new Map<string, Sliced[]>();
   for (const item of sliced) groups.set(scaleGroup(item.entry), [...(groups.get(scaleGroup(item.entry)) ?? []), item]);
-  for (const group of groups.values()) {
+  // Sheets that borrow another sheet's size go last, once that sheet's scale is known.
+  const ordered = [...groups.values()].sort((a, b) => Number(isAddOn(a[0])) - Number(isAddOn(b[0])));
+  for (const group of ordered) {
     const sizes = group.flatMap((item) => item.pieces.map((p) => p.raster));
     for (const item of group) {
       const { entry, pieces, ids, result } = item;
@@ -160,7 +196,8 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
         for (const id of ids) addFrame(entry.pack, { id, raster: solidRaster(w, h, PLACEHOLDER_RGBA), anchor, blend, placeholder: true });
         continue;
       }
-      const scale = target ? sharedScale(sizes, target.width, target.height ?? target.width) : 1;
+      const fit = target ? sharedScale(sizes, target.width, target.height ?? target.width) : 1;
+      const scale = Math.min(fit, matchedScale(entry, pieces, sliced) ?? fit);
       result.scale = scale;
       for (const piece of pieces) {
         const id = ids[piece.index] ?? `${entry.baseId}_${piece.index}`;
@@ -180,7 +217,7 @@ async function processSingle(
 ): Promise<{ image: StandaloneImage | null; frame: Frame | null; method: string; scale: number | null; warnings: string[] }> {
   const warnings: string[] = [];
   const target = entry.finalSize;
-  const alpha = entry.background === 'alpha';
+  const alpha = entry.background === 'alpha' || entry.background === 'magenta';
   const source = alpha ? trimAlpha(raster).raster : raster;
   let width = source.width;
   let height = source.height;

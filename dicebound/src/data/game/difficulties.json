@@ -1,0 +1,80 @@
+{
+  "shards": {"perLap": 1, "winBonus": 5},
+  "minSkillCharge": 2,
+  "skills": {
+    "wolf_lunge": {"id": "heavy_strike", "charge": 4, "effects": [{"kind": "damage", "target": "foe_front", "atkPct": 170}]},
+    "vulture_dive": {"id": "dive", "charge": 4, "effects": [{"kind": "damage", "target": "foe_back", "atkPct": 180}]},
+    "thief_dive": {"id": "dive", "charge": 4, "effects": [{"kind": "damage", "target": "foe_back", "atkPct": 150}]},
+    "slime_spit": {"id": "poison_spit", "charge": 4, "effects": [{"kind": "damage", "target": "foe_front", "atkPct": 100}, {"kind": "poison", "target": "foe_front", "stacks": 2}]},
+    "minion_strike": {"id": "heavy_strike", "charge": 4, "effects": [{"kind": "damage", "target": "foe_front", "atkPct": 160}]},
+    "demon_frenzy": {"id": "frenzy", "charge": 4, "effects": [{"kind": "enrage", "target": "self", "atkPct": 40}, {"kind": "damage", "target": "foe_front", "atkPct": 140}]},
+    "golem_quake": {"id": "shockwave", "charge": 3, "effects": [{"kind": "enrage", "target": "self", "atkPct": 30}, {"kind": "damage", "target": "foe_all", "atkPct": 160}]},
+    "witch_miasma": {"id": "venom_burst", "charge": 3, "effects": [{"kind": "enrage", "target": "self", "atkPct": 30}, {"kind": "damage", "target": "foe_all", "atkPct": 110}, {"kind": "poison", "target": "foe_all", "stacks": 3}]},
+    "dragon_inferno": {"id": "shockwave", "charge": 3, "effects": [{"kind": "enrage", "target": "self", "atkPct": 30}, {"kind": "damage", "target": "foe_all", "atkPct": 170}]}
+  },
+  "grantedSkills": {
+    "sand_wolf": "wolf_lunge",
+    "vulture": "vulture_dive",
+    "goblin_thief": "thief_dive",
+    "slime": "slime_spit",
+    "skeleton_minion": "minion_strike",
+    "bomb_demon": "demon_frenzy"
+  },
+  "bossPhases": {
+    "stone_golem": {"belowPct": 50, "skill": "golem_quake", "chargeCut": 1},
+    "swamp_witch": {"belowPct": 50, "skill": "witch_miasma", "chargeCut": 1},
+    "fire_dragon": {"belowPct": 50, "skill": "dragon_inferno", "chargeCut": 1}
+  },
+  "eliteTraits": [
+    {"id": "shielded", "shieldPct": 35},
+    {"id": "venomous", "poison": 2},
+    {"id": "berserk", "enrage": {"belowPct": 50, "atkPct": 60}},
+    {"id": "splitting", "split": {"count": 2, "hpPct": 35}},
+    {"id": "thorned", "reflectPct": 20}
+  ],
+  "modifiers": [
+    {"id": "venom_tide", "icon": "tile_swamp", "rules": {"enemyPoisonOnHit": 1}},
+    {"id": "undying_bosses", "icon": "icon_heart", "rules": {"bossHealPct": 4}},
+    {"id": "greedy_merchants", "icon": "icon_gold", "mods": {"shopDiscountPct": -30}},
+    {"id": "stingy_dice", "icon": "icon_reroll", "mods": {"rerollsPerLap": -1}},
+    {"id": "scarce_loot", "icon": "icons_spire_bargains_cold_dice", "mods": {"dropChancePct": -40}, "rules": {"dropRarityLift": 1}},
+    {"id": "cursed_ground", "icon": "tile_locked", "mods": {"hazardCount": 1}},
+    {"id": "frenzied_foes", "icon": "icon_attack", "rules": {"enemyChargeCut": 1}},
+    {"id": "elite_swarm", "icon": "icons_spire_bargains_no_mercy", "rules": {"eliteChancePct": 25}},
+    {"id": "iron_shells", "icon": "icons_spire_bargains_iron_hide", "rules": {"enemyShieldPct": 12}},
+    {"id": "withered_healing", "icon": "icon_potion", "mods": {"healPct": -25}}
+  ],
+  "difficulties": [
+    {
+      "id": "normal", "laps": "normal", "unlockedBy": null, "shardMultiplier": 1,
+      "mods": {}, "rules": {}, "grantSkills": false, "bossPhases": false, "elite": null,
+      "modifierCount": [0, 0], "dropWeightsByStars": null, "charmAfterGateLaps": null
+    },
+    {
+      "id": "hard", "laps": "hard", "unlockedBy": "normal", "shardMultiplier": 2,
+      "mods": {"hearts": -1}, "rules": {"eliteChancePct": 60, "gateEliteChancePct": 100, "riskHarmPct": 25},
+      "grantSkills": true, "bossPhases": true,
+      "elite": {"hpPct": 30, "traits": ["shielded", "venomous", "berserk", "splitting", "thorned"]},
+      "modifierCount": [0, 0],
+      "dropWeightsByStars": [
+        {"common": 55, "advanced": 29, "rare": 11.5, "legendary": 4, "mythic": 0.5},
+        {"common": 45, "advanced": 32, "rare": 16, "legendary": 6, "mythic": 1},
+        {"common": 36, "advanced": 33, "rare": 20, "legendary": 9.5, "mythic": 1.5}
+      ],
+      "charmAfterGateLaps": [2, 4, 7, 9, 12]
+    },
+    {
+      "id": "hell", "laps": "hell", "unlockedBy": "hard", "shardMultiplier": 3,
+      "mods": {"hazardCount": 1, "hearts": -1}, "rules": {"eliteChancePct": 70, "gateEliteChancePct": 100, "enemyChargeCut": 1, "riskHarmPct": 50, "bossHealPct": 3, "enemyShieldPct": 10},
+      "grantSkills": true, "bossPhases": true,
+      "elite": {"hpPct": 60, "traits": ["shielded", "venomous", "berserk", "splitting", "thorned"]},
+      "modifierCount": [1, 2],
+      "dropWeightsByStars": [
+        {"common": 50, "advanced": 30, "rare": 14, "legendary": 5.2, "mythic": 0.8},
+        {"common": 40, "advanced": 33, "rare": 18, "legendary": 7.6, "mythic": 1.4},
+        {"common": 32, "advanced": 33, "rare": 22, "legendary": 11, "mythic": 2}
+      ],
+      "charmAfterGateLaps": [2, 5, 8, 11, 15]
+    }
+  ]
+}

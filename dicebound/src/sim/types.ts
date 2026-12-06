@@ -1,4 +1,24 @@
+import type { Rarity } from '../data/gameSchema';
+import type { ItemSlot, ItemStat } from '../data/itemSchema';
+import type { DifficultyId } from '../data/difficultySchema';
+import type { GameEvent } from './events';
 import type { RngState } from './rng';
+
+export type { DifficultyId, ItemSlot, ItemStat };
+
+/** One rolled piece of equipment. `id` is unique within the run; numbers come from items.json via the run's rng. */
+export interface ItemInstance {
+  id: number;
+  baseId: string;
+  slot: ItemSlot;
+  rarity: Rarity;
+  stats: Partial<Record<ItemStat, number>>;
+  /** Special power (items.json affixes), legendary and mythic items only. */
+  affix: string | null;
+}
+
+/** What a unit wears, one item (or nothing) per slot. */
+export type Equipment = Record<ItemSlot, ItemInstance | null>;
 
 export interface UnitState {
   uid: number;
@@ -11,6 +31,16 @@ export interface UnitState {
   shield: number;
   /** Poison stacks: each round deals this much damage, then drops by one. */
   poison: number;
+  /** No longer used: units stay 'common' (rarity lives on items now). Kept so saves and views keep their shape. */
+  rarity: Rarity;
+  /** The class skill the player picked (units.json `skills`); null = the class's first one. */
+  skillId: string | null;
+  /** Worn items; they stay on a fallen unit and work again once it is back up. */
+  equipment: Equipment;
+  /** Skill gauge; the class skill fires on the unit's first action once it is full. Emptied when a fight begins. */
+  charge: number;
+  /** Single-target enemy attacks this unit still draws onto itself; cleared at the end of every turn. */
+  taunt: number;
 }
 
 export interface EnemyState {
@@ -24,6 +54,20 @@ export interface EnemyState {
   age: number;
   windingUp: boolean;
   enraged: boolean;
+  /** Skill gauge (only monsters with a skill fill it). */
+  charge: number;
+  /** Poison stacks from the team: each round deals this much damage, then drops by one. */
+  poison: number;
+  /** Elite trait id (difficulties.json eliteTraits); absent on ordinary monsters. */
+  elite?: string;
+  /** Absorbs a unit's hits before HP (elite trait, run modifier); absent = none. */
+  shield?: number;
+  /** Key of difficulties.json `skills` used instead of the monster's own skill (granted skill, boss second phase). */
+  skillRef?: string;
+  /** Its skill gauge is this much smaller (Hell, boss second phase); absent = 0. */
+  chargeCut?: number;
+  /** Set once a boss has entered its second phase. */
+  phase2?: boolean;
 }
 
 export interface TileState {
@@ -49,7 +93,20 @@ export interface TurnState {
   passedGate: boolean;
 }
 
-export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'ended';
+/** Which way a wind map's wind blows this lap: a tailwind lengthens every move, a headwind shortens it. */
+export type Wind = 'tailwind' | 'headwind';
+
+/** The wind on a wind map: this lap's, and the next lap's (already drawn, so it can be forecast). */
+export interface WindState {
+  current: Wind;
+  forecast: Wind;
+}
+
+/** A pattern in the last die values the pawn moved with, weakest first. */
+export type Combo = 'pair' | 'straight' | 'triple';
+
+/** 'charm': a charm offer (state.charmOffer) waits for a pick or a skip; a camp drawn at the same gate follows it. */
+export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'charm' | 'ended';
 
 export type RewardOption = { kind: 'tile'; tileId: string } | { kind: 'relic'; relicId: string } | { kind: 'face'; faceId: string };
 
@@ -57,6 +114,10 @@ export interface ShopOffer {
   itemId: string;
   /** Set when the item is a relic crate: the relic inside is shown before buying. */
   relicId: string | null;
+  /** Set when the item is a skill scroll: the class it raises, chosen when the bazaar opens. */
+  unitId: string | null;
+  /** Set when the offer is a piece of equipment (shop item `equipment`): the item itself, rolled when the bazaar opens. */
+  item: ItemInstance | null;
   cost: number;
   sold: boolean;
 }
@@ -66,8 +127,18 @@ export interface RunState {
   seed: number;
   rng: RngState;
   leaderId: string;
+  /** The map (maps.json) the run is played on; it decides the board, the laps and any board rules. */
+  map: string;
+  /** Null unless the map has wind (maps.json `wind`). */
+  wind: WindState | null;
   /** 0 = normal; each level stacks one more handicap. */
   ascension: number;
+  /** Difficulty level picked at creation (difficulties.json); decides the lap list and the mechanics switched on. */
+  difficulty: DifficultyId;
+  /** Run modifier ids rolled at creation (Hell), in roll order; empty otherwise. */
+  modifiers: string[];
+  /** Bone Chip tree perk ids the run started with (chip_tree.json); a run saved before perks existed lacks the field. */
+  perks: string[];
   /** What gate rewards may offer in this run (fixed at the start from what the profile has unlocked). */
   rewardTiles: string[];
   rewardFaces: string[];
@@ -110,6 +181,39 @@ export interface RunState {
   synergies: Record<string, number>;
   turnState: TurnState;
   nextUid: number;
+  /**
+   * Drawn in [0, 1) with every natural roll and reroll (forced and warped faces keep it);
+   * decides the rarity a recruit tile grants, so the player sees it before choosing to move.
+   */
+  omen: number;
+  /**
+   * Drawn in [0, 1) right after the omen (1 before the first roll): a landing drops an item when this is
+   * under the tile's drop chance. Together with the omen it lets the board show what a move will drop.
+   */
+  dropOmen: number;
+  /** Items found but not worn, oldest first (capped by items.json inventoryMax). */
+  inventory: ItemInstance[];
+  /** Id for the next item rolled. */
+  nextItemId: number;
+  /**
+   * The last die values the pawn actually moved with, oldest first (a force die counts with its
+   * face, a warp neither counts nor breaks it). Patterns in it are roll combos.
+   */
+  rollHistory: number[];
+  /** Skill level (1-based) of each class, by unit id: every unit of the class casts at it. */
+  skillLevels: Record<string, number>;
+  /** Nudges left this lap: each shifts a pending roll by one before moving. */
+  nudges: number;
+  /** Charm ids held, in pick order (a stackable charm may appear more than once). */
+  charms: string[];
+  /** Charm ids on offer while the phase is 'charm' (empty otherwise). */
+  charmOffer: string[];
+  /**
+   * Every counter the charms keep, one flat map: `<charmId>.<effect>.n` counts towards an `every` trigger,
+   * `<charmId>.<effect>.lap` / `<charmId>.rule.<rule>.lap` count uses this lap, `visit.<tileIndex>` marks tiles landed on this lap.
+   * Per-lap keys are cleared when a lap begins.
+   */
+  charmCounters: Record<string, number>;
 }
 
 export type Action =
@@ -118,6 +222,10 @@ export type Action =
   | { type: 'reroll' }
   | { type: 'forceDie'; face: number }
   | { type: 'warp'; face: number }
+  /** Shift the pending roll by one (see nudgeOptions) and move with it. */
+  | { type: 'nudge'; dir: 1 | -1 }
+  /** Pass on a charm offer for rules.charms skip gold (a pick reuses chooseReward). */
+  | { type: 'skipCharm' }
   | { type: 'buy'; index: number }
   | { type: 'leaveShop' }
   | { type: 'chooseReward'; index: number }
@@ -127,70 +235,14 @@ export type Action =
   | { type: 'placeTile'; index: number }
   | { type: 'placeFace'; face: number }
   | { type: 'upgrade' }
-  | { type: 'skipUpgrade' };
+  | { type: 'skipUpgrade' }
+  /** Equipment and skill choices: allowed whenever the player has control (any phase but 'ended'). */
+  | { type: 'equipItem'; itemId: number; uid: number }
+  | { type: 'unequipItem'; uid: number; slot: ItemSlot }
+  | { type: 'sellItem'; itemId: number }
+  | { type: 'chooseSkill'; uid: number; skillId: string };
 
-export type Side = 'team' | 'enemy';
-
-/** Enough for a view to put the enemy on screen without reading the state. */
-export interface SpawnedEnemy {
-  uid: number;
-  monsterId: string;
-  hp: number;
-}
-
-export type GameEvent =
-  | { type: 'RunStarted'; seed: number }
-  | { type: 'DiceRolled'; value: number; crit: boolean; source: 'roll' | 'reroll' | 'forced' | 'warp'; face: string | null }
-  | { type: 'ForceDiceChanged'; delta: number; total: number }
-  | { type: 'RerollsChanged'; delta: number; total: number }
-  | { type: 'FateDrawn'; fateId: string; good: boolean }
-  | { type: 'ShopOpened'; offers: ShopOffer[] }
-  | { type: 'ItemBought'; index: number; itemId: string }
-  | { type: 'RelicGained'; relicId: string }
-  | { type: 'RewardOffered'; options: RewardOption[] }
-  | { type: 'JackpotChanged'; total: number }
-  | { type: 'JackpotWon'; amount: number }
-  | { type: 'HeartGained'; hearts: number }
-  | { type: 'TilePlaced'; index: number; tileId: string }
-  | { type: 'FacePlaced'; face: number; faceId: string }
-  | { type: 'WipePrevented'; shieldsLeft: number }
-  | { type: 'PoisonApplied'; uid: number; stacks: number }
-  | { type: 'PoisonTick'; uid: number; damage: number }
-  | { type: 'MonsterSummoned'; source: number; enemy: SpawnedEnemy }
-  | { type: 'MonsterExploded'; uid: number }
-  | { type: 'EnemyHealed'; source: number; target: number; amount: number }
-  | { type: 'EnemyEnraged'; uid: number }
-  | { type: 'HazardsPlaced'; kind: string; indices: number[] }
-  | { type: 'HazardTriggered'; index: number; kind: string }
-  | { type: 'ThornsDamage'; source: number; target: number; damage: number }
-  | { type: 'PawnMoved'; from: number; to: number; steps: number; passedGate: boolean }
-  | { type: 'TileLanded'; index: number; tileId: string; stars: number }
-  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' }
-  | { type: 'UnitRecruited'; uid: number; unitId: string; hp: number }
-  | { type: 'UnitXpGained'; uid: number; xp: number }
-  | { type: 'UnitTierUp'; uid: number; tier: number }
-  | { type: 'TeamHealed'; amounts: Array<{ uid: number; amount: number }> }
-  | { type: 'TeamDamaged'; amounts: Array<{ uid: number; amount: number }> }
-  | { type: 'BuffApplied'; kind: 'team_atk_pct' | 'team_shield' | 'enemy_atk_pct'; value: number }
-  | { type: 'GambleResolved'; won: boolean }
-  | { type: 'TileUpgraded'; index: number; stars: number }
-  | { type: 'SynergyActivated'; id: string; tier: number }
-  | { type: 'WaveSpawned'; enemies: SpawnedEnemy[]; nextWave: string[] }
-  | { type: 'GateFightStarted'; kind: 'elite' | 'boss'; enemies: SpawnedEnemy[] }
-  | { type: 'RoundStarted'; round: number }
-  | { type: 'UnitAttacked'; side: Side; source: number; target: number; damage: number; absorbed: number; area: boolean }
-  | { type: 'UnitHealed'; source: number; target: number; amount: number }
-  | { type: 'UnitDied'; side: Side; uid: number }
-  | { type: 'BossWindup'; uid: number }
-  | { type: 'BossSpecial'; uid: number }
-  | { type: 'WaveCleared' }
-  | { type: 'TeamWiped' }
-  | { type: 'HeartLost'; hearts: number }
-  | { type: 'TeamRevived' }
-  | { type: 'GateFightEnded'; won: boolean }
-  | { type: 'LapStarted'; lap: number }
-  | { type: 'RunEnded'; result: 'won' | 'lost' };
-
+export type { DropSource, GameEvent, Side, SkillLevelSource, SkillTier, SpawnedEnemy, RunRewardBreakdown } from './events';
 export interface StepResult {
   state: RunState;
   events: GameEvent[];

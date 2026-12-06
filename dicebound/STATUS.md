@@ -1,8 +1,48 @@
 # STATUS — DICEBOUND
 
-อัปเดตล่าสุด: 2026-12-05
+อัปเดตล่าสุด: 2026-12-06
 
 ## ตอนนี้อยู่ที่
+**แมพที่ 2 "Gale Road / ถนนสายลมกรรโชก" (2026-12-06, ยังไม่ commit)**
+- `src/data/game/maps.json` + `mapSchema.ts`: แมพแรก = แมพเดิม (กระดานจากหน้าตั้งค่า, รอบตามระดับความยาก) · แมพอื่นกำหนดกระดาน/ลิสต์รอบ (`laps_gale.json`, มี `backdrop` แยกจาก theme)/กฎลมเองได้ · `RunState.map`, `RunState.wind {current, forecast}`, event `WindChanged` · `RUN_SAVE_VERSION` 8 · โปรไฟล์ `SAVE_VERSION` 3 (`mapWins`)
+- กฎลม: `src/sim/wind.ts` (`moveSteps`/`landingIndex` ใช้ทุก preview) · ช่อง `wind_vane` (ไอคอน `tile_storm`) · มอนหอคอย 18 ตัวเป็นมอนโหมดกระดาน (ทุกตัวมีสกิลเดิมที่มีอยู่) · Hard/Hell ล็อกไว้ที่แมพเดิม
+- บาลานซ์ 1,000 รัน: แมพเดิมไม่ขยับ (hash ของ 540 รัน ตรงกับ HEAD) · gale_road สุ่ม 2.7% ฉลาด 37.1% / 46.5%
+- **บอสสุดท้าย gale_road (2026-12-06):** `storm_tyrant` → `storm_tyrant_awakened` (onDeath.spawn แบบ dice_demon) · ท่า Thunder Cleave = special `target: "front"` ×3 · Gambler's Gust = เอฟเฟกต์ `flip_wind` (WindChanged source `boss`) + `empower` (บวกพลังโจมตีซ้อนทุกครั้ง) · Eye of the Storm = damage ทั้งทีม + `drain_charge` + `summon` (squall_wisp/spark_sprite อย่างละ ≤1, ติดเพดาน maxEnemies) · ฉากหลัง bg_gale_act1/2/3/final · บาลานซ์ gale สุ่ม 2.7% ฉลาด 38.5% / 48.5% · ลมที่บอสพลิกในรอบ 10 ไม่มีผลกับการเดินแล้ว (เป็นรอบสุดท้าย) · ยังไม่ทำ: splash เปิดตัวบอส (ไม่มี `boss_storm_tyrant_intro` → ตอนนี้ splash เป็นภาพขาว), กรอบ board_frame_gale
+- **ต้องให้เจ้าของโปรเจกต์ยืนยัน:** ~~บอสสุดท้ายรอบ 10 ยังเป็น dice_demon (+ oracle_eye + star_wisp)~~ (เปลี่ยนเป็น storm_tyrant แล้ว) · ช่องที่สลับเป็นธงชี้ลม: buff_shield (11) กับ risk_trap (15) · คริ/คู่ไม่คูณของจากธงชี้ลม · ลมมีผลกับวาร์ปด้วย
+**โหมดกระดาน: ย้ายความหายากไปอยู่ที่ไอเท็ม + สกิล + เครื่องราง + ระดับความยาก (2026-12-06)**
+- **ระดับยูนิตถูกถอดออก** (`UnitState.rarity` เป็น common เสมอ, `UnitRarityUp` ไม่ถูกส่งแล้ว, `rules.rarity` ลบแล้ว) — บรรทัดเรื่อง "ระดับยูนิต/ปลุกพลัง" ด้านล่างเป็นประวัติ · ชุดขอภาพ `docs/ART_REQUEST_08.md` ส่วนชีตตัวละคร t4/t5 ไม่ต้องใช้แล้ว
+- **สกิล:** ทุกคลาสมี 2 สกิล ผู้เล่นเลือกได้ (`chooseSkill`) · มอน 18/25 ตัวมีสกิล (มอนเก่งขึ้นด้วยสกิล ไม่เพิ่มค่าพลังพื้นฐาน — คำสั่งเจ้าของโปรเจกต์) · `src/sim/skills.ts, charge.ts, skillLevels.ts, strike.ts` · ภาพ `src/game/skillfx/**`
+- **ไอเท็มสวมใส่:** 5 ระดับ (common/advanced/rare/legendary/mythic), 11 ฐาน, 6 affix, ค่าพลัง atk/hp/def/speed/magic/crit · ดรอป ~27 ชิ้น/รัน ใส่ช่องว่างอัตโนมัติ กระเป๋า 10 · `src/sim/items.ts, stats.ts, inventory.ts, drops.ts, manage.ts` · UI แบบ RPG `src/game/ui/inventory/**` · ระดับสกิลมาจากระดับอาวุธ
+- **เครื่องราง + ดันเต๋า (nudge):** 27 เครื่องราง ถือได้ 6, เสนอตอนเริ่มรันและหลังประตูรอบ 2/4/6/8 · ดันแต้ม ±1 ได้ `rules.nudge.perLap` ครั้ง/รอบ · `src/sim/nudge.ts, charms.ts, charmOffer.ts, charmRules.ts` · UI `src/game/ui/charms/**, ui/nudge/**`
+- **ระดับความยาก:** normal 10 รอบ / hard 15 / hell 20, อีลีต 5 แบบ, บอสเฟส 2, run modifier 10 แบบ (hell), เงินข้ามรัน "เศษกระดูกเต๋า" · `src/sim/difficulty.ts, elites.ts`, `difficulties.json, laps_hard.json, laps_hell.json` · โปรไฟล์ SAVE_VERSION 2 · **sim เสร็จ (commit 9715938) ชั้น game กำลังทำ**
+- `RUN_SAVE_VERSION` = 7 · event union แยกไป `src/sim/events.ts`
+- **บาลานซ์:** Normal สุ่ม 3.4% ฉลาด 60.7% / 68.5% (ผ่านเป้า) · Hard 0% / 39.3% / 43.1% · Hell 0% / 13.9% / 16.5%
+- **เผยแพร่:** https://dicebound-9z4.pages.dev อยู่ที่ commit `b98e4b9` (ไอเท็ม+สกิล) — เครื่องราง/ดันเต๋า/ความยากยังไม่ขึ้น
+- **ทดสอบแล้ว:** `npm run check` 332 เทสต์ · บอทเล่นในเบราว์เซอร์ขนาดจอมือถือ 844x390 ถึงรอบ 5 (เครื่องราง, ดรอป, ประตู) ไม่มี error
+- **ยังไม่ได้ทดสอบ:** ของ legendary/mythic ในการเล่นจริง, จบรัน, Hard/Hell ในชั้น game, เสียง, ×2, reduced motion, iPhone จริง, gamepad กับหน้าจอใหม่ทั้งหมด
+- **รู้ว่ายังไม่ดี:** เส้นทองเฉียงบนกระดานช่วงหนองน้ำ (ยังหาสาเหตุไม่เจอ) · ป้ายชื่อสกิลซ้อนกัน · ปีกตอนเลเวลอัปเป็นก้อนสีน้ำตาล · ชื่อยูนิต/มอนยังเป็นอังกฤษในภาษาไทย · เปิดกระเป๋าระหว่างร้าน/รางวัลไม่ได้ · ข้อความไทยของเครื่องรางยาว ≥4 บรรทัดอาจทับแถวดันเต๋า · ไม่มี tutorial ดันเต๋า
+- **คิว (เจ้าของโปรเจกต์อนุมัติลำดับแล้ว):** UI ความยาก → เก็บงานภาพ (ปีก, เส้นทอง, ป้ายสกิล) → แมพใหม่ใช้มอนหอคอย → ต้นไม้ใช้เศษกระดูกเต๋า · งานเขียน/ไอเดียส่ง Forge (รอเจ้าของโปรเจกต์เพิ่ม repo ในรายการอนุญาตของ Forge)
+- **ค้างคำตอบ:** สถิติการเล่นแบบไม่ระบุตัวตน — ยังไม่ทำจนกว่าจะตอบ
+
+### 2026-12-05 (ประวัติ)
+**เปลี่ยนทิศ (2026-12-05): เจ้าของโปรเจกต์เล่นโหมดหอคอยแล้วงง ไม่สนุก → พักโหมดหอคอย ทำโหมดกระดานให้มี "การสุ่มแบบมีระดับ" (ความรู้สึกกาชา)** (เผยแพร่ build 15)
+- โหมดหอคอยถูกซ่อนจากเมนู (เห็นเฉพาะ dev build) โค้ดและข้อมูลยังอยู่ครบ
+- ตกช่องรับยูนิตของคลาสที่มีตัวตาย → ฟื้นด้วย HP `rules.tileReviveShare` (50%) · event `UnitRevived`
+- **ระดับยูนิต + ลาง:** `UnitState.rarity` (common/advanced/rare/legendary) · `RunState.omen` สุ่มใหม่ทุก roll/reroll · `omenRarity()` ใน `src/sim/rarity.ts` ใช้ทั้งตอนโชว์และตอนตกช่อง · event `UnitRarityUp` · ตัวเลขใน `rules.rarity`
+- ภาพ: ช่องเป้าหมายเรืองแสงตามระดับ (`views/RarityGlow.ts`), sting ตอนเต๋าหยุดที่ rare+ และวงแสงใต้เท้า (`RarityCues.ts`, `Actor.setRarity`) · เสียงผ่าน `GameHooks.onCue`
+- เซฟรันมีเวอร์ชันของตัวเอง (`RUN_SAVE_VERSION` = 2) — รันเก่าถูกทิ้ง โปรไฟล์ไม่กระทบ
+- log กระดานสั้นลง (ตัดบรรทัดที่จอแสดงอยู่แล้ว)
+- **บาลานซ์ (ตั้งใจให้ง่ายขึ้นตามคำขอ "เกมยาก"):** โบนัสระดับ +10/+22/+40% → บอทสุ่ม 8.5% (เป้า <5% ไม่ผ่าน) · บอทฉลาด 72.3% / 73.0% (เป้า 50–70% ไม่ผ่าน) — รอผลเล่นจริงก่อนปรับ · บอทยังไม่ใช้ลางตัดสินใจทอยใหม่
+- **ยังไม่ได้ทดสอบ:** sting (เสียง+แสง) ที่ความเร็วจริง, แสงระดับ advanced/rare, ข้อความไทยของป้ายระดับ, gamepad, reduced motion, resume หลังโหลด, ภาพตอนยูนิตฟื้น, ลิงก์ที่เผยแพร่ · ช่องยังเรืองแสงแม้ทีมเต็มและทุกตัวขั้นสูงสุด (ตกแล้วไม่ได้อะไร)
+- **คิวถัดไป (เจ้าของโปรเจกต์รับทราบลำดับแล้ว ยังไม่ได้คัดค้าน):** พร 1 ใน 3 ก่อนประตูบอส → แท่นอัญเชิญ (จ่ายทอง เปิดการ์ด 3 เลือก 1) + ตัวนับการันตี → ฉากหลังเคลื่อนไหว → อาวุธ/โล่ → บทที่ 2 ใช้มอนหอคอย · สกิลติดตัวของระดับสูงยังไม่ได้ทำ
+- **ต่อจากนั้น (2026-12-05):** ระดับที่ 5 `mythic`/เทพ (แดง) ได้จากการปลุกพลังเท่านั้น (ตำนาน + ลางตำนาน, `rules.rarity.awaken`) · หน้าตาตามระดับ ดาว = ขั้น (`unitLook.ts`, `views/TierStars.ts`) · ปีกตอนเลเวลอัป เอฟเฟกต์ปลุกพลัง เอฟเฟกต์ตีตามคลาส (`views/Wings.ts`, `AwakeningFx.ts`, `CombatFx.ts`, `hitTable.ts`) · ชุดขอภาพ `docs/ART_REQUEST_08.md` (รอไฟล์ใน `raw/08_rarity/`) · จอมือถือ: canvas ฟิตตามกล่อง host
+- **คอมโบการทอย + สายฟ้าเชื่อมช่อง:** `src/sim/combos.ts`, `src/sim/chain.ts`, `RunState.rollHistory`, event `RollCombo`/`TeamShielded`/`TileChained`, ตัวเลขใน `rules.rollCombos` (คู่ ×1.5 · เรียง โล่ 12% · ตอง ทอง 20 + ลาง +1 ขั้น) และ `rules.chain` (50% / 34% ข้างละ 2 ช่อง) · ภาพ: `ComboCues.ts`, `views/RollStrip.ts`, `ChainPreview.ts`, `ChainBolt.ts`, `ComboBanner.ts` · `RUN_SAVE_VERSION` = 3
+- **บาลานซ์ล่าสุด:** บอทสุ่ม 9.9% · บอทฉลาด 70.8% / 79.4% (เกินเป้าทั้งคู่ ตั้งใจ รอผลเล่นจริง) · กระดานเริ่มต้นไม่มีช่องชนิดเดียวกันติดกัน สายฟ้าเกิดเมื่อผู้เล่นวางช่องเอง (ลองสลับช่อง classic แล้วบอทฉลาดขึ้น 80% + เทสต์เก่าพัง 10 ตัว จึงถอย)
+- **เผยแพร่:** Cloudflare Pages https://dicebound-9z4.pages.dev (ไฟล์อยู่ใน KV + `_worker.js`; `wrangler pages deploy` ใช้ไม่ได้ในสภาพแวดล้อมนี้) · artifact ค้างที่ build 16
+- **ยังไม่ได้ทดสอบ (คอมโบ/สายฟ้า):** ตัวเลขโล่ลอยตอน "เรียง", ข้อความไทย, reduced motion, เสียง, มือถือจริง · แบนเนอร์คอมโบอยู่กึ่งกลางจอ คร่อมขอบกระดาน/ฉากสู้
+- **คิวเพิ่ม:** ไอเดียทอย 3 (เต๋า 2 ลูกเลือก 1, เต๋าธาตุ, ชาร์จ) ต่อจากคอมโบ
+
+### ก่อนหน้านี้
 **โหมด THE SPIRE เล่นได้แล้วตั้งแต่ชั้น 1 ถึงจบรัน (รุ่นแรก ภาพแทนชั่วคราว) — รอเจ้าของโปรเจกต์ลองเล่น + ส่งภาพชุด 06** (2026-11-29)
 - เจ้าของโปรเจกต์ยืนยันการออกแบบแล้ว: จัดเต๋า+คอมโบ · 30 ชั้น · ฮีโร่เดิม 5 + ใหม่ 3 (Trickster, Bard, Alchemist)
 - sim: `src/sim/spire/` · ข้อมูล: `src/data/spire/*.json` + `spireSchema.ts` + `spireContent.ts` · หน้าจอ: `src/game/spire/` (SpireScene, SpireCombatView, spireText) · เข้าจากเมนูหลัก → `App.openSpireSetup`
@@ -17,8 +57,9 @@
   - บาลานซ์: มีไอเท็มแล้วบอทฉลาดชนะ 80% → เพิ่ม `enemyGrowthPerFloor` 0.06 → 0.0864 (สองขั้น ขั้นละ 20%) → บอทฉลาด 65.5%, บอทสุ่ม 0% (200–300 รัน)
   - วิธีทำงาน: เจ้าของโปรเจกต์ขอให้แบ่งงานให้โมเดลย่อย — Opus ทำ sim/เทสต์/บาลานซ์, Sonnet ทำหน้าจอ, Haiku ทำข้อความ EN/TH (55 คีย์) แล้วตรวจรวมที่ session หลัก
   - ทดสอบแล้ว: เทสต์ 127 ข้อ, เล่นในเบราว์เซอร์ถึงอีลิทชั้น 5 ของตกจริง → หน้าเลือก → ใส่ → เห็นบนการ์ดฮีโร่ ไม่มี error · **ยังไม่ได้ทดสอบ:** gamepad บนหน้าไอเท็ม, ข้อความอังกฤษบนจอ, ความแรงรายชิ้น (`crown_of_hands`, `first_light` น่าจะแรงสุด), บอสดรอป, คนจริงเล่น
-- **ชุดภาพ 07 (2026-12-05):** เขียนคำสั่งสร้างภาพ 41 ไฟล์แล้ว ที่ `raw/07_spire_extra/` (manifest + prompts) และรวมเล่มที่ `docs/ART_REQUEST_07.md` — ลำดับ 1: ไอเท็ม/กรอบ/หีบ/เอฟเฟกต์/HUD (8) · ลำดับ 2: แถบ Overdrive, ข้อตกลง, เหตุการณ์, ตรา, ฉากชนะ/แพ้, ปก itch, ท่าเดินฮีโร่ (15) · ลำดับ 3: ท่าเดินมอน (18, ข้ามได้) · **รอเจ้าของโปรเจกต์สร้างภาพ** · ยังไม่ได้ลงทะเบียนชุด 07 ใน `tools/assets/config.ts` และยังไม่มีโค้ดใช้ภาพชุดนี้
-- **ยังไม่ได้ทำ:** ภาพจริง, แอนิเมชันทอย, เซฟรันหอคอย (ปิดเกมกลางรัน = หาย), สถิติ/ปลดล็อก/สมุดสะสมของโหมดนี้, ฉากหลังตามโซน
+- **ชุดภาพ 07 (2026-12-05):** เจ้าของโปรเจกต์ส่งครบ 41/41 ตัดผ่านหมด (`raw/07_spire_extra/`, atlas `spire_extra-0..1`) · ต่อเข้าหน้าจอแล้ว: ไอคอนไอเท็ม 22 ชิ้น, กรอบช่องไอเท็ม, หีบ+เอฟเฟกต์หน้าของตก, แถบบนแบบไอคอน + หลอด Overdrive (`SpireHud`), ไอคอนข้อตกลง/เหตุการณ์, ตราในหน้าเลือกทีม, ฉากชนะ/แพ้, ท่าเดิน 2 เฟรมตอนวิ่งไปตี/เดินกลับ (เดินกลับแบบถอยหลังหันหน้าเข้าศัตรู) · pipeline: ชีต `_walk` ถูกปรับสเกลให้สูงเท่าท่า idle ของตัวเดียวกัน (`matchedScale` ใน `tools/assets/process.ts`) เพราะ AI วาดท่าเดินใหญ่กว่าเดิม 12–47% · แถบ Overdrive เปลี่ยน slice ใน manifest เป็น `slice 1x2` · `store_itch_cover` ยังเป็น 1536x1024 ต้องครอป 630x500 ตอนทำหน้าร้าน · **ยังไม่ได้ทดสอบ:** ศัตรูเดินมาตีในโซน 2–3, จังหวะสลับเฟรมเดินที่ความเร็วจริง, ข้อความอังกฤษ
+- **เซฟรันหอคอย (2026-12-05):** เซฟอัตโนมัติทุก action ลง `spire-run.json` (ผ่าน `SaveStore` เดิม: เว็บ = localStorage, Electron = userData/saves เขียนแบบ atomic + .bak) · `src/app/spireSave.ts` ตรวจรูปร่าง + id ทุกตัวต้องมีใน content, `saveVersion` 1 + migrate · เมนู The Spire มี "เล่นต่อ (ชั้น N)" / "เริ่มรันใหม่" · pause มี "เซฟแล้วกลับเมนู" · ล้างเซฟเมื่อจบรัน/ทิ้งรัน · โค้ดหอคอยใน App ย้ายไป `src/app/spireSession.ts` (App.ts เหลือ 336 บรรทัด) · dev: `window.diceboundApp.spire` เป็น session แล้ว ตัวฉากคือ `.spire.scene` · เทสต์ 148 ข้อ · **ยังไม่ได้ทดสอบ:** Electron เขียนไฟล์จริง, ไฮไลต์เต๋าที่เลือกค้างไว้ไม่ถูกเซฟ
+- **ยังไม่ได้ทำ:** แอนิเมชันทอย, สถิติ/ปลดล็อก/สมุดสะสมของโหมดนี้, ฉากหลังตามโซน
 - จุดที่ทำต่างจากเอกสารออกแบบจดไว้ท้าย `docs/SPIRE_DESIGN.md` (หัวข้อ "สถานะการทำจริง")
 - `src/app/App.ts` ยาว 379 บรรทัด (เกินเกณฑ์ ~300) — ควรแยกส่วนเมนูหอคอยออกเป็นไฟล์ของตัวเอง
 - ชุดภาพ `raw/06_spire/`: **ครบ 49/49** (2026-11-29) ตัดผ่านหมด ไม่มีคำเตือน · ใช้ในหน้าจอแล้ว: ฮีโร่ใหม่ 3, มอน 12, อีลิท 3, บอส 3 (ท่า idle), ภาพเปิดตัวบอส (พื้นหลังหน้าข้อตกลง), ฉากหลัง 3 โซน, เต๋า 6 ชนิด, ไอคอนเงื่อนไข/เจตนา/ประตู/เรลิก, เอฟเฟกต์ 10 ชุด
@@ -28,7 +69,7 @@
 - Tower Defense: เจ้าของโปรเจกต์อยากทำภายหลัง ยังไม่ได้ตัดสินวิธี (ข้อเสนอ: ต้นแบบเฉพาะตรรกะก่อน)
 - M6 ส่งมอบแล้ว ยังรอเจ้าของโปรเจกต์ลองเล่น/ตรวจ (เกณฑ์ผ่าน M6: "คนใหม่เล่นเองได้โดยไม่ต้องอธิบาย")
 - M7 (Steam) ยังไม่เริ่ม: ต้องการ Steam app id และเครื่อง Windows ที่ลง Steam จากเจ้าของโปรเจกต์
-- ลิงก์เล่นบนเบราว์เซอร์ (ส่วนตัว โหลด ~10.6 MB): https://claude.ai/artifact/Lx54YP2JHKYjakMj9hYLpc · อัปเดตด้วย `npm run build:play` แล้ว publish `dist/play.html` + ไฟล์ใน `dist/play-files.json` (ชื่อไฟล์ js เปลี่ยนทุก build ต้องลบของเก่าด้วย) · ตอนนี้เป็นเวอร์ชัน 11 (หอคอย + ตัวละครเดินตี + ไอเท็มดรอป) · js ที่ publish อยู่: `BitmapFont-CIFOq8lE`, `CanvasRenderer-oQYndKum`, `Filter-qIQ1U9zB`, `RenderTargetSystem-D5pEg613`, `WebGLRenderer-Dpap3pvN`, `WebGPURenderer-36z9E2kC`, `browserAll-DMws2i6t`, `getTexelRangeRects-WgoGQwA3`, `index-B-Z5eLg2`, `init-CWX3YomP`, `webworkerAll-VD3iMIIh` · ต้อง list ไฟล์ของ artifact ก่อน publish ทับ `manifest.json`
+- ลิงก์เล่นบนเบราว์เซอร์ (ส่วนตัว โหลด ~10.6 MB): https://claude.ai/artifact/Lx54YP2JHKYjakMj9hYLpc · อัปเดตด้วย `npm run build:play` แล้ว publish `dist/play.html` + ไฟล์ใน `dist/play-files.json` (ชื่อไฟล์ js เปลี่ยนทุก build ต้องลบของเก่าด้วย) · ตอนนี้เป็นเวอร์ชัน 13 (หอคอย + ไอเท็ม + ภาพชุด 07 + เซฟรัน) · js ที่ publish อยู่: `BitmapFont-CbwpGuiw`, `CanvasRenderer-DuJ6WzAb`, `Filter-BISBLdRa`, `RenderTargetSystem-B724pkvg`, `WebGLRenderer-DE9J6xIJ`, `WebGPURenderer-CGGxJWSa`, `browserAll-Dgr9zmmP`, `getTexelRangeRects-BZcyDSOr`, `index-ykIBncj0`, `init-K2ejgJIR`, `webworkerAll-Cz4_1QSp` · ต้อง list ไฟล์ของ artifact ก่อน publish ทับ `manifest.json`
 - Gallery: https://claude.ai/artifact/SLAa4PiLNfbGRkDptKUrca
 - แผนภาษาอื่น: `docs/LOCALIZATION.md` (เจ้าของโปรเจกต์ขอ 2026-11-29)
 - กติกาที่ตีความเองอยู่ใน `docs/DESIGN_ASSUMPTIONS.md` — ข้อ 44–46 อนุมัติแล้ว ที่เหลือยังไม่ได้ยืนยันทีละข้อ
@@ -207,3 +248,21 @@ M7 ต้องการจากเจ้าของโปรเจกต์: 
 
 ## ข้อสังเกตเรื่องภาพ
 ย้ายไป `docs/ASSET_REPORT.md` หัวข้อ 5 แล้ว (ต้นฉบับอยู่ที่ `tools/assets/review-notes.md`)
+
+### 2026-12-06 (ค่ำ) — กดดูของสวมใส่ + การ์ดโชว์ของ/บัฟ
+- แก้บั๊ก: ช่องไอเท็มที่ใช้กรอบภาพ (pack 09) กดไม่ติด เพราะไอคอนไม่รับ event → `ItemTile` มี hitArea เต็มช่อง การ์ดรายละเอียดของที่สวมอยู่เปิดได้แล้ว
+- ใหม่: `GainCues` + `views/GainCard` + `anim/gainTuning.ts` — บัฟ/ฮีล/ทองจากช่อง/การ์ดดวง/เรลิก/เต๋าบังคับ/ทอยใหม่/หัวใจ เด้งการ์ดค้าง 1.2 วิ (ทอง 0.8 วิ) แล้วบินเข้าผู้รับ
+- ไอเท็มดรอป: ยืดเวลาค้างเป็น 1.0–2.0 วิตามระดับ (`dropTuning.ts`)
+- ยังไม่ได้ทดสอบ: โหมดลดการเคลื่อนไหว, ความเร็ว x2, iPhone จริง
+- ใหม่: การ์ดแจ้งสเตตัสเปลี่ยนบนรูปตัวละคร (`StatsPanel` toast, `INV.statToast`) ▲ เขียว/▼ แดง ค้าง 1.5 วิ ตอนสวม/ถอด/สลับ — ทดสอบบนจอเฉพาะกรณีถอด
+- การ์ดสเตตัสเปลี่ยนแยกเป็น `StatToast.ts`: แถววิ่งเข้าทีละบรรทัด + แสงวาบ + ประกาย (เขียว/ทองลอยขึ้น, แดงร่วงลง) แล้วลอยจางออก ค่าทั้งหมดใน `INV.statToast.fx`
+- จอต่อสู้: ทีมใหญ่บีบระยะห่างอัตโนมัติ (`LAYOUT.battle.teamMinX`) ตัวหลังสุดไม่หลุดขอบซ้าย
+
+### 2026-12-06 (ดึก) — ภาพชุด 10
+- รับภาพชุด 10 ครบ 34 ไฟล์ (`raw/10_summons_arts/`) ตัดผ่านทั้งหมด: 1248 เฟรม 31 atlas 51 ภาพ · ยังไม่ต่อเข้าเกม · รายการที่ควรสร้างใหม่อยู่ใน `tools/assets/review-notes.md` ข้อ 7
+- ร่างออกแบบจาก Forge: `docs/forge/D05/` (ท่าไม้ตายเทพ ผู้ช่วย มังกร ไอเท็ม สกิล ด่านท้าทาย ภารกิจรอบ)
+- แผน: ต้นไม้เศษกระดูก → ภารกิจรอบ → หลอมไอเท็ม → ผู้ช่วย/มังกร/ท่าไม้ตาย → ด่านท้าทาย (ตัดสายย่อยคลาสออกตามเจ้าของโปรเจกต์)
+
+- Pack 10 art replaced with the regenerated set (flying dragons). Asset tool can now key out a painted pink glow per sheet (`magentaHaloFiles`). Nothing in the game uses pack 10 yet.
+
+- Bone Chip tree: 24 permanent perks in 4 branches (`chip_tree.json`), bought from the main menu, applied to new runs through `RunState.perks`. Smart bot, 300 runs: Normal 58% -> 83% with every perk, Hard 37% -> 75%, Hell 12% -> 42%. Not tested: gamepad, phone, reduced motion.

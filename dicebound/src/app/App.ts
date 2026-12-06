@@ -1,31 +1,31 @@
-import type { Application, Container } from 'pixi.js';
+import type { Application } from 'pixi.js';
 import type { Content } from '../data/content';
-import { loadSpireContent, type SpireContent } from '../data/spireContent';
 import { setReduceMotion } from '../game/anim/tuning';
 import type { GameAssets } from '../game/assets';
 import { GameScene } from '../game/GameScene';
-import { SpireScene } from '../game/spire/SpireScene';
-import { heroSummary } from '../game/spire/spireText';
 import { MenuView, type MenuRow } from '../game/ui/MenuView';
 import { ChoiceOverlay, type ChoiceCard } from '../game/views/ChoiceOverlay';
 import { CodexView } from '../game/views/CodexView';
+import { ChipTreeView } from '../game/ui/chiptree/ChipTreeView';
+import { buyNode } from '../sim/chipTree';
 import type { PlatformService } from '../platform';
 import { desktopBridge } from '../platform/storage';
+import { runLaps, runShards } from '../sim/difficulty';
+import { passesGate } from '../sim/wind';
 import type { RunState } from '../sim/types';
 import type { AudioService } from './audio';
 import { resolveLocale, setLocale, t } from './i18n';
 import { GLYPHS, Input, type InputAction } from './input';
-import { ascensionText, settingsRows, tipFor, unlockHow, unlockName } from './menus';
+import { settingsRows, tipFor, unlockHow, unlockName } from './menus';
 import { available, recordRun, recordSeen, type Profile } from './profile';
+import { boneChipFrame } from '../game/ui/emblems';
+import { runSetupRows, type RunSetupChoice } from './runSetup';
 import type { SaveService } from './save';
+import { SpireSession, type Screen } from './spireSession';
 
 const SEED_RANGE = 0x7fffffff;
 /** Lets the result banner land before the summary covers it. */
 const RESULT_DELAY_MS = 1600;
-
-interface Screen extends Container {
-  handle(action: InputAction): void;
-}
 
 /** Everything around the game itself: menus, saving, the profile, sound, input devices. */
 export class App {
@@ -35,9 +35,7 @@ export class App {
   /** Open menus, top one last; the game only gets input when this is empty. */
   private readonly screens: Screen[] = [];
   private savedRun: RunState | null = null;
-  private spire: SpireScene | null = null;
-  private spireContent: SpireContent | null = null;
-  private spireTeam: string[] = [];
+  private readonly spire: SpireSession;
 
   constructor(
     private readonly pixi: Application,
@@ -48,6 +46,14 @@ export class App {
     private readonly audio: AudioService,
     private profile: Profile,
   ) {
+    this.spire = new SpireSession({
+      assets, audio, save,
+      push: (screen) => this.push(screen),
+      pop: () => this.pop(),
+      closeAll: () => this.closeAll(),
+      menu: (title, rows, onBack, body) => this.menu(title, rows, onBack, body),
+      openMainMenu: () => this.openMainMenu(),
+    });
     this.game = this.createGame();
     this.leaderCards = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'));
     this.input = new Input((action) => this.handle(action), (device) => this.game.setDevice(device));
@@ -55,7 +61,8 @@ export class App {
     pixi.ticker.add((ticker) => {
       this.input.poll(performance.now());
       this.game.update(ticker.deltaMS);
-      this.spire?.update(ticker.deltaMS);
+      this.spire.scene?.update(ticker.deltaMS);
+      this.screens[this.screens.length - 1]?.update?.(ticker.deltaMS);
     });
     window.addEventListener('blur', () => this.audio.setFocused(false));
     window.addEventListener('focus', () => this.audio.setFocused(true));
@@ -64,6 +71,7 @@ export class App {
 
   async start(): Promise<void> {
     this.savedRun = await this.save.loadRun();
+    await this.spire.load();
     this.openMainMenu();
   }
 
@@ -80,6 +88,7 @@ export class App {
         this.maybeShowTip(state);
       },
       onEnded: (state) => this.finishRun(state),
+      onCue: (id) => this.audio.play(id),
       onSpeed: (speed) => {
         this.profile.settings.gameSpeed = speed;
         this.audio.apply(this.profile.settings);
@@ -117,9 +126,12 @@ export class App {
   private handle(action: InputAction): void {
     if (action === 'confirm' || action === 'alt') this.audio.play('click');
     const top = this.screens[this.screens.length - 1];
-    if (top && top === this.spire && action === 'pause') return this.openSpirePause();
+    if (top && top === this.spire.scene && action === 'pause') return this.spire.openPause();
     if (top) return top.handle(action);
-    if (action === 'pause') return this.openPause();
+    if (action === 'pause') {
+      if (!this.game.inventory.handle(action)) this.openPause();
+      return;
+    }
     this.game.handle(action);
   }
 
@@ -143,69 +155,34 @@ export class App {
     }
     rows.push(
       { label: t('menu.new_run'), activate: () => this.openRunSetup() },
-      { label: t('menu.spire'), activate: () => this.openSpireSetup() },
+      { label: t('menu.chip_tree'), activate: () => this.openChipTree() },
       { label: t('menu.codex'), activate: () => this.openCodex() },
       { label: t('menu.settings'), activate: () => this.openSettings() },
       { label: t('menu.credits'), activate: () => this.menu(t('credits.title'), [{ label: t('menu.back'), activate: () => this.pop() }], () => this.pop(), t('credits.body')) },
     );
+    // The Spire is shelved while the board mode gets the attention; it stays reachable for development.
+    if (import.meta.env.DEV) rows.push({ label: t('menu.spire'), activate: () => this.spire.openEntry() });
     if (desktopBridge()) rows.push({ label: t('menu.quit'), activate: () => this.platform.quit() });
     const note = this.save.profileWasReset ? `${t('menu.save_reset')}\n` : '';
-    this.menu(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`);
-  }
-
-  // ---------- the Spire mode ----------
-
-  private openSpireSetup(): void {
-    const content = (this.spireContent ??= loadSpireContent());
-    const need = content.rules.teamStart;
-    if (this.spireTeam.length !== need) this.spireTeam = Object.keys(content.heroes).slice(0, need);
-    const reopen = (): void => {
-      this.pop();
-      this.openSpireSetup();
-    };
-    const rows: MenuRow[] = Object.values(content.heroes).map((hero) => ({
-      label: t(`spire.hero.${hero.id}`),
-      value: () => (this.spireTeam.includes(hero.id) ? t('spire.picked') : ''),
-      hint: () => heroSummary(hero),
-      activate: () => {
-        // Picking a fourth pushes the oldest pick out, so the party is always the right size.
-        this.spireTeam = this.spireTeam.includes(hero.id) ? this.spireTeam.filter((id) => id !== hero.id) : [...this.spireTeam, hero.id].slice(-need);
-        reopen();
-      },
-    }));
-    rows.push({ label: t('spire.start'), enabled: this.spireTeam.length === need, activate: () => this.startSpire(content) }, { label: t('spire.back'), activate: () => this.pop() });
-    this.menu(t('spire.pick_team', { n: need }), rows, () => this.pop());
-  }
-
-  private startSpire(content: SpireContent): void {
-    this.closeAll();
-    // The zone scenes are big and only this mode uses them, so they load on first entry.
-    void this.assets.loadImages(content.zones.flatMap((zone) => [`bg_${zone.theme}`, ...zone.boss.map((id) => `${content.enemies[id]?.sprite ?? ''}_intro`)])).then(() => this.enterSpire(content));
-  }
-
-  private enterSpire(content: SpireContent): void {
-    const scene = new SpireScene(content, this.assets, {
-      sound: (id) => this.audio.play(id),
-      exit: (again) => {
-        this.spire = null;
-        if (again) this.startSpire(content);
-        else this.openMainMenu();
-      },
-    }, Math.floor(Math.random() * SEED_RANGE), this.spireTeam);
-    this.spire = scene;
-    this.push(scene);
-  }
-
-  private openSpirePause(): void {
-    this.menu(t('spire.ui.quit_run'), [
-      { label: t('spire.ui.no'), activate: () => this.pop() },
-      { label: t('spire.ui.yes'), activate: () => { this.spire = null; this.openMainMenu(); } },
-    ], () => this.pop());
+    const tail = { text: t('menu.shards', { n: this.profile.shards }), frame: boneChipFrame(this.profile.shards) };
+    this.push(new MenuView(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`, tail));
   }
 
   private openCodex(): void {
     const glyphs = GLYPHS[this.input.device];
     this.push(new CodexView(this.content, this.assets, this.profile, t('codex.switch', { alt: glyphs.alt, cancel: glyphs.cancel }), () => this.pop()));
+  }
+
+  private openChipTree(): void {
+    const view = new ChipTreeView(this.content, this.assets, this.profile.perks, this.profile.shards, (id) => {
+      const bought = buyNode(this.content, this.profile.perks, this.profile.shards, id);
+      if (!bought) return null;
+      this.profile.perks = bought.owned;
+      this.profile.shards = bought.shards;
+      void this.save.saveProfile(this.profile);
+      return { perks: this.profile.perks, shards: this.profile.shards };
+    }, () => this.pop());
+    this.push(view);
   }
 
   private openSettings(): void {
@@ -231,6 +208,7 @@ export class App {
         void this.save.resetAll().then((fresh) => {
           this.profile = fresh;
           this.savedRun = null;
+          this.spire.forget();
           this.applySettings();
           this.rebuildForLanguage();
           this.openMainMenu();
@@ -288,37 +266,11 @@ export class App {
   // ---------- starting a run ----------
 
   private openRunSetup(): void {
-    const boards = available(this.content, this.profile, 'board');
-    let ascension = 0;
-    let board = boards[0] ?? this.content.rules.startingBoard;
-    const start = (): void => this.chooseLeader({ ascension, boardId: board });
-    // Nothing to set up until the player has unlocked a choice.
-    if (this.profile.ascensionUnlocked === 0 && boards.length <= 1) return start();
-    const rows: MenuRow[] = [];
-    if (this.profile.ascensionUnlocked > 0) {
-      rows.push({
-        label: t('setup.ascension'),
-        value: () => String(ascension),
-        hint: () => ascensionText(ascension),
-        adjust: (direction) => {
-          ascension = Math.min(this.profile.ascensionUnlocked, Math.max(0, ascension + direction));
-        },
-      });
-    }
-    if (boards.length > 1) {
-      rows.push({
-        label: t('setup.board'),
-        value: () => t(`board.${board}.name`),
-        adjust: (direction) => {
-          board = boards[(boards.indexOf(board) + direction + boards.length) % boards.length] ?? board;
-        },
-      });
-    }
-    rows.push({ label: t('setup.start'), activate: start }, { label: t('menu.back'), activate: () => this.pop() });
+    const rows = runSetupRows(this.content, this.profile, (pick) => this.chooseLeader(pick), () => this.pop());
     this.menu(t('setup.title'), rows, () => this.pop());
   }
 
-  private chooseLeader(options: { ascension: number; boardId: string }): void {
+  private chooseLeader(options: RunSetupChoice): void {
     const unlocked = available(this.content, this.profile, 'leader');
     const cards = Object.values(this.content.leaders).map((leader): ChoiceCard => {
       const open = unlocked.includes(leader.id);
@@ -336,6 +288,9 @@ export class App {
             leaderId: leader.id,
             ascension: options.ascension,
             boardId: options.boardId,
+            difficulty: options.difficulty,
+            mapId: options.mapId,
+            perks: [...this.profile.perks],
             rewardTiles: available(this.content, this.profile, 'tile'),
             rewardFaces: available(this.content, this.profile, 'face'),
           });
@@ -349,8 +304,7 @@ export class App {
   // ---------- during and after a run ----------
 
   private maybeShowTip(state: RunState): void {
-    const landing = state.position + (state.turnState.roll ?? 0);
-    const tip = tipFor(state.phase, landing >= state.board.length, state.board.some((tile) => tile.hazard !== null), state.turn, this.profile);
+    const tip = tipFor(state.phase, passesGate(this.content, state, state.turnState.roll ?? 0), state.board.some((tile) => tile.hazard !== null), state.turn, this.profile);
     if (!tip) return;
     this.profile.tips.push(tip);
     void this.save.saveProfile(this.profile);
@@ -359,13 +313,18 @@ export class App {
 
   private finishRun(state: RunState): void {
     const won = state.result === 'won';
-    const { unlocked, ascensionUp } = recordRun(this.content, this.profile, { won, lap: state.lap, ascension: state.ascension });
+    const { unlocked, ascensionUp, shards, difficultyUnlocked: opened, mapsUnlocked } = recordRun(this.content, this.profile, { won, lap: state.lap, ascension: state.ascension, difficulty: state.difficulty, map: state.map });
     this.savedRun = null;
     void this.save.clearRun();
     void this.save.saveProfile(this.profile);
-    const lines = [won ? t('result.body_won', { level: state.ascension }) : t('result.body_lost', { lap: state.lap, total: this.content.laps.length })];
+    const lines = [won ? t('result.body_won', { level: state.ascension }) : t('result.body_lost', { lap: state.lap, total: runLaps(this.content, state).length })];
     if (unlocked.length > 0) lines.push(t('result.unlocked', { list: unlocked.map(unlockName).join(', ') }));
     if (ascensionUp) lines.push(t('result.ascension', { level: this.profile.ascensionUnlocked }));
+    const reward = runShards(this.content, state.difficulty, won, state.lap).breakdown;
+    const bonus = reward.winBonus > 0 ? t('result.shards_bonus', { win: reward.winBonus }) : '';
+    lines.push(`${t('result.shards', { shards })}\n${t('result.shards_detail', { laps: reward.laps, perLap: reward.perLap, bonus, mult: reward.multiplier })}`);
+    if (opened) lines.push(t('result.difficulty_unlocked', { name: t(`difficulty.${opened}.name`) }));
+    for (const id of mapsUnlocked) lines.push(t('result.map_unlocked', { name: t(`map.${id}.name`) }));
     setTimeout(() => {
       this.menu(
         t(won ? 'result.won' : 'result.lost'),

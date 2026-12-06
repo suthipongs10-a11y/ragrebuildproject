@@ -1,0 +1,29 @@
+{
+  "branches": ["dice", "team", "loot", "fortune"],
+  "nodes": [
+    {"id": "dice_1", "branch": "dice", "cost": 5, "requires": null, "mods": {"rerollsPerLap": 1}},
+    {"id": "dice_2", "branch": "dice", "cost": 10, "requires": "dice_1", "mods": {"nudgesPerLap": 1}},
+    {"id": "dice_3", "branch": "dice", "cost": 18, "requires": "dice_2", "mods": {"forceDicePerGate": 1}},
+    {"id": "dice_4", "branch": "dice", "cost": 28, "requires": "dice_3", "mods": {"rerollsPerLap": 1}},
+    {"id": "dice_5", "branch": "dice", "cost": 40, "requires": "dice_4", "mods": {"nudgesPerLap": 1}},
+    {"id": "dice_6", "branch": "dice", "cost": 60, "requires": "dice_5", "mods": {"forceDicePerGate": 1}},
+    {"id": "team_1", "branch": "team", "cost": 5, "requires": null, "mods": {"xpBonus": 1}},
+    {"id": "team_2", "branch": "team", "cost": 10, "requires": "team_1", "mods": {"teamHpPct": 4}},
+    {"id": "team_3", "branch": "team", "cost": 18, "requires": "team_2", "mods": {"teamAtkPct": 4}},
+    {"id": "team_4", "branch": "team", "cost": 28, "requires": "team_3", "mods": {"xpBonus": 1}},
+    {"id": "team_5", "branch": "team", "cost": 40, "requires": "team_4", "mods": {"teamHpPct": 6}},
+    {"id": "team_6", "branch": "team", "cost": 60, "requires": "team_5", "mods": {"hearts": 1}},
+    {"id": "loot_1", "branch": "loot", "cost": 5, "requires": null, "mods": {"startGold": 15}},
+    {"id": "loot_2", "branch": "loot", "cost": 10, "requires": "loot_1", "mods": {"inventorySlots": 1}},
+    {"id": "loot_3", "branch": "loot", "cost": 18, "requires": "loot_2", "mods": {"shopDiscountPct": 5}},
+    {"id": "loot_4", "branch": "loot", "cost": 28, "requires": "loot_3", "mods": {"dropChancePct": 5}},
+    {"id": "loot_5", "branch": "loot", "cost": 40, "requires": "loot_4", "mods": {"inventorySlots": 1}},
+    {"id": "loot_6", "branch": "loot", "cost": 60, "requires": "loot_5", "mods": {"sellPct": 15}},
+    {"id": "fort_1", "branch": "fortune", "cost": 5, "requires": null, "mods": {"luckPct": 3}},
+    {"id": "fort_2", "branch": "fortune", "cost": 10, "requires": "fort_1", "mods": {"goldPct": 5}},
+    {"id": "fort_3", "branch": "fortune", "cost": 18, "requires": "fort_2", "mods": {"luckPct": 3}},
+    {"id": "fort_4", "branch": "fortune", "cost": 28, "requires": "fort_3", "mods": {"lapInterestPct": 3}},
+    {"id": "fort_5", "branch": "fortune", "cost": 40, "requires": "fort_4", "mods": {"luckPct": 4}},
+    {"id": "fort_6", "branch": "fortune", "cost": 60, "requires": "fort_5", "mods": {"tripleOmenSteps": 1}}
+  ]
+}

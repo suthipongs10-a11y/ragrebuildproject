@@ -1,7 +1,10 @@
 import type { Content } from '../data/content';
+import { gearOffers } from './drops';
 import { applyInstant, changeGold } from './instant';
-import { discounted, mod } from './mods';
+import { gainItem } from './inventory';
+import { discounted, maxHearts, mod } from './mods';
 import type { Rng } from './rng';
+import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { keepHpShare } from './team';
 import type { GameEvent, RewardOption, RunState } from './types';
 
@@ -39,13 +42,19 @@ export function drawFate(content: Content, state: RunState, rng: Rng, stars: num
 export function openShop(content: Content, state: RunState, rng: Rng, stars: number, events: GameEvent[]): void {
   const discount = (content.rules.shopDiscountByStars[stars - 1] ?? 0) + mod(content, state, 'shopDiscountPct');
   const relicPool = unownedRelics(content, state);
-  const items = Object.values(content.shopItems).filter((item) => item.effect.kind !== 'relic' || relicPool.length > 0);
+  const classes = raisableClasses(content, state);
+  // Equipment has its own shelf (gearOffers), never one of the drawn offers.
+  const stocked = (kind: string): boolean => (kind === 'relic' ? relicPool.length > 0 : kind === 'skill_scroll' ? classes.length > 0 : kind !== 'gear');
+  const items = Object.values(content.shopItems).filter((item) => stocked(item.effect.kind));
   state.shop = draw(rng, items, content.rules.shopOffers).map((item) => ({
     itemId: item.id,
     relicId: item.effect.kind === 'relic' ? (relicPool[rng.int(0, relicPool.length - 1)] ?? null) : null,
+    unitId: item.effect.kind === 'skill_scroll' ? pickClass(rng, classes) : null,
+    item: null,
     cost: discounted(content, item.cost, discount),
     sold: false,
   }));
+  state.shop.push(...gearOffers(content, state, rng, stars, discount));
   events.push({ type: 'ShopOpened', offers: structuredClone(state.shop) });
 }
 
@@ -62,7 +71,11 @@ export function buy(content: Content, state: RunState, index: number, events: Ga
   offer.sold = true;
   events.push({ type: 'ItemBought', index, itemId: item.id });
   if (item.effect.kind === 'instant') applyInstant(content, state, item.effect.instant, 'effect', events);
-  else if (offer.relicId) gainRelic(content, state, offer.relicId, events);
+  else if (item.effect.kind === 'skill_scroll') {
+    if (offer.unitId) raiseSkill(content, state, offer.unitId, 'shop', events);
+  } else if (item.effect.kind === 'gear') {
+    if (offer.item) gainItem(content, state, offer.item, 'shop', events);
+  } else if (offer.relicId) gainRelic(content, state, offer.relicId, events);
 }
 
 /** Draws one new tile, one relic and one special die face. */
@@ -90,13 +103,13 @@ export function offerReward(content: Content, state: RunState, rng: Rng, events:
 
 /** What the camp charges right now: null means "not on offer". */
 export function campPrices(content: Content, state: RunState): { reward: number; reroll: number | null; heart: number | null } {
-  const { camp, hearts } = content.rules;
+  const { camp } = content.rules;
   const costs = camp.rewardRerollCosts;
   return {
     reward: state.rewardsTaken === 0 ? 0 : camp.secondRewardCost,
     // Redrawing is only for the free pick; after it, what is left is what there is.
     reroll: state.rewardsTaken === 0 ? (costs[Math.min(state.rewardRerolls, costs.length - 1)] ?? null) : null,
-    heart: !state.heartBought && state.hearts < Math.max(1, hearts + mod(content, state, 'hearts')) ? camp.heartCost : null,
+    heart: !state.heartBought && state.hearts < maxHearts(content, state) ? camp.heartCost : null,
   };
 }
 

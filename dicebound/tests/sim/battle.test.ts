@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { playRound } from '../../src/sim/battle';
+import { createRng } from '../../src/sim/rng';
 import { maxHp } from '../../src/sim/team';
 import type { EnemyState, GameEvent, RunState, UnitState } from '../../src/sim/types';
 import { content, eventsOf, forceMove, start } from './helpers';
@@ -11,13 +12,13 @@ const TRAP_TILE = 3;
 function enemy(uid: number, monsterId: string, over: Partial<EnemyState> = {}): EnemyState {
   const def = content.monsters[monsterId];
   if (!def) throw new Error(monsterId);
-  return { uid, monsterId, hp: def.hp, maxHp: def.hp, atk: def.atk, armor: def.armor, age: 0, windingUp: false, enraged: false, ...over };
+  return { uid, monsterId, hp: def.hp, maxHp: def.hp, atk: def.atk, armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0, ...over };
 }
 
 /** A battle-ready copy of the state with the given team (full HP) and enemies. */
 function arena(unitIds: string[], enemies: EnemyState[]): RunState {
   const state = structuredClone(start());
-  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0 }));
+  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } }));
   for (const unit of state.team) unit.hp = maxHp(content, state, unit);
   state.enemies = enemies;
   return state;
@@ -25,7 +26,7 @@ function arena(unitIds: string[], enemies: EnemyState[]): RunState {
 
 function round(state: RunState): GameEvent[] {
   const events: GameEvent[] = [];
-  playRound(content, state, 1, events);
+  playRound(content, state, 1, events, createRng(state.rng));
   return events;
 }
 
@@ -134,7 +135,7 @@ describe('wipes and gates', () => {
       ...base,
       position: base.board.length - 1,
       rerollsLeft: 0,
-      team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0 }],
+      team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } }],
     };
     const { state, events } = forceMove(strong, GOLD_TILE);
     expect(eventsOf(events, 'GateFightStarted')[0]?.kind).toBe('elite');
@@ -146,7 +147,7 @@ describe('wipes and gates', () => {
 
   it('beating the last gate wins the run, through both forms of the final boss', () => {
     const base = start();
-    const army = ['knight', 'warrior', 'warrior', 'archer', 'archer', 'mage'].map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0 }));
+    const army = ['knight', 'warrior', 'warrior', 'archer', 'archer', 'mage'].map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } }));
     const strong: RunState = { ...base, lap: content.laps.length, position: base.board.length - 1, team: army, relics: ['war_drum', 'kings_crown'] };
     const { state, events } = forceMove(strong, GOLD_TILE);
     expect(eventsOf(events, 'GateFightStarted')[0]?.kind).toBe('boss');

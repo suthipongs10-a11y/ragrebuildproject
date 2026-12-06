@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { monsterSkillSchema, unitSkillSchema } from './skillSchema';
+
+export { monsterSkillSchema, unitSkillSchema } from './skillSchema';
+export type { MonsterSkillDef, SkillDef, SkillEffect, UnitSkillDef } from './skillSchema';
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
 
@@ -9,6 +13,9 @@ export const modsSchema = z
     rerollsPerLap: z.number(), forceDicePerGate: z.number(), upgradeDiscountPct: z.number(), shopDiscountPct: z.number(),
     critMultiplierBonus: z.number(), luckPct: z.number(), enemyHpPct: z.number(), xpBonus: z.number(), tileGoldFlat: z.number(), lapInterestPct: z.number(),
     enemyAtkPct: z.number(), hazardCount: z.number(), startGold: z.number(), hearts: z.number(),
+    // Charm numbers (charms.json), open to relics and leaders too.
+    nudgesPerLap: z.number(), chainReach: z.number(), chainSharePct: z.number(), inventorySlots: z.number(), sellPct: z.number(),
+    dropChancePct: z.number(), battleChargePct: z.number(), tripleOmenSteps: z.number(), topStarRarity: z.number(),
   })
   .partial()
   .strict();
@@ -22,7 +29,47 @@ export const instantSchema = z.object({
 });
 export type Instant = z.infer<typeof instantSchema>;
 
+/** Rarity levels, lowest first. Items carry one; units stay common (the field is kept for old saves and views). */
+export const RARITIES = ['common', 'advanced', 'rare', 'legendary', 'mythic'] as const;
+export const raritySchema = z.enum(RARITIES);
+export type Rarity = z.infer<typeof raritySchema>;
+
+/** Patterns in the last few die values the pawn actually moved with. */
+const rollCombosSchema = z.object({
+  /** Moves remembered; a triple or a straight needs this many in a row (a pair needs two). */
+  history: z.number().int().min(3),
+  /** A pair multiplies what the landed tile gives. */
+  pairMultiplier: z.number().positive(),
+  /** A straight shields every living unit for this share of its max HP. */
+  straightShieldShare: z.number().positive().max(1),
+  /** A triple pays this much gold (raised by gold bonuses like tile gold). */
+  tripleGold: z.number().int().nonnegative(),
+  /** A triple makes the landing drop an item for sure, this many rarity levels above what the omen shows (capped at the top). */
+  tripleOmenSteps: z.number().int().nonnegative(),
+});
+
+/** Tile effect kinds the code knows how to arc into a neighbour; anything else stops an arc. */
+export const CHAINABLE_KINDS = ['recruit', 'xp_all', 'gold', 'heal_pct', 'team_atk_pct', 'team_shield'] as const;
+export type ChainableKind = (typeof CHAINABLE_KINDS)[number];
+
+/** A landing arcs along the ring, hop by hop, into the nearest tiles of the same tile type. */
+const chainSchema = z.object({
+  maxLinksPerSide: z.number().int().nonnegative(),
+  /** How many steps a hop may jump, over any tiles but the gate, to the next tile of the same type. */
+  reach: z.number().int().positive(),
+  /** Share of a linked tile's own value it gives, by hop number (1st, 2nd, ...). */
+  shares: z.array(z.number().positive().max(1)),
+  /** Which effect kinds chain at all. */
+  kinds: z.array(z.enum(CHAINABLE_KINDS)),
+});
+
+/** Skill gauges: every actor fills at these rates (a normal action / each hit taken); each skill sets its own gauge size. Levels run 1..maxLevel. */
+const skillRulesSchema = z.object({ maxLevel: z.number().int().min(1), chargeOnAct: z.number().int().nonnegative(), chargeOnHurt: z.number().int().nonnegative() });
+
 export const rulesSchema = z.object({
+  skills: skillRulesSchema,
+  rollCombos: rollCombosSchema,
+  chain: chainSchema,
   startingLeader: id,
   rewardOptions: z.number().int().positive(),
   shopOffers: z.number().int().positive(),
@@ -47,6 +94,7 @@ export const rulesSchema = z.object({
   }),
   hearts: z.number().int().positive(),
   teamMax: z.number().int().positive(),
+  tileReviveShare: z.number().positive().max(1),
   die: z.object({
     min: z.number().int(),
     max: z.number().int(),
@@ -55,6 +103,8 @@ export const rulesSchema = z.object({
     forcedDieCanCrit: z.boolean(),
   }),
   rerollsPerLap: z.number().int().nonnegative(),
+  /** Nudges (shift a roll by one before moving) granted each lap; unused ones lapse unless a charm keeps them. */
+  nudge: z.object({ perLap: z.number().int().nonnegative() }),
   startForceDice: z.number().int().nonnegative(),
   forceDicePerGateWon: z.number().int().nonnegative(),
   startGold: z.number().int().nonnegative(),
@@ -68,6 +118,8 @@ export const rulesSchema = z.object({
   minDamage: z.number().int().nonnegative(),
   startingBoard: id,
   startingUnits: z.array(id),
+}).superRefine((rules, ctx) => {
+  if (rules.chain.shares.length < rules.chain.maxLinksPerSide) ctx.addIssue({ code: 'custom', path: ['chain', 'shares'], message: 'needs a share for every link up to maxLinksPerSide' });
 });
 
 const unitTier = z.object({ hp: z.number().positive(), atk: z.number().nonnegative(), armor: z.number().nonnegative(), heal: z.number().positive().optional() });
@@ -79,6 +131,8 @@ export const unitSchema = z.object({
   row: z.number().int().nonnegative(),
   role: z.enum(['melee', 'backline', 'aoe', 'healer']),
   aoeShare: z.number().positive().max(1).optional(),
+  /** The skills the player can pick from (the first is the default), cast automatically when the gauge is full. */
+  skills: z.array(unitSkillSchema).default([]),
   tiers: z.array(unitTier).min(1),
 });
 
@@ -93,8 +147,8 @@ export const monsterSchema = z.object({
   gold: z.number().int().nonnegative(),
   traits: z.array(z.enum(['flying', 'thief', 'elite', 'boss'])),
   stealGold: z.number().int().positive().optional(),
-  /** Bosses telegraph for one round, then hit the whole team. */
-  special: z.object({ period: z.number().int().min(2), damageMultiplier: z.number().positive(), poison: z.number().int().positive().optional() }).optional(),
+  /** Bosses telegraph for one round, then hit the whole team (or only whom a plain attack would hit: `front`). */
+  special: z.object({ period: z.number().int().min(2), damageMultiplier: z.number().positive(), poison: z.number().int().positive().optional(), target: z.enum(['all', 'front']).default('all') }).optional(),
   /** Poison stacks added to whoever this monster hits. A stack deals 1 damage per round and then fades by one. */
   poison: z.number().int().positive().optional(),
   /** Heals the most hurt ally for this much instead of attacking. */
@@ -104,6 +158,8 @@ export const monsterSchema = z.object({
   onDeath: z.object({ spawn: z.array(id).optional(), explode: z.number().positive().optional() }).optional(),
   /** Hits harder once its HP drops below a share. */
   enrage: z.object({ belowPct: z.number().min(1).max(99), atkPct: z.number().positive() }).optional(),
+  /** Cast when its gauge is full; a boss's special still runs on its own cycle. */
+  skill: monsterSkillSchema.optional(),
 });
 
 const values = z.array(z.number().nonnegative());
@@ -121,6 +177,8 @@ export const tileEffectSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('shop'), values }),
   z.object({ kind: z.literal('fate'), values }),
   z.object({ kind: z.literal('gamble'), winChance: z.number().min(0).max(1), values, loseGold: z.number().int().nonnegative() }),
+  /** Flips the wind (maps.json `wind`); `values` = rerolls and `nudges` = nudges granted, by stars. */
+  z.object({ kind: z.literal('wind_vane'), values, nudges: values }),
 ]);
 export const tileSchema = z.object({
   id,
@@ -193,7 +251,14 @@ export const shopItemSchema = z.object({
   id,
   icon: id,
   cost: z.number().int().positive(),
-  effect: z.discriminatedUnion('kind', [z.object({ kind: z.literal('instant'), instant: instantSchema }), z.object({ kind: z.literal('relic') })]),
+  effect: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('instant'), instant: instantSchema }),
+    z.object({ kind: z.literal('relic') }),
+    /** +1 skill level for a class on the team, chosen when the bazaar opens. */
+    z.object({ kind: z.literal('skill_scroll') }),
+    /** A piece of equipment rolled when the bazaar opens; never drawn as a normal offer (items.json sets how many and their price). */
+    z.object({ kind: z.literal('gear') }),
+  ]),
 });
 
 export const fateSchema = z.object({ id, good: z.boolean(), instant: instantSchema });

@@ -3,5 +3,7 @@
   {"id": "force_die", "icon": "icon_force_die", "cost": 30, "effect": {"kind": "instant", "instant": {"kind": "force_die", "value": 1}}},
   {"id": "reroll_charm", "icon": "icon_reroll", "cost": 15, "effect": {"kind": "instant", "instant": {"kind": "reroll", "value": 1}}},
   {"id": "war_tome", "icon": "icon_star", "cost": 45, "effect": {"kind": "instant", "instant": {"kind": "xp_all", "value": 1}}},
-  {"id": "relic_crate", "icon": "tile_treasure", "cost": 80, "effect": {"kind": "relic"}}
+  {"id": "skill_scroll", "icon": "icon_attack", "cost": 50, "effect": {"kind": "skill_scroll"}},
+  {"id": "relic_crate", "icon": "tile_treasure", "cost": 80, "effect": {"kind": "relic"}},
+  {"id": "equipment", "icon": "icons_spire_items_rare_6", "cost": 1, "effect": {"kind": "gear"}}
 ]

@@ -8,11 +8,12 @@ const script = /<script type="module"[^>]*src="([^"]+)"/.exec(html)?.[1];
 if (!script) throw new Error('entry script not found in dist/index.html');
 
 const page = `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>DICEBOUND</title>
 <style>
   :root { color-scheme: dark; }
   html, body { margin: 0; height: 100%; background: #000; color: #f4e3c1; overflow: hidden; }
-  #game { position: absolute; inset: 0; display: grid; place-items: center; }
+  #game { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; touch-action: none; }
   canvas { display: block; }
 </style>
 <div id="game"></div>
@@ -25,7 +26,7 @@ const files = { 'manifest.json': 'dist/manifest.json' };
 for (const name of readdirSync(new URL('assets/', dist))) files[`assets/${name}`] = `dist/assets/${name}`;
 for (const name of readdirSync(new URL('atlases/', dist))) files[`atlases/${name}`] = `dist/atlases/${name}`;
 for (const name of readdirSync(new URL('images/', dist))) {
-  if (/^(bg_(act\d_\w+|final_void|spire_\w+)|board_\w+|boss_\w+_intro)\.webp$/.test(name) && !name.endsWith('_sky.webp')) files[`images/${name}`] = `dist/images/${name}`;
+  if (/^(bg_(act\d_\w+|final_void|spire_\w+)|board_\w+|boss_\w+_intro|ui_spire_(victory|defeat))\.webp$/.test(name) && !name.endsWith('_sky.webp')) files[`images/${name}`] = `dist/images/${name}`;
 }
 for (const name of readdirSync(new URL('audio/', dist))) files[`audio/${name}`] = `dist/audio/${name}`;
 writeFileSync(new URL('play-files.json', dist), JSON.stringify(files));

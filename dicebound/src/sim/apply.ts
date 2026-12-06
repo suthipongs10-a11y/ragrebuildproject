@@ -1,15 +1,23 @@
 import type { Content } from '../data/content';
 import { refreshSynergies, tileDef, upgradeTile } from './board';
 import { buy, buyHeart, campPrices, canBuy, gainRelic, paidRerollCost, rerollReward } from './extras';
+import { chooseCharm, skipCharm } from './charmOffer';
+import { hasRule } from './charmRules';
 import { changeGold } from './instant';
+import { applyNudge, nudgeOptions } from './nudge';
+import { applyManage, canManage, isManageAction, manageActions } from './manage';
 import { createRng } from './rng';
 import type { Action, GameEvent, RunState, StepResult } from './types';
 import { afterTile, finishTurn, movePawn, rollDie, setRoll } from './turn';
 
 export class IllegalActionError extends Error {}
 
-/** Actions the player may take right now. Empty once the run has ended. */
+/** Actions the player may take right now: the phase's own first, then equipment and skill management. Empty once the run has ended. */
 export function legalActions(content: Content, state: RunState): Action[] {
+  return [...phaseActions(content, state), ...manageActions(content, state)];
+}
+
+function phaseActions(content: Content, state: RunState): Action[] {
   const { die } = content.rules;
   const faces = Array.from({ length: die.max - die.min + 1 }, (_, i) => die.min + i);
   switch (state.phase) {
@@ -18,7 +26,9 @@ export function legalActions(content: Content, state: RunState): Action[] {
     case 'decide': {
       const actions: Action[] = [{ type: 'move' }];
       // Free rerolls first; after that each one is bought, dearer every time.
-      if (state.rerollsLeft > 0 || state.gold >= paidRerollCost(content, state)) actions.push({ type: 'reroll' });
+      const canReroll = !hasRule(content, state, 'no_rerolls') && (state.rerollsLeft > 0 || state.gold >= paidRerollCost(content, state));
+      if (canReroll) actions.push({ type: 'reroll' });
+      for (const option of nudgeOptions(content, state)) actions.push({ type: 'nudge', dir: option.dir });
       if (state.turnState.warp) for (const face of faces) actions.push({ type: 'warp', face });
       else if (state.forceDice > 0) for (const face of faces) actions.push({ type: 'forceDie', face });
       return actions;
@@ -41,6 +51,8 @@ export function legalActions(content: Content, state: RunState): Action[] {
       return state.board.flatMap((tile, index): Action[] => (tileDef(content, tile).type === 'gate' ? [] : [{ type: 'placeTile', index }]));
     case 'placeFace':
       return faces.map((face): Action => ({ type: 'placeFace', face }));
+    case 'charm':
+      return [...state.charmOffer.map((_, index): Action => ({ type: 'chooseReward', index })), { type: 'skipCharm' }];
     case 'ended':
       return [];
   }
@@ -76,12 +88,17 @@ function chooseReward(content: Content, state: RunState, index: number, events: 
  * same state + action always gives the same result (all randomness is in state.rng).
  */
 export function applyAction(content: Content, state: RunState, action: Action): StepResult {
-  if (!legalActions(content, state).some((legal) => JSON.stringify(legal) === JSON.stringify(action))) {
+  const legal = isManageAction(action) ? canManage(content, state, action) : phaseActions(content, state).some((option) => JSON.stringify(option) === JSON.stringify(action));
+  if (!legal) {
     throw new IllegalActionError(`"${action.type}" is not allowed in phase "${state.phase}"`);
   }
   const next = structuredClone(state);
   const rng = createRng(next.rng);
   const events: GameEvent[] = [];
+  if (isManageAction(action)) {
+    applyManage(content, next, action, events);
+    return { state: next, events };
+  }
   switch (action.type) {
     case 'roll':
       rollDie(content, next, rng, 'roll', events);
@@ -103,10 +120,17 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       break;
     case 'warp':
       setRoll(content, next, action.face, 'warp', events);
-      movePawn(content, next, rng, events);
+      movePawn(content, next, rng, events, false);
       break;
     case 'move':
       movePawn(content, next, rng, events);
+      break;
+    case 'nudge':
+      applyNudge(content, next, action.dir, events);
+      movePawn(content, next, rng, events);
+      break;
+    case 'skipCharm':
+      skipCharm(content, next, events);
       break;
     case 'buy':
       buy(content, next, action.index, events);
@@ -123,7 +147,9 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       finishTurn(content, next, rng, events);
       break;
     case 'chooseReward':
-      chooseReward(content, next, action.index, events);
+      // The same pick action answers a charm offer and a camp.
+      if (next.phase === 'charm') chooseCharm(content, next, action.index, events);
+      else chooseReward(content, next, action.index, events);
       break;
     case 'rerollReward':
       rerollReward(content, next, rng, events);

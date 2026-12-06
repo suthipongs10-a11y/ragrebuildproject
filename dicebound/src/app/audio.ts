@@ -18,6 +18,7 @@ function soundFor(event: GameEvent): string | null {
     case 'UnitHealed':
     case 'TeamHealed':
     case 'TeamRevived':
+    case 'UnitRevived':
       return 'heal';
     case 'TileUpgraded':
     case 'TilePlaced':

@@ -1,11 +1,21 @@
 import type { Content } from '../data/content';
 import type { TileDef } from '../data/gameSchema';
+import { applyChain, chainHops } from './chain';
+import { comboTileBoost } from './combos';
 import { drawFate, openShop } from './extras';
 import { applyInstant, changeGold, feedJackpot } from './instant';
 import { discounted, mod } from './mods';
 import type { Rng } from './rng';
+import { grantLandingDrop } from './drops';
+import { landingDrop } from './rarity';
+import { raiseSkill } from './skillLevels';
+import { flashRule, hasRule, ruleValue } from './charmRules';
+import { fireCharms, markVisit, visitedThisLap } from './charms';
 import { gainUnitXp, keepHpShare } from './team';
-import type { GameEvent, RunState, TileState } from './types';
+import { runRule } from './difficulty';
+import { lapDef } from './waves';
+import { flipWind } from './wind';
+import type { Combo, GameEvent, RunState, TileState } from './types';
 
 const PERCENT = 100;
 
@@ -29,33 +39,88 @@ export function upgradeCost(content: Content, state: RunState): number | null {
   return base === undefined ? null : discounted(content, base, mod(content, state, 'upgradeDiscountPct'));
 }
 
-/** Applies the tile under the pawn. A crit roll doubles what the tile gives, never what it takes. */
-export function applyTile(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+/**
+ * Applies the tile under the pawn, then arcs into the tiles it chains to, then hands over any item the
+ * landing drops. A crit roll (and a pair) multiplies what the landed tile gives, never what it takes,
+ * and never what a link gives.
+ */
+export function applyTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null = null): void {
+  // Read before anything springs or changes: the arc and the drop are the ones the player was shown.
+  const hops = chainHops(content, state, state.position);
+  const drop = landingDrop(content, state, state.position, combo);
+  const index = state.position;
+  const revisit = visitedThisLap(state, index);
+  const type = tileDef(content, currentTile(state)).type;
+  landTile(content, state, rng, events, combo, revisit);
+  markVisit(state, index);
+  applyChain(content, state, hops, events);
+  if (drop) grantLandingDrop(content, state, rng, drop, index, events);
+  fireCharms(content, state, rng, 'land', { tileType: type, revisit }, events);
+}
+
+/** What a charm multiplies a landing's gifts by: revisit_boost on a tile already landed on this lap. */
+function charmTileBoost(content: Content, state: RunState, revisit: boolean, events: GameEvent[]): number {
+  if (!revisit || !hasRule(content, state, 'revisit_boost')) return 1;
+  flashRule(content, state, 'revisit_boost', events);
+  return ruleValue(content, state, 'revisit_boost');
+}
+
+/** Harm raised by the run level's riskHarmPct (risk tiles and hazards). */
+function harsher(content: Content, state: RunState, value: number): number {
+  const pct = runRule(content, state, 'riskHarmPct');
+  return pct > 0 ? value * (1 + pct / PERCENT) : value;
+}
+
+/** A risk tile's harm, raised by the run level, after risk_ward (percent off, never past all of it). */
+function wardedHarm(content: Content, state: RunState, type: TileDef['type'], base: number, events: GameEvent[]): number {
+  const value = type === 'risk' ? harsher(content, state, base) : base;
+  const ward = type === 'risk' ? Math.min(PERCENT, ruleValue(content, state, 'risk_ward')) : 0;
+  if (ward <= 0) return value;
+  flashRule(content, state, 'risk_ward', events);
+  return value * (1 - ward / PERCENT);
+}
+
+function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null, revisit: boolean): void {
   const tile = currentTile(state);
-  const effect = tileDef(content, tile).effect;
+  const def = tileDef(content, tile);
+  const effect = def.effect;
   events.push({ type: 'TileLanded', index: state.position, tileId: tile.tileId, stars: tile.stars });
   // Hazards are sprung by whoever lands on them, then they are gone.
   const hazard = tile.hazard ? content.hazards[tile.hazard] : undefined;
   if (hazard) {
     tile.hazard = null;
     events.push({ type: 'HazardTriggered', index: state.position, kind: hazard.id });
-    for (const instant of hazard.instants) applyInstant(content, state, instant, 'effect', events);
+    for (const instant of hazard.instants) applyInstant(content, state, instant.kind === 'damage_pct' ? { ...instant, value: harsher(content, state, instant.value) } : instant, 'effect', events);
     if (hazard.blocksTile) return;
   }
   if (effect.kind === 'none') return;
-  const boost = state.turnState.tileBoost;
+  const boost = state.turnState.tileBoost * comboTileBoost(content, combo) * charmTileBoost(content, state, revisit, events);
   const value = effect.values[tile.stars - 1] ?? 0;
 
   switch (effect.kind) {
-    case 'recruit':
-      gainUnitXp(content, state, effect.unit, Math.round(value * boost) + mod(content, state, 'xpBonus'), events);
+    case 'recruit': {
+      const unit = gainUnitXp(content, state, effect.unit, Math.round(value * boost) + mod(content, state, 'xpBonus'), events);
+      // Nobody left to take it (team full, every one of the class at its top tier): the class's skill grows instead.
+      if (!unit) raiseSkill(content, state, effect.unit, 'recruit_tile', events);
       break;
+    }
     case 'gold':
       changeGold(content, state, value * boost + mod(content, state, 'tileGoldFlat'), 'tile', events);
       break;
+    case 'wind_vane': {
+      // Discrete gifts: a crit or a pair does not double them.
+      flipWind(state, events);
+      if (value > 0) applyInstant(content, state, { kind: 'reroll', value }, 'tile', events);
+      const nudges = effect.nudges[tile.stars - 1] ?? 0;
+      if (nudges > 0) {
+        state.nudges += nudges;
+        events.push({ type: 'NudgesChanged', delta: nudges, total: state.nudges });
+      }
+      break;
+    }
     case 'damage_pct':
     case 'enemy_atk_pct':
-      applyInstant(content, state, { kind: effect.kind, value }, 'tile', events);
+      applyInstant(content, state, { kind: effect.kind, value: wardedHarm(content, state, def.type, value, events) }, 'tile', events);
       break;
     case 'heal_pct':
     case 'team_atk_pct':
@@ -126,7 +191,7 @@ export function upgradeTile(content: Content, state: RunState, events: GameEvent
 /** Clears old hazards and scatters this lap's over random tiles (never the gate, never where the pawn stands). */
 export function placeHazards(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   for (const tile of state.board) tile.hazard = null;
-  const hazard = content.laps[state.lap - 1]?.hazard;
+  const hazard = lapDef(content, state).hazard;
   if (!hazard) return;
   const open = state.board.flatMap((tile, index) => (tileDef(content, tile).type !== 'gate' && index !== state.position ? [index] : []));
   const indices: number[] = [];

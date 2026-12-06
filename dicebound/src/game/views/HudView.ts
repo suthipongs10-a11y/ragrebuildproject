@@ -2,17 +2,21 @@ import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
 import type { RunState } from '../../sim/types';
-import { TUNING } from '../anim/tuning';
+import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
+import { runLaps } from '../../sim/difficulty';
+import { maxHearts } from '../../sim/mods';
 import { LAYOUT, TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { modsText, relicText } from '../describe';
+import { NUDGE } from '../ui/charms/tuning';
 import { label, panel } from '../ui/widgets';
 
 const BANNER_SCALE = 1.4;
 const DIM_ALPHA = 0.6;
+const HEART_MARGIN = 12;
 
 /** Everything that is neither board nor battlefield: resources, next wave, synergies, log, banners. */
 export class HudView extends Container {
@@ -28,6 +32,7 @@ export class HudView extends Container {
   private readonly dim = new Graphics();
   private readonly bannerSprite = new Sprite();
   private shownGold = 0;
+  private heartMax = 0;
 
   constructor(
     private readonly content: Content,
@@ -38,14 +43,7 @@ export class HudView extends Container {
   ) {
     super();
     const top = LAYOUT.topBar;
-    for (let i = 0; i < content.rules.hearts; i++) {
-      const heart = new Sprite(assets.frame('icon_heart'));
-      heart.width = top.heartSize;
-      heart.height = top.heartSize;
-      heart.position.set(top.x + i * top.heartGap, top.y);
-      this.hearts.push(heart);
-      this.addChild(heart);
-    }
+    this.fitHearts(content.rules.hearts);
     const coin = new Sprite(assets.frame('icon_gold'));
     coin.width = top.iconSize;
     coin.height = top.iconSize;
@@ -89,13 +87,31 @@ export class HudView extends Container {
     this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.die, this.dim, this.bannerSprite);
   }
 
-  sync(state: RunState): void {
+  /** One heart per place the run can hold (charms and ascension change it); they squeeze to stay clear of the gold. */
+  private fitHearts(max: number): void {
+    const top = LAYOUT.topBar;
+    this.heartMax = max;
+    while (this.hearts.length < max) {
+      const heart = new Sprite(this.assets.frame('icon_heart'));
+      heart.width = top.heartSize;
+      heart.height = top.heartSize;
+      this.hearts.push(heart);
+      this.addChild(heart);
+    }
+    const gap = max <= 3 ? top.heartGap : Math.floor((top.goldX - top.x - top.heartSize - HEART_MARGIN) / (max - 1));
     this.hearts.forEach((heart, i) => {
-      heart.texture = this.assets.frame(i < state.hearts ? 'icon_heart' : 'icon_heart_empty');
+      heart.visible = i < max;
+      heart.position.set(top.x + i * Math.min(top.heartGap, gap), top.y);
     });
+  }
+
+  sync(state: RunState): void {
+    const max = maxHearts(this.content, state);
+    if (max !== this.heartMax) this.fitHearts(max);
+    this.setHearts(state.hearts);
     this.shownGold = state.gold;
     this.gold.text = String(state.gold);
-    this.lap.text = `${t('ui.lap', { lap: state.lap, total: this.content.laps.length })}   ${t('ui.turn', { turn: state.turn })}`;
+    this.lap.text = `${t('ui.lap', { lap: state.lap, total: runLaps(this.content, state).length })}   ${t('ui.turn', { turn: state.turn })}`;
     this.counts.text = `${t('ui.rerolls', { n: state.rerollsLeft })}    ${t('ui.force_dice', { n: state.forceDice })}`;
     this.setNextWave(state.nextWave);
     this.statusIcons.removeChildren();
@@ -177,7 +193,8 @@ export class HudView extends Container {
 
   /** The die tumbles in the middle of the board, then settles on its face. */
   async rollDie(value: number): Promise<void> {
-    const frames = ['dice3d_tilt', 'dice3d_spin', 'dice3d_normal', 'dice3d_spin'];
+    const art = this.assets.sequence('dice_tumble');
+    const frames = art.length > 0 ? art.map((_, i) => `dice_tumble_${i}`) : ['dice3d_tilt', 'dice3d_spin', 'dice3d_normal', 'dice3d_spin'];
     // Size is set after the texture: frames differ in pixel size, the die on screen must not.
     const show = (id: string, zoom: number): void => {
       this.die.texture = this.assets.frame(id);
@@ -189,10 +206,31 @@ export class HudView extends Container {
     await this.tweener.run(TUNING.dice.tumble, (v) => {
       const index = Math.floor((v * TUNING.dice.tumble) / TUNING.dice.tumbleFrame) % frames.length;
       show(frames[index] ?? 'dice3d_normal', 1);
-      this.die.rotation = v * Math.PI * 2;
+      // The tumble art is already mid-spin; only the old placeholder frames need the extra turn.
+      this.die.rotation = art.length > 0 ? 0 : v * Math.PI * 2;
     });
     this.die.rotation = 0;
-    await this.tweener.run(TUNING.dice.settle, (v) => show(`die_${value}`, 1.25 - 0.25 * v), easeOut);
+    await this.tweener.run(TUNING.dice.settle, (v) => show(this.faceId(value), 1.25 - 0.25 * v), easeOut);
+  }
+
+  /** The settled die: pack 09 face art when it exists, else the older pip sprite. */
+  private faceId(value: number): string {
+    return this.assets.has(`dice_face_${value}`) ? `dice_face_${value}` : `die_${value}`;
+  }
+
+  /** A nudge changed the pending roll: the new face slides in from the side the push came from. */
+  async nudgeDie(value: number, dir: number): Promise<void> {
+    this.die.texture = this.assets.frame(this.faceId(value));
+    this.die.width = LAYOUT.die.size;
+    this.die.height = LAYOUT.die.size;
+    if (prefersReducedMotion()) return;
+    const home = this.die.x;
+    await this.tweener.run(NUDGE.slide.duration, (v) => {
+      this.die.x = home - dir * NUDGE.slide.distance * (1 - v);
+      this.die.alpha = v;
+    }, easeOut);
+    this.die.x = home;
+    this.die.alpha = 1;
   }
 
   hideDie(): void {
@@ -216,7 +254,10 @@ export class HudView extends Container {
   }
 
   /** A full-screen picture that fades in and out (boss introductions). */
-  async splash(imageId: string): Promise<void> {
+  async splash(imageIds: string[]): Promise<void> {
+    // The first candidate that exists; a boss with no picture gets no splash rather than a white box.
+    const imageId = imageIds.find((id) => this.assets.hasImage(id));
+    if (!imageId) return;
     const sprite = new Sprite(this.assets.image(imageId));
     const scale = Math.max(DESIGN_WIDTH / sprite.texture.width, DESIGN_HEIGHT / sprite.texture.height);
     sprite.scale.set(scale);

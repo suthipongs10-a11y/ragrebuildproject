@@ -1,17 +1,25 @@
+import { tileFrameId } from '../tileArt';
 import { Container, Graphics, Sprite, type Text } from 'pixi.js';
+import type { Rarity } from '../../data/gameSchema';
 import type { Content } from '../../data/content';
 import type { RunState } from '../../sim/types';
-import { TUNING } from '../anim/tuning';
-import { arc, easeOut, type Tweener } from '../anim/tween';
+import { prefersReducedMotion, TUNING } from '../anim/tuning';
+import { arc, easeOut, type Ease, linear, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT, TEXT, tileCenter } from '../layout';
 import { UI_COLOR } from '../theme';
 import { label } from '../ui/widgets';
 import { FxLayer } from './FxLayer';
+import { BoardShake } from './BoardShake';
+import { BoardShimmer } from './BoardShimmer';
+import { LandingFx } from './LandingFx';
+import type { ShakeWeight } from './landingStyles';
+import { arcBetween } from './arcMath';
+import { PathLight } from './PathLight';
+import { RarityGlow } from './RarityGlow';
 
 const HIGHLIGHT_LINE = 6;
 const HIGHLIGHT_PAD = 6;
-const SYNERGY_LINE = 5;
 const TILE_FX_SCALE = 0.9;
 const HAZARD_ALPHA = 0.8;
 
@@ -24,6 +32,18 @@ export class BoardView extends Container {
   private readonly highlight = new Graphics();
   private readonly pawn = new Sprite();
   private readonly size = LAYOUT.board.size;
+  private readonly tileHalf = (LAYOUT.board.tileSize * (LAYOUT.board.size / LAYOUT.board.sourceSize)) / 2;
+  private readonly glow = new RarityGlow(this.tileHalf, LAYOUT.board.size);
+  /** The running light over the path the pawn will walk. */
+  readonly path: PathLight;
+  /** Idle shimmer round the frame while the board waits for a roll. */
+  readonly shimmer = new BoardShimmer(this.tileHalf, LAYOUT.board.size);
+  /** Landing bursts, rings and flashes; sits above the pawn and under the floating numbers. */
+  readonly landing: LandingFx;
+  private readonly shaker: BoardShake;
+  private readonly scaleIds: number[] = [];
+  private readonly scaleBusy: number[] = [];
+  private readonly rest: Array<{ icon: number; frame: number }> = [];
 
   constructor(
     private readonly content: Content,
@@ -38,6 +58,9 @@ export class BoardView extends Container {
     this.setBoardImage(boardImageId);
     this.addChild(this.backdrop, this.links);
     this.fx = new FxLayer(assets, tweener);
+    this.landing = new LandingFx(tweener, this.tileHalf);
+    this.shaker = new BoardShake(this, tweener);
+    this.path = new PathLight(this.tileHalf, tweener);
     this.pawn.anchor.set(0.5, 0.92);
   }
 
@@ -101,14 +124,14 @@ export class BoardView extends Container {
         this.pots.push(pot);
         this.addChild(icon, hazard, frame, pot);
       });
-      this.addChild(this.highlight, this.pawn, this.fx);
+      this.addChild(this.shimmer, this.path, this.glow, this.highlight, this.pawn, this.landing, this.fx);
     }
     state.board.forEach((tile, index) => {
       const def = this.content.tiles[tile.tileId];
       const icon = this.tiles[index];
       const frame = this.frames[index];
       if (!def || !icon || !frame) return;
-      icon.texture = this.assets.frame(def.icon);
+      icon.texture = this.assets.frame(tileFrameId(def.id, def.icon, this.assets));
       icon.width = tileSize;
       icon.height = tileSize;
       const hazardDef = tile.hazard ? this.content.hazards[tile.hazard] : undefined;
@@ -132,15 +155,27 @@ export class BoardView extends Container {
   }
 
   private drawLinks(state: RunState): void {
+    const { width, glow, glowAlpha, alpha, dot, bulge, bulgeMax, inset } = TUNING.synergyLink;
+    const middle = { x: LAYOUT.board.size / 2, y: LAYOUT.board.size / 2 };
     this.links.clear();
     for (const synergy of this.content.synergies) {
       if (!state.synergies[synergy.id]) continue;
-      const ends = synergy.tiles.map((tileId) => state.board.findIndex((t) => t.tileId === tileId));
+      // Link the copies that carry the stars, not whichever copy comes first on the ring.
+      const ends = synergy.tiles.map((tileId) => {
+        let best = -1;
+        state.board.forEach((t, i) => {
+          if (t.tileId === tileId && (best < 0 || t.stars > (state.board[best]?.stars ?? 0))) best = i;
+        });
+        return best;
+      });
       const [a, b] = ends;
       if (a === undefined || b === undefined || a < 0 || b < 0) continue;
-      const from = this.center(a);
-      const to = this.center(b);
-      this.links.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ width: SYNERGY_LINE, color: UI_COLOR.gold, alpha: 0.75 });
+      // An arc bowed through the open middle with a dot on each tile: it reads as a bond, not as a stray line.
+      const curve = arcBetween(this.center(a), this.center(b), middle, bulge, bulgeMax, inset);
+      for (const [w, al] of [[glow, glowAlpha], [width, alpha]] as const) {
+        this.links.moveTo(curve.a.x, curve.a.y).quadraticCurveTo(curve.c.x, curve.c.y, curve.b.x, curve.b.y).stroke({ width: w, color: UI_COLOR.gold, alpha: al, cap: 'round' });
+      }
+      for (const end of [curve.a, curve.b]) this.links.circle(end.x, end.y, dot).fill({ color: UI_COLOR.gold });
     }
   }
 
@@ -158,12 +193,24 @@ export class BoardView extends Container {
   }
 
   /** Shows where the current roll would land (null hides it). */
-  setTarget(index: number | null): void {
+  setTarget(index: number | null, rarity: Rarity | null = null): void {
     this.highlight.clear();
-    if (index === null) return;
+    if (index === null) return this.glow.show(0, 0, null);
     const { x, y } = this.center(index);
-    const half = (LAYOUT.board.tileSize * (this.size / LAYOUT.board.sourceSize)) / 2 + HIGHLIGHT_PAD;
+    this.glow.show(x, y, rarity);
+    const half = this.tileHalf + HIGHLIGHT_PAD;
     this.highlight.roundRect(x - half, y - half, half * 2, half * 2, 12).stroke({ width: HIGHLIGHT_LINE, color: UI_COLOR.text });
+  }
+
+  update(deltaMs: number): void {
+    this.glow.update(deltaMs);
+    this.shimmer.update(deltaMs);
+    this.landing.update(deltaMs);
+  }
+
+  /** Shakes the board (and only the board). */
+  shake(weight: ShakeWeight, scale = 1): void {
+    this.shaker.shake(weight, scale);
   }
 
   /** Hops the pawn tile by tile so the player can count the steps. */
@@ -176,18 +223,44 @@ export class BoardView extends Container {
       await this.tweener.run(TUNING.pawn.hop, (t) => {
         this.pawn.position.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t + lift - TUNING.pawn.hopHeight * arc(t));
       });
+      // The last tile is the landing's: it gets the full punch instead of the passing dip.
+      if (step < steps) this.stepOn((from + step) % boardLength);
     }
     this.showPawn('idle');
   }
 
-  async pulse(index: number): Promise<void> {
+  /** Pawn passing over a tile: a short light and a dip. */
+  private stepOn(index: number): void {
+    const { step } = TUNING.landing;
+    void this.landing.flash(this.center(index), 0xfff0c4, step.flash, step.flashTime);
+    if (!prefersReducedMotion()) void this.scaleTile(index, step.time, (t) => 1 - (1 - step.dip) * arc(t));
+  }
+
+  pulse(index: number, peak: number = TUNING.tile.pulseScale, time: number = TUNING.tile.pulse): Promise<void> {
+    return this.scaleTile(index, time, (t) => 1 + (peak - 1) * arc(t), easeOut);
+  }
+
+  /** Scales a tile's icon and frame by `factor(t)` and puts them back; the newest tween on a tile wins. */
+  private async scaleTile(index: number, time: number, factor: (t: number) => number, ease: Ease = linear): Promise<void> {
     const icon = this.tiles[index];
-    if (!icon) return;
-    const base = icon.scale.x;
-    await this.tweener.run(TUNING.tile.pulse, (t) => {
-      icon.scale.set(base * (1 + (TUNING.tile.pulseScale - 1) * arc(t)));
-    }, easeOut);
-    icon.scale.set(base);
+    const frame = this.frames[index];
+    if (!icon || !frame) return;
+    const busy = this.scaleBusy[index] ?? 0;
+    // Resting scale is read only while nothing else is scaling the tile, so a dip never becomes the new normal.
+    const rest = busy === 0 || !this.rest[index] ? { icon: icon.scale.x, frame: frame.scale.x } : (this.rest[index] as { icon: number; frame: number });
+    this.rest[index] = rest;
+    this.scaleBusy[index] = busy + 1;
+    const id = (this.scaleIds[index] = (this.scaleIds[index] ?? 0) + 1);
+    await this.tweener.run(time, (t) => {
+      if (id !== this.scaleIds[index]) return;
+      const k = factor(t);
+      icon.scale.set(rest.icon * k);
+      frame.scale.set(rest.frame * k);
+    }, ease);
+    this.scaleBusy[index] = (this.scaleBusy[index] ?? 1) - 1;
+    if (id !== this.scaleIds[index]) return;
+    icon.scale.set(rest.icon);
+    frame.scale.set(rest.frame);
   }
 
   playAt(index: number, prefix: string): Promise<void> {
