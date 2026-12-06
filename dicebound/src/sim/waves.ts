@@ -17,7 +17,7 @@ export function makeEnemy(content: Content, state: RunState, monsterId: string):
   if (!def) throw new Error(`unknown monster "${monsterId}"`);
   const scale = lapDef(content, state).enemyScale;
   const hp = Math.max(1, Math.round(scaled(def.hp * scale, mod(content, state, 'enemyHpPct'))));
-  return { uid: state.nextUid++, monsterId, hp, maxHp: hp, atk: Math.max(1, Math.round(def.atk * scale)), armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0 };
+  return { uid: state.nextUid++, monsterId, hp, maxHp: hp, atk: Math.max(1, Math.round(def.atk * scale)), armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0 };
 }
 
 function spawn(content: Content, state: RunState, monsterIds: string[]): EnemyState[] {

@@ -1,6 +1,7 @@
 import type { Content } from '../../data/content';
 import { comboPreview } from '../combos';
 import { campPrices, paidRerollCost } from '../extras';
+import { itemValueFor } from '../items';
 import { maxHp } from '../team';
 import type { Action, Combo, RunState } from '../types';
 import type { Bot } from './randomBot';
@@ -79,6 +80,22 @@ function landingScore(content: Content, state: RunState, steps: number): number 
   return score;
 }
 
+/** Wears every upgrade (higher role-weighted value than what is in the slot), then sells what nobody wants. Null = nothing to do. */
+function manageGear(content: Content, state: RunState, actions: Action[]): Action | null {
+  let best: { action: Action; gain: number } | null = null;
+  for (const action of actions) {
+    if (action.type !== 'equipItem') continue;
+    const unit = state.team.find((u) => u.uid === action.uid);
+    const item = state.inventory.find((i) => i.id === action.itemId);
+    if (!unit || !item) continue;
+    const gain = itemValueFor(content, unit, item) - itemValueFor(content, unit, unit.equipment[item.slot]);
+    if (gain > 0 && (!best || gain > best.gain)) best = { action, gain };
+  }
+  if (best) return best.action;
+  // Anything still in the bag is no upgrade for anyone: turn it into gold.
+  return actions.find((action) => action.type === 'sellItem') ?? null;
+}
+
 export interface BotStyle {
   /** 'always' upgrades whatever it lands on; 'synergy' only pays for tiles that belong to a synergy pair. */
   upgrade: 'always' | 'synergy';
@@ -90,6 +107,8 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
   if (!first) throw new Error('no legal action');
   const of = <T extends Action['type']>(type: T): Array<Extract<Action, { type: T }>> =>
     actions.filter((a): a is Extract<Action, { type: T }> => a.type === type);
+  const gear = manageGear(content, state, actions);
+  if (gear) return gear;
 
   switch (state.phase) {
     case 'decide': {

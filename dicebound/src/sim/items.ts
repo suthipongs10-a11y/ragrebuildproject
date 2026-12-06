@@ -1,0 +1,97 @@
+import type { Content } from '../data/content';
+import { RARITIES, type Rarity } from '../data/gameSchema';
+import { ITEM_STATS, type ItemBaseDef, type ItemStat } from '../data/itemSchema';
+import type { Rng } from './rng';
+import type { ItemInstance, RunState, UnitState } from './types';
+
+const PERCENT = 100;
+
+/** Random pick without replacement. */
+function drawSome<T>(rng: Rng, pool: readonly T[], count: number): T[] {
+  const rest = [...pool];
+  const out: T[] = [];
+  while (out.length < count && rest.length > 0) out.push(...rest.splice(rng.int(0, rest.length - 1), 1));
+  return out;
+}
+
+export function itemBase(content: Content, item: ItemInstance): ItemBaseDef {
+  const base = content.itemBases[item.baseId];
+  if (!base) throw new Error(`unknown item "${item.baseId}"`);
+  return base;
+}
+
+/** `rarity` lifted `steps` levels, never past the top. */
+export function liftRarity(rarity: Rarity, steps: number): Rarity {
+  return RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + steps)] ?? rarity;
+}
+
+/** Rarity a roll in [0, 1) stands for on the drop table of a source with `stars`. */
+export function rarityForRoll(content: Content, stars: number, roll: number): Rarity {
+  const weights = content.items.drops.weightsByStars[stars - 1];
+  if (!weights) throw new Error(`no rarity weights for ${stars} stars`);
+  const total = RARITIES.reduce((sum, rarity) => sum + weights[rarity], 0);
+  const point = roll * total;
+  let edge = 0;
+  let last: Rarity = RARITIES[0];
+  for (const rarity of RARITIES) {
+    if (weights[rarity] <= 0) continue;
+    edge += weights[rarity];
+    last = rarity;
+    if (point < edge) return rarity;
+  }
+  // Float rounding can leave the top edge a hair under the total.
+  return last;
+}
+
+/**
+ * Rolls one item of `rarity`: a random base, a budget from the rarity (growing each lap, give or take the
+ * spread), the main stat taking its share and the rest split over random extra stats, plus an affix
+ * for the rarities that carry one. Every draw goes through `rng`, so the same state rolls the same item.
+ */
+export function rollItem(content: Content, state: RunState, rng: Rng, rarity: Rarity): ItemInstance {
+  const rules = content.items;
+  const base = content.items.bases[rng.int(0, rules.bases.length - 1)];
+  if (!base) throw new Error('no item bases');
+  const spread = (rng.next() * 2 - 1) * (rules.budgetSpreadPct / PERCENT);
+  const budget = rules.budget[rarity] * (1 + (rules.budgetPerLapPct * (state.lap - 1)) / PERCENT) * (1 + spread);
+  const extras = drawSome(rng, ITEM_STATS.filter((stat) => stat !== base.main), rules.extraStats[rarity]);
+  const mainPoints = extras.length === 0 ? budget : budget * rules.mainShare;
+  const stats: Partial<Record<ItemStat, number>> = { [base.main]: statValue(content, base.main, mainPoints) };
+  for (const stat of extras) stats[stat] = statValue(content, stat, (budget - mainPoints) / extras.length);
+  const affixes = Object.keys(content.affixes);
+  const affix = rules.affixRarities.includes(rarity) && affixes.length > 0 ? (affixes[rng.int(0, affixes.length - 1)] ?? null) : null;
+  return { id: state.nextItemId++, baseId: base.id, slot: base.slot, rarity, stats, affix };
+}
+
+/** Points turned into a whole stat value; an item stat is never below 1. */
+function statValue(content: Content, stat: ItemStat, points: number): number {
+  return Math.max(1, Math.round(points * content.items.stats[stat].perPoint));
+}
+
+/** What an item is worth in budget points (its stats back over their rates, plus its affix): ranks items for selling and comparing. */
+export function itemValue(content: Content, item: ItemInstance): number {
+  let points = 0;
+  for (const stat of ITEM_STATS) points += (item.stats[stat] ?? 0) / content.items.stats[stat].perPoint;
+  return points + (item.affix ? content.items.affixWorth[item.rarity] : 0);
+}
+
+/** Like itemValue, weighted by how much the unit's role cares for each stat. */
+export function itemValueFor(content: Content, unit: UnitState, item: ItemInstance | null): number {
+  if (!item) return 0;
+  const role = content.units[unit.unitId]?.role;
+  const weights = role ? content.items.roleWeights[role] : {};
+  let points = 0;
+  for (const stat of ITEM_STATS) points += ((item.stats[stat] ?? 0) / content.items.stats[stat].perPoint) * (weights[stat] ?? 1);
+  return points + (item.affix ? content.items.affixWorth[item.rarity] : 0);
+}
+
+/** Weapons may be limited to some classes; armor and accessories fit anyone. */
+export function canUse(content: Content, unit: UnitState, item: ItemInstance): boolean {
+  const classes = itemBase(content, item).classes;
+  return classes.length === 0 || classes.includes(unit.unitId);
+}
+
+/** The lowest-valued item: the one an overflowing inventory sells (ties: lower rarity, then the oldest). */
+export function leastValuable(content: Content, items: readonly ItemInstance[]): ItemInstance | undefined {
+  return [...items].sort((a, b) => itemValue(content, a) - itemValue(content, b) || RARITIES.indexOf(a.rarity) - RARITIES.indexOf(b.rarity) || a.id - b.id)[0];
+}

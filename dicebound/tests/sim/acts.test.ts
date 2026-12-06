@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { playRound } from '../../src/sim/battle';
+import { createRng } from '../../src/sim/rng';
 import { maxHp } from '../../src/sim/team';
 import type { EnemyState, GameEvent, RunState, UnitState } from '../../src/sim/types';
 import { content, eventsOf, forceMove, start } from './helpers';
@@ -9,12 +10,12 @@ const GOLD_TILE = 2;
 function enemy(uid: number, monsterId: string, over: Partial<EnemyState> = {}): EnemyState {
   const def = content.monsters[monsterId];
   if (!def) throw new Error(monsterId);
-  return { uid, monsterId, hp: def.hp, maxHp: def.hp, atk: def.atk, armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, ...over };
+  return { uid, monsterId, hp: def.hp, maxHp: def.hp, atk: def.atk, armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0, ...over };
 }
 
 function arena(unitIds: string[], enemies: EnemyState[]): RunState {
   const state = structuredClone(start());
-  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0 }));
+  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } }));
   for (const unit of state.team) unit.hp = maxHp(content, state, unit);
   state.enemies = enemies;
   state.nextUid = 100;
@@ -23,7 +24,7 @@ function arena(unitIds: string[], enemies: EnemyState[]): RunState {
 
 function round(state: RunState): GameEvent[] {
   const events: GameEvent[] = [];
-  playRound(content, state, 1, events);
+  playRound(content, state, 1, events, createRng(state.rng));
   return events;
 }
 
@@ -96,7 +97,7 @@ describe('acts and hazards', () => {
 
   it('lays hazards when a lap that has them begins, never on the gate', () => {
     const base = start();
-    const strong: RunState = { ...base, lap: 3, position: base.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0 }] };
+    const strong: RunState = { ...base, lap: 3, position: base.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } }] };
     const { state, events } = forceMove(strong, GOLD_TILE);
     const placed = eventsOf(events, 'HazardsPlaced')[0];
     expect(placed?.kind).toBe('swamp');

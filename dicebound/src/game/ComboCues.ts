@@ -13,6 +13,7 @@ import type { BoardView } from './views/BoardView';
 import { ChainBolts } from './views/ChainBolt';
 import { ChainPreview } from './views/ChainPreview';
 import { ComboBanner } from './views/ComboBanner';
+import type { LandingCues } from './LandingCues';
 import { pathPlan } from './views/pathPlan';
 import type { HudView } from './views/HudView';
 import { RollStrip } from './views/RollStrip';
@@ -37,6 +38,7 @@ export class ComboCues {
     private readonly battle: BattleView,
     private readonly hud: HudView,
     private readonly cue: (id: string) => void,
+    private readonly landing: LandingCues,
   ) {
     this.strip = new RollStrip(content.rules.rollCombos.history);
     this.preview = new ChainPreview(this.tileHalf);
@@ -79,6 +81,7 @@ export class ComboCues {
     const sub = this.describe(event.kind);
     this.hud.log(t(`log.combo_${event.kind}`, { n: rules.pairMultiplier }));
     this.cue(COMBO_SOUND[event.kind]);
+    this.board.shake(event.kind === 'triple' ? 'huge' : 'heavy');
     await this.banner.show(t(`combo.${event.kind}`), sub, COMBO_COLOR[event.kind], event.kind === 'triple');
   }
 
@@ -109,7 +112,9 @@ export class ComboCues {
     await this.bolts.strike(from, to);
     void this.bolts.flash(to);
     if (!prefersReducedMotion()) void this.bolts.spark(to);
-    await this.board.pulse(event.to, TUNING.combo.hit.pop);
+    const toTile = after.board[event.to];
+    if (toTile) await this.landing.hit(event.to, toTile.tileId, true);
+    else await this.board.pulse(event.to, TUNING.combo.hit.pop);
     await this.tweener.wait(TUNING.combo.chainHold);
   }
 }

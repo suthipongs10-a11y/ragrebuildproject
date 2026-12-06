@@ -2,6 +2,7 @@ import type { Content } from '../data/content';
 import { playRound } from './battle';
 import { applyTile, placeHazards, upgradeCost } from './board';
 import { resolveCombo } from './combos';
+import { gateDrop, waveDrop } from './drops';
 import { offerReward } from './extras';
 import { applyInstant, changeGold } from './instant';
 import { critMultiplier, mod, rerollsPerLap } from './mods';
@@ -10,7 +11,7 @@ import { freshTurn } from './run';
 import { drawOmen } from './rarity';
 import { reviveTeam } from './team';
 import type { GameEvent, Phase, RunState } from './types';
-import { drawWave, spawnGate, spawnNextWave } from './waves';
+import { drawWave, lapDef, spawnGate, spawnNextWave } from './waves';
 
 const PERCENT = 100;
 
@@ -60,9 +61,10 @@ function loseHeart(content: Content, state: RunState, events: GameEvent[]): void
 /** The fight at the gate runs to a result: this is the lap's exam. */
 function fightGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   spawnGate(content, state, events);
+  const kind = lapDef(content, state).gate.kind;
   let won = false;
   for (let round = 1; round <= content.rules.gateMaxRounds; round++) {
-    const outcome = playRound(content, state, round, events);
+    const outcome = playRound(content, state, round, events, rng);
     if (outcome === 'ongoing') continue;
     won = outcome === 'enemiesDead';
     break;
@@ -78,6 +80,8 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
     endRun(state, won ? 'won' : 'lost', events);
     return;
   }
+  // The guardian's treasure is rolled at the strength of the lap it guarded.
+  if (won) gateDrop(content, state, rng, kind, events);
   state.lap++;
   state.rerollsLeft = rerollsPerLap(content, state);
   state.paidRerolls = 0;
@@ -93,9 +97,10 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
 /** The auto-battle that closes every turn. */
 function fightWave(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   for (let round = 1; round <= content.rules.battleRoundsPerTurn; round++) {
-    const outcome = playRound(content, state, round, events);
+    const outcome = playRound(content, state, round, events, rng);
     if (outcome === 'enemiesDead') {
       events.push({ type: 'WaveCleared' });
+      waveDrop(content, state, rng, events);
       spawnNextWave(content, state, rng, events);
       return;
     }

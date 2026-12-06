@@ -2,14 +2,17 @@ import { Container, Graphics, Sprite, type Text } from 'pixi.js';
 import type { Rarity } from '../../data/gameSchema';
 import type { Content } from '../../data/content';
 import type { RunState } from '../../sim/types';
-import { TUNING } from '../anim/tuning';
-import { arc, easeOut, type Tweener } from '../anim/tween';
+import { prefersReducedMotion, TUNING } from '../anim/tuning';
+import { arc, easeOut, type Ease, linear, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT, TEXT, tileCenter } from '../layout';
 import { UI_COLOR } from '../theme';
 import { label } from '../ui/widgets';
 import { FxLayer } from './FxLayer';
+import { BoardShake } from './BoardShake';
 import { BoardShimmer } from './BoardShimmer';
+import { LandingFx } from './LandingFx';
+import type { ShakeWeight } from './landingStyles';
 import { PathLight } from './PathLight';
 import { RarityGlow } from './RarityGlow';
 
@@ -34,6 +37,12 @@ export class BoardView extends Container {
   readonly path: PathLight;
   /** Idle shimmer round the frame while the board waits for a roll. */
   readonly shimmer = new BoardShimmer(this.tileHalf, LAYOUT.board.size);
+  /** Landing bursts, rings and flashes; sits above the pawn and under the floating numbers. */
+  readonly landing: LandingFx;
+  private readonly shaker: BoardShake;
+  private readonly scaleIds: number[] = [];
+  private readonly scaleBusy: number[] = [];
+  private readonly rest: Array<{ icon: number; frame: number }> = [];
 
   constructor(
     private readonly content: Content,
@@ -48,6 +57,8 @@ export class BoardView extends Container {
     this.setBoardImage(boardImageId);
     this.addChild(this.backdrop, this.links);
     this.fx = new FxLayer(assets, tweener);
+    this.landing = new LandingFx(tweener, this.tileHalf);
+    this.shaker = new BoardShake(this, tweener);
     this.path = new PathLight(this.tileHalf, tweener);
     this.pawn.anchor.set(0.5, 0.92);
   }
@@ -112,7 +123,7 @@ export class BoardView extends Container {
         this.pots.push(pot);
         this.addChild(icon, hazard, frame, pot);
       });
-      this.addChild(this.shimmer, this.path, this.glow, this.highlight, this.pawn, this.fx);
+      this.addChild(this.shimmer, this.path, this.glow, this.highlight, this.pawn, this.landing, this.fx);
     }
     state.board.forEach((tile, index) => {
       const def = this.content.tiles[tile.tileId];
@@ -181,6 +192,12 @@ export class BoardView extends Container {
   update(deltaMs: number): void {
     this.glow.update(deltaMs);
     this.shimmer.update(deltaMs);
+    this.landing.update(deltaMs);
+  }
+
+  /** Shakes the board (and only the board). */
+  shake(weight: ShakeWeight, scale = 1): void {
+    this.shaker.shake(weight, scale);
   }
 
   /** Hops the pawn tile by tile so the player can count the steps. */
@@ -193,18 +210,44 @@ export class BoardView extends Container {
       await this.tweener.run(TUNING.pawn.hop, (t) => {
         this.pawn.position.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t + lift - TUNING.pawn.hopHeight * arc(t));
       });
+      // The last tile is the landing's: it gets the full punch instead of the passing dip.
+      if (step < steps) this.stepOn((from + step) % boardLength);
     }
     this.showPawn('idle');
   }
 
-  async pulse(index: number, peak: number = TUNING.tile.pulseScale): Promise<void> {
+  /** Pawn passing over a tile: a short light and a dip. */
+  private stepOn(index: number): void {
+    const { step } = TUNING.landing;
+    void this.landing.flash(this.center(index), 0xfff0c4, step.flash, step.flashTime);
+    if (!prefersReducedMotion()) void this.scaleTile(index, step.time, (t) => 1 - (1 - step.dip) * arc(t));
+  }
+
+  pulse(index: number, peak: number = TUNING.tile.pulseScale, time: number = TUNING.tile.pulse): Promise<void> {
+    return this.scaleTile(index, time, (t) => 1 + (peak - 1) * arc(t), easeOut);
+  }
+
+  /** Scales a tile's icon and frame by `factor(t)` and puts them back; the newest tween on a tile wins. */
+  private async scaleTile(index: number, time: number, factor: (t: number) => number, ease: Ease = linear): Promise<void> {
     const icon = this.tiles[index];
-    if (!icon) return;
-    const base = icon.scale.x;
-    await this.tweener.run(TUNING.tile.pulse, (t) => {
-      icon.scale.set(base * (1 + (peak - 1) * arc(t)));
-    }, easeOut);
-    icon.scale.set(base);
+    const frame = this.frames[index];
+    if (!icon || !frame) return;
+    const busy = this.scaleBusy[index] ?? 0;
+    // Resting scale is read only while nothing else is scaling the tile, so a dip never becomes the new normal.
+    const rest = busy === 0 || !this.rest[index] ? { icon: icon.scale.x, frame: frame.scale.x } : (this.rest[index] as { icon: number; frame: number });
+    this.rest[index] = rest;
+    this.scaleBusy[index] = busy + 1;
+    const id = (this.scaleIds[index] = (this.scaleIds[index] ?? 0) + 1);
+    await this.tweener.run(time, (t) => {
+      if (id !== this.scaleIds[index]) return;
+      const k = factor(t);
+      icon.scale.set(rest.icon * k);
+      frame.scale.set(rest.frame * k);
+    }, ease);
+    this.scaleBusy[index] = (this.scaleBusy[index] ?? 1) - 1;
+    if (id !== this.scaleIds[index]) return;
+    icon.scale.set(rest.icon);
+    frame.scale.set(rest.frame);
   }
 
   playAt(index: number, prefix: string): Promise<void> {

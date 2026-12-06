@@ -2,8 +2,10 @@ import type { Content } from '../data/content';
 import { chargeUnit } from './charge';
 import { enemyActs } from './enemyTurn';
 import { mod } from './mods';
+import type { Rng } from './rng';
 import { tryTeamCast } from './skills';
-import { hitEnemy, livingEnemies, teamAttack } from './strike';
+import { affixTotal, unitStats } from './stats';
+import { hitEnemy, livingEnemies, teamAttack, woundEnemy } from './strike';
 import { formation, maxHp, tierStats, unitDef } from './team';
 import type { GameEvent, RunState, UnitState } from './types';
 
@@ -12,7 +14,7 @@ const PERCENT = 100;
 export type RoundOutcome = 'ongoing' | 'enemiesDead' | 'teamDead';
 
 /** The plain action of each role: heal the most hurt ally, hit everyone, hit the back, or hit the front. */
-function normalAction(content: Content, state: RunState, unit: UnitState, events: GameEvent[]): void {
+function normalAction(content: Content, state: RunState, unit: UnitState, events: GameEvent[], rng: Rng): void {
   const def = unitDef(content, unit);
   const stats = tierStats(content, unit);
   const atk = teamAttack(content, state, unit);
@@ -24,30 +26,53 @@ function normalAction(content: Content, state: RunState, unit: UnitState, events
       .filter((entry) => entry.missing > 0)
       .sort((a, b) => a.ratio - b.ratio || a.ally.uid - b.ally.uid)[0];
     if (hurt) {
-      const amount = Math.min(hurt.missing, Math.round(stats.heal * (1 + mod(content, state, 'healPct') / PERCENT)));
+      // Magic strengthens plain heals as it does skills.
+      const boost = 1 + (mod(content, state, 'healPct') + unitStats(content, state, unit).magic) / PERCENT;
+      const amount = Math.min(hurt.missing, Math.round(stats.heal * boost));
       hurt.ally.hp += amount;
       events.push({ type: 'UnitHealed', source: unit.uid, target: hurt.ally.uid, amount });
       return;
     }
   }
   if (def.role === 'aoe') {
-    for (const target of targets) hitEnemy(content, state, unit, target, atk * (def.aoeShare ?? 1), true, events);
+    for (const target of targets) if (target.hp > 0) hitEnemy(content, state, unit, target, atk * (def.aoeShare ?? 1), true, events, rng);
     return;
   }
   const target = def.role === 'backline' ? targets[targets.length - 1] : targets[0];
-  if (target) hitEnemy(content, state, unit, target, atk, false, events);
+  if (target) hitEnemy(content, state, unit, target, atk, false, events, rng);
 }
 
-/** A full gauge fires the skill in place of the plain action; a plain action fills the gauge. */
-function unitActs(content: Content, state: RunState, unit: UnitState, events: GameEvent[]): void {
+/** A full gauge fires the skill in place of the plain action; a plain action fills the gauge (more with focus gear). */
+function unitActs(content: Content, state: RunState, unit: UnitState, events: GameEvent[], rng: Rng): void {
   if (livingEnemies(state).length === 0) return;
-  if (tryTeamCast(content, state, unit, events)) return;
-  normalAction(content, state, unit, events);
-  chargeUnit(content, unit, content.rules.skills.chargeOnAct, events);
+  if (tryTeamCast(content, state, unit, events, rng)) return;
+  normalAction(content, state, unit, events, rng);
+  chargeUnit(content, unit, content.rules.skills.chargeOnAct + affixTotal(content, unit, 'charge_on_act'), events);
+}
+
+/** Speed gives a chance of one more plain action (one rng draw, only for units with speed). */
+function maybeExtraAction(content: Content, state: RunState, unit: UnitState, events: GameEvent[], rng: Rng): void {
+  const speed = unitStats(content, state, unit).speed;
+  if (speed <= 0 || unit.hp <= 0 || livingEnemies(state).length === 0) return;
+  if (rng.next() * PERCENT >= speed) return;
+  events.push({ type: 'ExtraAction', uid: unit.uid });
+  normalAction(content, state, unit, events, rng);
+}
+
+/** Gear that shields its wearer as each battle opens. */
+function battleShields(content: Content, state: RunState, events: GameEvent[]): void {
+  const amounts: Array<{ uid: number; amount: number }> = [];
+  for (const unit of formation(content, state)) {
+    const amount = Math.round((maxHp(content, state, unit) * affixTotal(content, unit, 'battle_shield')) / PERCENT);
+    if (amount <= 0) continue;
+    unit.shield += amount;
+    amounts.push({ uid: unit.uid, amount });
+  }
+  if (amounts.length > 0) events.push({ type: 'TeamShielded', amounts });
 }
 
 /** Poison bites at the end of the round, ignoring armor and shields, then weakens by one. */
-function tickPoison(state: RunState, events: GameEvent[]): void {
+function tickPoison(content: Content, state: RunState, events: GameEvent[]): void {
   for (const unit of state.team) {
     if (unit.hp <= 0 || unit.poison <= 0) continue;
     const damage = Math.min(unit.hp, unit.poison);
@@ -59,20 +84,31 @@ function tickPoison(state: RunState, events: GameEvent[]): void {
       events.push({ type: 'UnitDied', side: 'team', uid: unit.uid });
     }
   }
+  for (const enemy of livingEnemies(state)) {
+    if (enemy.poison <= 0) continue;
+    const damage = Math.min(enemy.hp, enemy.poison);
+    enemy.poison--;
+    events.push({ type: 'PoisonTick', uid: enemy.uid, damage });
+    // A kill by poison still pays the bounty and sets off whatever the monster leaves behind.
+    woundEnemy(content, state, enemy, damage, events);
+  }
 }
 
 /** One combat round: the whole team acts front to back, then every surviving enemy, then poison. */
-export function playRound(content: Content, state: RunState, round: number, events: GameEvent[]): RoundOutcome {
+export function playRound(content: Content, state: RunState, round: number, events: GameEvent[], rng: Rng): RoundOutcome {
   events.push({ type: 'RoundStarted', round });
+  if (round === 1) battleShields(content, state, events);
   for (const unit of formation(content, state)) {
-    if (unit.hp > 0) unitActs(content, state, unit, events);
+    if (unit.hp <= 0) continue;
+    unitActs(content, state, unit, events, rng);
+    maybeExtraAction(content, state, unit, events, rng);
   }
   if (livingEnemies(state).length === 0) return 'enemiesDead';
   for (const enemy of livingEnemies(state)) {
     // Thorns or an ally's explosion can drop an enemy that was alive when the round's list was made.
     if (enemy.hp > 0) enemyActs(content, state, enemy, events);
   }
-  tickPoison(state, events);
+  tickPoison(content, state, events);
   if (formation(content, state).length === 0) return 'teamDead';
   if (livingEnemies(state).length === 0) return 'enemiesDead';
   return 'ongoing';

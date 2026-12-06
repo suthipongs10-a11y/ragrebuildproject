@@ -4,7 +4,7 @@ import type { GameEvent, RunState, SkillLevelSource } from './types';
 
 /** Every class with a skill starts the run at level 1. */
 export function startingSkillLevels(content: Content): Record<string, number> {
-  return Object.fromEntries(Object.values(content.units).flatMap((unit) => (unit.skill ? [[unit.id, 1]] : [])));
+  return Object.fromEntries(Object.values(content.units).flatMap((unit) => (unit.skills.length > 0 ? [[unit.id, 1]] : [])));
 }
 
 export function skillLevel(state: RunState, unitId: string): number {
@@ -13,7 +13,7 @@ export function skillLevel(state: RunState, unitId: string): number {
 
 /** A class can level while it has a skill and has not reached the top. */
 export function canRaiseSkill(content: Content, state: RunState, unitId: string): boolean {
-  return content.units[unitId]?.skill !== undefined && skillLevel(state, unitId) < content.rules.skills.maxLevel;
+  return (content.units[unitId]?.skills.length ?? 0) > 0 && skillLevel(state, unitId) < content.rules.skills.maxLevel;
 }
 
 /** Classes on the team (fallen ones too) whose skill can still level, in data order so a pick is stable. */

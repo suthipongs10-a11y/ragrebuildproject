@@ -1,3 +1,5 @@
+import { SKILL_TUNING } from './skillTuning';
+
 /** Every animation timing and feel value lives here (CLAUDE.md §4). Times are milliseconds. */
 export const TUNING = {
   idle: { breathScale: 0.02, breathPeriod: 1200 },
@@ -153,7 +155,29 @@ export const TUNING = {
     /** Comets crawl round the ring: `count` evenly spaced, each a head plus a fading tail. */
     shimmer: { count: 2, tail: 3.5, msPerTile: 420, alpha: 0.8, line: 7, fill: 0.16, color: 0xfff0c4, pad: 2, radius: 14, fade: 300 },
   },
+  /**
+   * Board feedback on a landing. The scene is drawn at about a third of its size on a phone, so sizes are large:
+   * a 32px coin ends up around 12 CSS pixels. Shake is in design pixels, shared by every board shake.
+   */
+  landing: {
+    pop: 1.36,
+    popTime: 320,
+    flash: { time: 420, alpha: 1, pad: 10, radius: 14 },
+    ring: { time: 560, from: 0.3, to: 3.6, alpha: 1, radius: 54, line: 13, gap: 120, secondTo: 2.4 },
+    crack: { time: 420, rays: 8, inner: 16, outer: 150, width: 10, jitter: 0.3 },
+    /** Pawn passing over a tile: it dips and lights up for a beat. */
+    step: { dip: 0.86, time: 160, flash: 0.5, flashTime: 220 },
+    /** Particles: `cap` live at once across every burst, `launch` = ballistic time before they fly to a counter. */
+    particles: { cap: 60, perBurst: 18, grow: 90, shrinkShare: 0.3, launch: 380, travel: 560, stagger: 200, spin: 5, size: 1.35, travelEnd: 0.45, drag: 2.2 },
+    /** The "+N" that pops out of the tile. */
+    float: { size: 84, rowGap: 80, rise: 120, duration: 1100, pop: 0.22, startScale: 0.3, overshoot: 1.35, lift: 18 },
+    /** Ring of light from the die when it settles, and the halo behind the face while a combo is pending. */
+    die: { ring: 520, from: 1, to: 3.1, alpha: 1, line: 15, halo: 260, haloAlpha: 1, comboBoost: 1.25, radius: 130 },
+    shake: { light: 6, medium: 11, heavy: 18, huge: 26, duration: 300, cycles: 5, vertical: 0.55 },
+  },
   speeds: [1, 2],
+  /** Skill gauge, cast moment and skill effects (see skillTuning.ts). */
+  skill: SKILL_TUNING,
 } as const;
 
 let reduceMotionSetting = false;

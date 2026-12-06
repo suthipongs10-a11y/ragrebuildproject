@@ -139,36 +139,32 @@ describe('roll combos', () => {
   });
 });
 
-describe('a triple raises the omen', () => {
+describe('a triple lifts the drop', () => {
   const KNIGHT = 4;
-  const solo = (): RunState => {
-    const base = start(7);
-    return { ...base, team: base.team.filter((u) => u.unitId === 'warrior') };
-  };
+  /** No drop from the tile itself: only a combo can make this landing drop. */
+  const NO_DROP = 0.9999;
 
-  it('the preview shows the raised level for the completing value only, and the landing grants it', () => {
-    const state = { ...solo(), omen: 0, rollHistory: [KNIGHT, KNIGHT] };
+  it('the preview shows a sure, lifted drop for the completing value only, and the landing gives it', () => {
+    const state = { ...start(7), omen: 0, dropOmen: NO_DROP, rollHistory: [KNIGHT, KNIGHT] };
     expect(state.board[KNIGHT]?.tileId).toBe('recruit_knight');
-    expect(omenRarity(content, state, KNIGHT, KNIGHT - 1)).toBe('common');
+    expect(omenRarity(content, state, KNIGHT, KNIGHT - 1)).toBeNull();
     expect(omenRarity(content, state, KNIGHT, KNIGHT)).toBe('advanced');
     expect(omenRarity(content, { ...state, turnState: { ...state.turnState, roll: KNIGHT } }, KNIGHT)).toBe('advanced');
     const rolled = applyAction(content, state, { type: 'roll' }).state;
-    const { state: after, events } = play({ ...rolled, omen: 0, forceDice: 1 }, [{ type: 'forceDie', face: KNIGHT }]);
-    const recruited = eventsOf(events, 'UnitRecruited')[0];
-    expect(after.team.find((u) => u.uid === recruited?.uid)?.rarity).toBe('advanced');
+    const { events } = play({ ...rolled, omen: 0, dropOmen: NO_DROP, forceDice: 1 }, [{ type: 'forceDie', face: KNIGHT }]);
+    expect(eventsOf(events, 'ItemDropped').map((e) => [e.item.rarity, e.source, e.tileIndex])).toEqual([['advanced', 'combo', KNIGHT]]);
   });
 
-  it('never rolls past the highest rollable level, but still awakens a unit at the awakening gate', () => {
-    const top = { ...solo(), omen: 0.9999, rollHistory: [KNIGHT, KNIGHT] };
-    expect(omenRarity(content, top, KNIGHT, KNIGHT)).toBe('legendary');
-    const { from } = content.rules.rarity.awaken;
+  it('can lift all the way to the top level', () => {
+    const top = { ...start(7), omen: 0.9999, rollHistory: [KNIGHT, KNIGHT] };
+    expect(omenRarity(content, top, KNIGHT, KNIGHT)).toBe('mythic');
+  });
+
+  it('a pair adds its bonus chance on any tile', () => {
     const base = start(7);
-    const knight = base.team.find((u) => u.unitId === 'knight');
-    if (!knight) throw new Error('captain starts with a knight');
-    // A rare omen raised one level meets a legendary knight: the awakening rule still applies.
-    const rareOmen = 0.97;
-    const legendaryKnight = { ...base, omen: rareOmen, rollHistory: [KNIGHT, KNIGHT], team: base.team.map((u) => (u.uid === knight.uid ? { ...u, rarity: from } : u)) };
-    expect(omenRarity(content, legendaryKnight, KNIGHT, KNIGHT - 1)).toBe('rare');
-    expect(omenRarity(content, legendaryKnight, KNIGHT, KNIGHT)).toBe(content.rules.rarity.awaken.to);
+    const chance = content.items.drops.tiles.recruit_knight?.[0] ?? 0;
+    const justOver = { ...base, omen: 0, dropOmen: chance + content.items.drops.pairBonus / 2, rollHistory: [KNIGHT] };
+    expect(omenRarity(content, justOver, KNIGHT, KNIGHT - 1)).toBeNull();
+    expect(omenRarity(content, justOver, KNIGHT, KNIGHT)).toBe('common');
   });
 });

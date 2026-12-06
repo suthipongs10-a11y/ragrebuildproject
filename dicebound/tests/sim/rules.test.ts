@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { RAW_CONTENT } from '../../src/data/content';
 import { applyAction, IllegalActionError, legalActions } from '../../src/sim/apply';
 import type { RunState } from '../../src/sim/types';
-import { content, contentWith, eventsOf, forceMove, play, start } from './helpers';
+import { content, contentWith, eventsOf, forceMove, phaseActions, play, start } from './helpers';
 
 const WARRIOR_TILE = 1;
 const GOLD_TILE = 2;
@@ -11,7 +11,7 @@ const KNIGHT_TILE = 4;
 
 /** A copy of the state with the wave replaced by a harmless dummy that survives the turn. */
 function withDummyWave(state: RunState): RunState {
-  return { ...state, enemies: [{ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, charge: 0 }] };
+  return { ...state, enemies: [{ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0 }] };
 }
 
 describe('turn flow', () => {
@@ -20,7 +20,7 @@ describe('turn flow', () => {
     expect(state.team.map((u) => u.unitId)).toEqual(['warrior', 'knight']);
     expect(state.enemies.length).toBeGreaterThan(0);
     expect(state.nextWave.length).toBeGreaterThan(0);
-    expect(legalActions(content, state)).toEqual([{ type: 'roll' }]);
+    expect(phaseActions(state)).toEqual([{ type: 'roll' }]);
   });
 
   it('rejects actions that are not legal in the current phase', () => {

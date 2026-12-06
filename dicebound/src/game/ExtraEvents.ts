@@ -4,6 +4,7 @@ import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { ComboCues } from './ComboCues';
+import { LandingCues } from './LandingCues';
 import { RarityCues } from './RarityCues';
 import { tileName } from './describe';
 import { TEXT } from './layout';
@@ -36,6 +37,7 @@ export class ExtraEvents {
   private theme = '';
   readonly rarity: RarityCues;
   readonly combos: ComboCues;
+  readonly landing: LandingCues;
 
   constructor(
     private readonly content: Content,
@@ -46,7 +48,8 @@ export class ExtraEvents {
     cue: (id: string) => void,
   ) {
     this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
-    this.combos = new ComboCues(content, tweener, board, battle, hud, cue);
+    this.landing = new LandingCues(content, board);
+    this.combos = new ComboCues(content, tweener, board, battle, hud, cue, this.landing);
   }
 
   /** Swaps the board and backdrop art when a lap belongs to a new act. */
@@ -182,6 +185,7 @@ export class ExtraEvents {
       }
       case 'HazardTriggered':
         board.sync(after);
+        board.shake('medium');
         hud.log(t('log.hazard', { name: t(`hazard.${event.kind}.name`) }));
         void board.playAt(event.index, event.kind === 'swamp' ? 'fx_poison_cloud' : 'fx_curse_chains');
         await tweener.wait(TUNING.fx.frame * 5);

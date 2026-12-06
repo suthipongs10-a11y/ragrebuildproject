@@ -1,5 +1,6 @@
 import { loadContent, parseContent, RAW_CONTENT, type Content } from '../../src/data/content';
-import { applyAction } from '../../src/sim/apply';
+import { applyAction, legalActions } from '../../src/sim/apply';
+import { isManageAction } from '../../src/sim/manage';
 import { createRun } from '../../src/sim/run';
 import type { Action, GameEvent, RunState } from '../../src/sim/types';
 
@@ -24,6 +25,11 @@ export function play(state: RunState, actions: Action[], using: Content = conten
     events.push(...step.events);
   }
   return { state: current, events };
+}
+
+/** Legal actions without the equipment / skill management that is open in every phase. */
+export function phaseActions(state: RunState, using: Content = content): Action[] {
+  return legalActions(using, state).filter((action) => !isManageAction(action));
 }
 
 export function eventsOf<T extends GameEvent['type']>(events: GameEvent[], type: T): Array<Extract<GameEvent, { type: T }>> {

@@ -5,7 +5,7 @@ import { playRun, randomBot } from '../../src/sim/bots/randomBot';
 import { smartBot } from '../../src/sim/bots/smartBot';
 import { createRun } from '../../src/sim/run';
 import type { EnemyState, GameEvent, RunState } from '../../src/sim/types';
-import { content, eventsOf, forceMove, play, start } from './helpers';
+import { content, eventsOf, forceMove, phaseActions, play, start } from './helpers';
 
 const GOLD_TILE = 2;
 const TRAP_TILE = 3;
@@ -16,10 +16,10 @@ const RANDOM_RUNS = 300;
 const LONG_TEST_MS = 120_000;
 const MAX_ACTIONS = 4000;
 
-const dummy = (over: Partial<EnemyState> = {}): EnemyState => ({ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, charge: 0, ...over });
+const dummy = (over: Partial<EnemyState> = {}): EnemyState => ({ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0, ...over });
 const calm = (state: RunState): RunState => ({ ...state, enemies: [dummy()] });
 /** One huge fighter standing just before the gate: the next move wins the gate fight. */
-const atGate = (state: RunState): RunState => ({ ...state, position: state.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0 }] });
+const atGate = (state: RunState): RunState => ({ ...state, position: state.board.length - 1, team: [{ uid: 1, unitId: 'warrior', xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } }] });
 
 describe('leaders', () => {
   it('the captain brings a knight, the gambler an extra reroll, the merchant cheaper upgrades', () => {
@@ -61,7 +61,7 @@ describe('bazaar and fate deck', () => {
   it('opens a shop, sells an item once, then carries on with the turn', () => {
     const landed = forceMove(calm({ ...start(), gold: 500, position: BAZAAR_TILE - 1 }), 1);
     expect(landed.state.phase).toBe('shop');
-    expect(eventsOf(landed.events, 'ShopOpened')[0]?.offers).toHaveLength(content.rules.shopOffers);
+    expect(eventsOf(landed.events, 'ShopOpened')[0]?.offers).toHaveLength(content.rules.shopOffers + (content.items.drops.bazaarCountByStars[0] ?? 0));
     const bought = play(landed.state, [{ type: 'buy', index: 0 }]);
     expect(bought.state.gold).toBe(500 - (landed.state.shop[0]?.cost ?? 0));
     expect(legalActions(content, bought.state)).not.toContainEqual({ type: 'buy', index: 0 });
@@ -72,7 +72,7 @@ describe('bazaar and fate deck', () => {
 
   it('cannot buy what it cannot afford', () => {
     const landed = forceMove(calm({ ...start(), gold: 0, position: BAZAAR_TILE - 1 }), 1).state;
-    expect(legalActions(content, landed)).toEqual([{ type: 'leaveShop' }]);
+    expect(phaseActions(landed)).toEqual([{ type: 'leaveShop' }]);
   });
 
   it('draws exactly one fate card', () => {
@@ -142,7 +142,7 @@ describe('gold sinks', () => {
 
   it('a second reward is not offered to a player who cannot pay', () => {
     const first = play(camp(0), [{ type: 'chooseReward', index: 1 }]).state;
-    expect(legalActions(content, first)).toEqual([{ type: 'leaveCamp' }]);
+    expect(phaseActions(first)).toEqual([{ type: 'leaveCamp' }]);
   });
 
   it('redrawing the rewards costs more each time and ends once one is taken', () => {

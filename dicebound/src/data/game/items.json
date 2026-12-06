@@ -1,0 +1,319 @@
+{
+  "inventoryMax": 10,
+  "stats": {
+    "atk": {
+      "perPoint": 1
+    },
+    "hp": {
+      "perPoint": 6
+    },
+    "def": {
+      "perPoint": 0.5
+    },
+    "speed": {
+      "perPoint": 2,
+      "max": 60
+    },
+    "magic": {
+      "perPoint": 5
+    },
+    "crit": {
+      "perPoint": 2,
+      "max": 60
+    }
+  },
+  "budget": {
+    "common": 2,
+    "advanced": 3,
+    "rare": 4.5,
+    "legendary": 6.5,
+    "mythic": 9
+  },
+  "budgetPerLapPct": 15,
+  "budgetSpreadPct": 20,
+  "mainShare": 0.6,
+  "extraStats": {
+    "common": 0,
+    "advanced": 1,
+    "rare": 1,
+    "legendary": 2,
+    "mythic": 2
+  },
+  "affixRarities": [
+    "legendary",
+    "mythic"
+  ],
+  "affixWorth": {
+    "common": 0,
+    "advanced": 0,
+    "rare": 0,
+    "legendary": 4,
+    "mythic": 6
+  },
+  "sellGold": {
+    "common": 3,
+    "advanced": 6,
+    "rare": 12,
+    "legendary": 25,
+    "mythic": 45
+  },
+  "critMultiplier": 1.75,
+  "roleWeights": {
+    "melee": {
+      "atk": 1.2,
+      "hp": 1.2,
+      "def": 1.2,
+      "magic": 0.6
+    },
+    "backline": {
+      "atk": 1.3,
+      "crit": 1.3,
+      "speed": 1.2,
+      "def": 0.8,
+      "magic": 0.6
+    },
+    "aoe": {
+      "atk": 1.1,
+      "magic": 1.4,
+      "speed": 1.1,
+      "def": 0.8
+    },
+    "healer": {
+      "magic": 1.4,
+      "hp": 1.1,
+      "atk": 0.5,
+      "crit": 0.5
+    }
+  },
+  "bases": [
+    {
+      "id": "sword",
+      "icon": "icons_spire_items_common_1",
+      "slot": "weapon",
+      "main": "atk",
+      "classes": [
+        "warrior",
+        "knight"
+      ]
+    },
+    {
+      "id": "bow",
+      "icon": "icons_spire_items_rare_5",
+      "slot": "weapon",
+      "main": "atk",
+      "classes": [
+        "archer"
+      ]
+    },
+    {
+      "id": "staff",
+      "icon": "icons_spire_items_rare_4",
+      "slot": "weapon",
+      "main": "magic",
+      "classes": [
+        "mage",
+        "cleric"
+      ]
+    },
+    {
+      "id": "dagger",
+      "icon": "icons_spire_items_common_2",
+      "slot": "weapon",
+      "main": "crit",
+      "classes": []
+    },
+    {
+      "id": "plate",
+      "icon": "icons_spire_items_common_3",
+      "slot": "armor",
+      "main": "def",
+      "classes": []
+    },
+    {
+      "id": "robe",
+      "icon": "icons_spire_items_rare_3",
+      "slot": "armor",
+      "main": "hp",
+      "classes": []
+    },
+    {
+      "id": "leather",
+      "icon": "icons_spire_items_rare_2",
+      "slot": "armor",
+      "main": "speed",
+      "classes": []
+    },
+    {
+      "id": "ring",
+      "icon": "icons_spire_items_rare_1",
+      "slot": "accessory",
+      "main": "crit",
+      "classes": []
+    },
+    {
+      "id": "amulet",
+      "icon": "icons_spire_items_common_4",
+      "slot": "accessory",
+      "main": "magic",
+      "classes": []
+    },
+    {
+      "id": "charm",
+      "icon": "icons_spire_items_rare_7",
+      "slot": "accessory",
+      "main": "hp",
+      "classes": []
+    },
+    {
+      "id": "hourglass",
+      "icon": "icons_spire_items_common_7",
+      "slot": "accessory",
+      "main": "speed",
+      "classes": []
+    }
+  ],
+  "affixes": [
+    {
+      "id": "vampiric",
+      "kind": "lifesteal",
+      "value": {
+        "legendary": 15,
+        "mythic": 25
+      }
+    },
+    {
+      "id": "bulwark",
+      "kind": "battle_shield",
+      "value": {
+        "legendary": 15,
+        "mythic": 25
+      }
+    },
+    {
+      "id": "venom",
+      "kind": "poison_on_hit",
+      "value": {
+        "legendary": 2,
+        "mythic": 3
+      }
+    },
+    {
+      "id": "focus",
+      "kind": "charge_on_act",
+      "value": {
+        "legendary": 1,
+        "mythic": 2
+      }
+    },
+    {
+      "id": "spikes",
+      "kind": "thorns",
+      "value": {
+        "legendary": 6,
+        "mythic": 12
+      }
+    },
+    {
+      "id": "mastery",
+      "kind": "skill_level",
+      "value": {
+        "legendary": 1,
+        "mythic": 2
+      }
+    }
+  ],
+  "drops": {
+    "weightsByStars": [
+      {
+        "common": 55,
+        "advanced": 28,
+        "rare": 12.5,
+        "legendary": 4,
+        "mythic": 0.5
+      },
+      {
+        "common": 45,
+        "advanced": 30,
+        "rare": 17,
+        "legendary": 7,
+        "mythic": 1
+      },
+      {
+        "common": 35,
+        "advanced": 30,
+        "rare": 22,
+        "legendary": 11,
+        "mythic": 2
+      }
+    ],
+    "tiles": {
+      "recruit_warrior": [
+        0.3,
+        0.4,
+        0.5
+      ],
+      "recruit_knight": [
+        0.3,
+        0.4,
+        0.5
+      ],
+      "recruit_archer": [
+        0.3,
+        0.4,
+        0.5
+      ],
+      "recruit_mage": [
+        0.3,
+        0.4,
+        0.5
+      ],
+      "recruit_cleric": [
+        0.3,
+        0.4,
+        0.5
+      ],
+      "treasure_vault": [
+        0.5,
+        0.6,
+        0.75
+      ],
+      "gold_mine": [
+        0.2,
+        0.25,
+        0.3
+      ],
+      "grimoire": [
+        0.25,
+        0.3,
+        0.4
+      ]
+    },
+    "pairBonus": 0.15,
+    "wave": {
+      "chance": 0.3,
+      "stars": 1
+    },
+    "gate": {
+      "elite": {
+        "stars": 2,
+        "steps": 0
+      },
+      "boss": {
+        "stars": 3,
+        "steps": 0
+      }
+    },
+    "bazaarCountByStars": [
+      1,
+      2,
+      2
+    ],
+    "bazaarPrice": {
+      "common": 20,
+      "advanced": 35,
+      "rare": 60,
+      "legendary": 110,
+      "mythic": 180
+    }
+  }
+}

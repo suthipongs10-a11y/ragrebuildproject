@@ -5,7 +5,9 @@ import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { stars, tileName } from './describe';
 import type { ComboCues } from './ComboCues';
+import type { LandingCues } from './LandingCues';
 import { CombatFx } from './CombatFx';
+import { SkillCues } from './SkillCues';
 import { bossIntroImage, ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
@@ -18,6 +20,8 @@ import type { HudView } from './views/HudView';
 export class EventPlayer {
   private readonly extras: ExtraEvents;
   private readonly combat: CombatFx;
+  private readonly skills: SkillCues;
+  private readonly landing: LandingCues;
 
   constructor(
     private readonly content: Content,
@@ -28,7 +32,9 @@ export class EventPlayer {
     cue: (id: string) => void,
   ) {
     this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
+    this.landing = this.extras.landing;
     this.combat = new CombatFx(content, tweener, battle);
+    this.skills = new SkillCues(content, tweener, board, battle, hud, cue);
   }
 
   get combos(): ComboCues {
@@ -43,6 +49,7 @@ export class EventPlayer {
   async play(events: GameEvent[], after: RunState): Promise<void> {
     for (const event of events) await this.playOne(event, after);
     this.combat.endBatch();
+    this.skills.endBatch();
   }
 
   private unitName(state: RunState, uid: number): string {
@@ -61,6 +68,8 @@ export class EventPlayer {
 
   private async playOne(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
+    this.landing.react(event);
+    if (await this.skills.play(event, after)) return;
     switch (event.type) {
       case 'RunStarted':
       case 'RoundStarted':
@@ -71,6 +80,7 @@ export class EventPlayer {
         board.setTarget(null);
         board.path.clear();
         await hud.rollDie(event.value);
+        this.landing.dieSettled(event, after);
         // The die and the pawn already show a plain roll and where it landed; the log keeps only what they cannot.
         if (event.source === 'forced' || event.source === 'warp') hud.log(t('log.forced', { value: event.value }));
         await this.extras.rarity.sting(event, after);
@@ -84,12 +94,13 @@ export class EventPlayer {
       case 'PawnMoved':
         board.setTarget(null);
         board.path.clear();
+        this.landing.clearDie();
         await board.movePawn(event.from, event.steps, after.board.length);
         void board.playAt(event.to, 'fx_dice_land');
         hud.hideDie();
         return;
       case 'TileLanded':
-        await board.pulse(event.index);
+        await this.landing.landed(event, after);
         return;
       case 'GoldChanged':
         hud.changeGold(event.total);

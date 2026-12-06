@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { playRound } from '../../src/sim/battle';
+import { createRng } from '../../src/sim/rng';
 import { playRun } from '../../src/sim/bots/randomBot';
 import { smartBot } from '../../src/sim/bots/smartBot';
 import { maxHp, unitAtk } from '../../src/sim/team';
-import type { EnemyState, GameEvent, RunState, UnitState } from '../../src/sim/types';
+import type { EnemyState, Equipment, GameEvent, RunState, UnitState } from '../../src/sim/types';
 import type { MonsterSkillDef, Rarity, UnitSkillDef } from '../../src/data/gameSchema';
 import { content, eventsOf, forceMove, start } from './helpers';
 
@@ -13,7 +14,7 @@ const TRAP_TILE = 3;
 const PERCENT = 100;
 
 function unitSkill(unitId: string): UnitSkillDef {
-  const skill = content.units[unitId]?.skill;
+  const skill = content.units[unitId]?.skills[0];
   if (!skill) throw new Error(`${unitId} has no skill`);
   return skill;
 }
@@ -26,12 +27,12 @@ function monsterSkill(monsterId: string): MonsterSkillDef {
 function enemy(uid: number, monsterId: string, over: Partial<EnemyState> = {}): EnemyState {
   const def = content.monsters[monsterId];
   if (!def) throw new Error(monsterId);
-  return { uid, monsterId, hp: def.hp, maxHp: def.hp, atk: def.atk, armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, ...over };
+  return { uid, monsterId, hp: def.hp, maxHp: def.hp, atk: def.atk, armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0, ...over };
 }
 
 function arena(unitIds: string[], enemies: EnemyState[], over: Partial<UnitState> = {}): RunState {
   const state = structuredClone(start());
-  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, ...over }));
+  state.team = unitIds.map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null }, ...over }));
   for (const unit of state.team) unit.hp = maxHp(content, state, unit);
   state.enemies = enemies;
   state.nextUid = 100;
@@ -40,7 +41,7 @@ function arena(unitIds: string[], enemies: EnemyState[], over: Partial<UnitState
 
 function round(state: RunState): GameEvent[] {
   const events: GameEvent[] = [];
-  playRound(content, state, 1, events);
+  playRound(content, state, 1, events, createRng(state.rng));
   return events;
 }
 
@@ -180,9 +181,12 @@ describe('player skills', () => {
   });
 });
 
-describe('skill levels and rarity', () => {
+/** A weapon of `rarity` with no stats worth speaking of, so only its rarity matters. */
+const weapon = (rarity: Rarity, baseId = 'sword'): Equipment => ({ weapon: { id: 1, baseId, slot: 'weapon', rarity, stats: {}, affix: null }, armor: null, accessory: null });
+
+describe('skill levels and weapon rarity', () => {
   const sweep = (level: number, rarity: Rarity = 'common'): GameEvent[] => {
-    const state = primed(['warrior'], [enemy(10, 'cactus_brute', { hp: 9999, atk: 0, armor: 0 })], { rarity });
+    const state = primed(['warrior'], [enemy(10, 'cactus_brute', { hp: 9999, atk: 0, armor: 0 })], { equipment: weapon(rarity) });
     state.skillLevels = { ...state.skillLevels, warrior: level };
     return round(state);
   };
@@ -191,7 +195,7 @@ describe('skill levels and rarity', () => {
     const skill = unitSkill('warrior');
     const effect = skill.effects[0];
     if (effect?.kind !== 'damage') throw new Error('warrior skill should open with damage');
-    const atk = unitAtk(content, { uid: 1, unitId: 'warrior', xp: 0, tier: 1, hp: 1, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0 });
+    const atk = unitAtk(content, { uid: 1, unitId: 'warrior', xp: 0, tier: 1, hp: 1, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } });
     const one = teamHitsBy(sweep(1), 1)[0]?.damage ?? 0;
     const three = teamHitsBy(sweep(3), 1)[0]?.damage ?? 0;
     expect(castsOf(sweep(3))[0]?.level).toBe(3);
@@ -199,7 +203,8 @@ describe('skill levels and rarity', () => {
     expect(three).toBeGreaterThan(one);
   });
 
-  it('a legendary caster adds its extra effect, a mythic one casts the ultimate', () => {
+  it('a legendary weapon adds the extra effect, a mythic one casts the ultimate', () => {
+    expect(castsOf(sweep(1, 'rare'))[0]?.tier).toBe('normal');
     const legendary = sweep(1, 'legendary');
     expect(castsOf(legendary)[0]?.tier).toBe('legendary');
     expect(eventsOf(legendary, 'TeamShielded')).toHaveLength(1);
@@ -208,8 +213,8 @@ describe('skill levels and rarity', () => {
     expect(teamHitsBy(mythic, 1).length).toBeGreaterThan(teamHitsBy(sweep(1, 'common'), 1).length);
   });
 
-  it('a mythic meteor splashes the other enemies', () => {
-    const state = primed(['mage'], [enemy(10, 'sand_wolf', { hp: 50, atk: 0 }), enemy(11, 'cactus_brute', { hp: 900, atk: 0 })], { rarity: 'mythic' });
+  it('a mythic staff makes the meteor splash the other enemies', () => {
+    const state = primed(['mage'], [enemy(10, 'sand_wolf', { hp: 50, atk: 0 }), enemy(11, 'cactus_brute', { hp: 900, atk: 0 })], { equipment: weapon('mythic', 'staff') });
     const events = round(state);
     expect(castsOf(events)[0]).toMatchObject({ tier: 'mythic', targets: [11, 10] });
     expect(teamHitsBy(events, 1).map((e) => e.target)).toEqual([11, 10]);

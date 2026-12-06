@@ -6,6 +6,7 @@ import { TEXT } from '../layout';
 import { FONT_FAMILY, UI_COLOR } from '../theme';
 
 const WHITE = 0xffffff;
+const BIG_STROKE = 8;
 
 /** One-shot effects and floating numbers. Sprites and texts are pooled, never created per hit. */
 export class FxLayer extends Container {
@@ -49,29 +50,35 @@ export class FxLayer extends Container {
       });
   }
 
-  /** A number or short word that rises and fades. */
-  float(text: string, x: number, y: number, color: number = UI_COLOR.damage, size: number = TEXT.damage): void {
+  /** A number or short word that rises and fades. `pop` makes it slam in big and settle (board rewards). */
+  float(text: string, x: number, y: number, color: number = UI_COLOR.damage, size: number = TEXT.damage, pop = false): void {
     const node =
       this.textPool.pop() ??
       new Text({ text: '', style: { fontFamily: FONT_FAMILY, fontWeight: '900', fontSize: size, fill: color, stroke: { color: UI_COLOR.black, width: 5 } } });
+    const big = TUNING.landing.float;
     node.text = text;
     node.style.fill = color;
     node.style.fontSize = size;
+    node.style.stroke = { color: UI_COLOR.black, width: pop ? Math.max(5, size / BIG_STROKE) : 5 };
     node.anchor.set(0.5);
     node.position.set(x, y);
     node.alpha = 1;
+    node.scale.set(pop ? big.startScale : 1);
     this.addChild(node);
+    const rise = pop ? big.rise : TUNING.floatText.rise;
     void this.tweener
       .run(
-        TUNING.floatText.duration,
+        pop ? big.duration : TUNING.floatText.duration,
         (t) => {
-          node.y = y - TUNING.floatText.rise * t;
+          node.y = y - rise * t;
           node.alpha = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4;
+          if (pop) node.scale.set(t < big.pop ? big.startScale + (big.overshoot - big.startScale) * easeOut(t / big.pop) : Math.max(1, big.overshoot - ((t - big.pop) / big.pop) * (big.overshoot - 1)));
         },
         easeOut,
       )
       .then(() => {
         this.removeChild(node);
+        node.scale.set(1);
         this.textPool.push(node);
       });
   }

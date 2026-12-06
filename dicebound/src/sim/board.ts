@@ -6,9 +6,10 @@ import { drawFate, openShop } from './extras';
 import { applyInstant, changeGold, feedJackpot } from './instant';
 import { discounted, mod } from './mods';
 import type { Rng } from './rng';
-import { omenLevel, omenRarity } from './rarity';
+import { grantLandingDrop } from './drops';
+import { landingDrop } from './rarity';
 import { raiseSkill } from './skillLevels';
-import { gainUnitXp, keepHpShare, raiseRarity } from './team';
+import { gainUnitXp, keepHpShare } from './team';
 import type { Combo, GameEvent, RunState, TileState } from './types';
 
 const PERCENT = 100;
@@ -34,14 +35,18 @@ export function upgradeCost(content: Content, state: RunState): number | null {
 }
 
 /**
- * Applies the tile under the pawn, then arcs into the tiles it chains to. A crit roll (and a pair)
- * multiplies what the landed tile gives, never what it takes, and never what a link gives.
+ * Applies the tile under the pawn, then arcs into the tiles it chains to, then hands over any item the
+ * landing drops. A crit roll (and a pair) multiplies what the landed tile gives, never what it takes,
+ * and never what a link gives.
  */
 export function applyTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null = null): void {
-  // Read before anything springs or changes: the arc is the one the player was shown.
+  // Read before anything springs or changes: the arc and the drop are the ones the player was shown.
   const hops = chainHops(content, state, state.position);
+  const drop = landingDrop(content, state, state.position, combo);
+  const index = state.position;
   landTile(content, state, rng, events, combo);
   applyChain(content, state, hops, events);
+  if (drop) grantLandingDrop(content, state, rng, drop, index, events);
 }
 
 function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null): void {
@@ -62,11 +67,7 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
 
   switch (effect.kind) {
     case 'recruit': {
-      // Read before the XP lands: the omen is tied to the tile as the player saw it.
-      const omen = omenLevel(content, state, tile.stars, combo);
-      const blocked = omenRarity(content, state, state.position) === null;
       const unit = gainUnitXp(content, state, effect.unit, Math.round(value * boost) + mod(content, state, 'xpBonus'), events);
-      if (unit && !blocked) raiseRarity(content, state, unit, omen, events);
       // Nobody left to take it (team full, every one of the class at its top tier): the class's skill grows instead.
       if (!unit) raiseSkill(content, state, effect.unit, 'recruit_tile', events);
       break;

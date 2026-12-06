@@ -1,46 +1,22 @@
 import type { Content } from '../data/content';
-import { RARITIES, type Rarity, type UnitDef } from '../data/gameSchema';
-import { mod, scaled } from './mods';
-import type { GameEvent, RunState, UnitState } from './types';
+import { RARITIES } from '../data/gameSchema';
+import { gearStat, tierStats, unitDef, unitStats } from './stats';
+import type { Equipment, GameEvent, RunState, UnitState } from './types';
 
-export function unitDef(content: Content, unit: UnitState): UnitDef {
-  const def = content.units[unit.unitId];
-  if (!def) throw new Error(`unknown unit "${unit.unitId}"`);
-  return def;
-}
-
-export function tierStats(content: Content, unit: UnitState): UnitDef['tiers'][number] {
-  const stats = unitDef(content, unit).tiers[unit.tier - 1];
-  if (!stats) throw new Error(`unit "${unit.unitId}" has no tier ${unit.tier}`);
-  return stats;
-}
+export { tierStats, unitDef } from './stats';
 
 export function maxHp(content: Content, state: RunState, unit: UnitState): number {
-  const base = scaled(tierStats(content, unit).hp, content.rules.rarity.bonus[unit.rarity].hpPct);
-  return Math.round(scaled(base, mod(content, state, 'teamHpPct')));
+  return unitStats(content, state, unit).maxHp;
 }
 
-/** Attack before team buffs and crits: the tier's attack raised by the unit's rarity. */
+/** Attack before team buffs and crits: the tier's attack plus what the unit wears. */
 export function unitAtk(content: Content, unit: UnitState): number {
-  return scaled(tierStats(content, unit).atk, content.rules.rarity.bonus[unit.rarity].atkPct);
+  return tierStats(content, unit).atk + gearStat(unit, 'atk');
 }
 
-/** What an omen of `omen` makes of a unit that is `current`: the higher of the two, or the awakened level when they meet at its gate. */
-export function grantedRarity(content: Content, current: Rarity, omen: Rarity): Rarity {
-  const { from, to } = content.rules.rarity.awaken;
-  if (current === from && omen === from) return to;
-  return RARITIES.indexOf(omen) > RARITIES.indexOf(current) ? omen : current;
-}
-
-/** Applies an omen to a unit; a living unit gains the added max HP. */
-export function raiseRarity(content: Content, state: RunState, unit: UnitState, omen: Rarity, events: GameEvent[]): void {
-  const rarity = grantedRarity(content, unit.rarity, omen);
-  if (rarity === unit.rarity) return;
-  const awakened = rarity === content.rules.rarity.awaken.to;
-  const before = maxHp(content, state, unit);
-  unit.rarity = rarity;
-  if (unit.hp > 0) unit.hp += maxHp(content, state, unit) - before;
-  events.push({ type: 'UnitRarityUp', uid: unit.uid, rarity, awakened });
+/** A unit with nothing worn. */
+export function emptyEquipment(): Equipment {
+  return { weapon: null, armor: null, accessory: null };
 }
 
 export function tierForXp(content: Content, xp: number): number {
@@ -76,7 +52,8 @@ export function addXp(content: Content, state: RunState, unit: UnitState, xp: nu
 
 export function recruit(content: Content, state: RunState, unitId: string, events: GameEvent[]): UnitState | null {
   if (state.team.length >= content.rules.teamMax) return null;
-  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: RARITIES[0], charge: 0, taunt: 0 };
+  const skillId = content.units[unitId]?.skills[0]?.id ?? null;
+  const unit: UnitState = { uid: state.nextUid++, unitId, xp: 0, tier: 1, hp: 0, shield: 0, poison: 0, rarity: RARITIES[0], skillId, equipment: emptyEquipment(), charge: 0, taunt: 0 };
   state.team.push(unit);
   unit.hp = maxHp(content, state, unit);
   events.push({ type: 'UnitRecruited', uid: unit.uid, unitId, hp: unit.hp });

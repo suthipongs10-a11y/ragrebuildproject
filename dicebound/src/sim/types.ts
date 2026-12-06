@@ -1,5 +1,22 @@
 import type { Rarity } from '../data/gameSchema';
+import type { ItemSlot, ItemStat } from '../data/itemSchema';
 import type { RngState } from './rng';
+
+export type { ItemSlot, ItemStat };
+
+/** One rolled piece of equipment. `id` is unique within the run; numbers come from items.json via the run's rng. */
+export interface ItemInstance {
+  id: number;
+  baseId: string;
+  slot: ItemSlot;
+  rarity: Rarity;
+  stats: Partial<Record<ItemStat, number>>;
+  /** Special power (items.json affixes), legendary and mythic items only. */
+  affix: string | null;
+}
+
+/** What a unit wears, one item (or nothing) per slot. */
+export type Equipment = Record<ItemSlot, ItemInstance | null>;
 
 export interface UnitState {
   uid: number;
@@ -12,8 +29,12 @@ export interface UnitState {
   shield: number;
   /** Poison stacks: each round deals this much damage, then drops by one. */
   poison: number;
-  /** Raises max HP and attack; only ever goes up. */
+  /** No longer used: units stay 'common' (rarity lives on items now). Kept so saves and views keep their shape. */
   rarity: Rarity;
+  /** The class skill the player picked (units.json `skills`); null = the class's first one. */
+  skillId: string | null;
+  /** Worn items; they stay on a fallen unit and work again once it is back up. */
+  equipment: Equipment;
   /** Skill gauge; the class skill fires on the unit's first action once it is full. Emptied when a fight begins. */
   charge: number;
   /** Single-target enemy attacks this unit still draws onto itself; cleared at the end of every turn. */
@@ -33,6 +54,8 @@ export interface EnemyState {
   enraged: boolean;
   /** Skill gauge (only monsters with a skill fill it). */
   charge: number;
+  /** Poison stacks from the team: each round deals this much damage, then drops by one. */
+  poison: number;
 }
 
 export interface TileState {
@@ -71,6 +94,8 @@ export interface ShopOffer {
   relicId: string | null;
   /** Set when the item is a skill scroll: the class it raises, chosen when the bazaar opens. */
   unitId: string | null;
+  /** Set when the offer is a piece of equipment (shop item `equipment`): the item itself, rolled when the bazaar opens. */
+  item: ItemInstance | null;
   cost: number;
   sold: boolean;
 }
@@ -130,6 +155,15 @@ export interface RunState {
    */
   omen: number;
   /**
+   * Drawn in [0, 1) right after the omen (1 before the first roll): a landing drops an item when this is
+   * under the tile's drop chance. Together with the omen it lets the board show what a move will drop.
+   */
+  dropOmen: number;
+  /** Items found but not worn, oldest first (capped by items.json inventoryMax). */
+  inventory: ItemInstance[];
+  /** Id for the next item rolled. */
+  nextItemId: number;
+  /**
    * The last die values the pawn actually moved with, oldest first (a force die counts with its
    * face, a warp neither counts nor breaks it). Patterns in it are roll combos.
    */
@@ -153,11 +187,19 @@ export type Action =
   | { type: 'placeTile'; index: number }
   | { type: 'placeFace'; face: number }
   | { type: 'upgrade' }
-  | { type: 'skipUpgrade' };
+  | { type: 'skipUpgrade' }
+  /** Equipment and skill choices: allowed whenever the player has control (any phase but 'ended'). */
+  | { type: 'equipItem'; itemId: number; uid: number }
+  | { type: 'unequipItem'; uid: number; slot: ItemSlot }
+  | { type: 'sellItem'; itemId: number }
+  | { type: 'chooseSkill'; uid: number; skillId: string };
+
+/** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, or the bazaar. */
+export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop';
 
 export type Side = 'team' | 'enemy';
 
-/** Which version of a skill went off: a legendary caster adds an extra effect, a mythic one casts the ultimate. */
+/** Which version of a skill went off: a caster with a legendary weapon adds an extra effect, a mythic weapon casts the ultimate. */
 export type SkillTier = 'normal' | 'legendary' | 'mythic';
 export type SkillLevelSource = 'recruit_tile' | 'triple' | 'shop';
 
@@ -198,7 +240,7 @@ export type GameEvent =
   | { type: 'RollCombo'; kind: Combo; values: number[] }
   | { type: 'TeamShielded'; amounts: Array<{ uid: number; amount: number }> }
   | { type: 'TileChained'; from: number; to: number; share: number }
-  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' }
+  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' | 'sell' }
   | { type: 'UnitRecruited'; uid: number; unitId: string; hp: number }
   | { type: 'UnitXpGained'; uid: number; xp: number }
   | { type: 'UnitTierUp'; uid: number; tier: number }
@@ -212,7 +254,17 @@ export type GameEvent =
   | { type: 'WaveSpawned'; enemies: SpawnedEnemy[]; nextWave: string[] }
   | { type: 'GateFightStarted'; kind: 'elite' | 'boss'; enemies: SpawnedEnemy[] }
   | { type: 'RoundStarted'; round: number }
-  | { type: 'UnitAttacked'; side: Side; source: number; target: number; damage: number; absorbed: number; area: boolean }
+  /** `crit`: a critical hit from a unit's crit stat (only set when true). */
+  | { type: 'UnitAttacked'; side: Side; source: number; target: number; damage: number; absorbed: number; area: boolean; crit?: boolean }
+  /** A unit's speed won it a second plain action this round; the action's own events follow. */
+  | { type: 'ExtraAction'; uid: number }
+  | { type: 'ItemDropped'; item: ItemInstance; source: DropSource; tileIndex?: number }
+  /** `replaced`: what was in the slot before (it went back to the inventory). `auto`: equipped by the game on a drop. */
+  | { type: 'ItemEquipped'; uid: number; slot: ItemSlot; item: ItemInstance; replaced: ItemInstance | null; auto: boolean }
+  | { type: 'ItemUnequipped'; uid: number; slot: ItemSlot; item: ItemInstance }
+  /** `auto`: sold because the inventory overflowed. */
+  | { type: 'ItemSold'; item: ItemInstance; gold: number; auto: boolean }
+  | { type: 'SkillChosen'; uid: number; skillId: string }
   | { type: 'UnitHealed'; source: number; target: number; amount: number }
   | { type: 'UnitDied'; side: Side; uid: number }
   /** A skill gauge moved (gain, or emptied by a cast or a new fight). Only actors with a skill have one. */

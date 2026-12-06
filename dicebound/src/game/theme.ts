@@ -47,3 +47,23 @@ export const CHAIN_COLOR = {
   /** A deep blue laid under the bolt so it stays crisp on pale art. */
   under: 0x14409a,
 } as const;
+
+/** Battle skill palette: side accents, tier accents and the element colours the skill effects share. */
+export const SKILL_COLOR = {
+  team: 0x9be7ff,
+  enemy: 0xff6b5e,
+  legendary: 0xffc83a,
+  mythic: 0xff3344,
+  dark: 0x14071c,
+  steel: 0xeaf8ff,
+  steelEdge: 0x2d6fb5,
+  fire: 0xff8a2a,
+  fireCore: 0xffe27a,
+  holy: 0xfff2a8,
+  venom: 0x8cff5a,
+  venomDark: 0x2c7a1c,
+  sting: 0xc08cff,
+  blood: 0xff3a2a,
+  earth: 0xb98a52,
+  shield: 0x7fd4ff,
+} as const;

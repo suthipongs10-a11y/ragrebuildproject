@@ -61,6 +61,7 @@ export class RarityCues {
     const actor = this.battle.actor(event.uid);
     const color = RARITY_COLOR[event.rarity];
     this.hud.log(t('log.rarity_up', { unit: unit ? t(`unit.${unit.unitId}.name`) : '', rarity: t(`rarity.${event.rarity}`) }));
+    this.board.shake(event.awakened ? 'huge' : 'heavy');
     if (!event.awakened) this.cue(event.rarity === 'legendary' ? 'jackpot' : 'level_up');
     if (!actor) return;
     const apply = (): void => (sprite ? actor.setLook(sprite, event.rarity) : actor.setRarity(event.rarity));

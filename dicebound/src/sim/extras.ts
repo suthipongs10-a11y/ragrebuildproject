@@ -1,5 +1,7 @@
 import type { Content } from '../data/content';
+import { gearOffers } from './drops';
 import { applyInstant, changeGold } from './instant';
+import { gainItem } from './inventory';
 import { discounted, mod } from './mods';
 import type { Rng } from './rng';
 import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
@@ -41,15 +43,18 @@ export function openShop(content: Content, state: RunState, rng: Rng, stars: num
   const discount = (content.rules.shopDiscountByStars[stars - 1] ?? 0) + mod(content, state, 'shopDiscountPct');
   const relicPool = unownedRelics(content, state);
   const classes = raisableClasses(content, state);
-  const stocked = (kind: string): boolean => (kind === 'relic' ? relicPool.length > 0 : kind === 'skill_scroll' ? classes.length > 0 : true);
+  // Equipment has its own shelf (gearOffers), never one of the drawn offers.
+  const stocked = (kind: string): boolean => (kind === 'relic' ? relicPool.length > 0 : kind === 'skill_scroll' ? classes.length > 0 : kind !== 'gear');
   const items = Object.values(content.shopItems).filter((item) => stocked(item.effect.kind));
   state.shop = draw(rng, items, content.rules.shopOffers).map((item) => ({
     itemId: item.id,
     relicId: item.effect.kind === 'relic' ? (relicPool[rng.int(0, relicPool.length - 1)] ?? null) : null,
     unitId: item.effect.kind === 'skill_scroll' ? pickClass(rng, classes) : null,
+    item: null,
     cost: discounted(content, item.cost, discount),
     sold: false,
   }));
+  state.shop.push(...gearOffers(content, state, rng, stars, discount));
   events.push({ type: 'ShopOpened', offers: structuredClone(state.shop) });
 }
 
@@ -68,6 +73,8 @@ export function buy(content: Content, state: RunState, index: number, events: Ga
   if (item.effect.kind === 'instant') applyInstant(content, state, item.effect.instant, 'effect', events);
   else if (item.effect.kind === 'skill_scroll') {
     if (offer.unitId) raiseSkill(content, state, offer.unitId, 'shop', events);
+  } else if (item.effect.kind === 'gear') {
+    if (offer.item) gainItem(content, state, offer.item, 'shop', events);
   } else if (offer.relicId) gainRelic(content, state, offer.relicId, events);
 }
 

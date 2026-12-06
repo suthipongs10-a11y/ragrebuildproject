@@ -1,0 +1,71 @@
+import type { Content } from '../data/content';
+import { ITEM_SLOTS } from '../data/itemSchema';
+import { canEquip, canUnequip, equipItem, findItem, findUnit, sellItem, unequipItem } from './inventory';
+import { canUse } from './items';
+import type { Action, GameEvent, RunState } from './types';
+
+/** Out-of-battle management: equipment and skill choices. Fights resolve inside one action, so these never land mid-battle. */
+export type ManageAction = Extract<Action, { type: 'equipItem' | 'unequipItem' | 'sellItem' | 'chooseSkill' }>;
+
+export function isManageAction(action: Action): action is ManageAction {
+  return action.type === 'equipItem' || action.type === 'unequipItem' || action.type === 'sellItem' || action.type === 'chooseSkill';
+}
+
+/** Skill ids a unit may switch to (every class skill but the one it has). */
+function otherSkills(content: Content, state: RunState, uid: number): string[] {
+  const unit = findUnit(state, uid);
+  const skills = unit ? (content.units[unit.unitId]?.skills ?? []) : [];
+  const current = unit?.skillId ?? skills[0]?.id;
+  return skills.map((skill) => skill.id).filter((id) => id !== current);
+}
+
+/** Every management action open right now: listed after the phase's own actions. */
+export function manageActions(content: Content, state: RunState): ManageAction[] {
+  if (state.phase === 'ended') return [];
+  const out: ManageAction[] = [];
+  for (const item of state.inventory) {
+    for (const unit of state.team) if (canUse(content, unit, item)) out.push({ type: 'equipItem', itemId: item.id, uid: unit.uid });
+  }
+  for (const unit of state.team) {
+    for (const slot of ITEM_SLOTS) if (canUnequip(content, state, unit.uid, slot)) out.push({ type: 'unequipItem', uid: unit.uid, slot });
+  }
+  for (const item of state.inventory) out.push({ type: 'sellItem', itemId: item.id });
+  for (const unit of state.team) for (const skillId of otherSkills(content, state, unit.uid)) out.push({ type: 'chooseSkill', uid: unit.uid, skillId });
+  return out;
+}
+
+export function canManage(content: Content, state: RunState, action: ManageAction): boolean {
+  if (state.phase === 'ended') return false;
+  switch (action.type) {
+    case 'equipItem':
+      return canEquip(content, state, action.itemId, action.uid);
+    case 'unequipItem':
+      return canUnequip(content, state, action.uid, action.slot);
+    case 'sellItem':
+      return findItem(state, action.itemId) !== undefined;
+    case 'chooseSkill':
+      return otherSkills(content, state, action.uid).includes(action.skillId);
+  }
+}
+
+export function applyManage(content: Content, state: RunState, action: ManageAction, events: GameEvent[]): void {
+  switch (action.type) {
+    case 'equipItem':
+      equipItem(content, state, action.itemId, action.uid, events);
+      return;
+    case 'unequipItem':
+      unequipItem(content, state, action.uid, action.slot, events);
+      return;
+    case 'sellItem':
+      sellItem(content, state, action.itemId, events);
+      return;
+    case 'chooseSkill': {
+      const unit = findUnit(state, action.uid);
+      if (!unit) return;
+      unit.skillId = action.skillId;
+      // Gauges differ between skills; a new pick starts from empty (every fight empties it anyway).
+      unit.charge = 0;
+      events.push({ type: 'SkillChosen', uid: unit.uid, skillId: action.skillId });
+    }
+  }
+}

@@ -2,14 +2,19 @@ import type { Content } from '../data/content';
 import { refreshSynergies, tileDef, upgradeTile } from './board';
 import { buy, buyHeart, campPrices, canBuy, gainRelic, paidRerollCost, rerollReward } from './extras';
 import { changeGold } from './instant';
+import { applyManage, canManage, isManageAction, manageActions } from './manage';
 import { createRng } from './rng';
 import type { Action, GameEvent, RunState, StepResult } from './types';
 import { afterTile, finishTurn, movePawn, rollDie, setRoll } from './turn';
 
 export class IllegalActionError extends Error {}
 
-/** Actions the player may take right now. Empty once the run has ended. */
+/** Actions the player may take right now: the phase's own first, then equipment and skill management. Empty once the run has ended. */
 export function legalActions(content: Content, state: RunState): Action[] {
+  return [...phaseActions(content, state), ...manageActions(content, state)];
+}
+
+function phaseActions(content: Content, state: RunState): Action[] {
   const { die } = content.rules;
   const faces = Array.from({ length: die.max - die.min + 1 }, (_, i) => die.min + i);
   switch (state.phase) {
@@ -76,12 +81,17 @@ function chooseReward(content: Content, state: RunState, index: number, events: 
  * same state + action always gives the same result (all randomness is in state.rng).
  */
 export function applyAction(content: Content, state: RunState, action: Action): StepResult {
-  if (!legalActions(content, state).some((legal) => JSON.stringify(legal) === JSON.stringify(action))) {
+  const legal = isManageAction(action) ? canManage(content, state, action) : phaseActions(content, state).some((option) => JSON.stringify(option) === JSON.stringify(action));
+  if (!legal) {
     throw new IllegalActionError(`"${action.type}" is not allowed in phase "${state.phase}"`);
   }
   const next = structuredClone(state);
   const rng = createRng(next.rng);
   const events: GameEvent[] = [];
+  if (isManageAction(action)) {
+    applyManage(content, next, action, events);
+    return { state: next, events };
+  }
   switch (action.type) {
     case 'roll':
       rollDie(content, next, rng, 'roll', events);

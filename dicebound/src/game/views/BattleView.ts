@@ -8,8 +8,10 @@ import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { unitPrefix } from '../unitLook';
+import { fighterInfo, unitSkillOf } from '../skillText';
 import { Actor } from './Actor';
 import { FxLayer } from './FxLayer';
+import { UnitInfoPanel } from './UnitInfoPanel';
 
 const FRAME_LINE = 4;
 const BOSS_Z = 5;
@@ -30,6 +32,8 @@ export class BattleView extends Container {
   /** Black wash over the field behind a raised actor; alpha is driven by effects such as the awakening. */
   readonly dim = new Graphics();
   private enemyCount = 0;
+  private info: UnitInfoPanel | null = null;
+  private lastState: RunState | null = null;
   private bossFight = false;
 
   constructor(
@@ -104,6 +108,7 @@ export class BattleView extends Container {
     for (const actor of this.actors.values()) this.actorLayer.removeChild(actor);
     this.actors.clear();
     this.enemyIds.clear();
+    this.closeInfo();
   }
 
   /** A recruit walks on mid-playback: add just that fighter and close ranks, leaving everyone's HP as shown. */
@@ -115,6 +120,9 @@ export class BattleView extends Container {
     actor.setTier(1);
     // Starts common: the rarity ring appears when UnitRarityUp plays.
     actor.setHp(hp, hp, 0, false);
+    this.watch(actor, uid);
+    const skill = unitSkillOf(this.content, unit);
+    if (skill) actor.setCharge(0, skill.charge, false);
     this.actors.set(uid, actor);
     this.actorLayer.addChild(actor);
     formation(this.content, state).forEach((member, slot) => {
@@ -132,6 +140,7 @@ export class BattleView extends Container {
       let actor = this.actors.get(unit.uid);
       if (!actor) {
         actor = new Actor(this.assets, this.tweener, unitPrefix(this.assets, def.sprite, unit.rarity), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
+        this.watch(actor, unit.uid);
         this.actors.set(unit.uid, actor);
         this.actorLayer.addChild(actor);
       }
@@ -141,7 +150,42 @@ export class BattleView extends Container {
       actor.setHp(unit.hp, maxHp(this.content, state, unit), unit.shield, false);
       actor.setLook(def.sprite, unit.rarity);
       actor.setTier(unit.tier);
+      const skill = unitSkillOf(this.content, unit);
+      if (skill) actor.setCharge(unit.charge, skill.charge, false);
+      actor.setTaunt(unit.taunt);
     }
+    this.lastState = state;
+    this.refreshInfo();
+  }
+
+  private watch(actor: Actor, uid: number): void {
+    actor.onTap(() => this.toggleInfo(uid));
+  }
+
+  /** Tap a fighter to read its skill; tap the card (or the same fighter) to put it away. */
+  toggleInfo(uid: number): void {
+    const open = this.info?.fighter === uid;
+    this.closeInfo();
+    if (open) return;
+    const panel = new UnitInfoPanel(uid, () => this.closeInfo());
+    this.info = panel;
+    panel.position.set(TUNING.skill.info.x, TUNING.skill.info.y);
+    this.addChild(panel);
+    this.refreshInfo();
+  }
+
+  closeInfo(): void {
+    if (!this.info) return;
+    this.removeChild(this.info);
+    this.info.destroy({ children: true });
+    this.info = null;
+  }
+
+  private refreshInfo(): void {
+    if (!this.info || !this.lastState) return;
+    const info = fighterInfo(this.content, this.lastState, this.info.fighter, this.enemyIds.get(this.info.fighter));
+    if (info) this.info.show(info);
+    else this.closeInfo();
   }
 
   /** Puts a new wave (or gate fight) on the field, walking in from the right. */
@@ -171,6 +215,8 @@ export class BattleView extends Container {
     const big = this.isBig(enemy.monsterId);
     const slot = this.enemyCount++ % MAX_SLOTS;
     const actor = new Actor(this.assets, this.tweener, def.sprite, -1, big ? LAYOUT.hpBar.bossWidth : LAYOUT.hpBar.width, UI_COLOR.hpEnemy);
+    this.watch(actor, enemy.uid);
+    if (def.skill) actor.setCharge(0, def.skill.charge, false);
     this.actors.set(enemy.uid, actor);
     this.enemyIds.set(enemy.uid, enemy.monsterId);
     this.actorLayer.addChild(actor);
@@ -186,8 +232,12 @@ export class BattleView extends Container {
       if (enemy.hp > 0 && !this.actors.has(enemy.uid)) void this.addEnemy({ uid: enemy.uid, monsterId: enemy.monsterId, hp: enemy.hp });
       const actor = this.actors.get(enemy.uid);
       actor?.setHp(enemy.hp, enemy.maxHp, 0, false);
+      const skill = this.content.monsters[enemy.monsterId]?.skill;
+      if (skill) actor?.setCharge(enemy.charge, skill.charge, false);
       if (enemy.enraged) actor?.setBasePose('enraged');
     }
+    this.lastState = state;
+    this.refreshInfo();
   }
 
   shake(amount: number): void {

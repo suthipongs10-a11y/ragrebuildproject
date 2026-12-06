@@ -4,6 +4,7 @@ import boardsJson from './game/boards.json';
 import facesJson from './game/faces.json';
 import fatesJson from './game/fates.json';
 import hazardsJson from './game/hazards.json';
+import itemsJson from './game/items.json';
 import leadersJson from './game/leaders.json';
 import relicsJson from './game/relics.json';
 import shopJson from './game/shop.json';
@@ -19,6 +20,8 @@ import {
   ascensionSchema, boardSchema, faceSchema, fateSchema, hazardSchema, lapSchema, leaderSchema, relicSchema, shopItemSchema, unlockSchema, monsterSchema, rulesSchema, synergySchema, tileSchema, unitSchema, wavePoolSchema,
   type AscensionDef, type BoardDef, type FaceDef, type FateDef, type HazardDef, type LapDef, type LeaderDef, type RelicDef, type ShopItemDef, type UnlockDef, type MonsterDef, type Rules, type SynergyDef, type TileDef, type UnitDef, type WavePoolDef,
 } from './gameSchema';
+import { validateItems } from './itemRefs';
+import { itemsSchema, type AffixDef, type ItemBaseDef, type ItemsDef } from './itemSchema';
 
 /** Everything the sim needs to know about the game, validated and indexed by id. */
 export interface Content {
@@ -40,12 +43,16 @@ export interface Content {
   /** In level order; ascensions[0] is level 1. */
   ascensions: AscensionDef[];
   unlocks: UnlockDef[];
+  /** Equipment rules, drop tables and the item catalogue (items.json). */
+  items: ItemsDef;
+  itemBases: Record<string, ItemBaseDef>;
+  affixes: Record<string, AffixDef>;
 }
 
 export interface RawContent {
   rules: unknown; units: unknown; monsters: unknown; tiles: unknown;
   boards: unknown; synergies: unknown; waves: unknown; laps: unknown;
-  leaders: unknown; relics: unknown; faces: unknown; shop: unknown; fates: unknown; hazards: unknown; ascensions: unknown; unlocks: unknown;
+  leaders: unknown; relics: unknown; faces: unknown; shop: unknown; fates: unknown; hazards: unknown; ascensions: unknown; unlocks: unknown; items: unknown;
 }
 
 export class ContentError extends Error {
@@ -88,7 +95,10 @@ export function parseContent(raw: RawContent): Content {
   const ascensions = parse('ascensions.json', z.array(ascensionSchema), raw.ascensions, []);
   const unlocks = parse('unlocks.json', z.array(unlockSchema), raw.unlocks, []);
   const hazards = index('hazards.json', parse('hazards.json', z.array(hazardSchema), raw.hazards, []));
-  if (problems.length > 0 || !rules) throw new ContentError(problems);
+  const items = parse('items.json', itemsSchema, raw.items, null as unknown as ItemsDef);
+  if (problems.length > 0 || !rules || !items) throw new ContentError(problems);
+  const itemBases = index('items.json', items.bases);
+  const affixes = index('items.json', items.affixes);
 
   const need = (file: string, what: string, table: Record<string, unknown>, ref: string): void => {
     if (!(ref in table)) problems.push(`${file}: unknown ${what} "${ref}"`);
@@ -143,14 +153,15 @@ export function parseContent(raw: RawContent): Content {
   index('unlocks.json', unlocks);
   const unlockTables: Record<string, Record<string, unknown>> = { leader: leaders, tile: tiles, face: faces, board: boards };
   for (const unlock of unlocks) need('unlocks.json', unlock.kind, unlockTables[unlock.kind] ?? {}, unlock.target);
+  problems.push(...validateItems(items, rules, units, tiles));
   if (problems.length > 0) throw new ContentError(problems);
-  return { rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks };
+  return { rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes };
 }
 
 export const RAW_CONTENT: RawContent = {
   rules: rulesJson, units: unitsJson, monsters: monstersJson, tiles: tilesJson,
   boards: boardsJson, synergies: synergiesJson, waves: wavesJson, laps: lapsJson,
-  leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson,
+  leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson, items: itemsJson,
 };
 
 export function loadContent(): Content {

@@ -3,7 +3,9 @@ import type { MonsterDef } from '../data/gameSchema';
 import { chargeEnemy, chargeUnit } from './charge';
 import { changeGold } from './instant';
 import { critMultiplier, mod } from './mods';
-import { formation, tierStats, unitAtk } from './team';
+import type { Rng } from './rng';
+import { affixTotal, unitStats } from './stats';
+import { formation, maxHp, unitAtk } from './team';
 import type { EnemyState, GameEvent, RunState, UnitState } from './types';
 import { makeEnemy } from './waves';
 
@@ -60,15 +62,35 @@ export function woundEnemy(content: Content, state: RunState, target: EnemyState
   for (const monsterId of def.onDeath?.spawn ?? []) summon(content, state, target, monsterId, events);
 }
 
-export function hitEnemy(content: Content, state: RunState, source: UnitState, target: EnemyState, raw: number, area: boolean, events: GameEvent[]): void {
-  const damage = Math.max(content.rules.minDamage, Math.round(raw) - target.armor);
-  events.push({ type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed: 0, area });
+/** Poison stacks on a living enemy, up to the cap. */
+export function poisonEnemy(content: Content, enemy: EnemyState, stacks: number, events: GameEvent[]): void {
+  if (enemy.hp <= 0 || stacks <= 0) return;
+  enemy.poison = Math.min(content.rules.poisonMax, enemy.poison + stacks);
+  events.push({ type: 'PoisonApplied', uid: enemy.uid, stacks: enemy.poison });
+}
+
+/**
+ * A unit's hit on an enemy. The unit's crit stat may make it critical (one rng draw, only for units that
+ * have crit); its gear may heal it for a share of the damage (lifesteal) and poison the target (venom).
+ */
+export function hitEnemy(content: Content, state: RunState, source: UnitState, target: EnemyState, raw: number, area: boolean, events: GameEvent[], rng: Rng): void {
+  const critChance = unitStats(content, state, source).crit;
+  const crit = critChance > 0 && rng.next() * PERCENT < critChance;
+  const damage = Math.max(content.rules.minDamage, Math.round(crit ? raw * content.items.critMultiplier : raw) - target.armor);
+  events.push(crit ? { type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed: 0, area, crit } : { type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed: 0, area });
+  const dealt = Math.min(target.hp, damage);
   woundEnemy(content, state, target, damage, events);
   chargeEnemy(content, target, content.rules.skills.chargeOnHurt, events);
+  const leech = Math.min(maxHp(content, state, source) - source.hp, Math.round((dealt * affixTotal(content, source, 'lifesteal')) / PERCENT));
+  if (leech > 0 && source.hp > 0) {
+    source.hp += leech;
+    events.push({ type: 'UnitHealed', source: source.uid, target: source.uid, amount: leech });
+  }
+  poisonEnemy(content, target, affixTotal(content, source, 'poison_on_hit'), events);
 }
 
 export function hitUnit(content: Content, state: RunState, source: EnemyState, target: UnitState, raw: number, area: boolean, events: GameEvent[]): void {
-  const armor = tierStats(content, target).armor + mod(content, state, 'teamArmor');
+  const armor = unitStats(content, state, target).armor;
   const damage = Math.max(content.rules.minDamage, Math.round(raw) - armor);
   const absorbed = Math.min(target.shield, damage);
   target.shield -= absorbed;
@@ -76,7 +98,7 @@ export function hitUnit(content: Content, state: RunState, source: EnemyState, t
   events.push({ type: 'UnitAttacked', side: 'enemy', source: source.uid, target: target.uid, damage: damage - absorbed, absorbed, area });
   if (target.hp === 0) events.push({ type: 'UnitDied', side: 'team', uid: target.uid });
   chargeUnit(content, target, content.rules.skills.chargeOnHurt, events);
-  const thorns = mod(content, state, 'thorns');
+  const thorns = mod(content, state, 'thorns') + affixTotal(content, target, 'thorns');
   if (thorns > 0 && source.hp > 0) {
     events.push({ type: 'ThornsDamage', source: target.uid, target: source.uid, damage: thorns });
     woundEnemy(content, state, source, thorns, events);

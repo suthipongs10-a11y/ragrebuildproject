@@ -65,8 +65,11 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     synergies: {},
     turnState: freshTurn(),
     nextUid: 1,
-    // No omen is drawn before the first roll: starting units are always common.
+    // No omen is drawn before the first roll (and nothing can drop before it).
     omen: 0,
+    dropOmen: 1,
+    inventory: [],
+    nextItemId: 1,
     rollHistory: [],
     skillLevels: startingSkillLevels(content),
   };

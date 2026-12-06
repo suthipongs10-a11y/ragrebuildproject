@@ -9,12 +9,12 @@ const BAZAAR_TILE = 14;
 const { maxLevel } = content.rules.skills;
 const maxTier = content.rules.unitXpForTier.length;
 
-const dummy: EnemyState = { uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, charge: 0 };
+const dummy: EnemyState = { uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0 };
 const calm = (state: RunState): RunState => ({ ...state, enemies: [dummy] });
 /** The starting warrior alone (the captain also brings a knight). */
 const warriorOnly = (state: RunState): RunState => ({ ...state, team: state.team.filter((u) => u.unitId === 'warrior') });
 
-const veteran = (uid: number, unitId: string, tier = maxTier): UnitState => ({ uid, unitId, xp: tier === maxTier ? 99 : 0, tier, hp: 50, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0 });
+const veteran = (uid: number, unitId: string, tier = maxTier): UnitState => ({ uid, unitId, xp: tier === maxTier ? 99 : 0, tier, hp: 50, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } });
 /** A full team in which every warrior is at its top tier: a warrior tile has nobody to give itself to. */
 const fullTeam = (): UnitState[] => [veteran(1, 'warrior'), veteran(2, 'warrior'), veteran(3, 'knight'), veteran(4, 'knight'), veteran(5, 'archer'), veteran(6, 'mage')];
 

@@ -7,6 +7,8 @@ import { LAYOUT } from '../layout';
 import { RARITY_COLOR, UI_COLOR } from '../theme';
 import { unitPrefix } from '../unitLook';
 import { RarityAura } from './RarityAura';
+import { SkillGauge } from './SkillGauge';
+import { TauntMark } from './TauntMark';
 import { TierStars } from './TierStars';
 
 const HP_RADIUS = 3;
@@ -27,6 +29,8 @@ export class Actor extends Container {
   private shownHp = 1;
   private shield = 0;
   private breathSeed = 0;
+  private gauge: SkillGauge | null = null;
+  private taunt: TauntMark | null = null;
   dead = false;
 
   constructor(
@@ -35,7 +39,7 @@ export class Actor extends Container {
     /** e.g. `char_warrior_t1` or `mon_sand_wolf`. */
     private spritePrefix: string,
     /** +1 for the team (faces right), -1 for enemies. */
-    private readonly facing: 1 | -1,
+    readonly facing: 1 | -1,
     private readonly barWidth: number,
     private readonly barColor: number,
   ) {
@@ -75,6 +79,35 @@ export class Actor extends Container {
     const prefix = unitPrefix(this.assets, sprite, rarity);
     if (prefix !== this.spritePrefix) this.setPrefix(prefix);
     this.setRarity(rarity);
+  }
+
+  /** Skill gauge under the HP bar; hidden for fighters without a skill. */
+  setCharge(charge: number, max: number, animate: boolean): void {
+    if (!this.gauge) {
+      const { team, enemy, offsetY } = TUNING.skill.gauge;
+      this.gauge = new SkillGauge(this.barWidth, this.facing === 1 ? team : enemy, this.tweener);
+      this.gauge.position.set(-this.barWidth / 2, LAYOUT.hpBar.offsetY + LAYOUT.hpBar.height + offsetY - TUNING.skill.gauge.edge);
+      this.addChild(this.gauge);
+    }
+    this.gauge.visible = !this.dead;
+    this.gauge.set(charge, max, animate);
+  }
+
+  /** Ring and badge on a unit that is drawing enemy attacks. */
+  setTaunt(attacks: number): void {
+    if (!this.taunt && attacks <= 0) return;
+    if (!this.taunt) {
+      this.taunt = new TauntMark(this.tweener);
+      this.addChildAt(this.taunt, this.getChildIndex(this.body));
+    }
+    this.taunt.set(attacks);
+  }
+
+  /** Taps on the fighter (the battle panel's unit info). */
+  onTap(handler: () => void): void {
+    this.body.eventMode = 'static';
+    this.body.cursor = 'pointer';
+    this.body.on('pointertap', handler);
   }
 
   setTier(tier: number): void {
@@ -145,6 +178,8 @@ export class Actor extends Container {
     const phase = ((timeMs + this.breathSeed) % TUNING.idle.breathPeriod) / TUNING.idle.breathPeriod;
     this.body.scale.y = 1 + TUNING.idle.breathScale * Math.sin(phase * Math.PI * 2);
     this.aura.update(timeMs);
+    this.gauge?.update(timeMs);
+    this.taunt?.update(timeMs);
     if (this.ringRarity === 'legendary') this.ring.alpha = prefersReducedMotion() ? 1 : 1 - TUNING.rarity.ring.legendaryPulse * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2));
   }
 
@@ -186,6 +221,7 @@ export class Actor extends Container {
   async die(pose: string | null): Promise<void> {
     this.dead = true;
     this.bar.visible = false;
+    if (this.gauge) this.gauge.visible = false;
     if (pose) this.setPose(pose);
     await this.tweener.run(TUNING.death.duration, (t) => {
       this.body.scale.set(1 + 0.15 * t, 1 - 0.75 * t);
@@ -199,6 +235,7 @@ export class Actor extends Container {
     this.dead = false;
     this.visible = true;
     this.bar.visible = true;
+    if (this.gauge) this.gauge.visible = true;
     this.body.alpha = 1;
     this.body.scale.set(1);
     this.body.tint = WHITE;

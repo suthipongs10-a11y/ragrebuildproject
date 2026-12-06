@@ -2,8 +2,10 @@ import type { Content } from '../data/content';
 import type { MonsterSkillDef, UnitSkillDef } from '../data/gameSchema';
 import type { EnemyState, GameEvent, RunState, UnitState } from './types';
 
+/** The skill the unit casts: the one the player picked, else its class's first. */
 export function unitSkill(content: Content, unit: UnitState): UnitSkillDef | undefined {
-  return content.units[unit.unitId]?.skill;
+  const skills = content.units[unit.unitId]?.skills ?? [];
+  return skills.find((skill) => skill.id === unit.skillId) ?? skills[0];
 }
 
 export function enemySkill(content: Content, enemy: EnemyState): MonsterSkillDef | undefined {

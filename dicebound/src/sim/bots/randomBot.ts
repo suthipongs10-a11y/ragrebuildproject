@@ -1,5 +1,6 @@
 import type { Content } from '../../data/content';
 import { applyAction, legalActions } from '../apply';
+import { isManageAction } from '../manage';
 import { createRng } from '../rng';
 import { createRun } from '../run';
 import type { Action, GameEvent, RunState } from '../types';
@@ -9,8 +10,12 @@ const BOT_STREAM_SALT = 0x5bd1e995;
 
 export type Bot = (content: Content, state: RunState, actions: Action[], pick: (count: number) => number) => Action;
 
-/** Picks any legal action with equal chance: the floor every real strategy must beat. */
-export const randomBot: Bot = (_content, _state, actions, pick) => {
+/**
+ * Picks any legal action with equal chance: the floor every real strategy must beat. It never opens the
+ * equipment menu (drops still equip themselves into empty slots), so it cannot stall the run shuffling gear.
+ */
+export const randomBot: Bot = (_content, _state, all, pick) => {
+  const actions = all.filter((action) => !isManageAction(action));
   const action = actions[pick(actions.length)];
   if (!action) throw new Error('no legal action');
   return action;

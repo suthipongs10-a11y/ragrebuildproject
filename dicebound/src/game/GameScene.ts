@@ -237,7 +237,7 @@ export class GameScene extends Container {
       this.overlay.show(`${title}   ·   ${t('ui.cost', { cost: state.gold })}`, cards, buttons);
     } else if (state.phase === 'shop') {
       const cards = state.shop.map((offer, index): ChoiceCard => {
-        const text = shopItemText(this.content, offer.itemId, offer.relicId);
+        const text = shopItemText(this.content, offer.itemId, offer.relicId, offer.unitId, state);
         const icon = offer.relicId ? this.content.relics[offer.relicId]?.icon : this.content.shopItems[offer.itemId]?.icon;
         return {
           icon: this.assets.frame(icon ?? ''),

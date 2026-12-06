@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import { monsterSkillSchema, unitSkillSchema } from './skillSchema';
+
+export { monsterSkillSchema, unitSkillSchema } from './skillSchema';
+export type { MonsterSkillDef, SkillDef, SkillEffect, UnitSkillDef } from './skillSchema';
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
 
@@ -22,23 +26,10 @@ export const instantSchema = z.object({
 });
 export type Instant = z.infer<typeof instantSchema>;
 
-/** Unit rarity levels, lowest first: a unit's rarity only ever moves up this list. */
+/** Rarity levels, lowest first. Items carry one; units stay common (the field is kept for old saves and views). */
 export const RARITIES = ['common', 'advanced', 'rare', 'legendary', 'mythic'] as const;
 export const raritySchema = z.enum(RARITIES);
 export type Rarity = z.infer<typeof raritySchema>;
-
-const PERCENT_TOTAL = 100;
-const WEIGHT_TOLERANCE = 1e-6;
-
-/** Every level must be listed, so a lookup by rarity can never miss. */
-const rarityRulesSchema = z.object({
-  /** Bonus a unit of each rarity has on top of its tier stats. */
-  bonus: z.record(raritySchema, z.object({ hpPct: z.number().nonnegative(), atkPct: z.number().nonnegative() })),
-  /** Chance (percent, summing to 100) of each rarity, by the recruit tile's stars. */
-  weightsByStars: z.array(z.record(raritySchema, z.number().nonnegative())).min(1),
-  /** An omen of `from` landing on a unit that already is `from` lifts it to `to`: the top level is earned, not rolled. */
-  awaken: z.object({ from: raritySchema, to: raritySchema }),
-});
 
 /** Patterns in the last few die values the pawn actually moved with. */
 const rollCombosSchema = z.object({
@@ -50,7 +41,7 @@ const rollCombosSchema = z.object({
   straightShieldShare: z.number().positive().max(1),
   /** A triple pays this much gold (raised by gold bonuses like tile gold). */
   tripleGold: z.number().int().nonnegative(),
-  /** A triple lifts the landing's omen this many rarity levels, never past the highest rollable one. */
+  /** A triple makes the landing drop an item for sure, this many rarity levels above what the omen shows (capped at the top). */
   tripleOmenSteps: z.number().int().nonnegative(),
 });
 
@@ -73,7 +64,6 @@ const chainSchema = z.object({
 const skillRulesSchema = z.object({ maxLevel: z.number().int().min(1), chargeOnAct: z.number().int().nonnegative(), chargeOnHurt: z.number().int().nonnegative() });
 
 export const rulesSchema = z.object({
-  rarity: rarityRulesSchema,
   skills: skillRulesSchema,
   rollCombos: rollCombosSchema,
   chain: chainSchema,
@@ -125,52 +115,7 @@ export const rulesSchema = z.object({
   startingUnits: z.array(id),
 }).superRefine((rules, ctx) => {
   if (rules.chain.shares.length < rules.chain.maxLinksPerSide) ctx.addIssue({ code: 'custom', path: ['chain', 'shares'], message: 'needs a share for every link up to maxLinksPerSide' });
-  if (rules.rarity.weightsByStars.length !== rules.maxStars) ctx.addIssue({ code: 'custom', path: ['rarity', 'weightsByStars'], message: 'needs maxStars entries' });
-  rules.rarity.weightsByStars.forEach((weights, i) => {
-    const total = RARITIES.reduce((sum, rarity) => sum + weights[rarity], 0);
-    if (Math.abs(total - PERCENT_TOTAL) > WEIGHT_TOLERANCE) ctx.addIssue({ code: 'custom', path: ['rarity', 'weightsByStars', i], message: `weights sum to ${total}, not 100` });
-  });
 });
-
-/** Skill targets seen from the caster. `foe_front`: whom a plain attack would hit (a taunt pulls it); `foe_rest`: foes the first damage missed. */
-const allyTarget = z.enum(['self', 'ally_all']);
-const foeTarget = z.enum(['foe_front', 'foe_back', 'foe_all', 'foe_most_hp', 'foe_rest']);
-const [damageFx, healFx] = [z.object({ kind: z.literal('damage'), target: foeTarget, atkPct: z.number().positive() }), z.object({ kind: z.literal('heal'), target: allyTarget, maxHpPct: z.number().positive() })];
-/** Skill building blocks, each one an existing battle mechanic; percentages scale with the skill level. Units and monsters own different ones. */
-const unitSkillEffect = z.discriminatedUnion('kind', [
-  damageFx, healFx,
-  z.object({ kind: z.literal('shield'), target: allyTarget, maxHpPct: z.number().positive() }),
-  /** Cleanse washes poison off every living ally; taunt draws the next `attacks` single-target enemy attacks this turn. */
-  z.object({ kind: z.literal('cleanse') }),
-  z.object({ kind: z.literal('taunt'), attacks: z.number().int().positive() }),
-]);
-/** Enrage is the existing once-per-monster enrage, at this attack bonus. */
-const monsterSkillEffect = z.discriminatedUnion('kind', [
-  damageFx, healFx,
-  z.object({ kind: z.literal('poison'), target: foeTarget, stacks: z.number().int().positive() }),
-  z.object({ kind: z.literal('enrage'), target: allyTarget, atkPct: z.number().positive() }),
-]);
-export type SkillEffect = z.infer<typeof unitSkillEffect> | z.infer<typeof monsterSkillEffect>;
-const skillBase = {
-  /** Locale key stem: `skill.<id>.name` / `.desc`. Monsters may share an id (each keeps its own numbers). */
-  id,
-  /** Gauge size: the skill fires on the caster's first action with this much charge. */
-  charge: z.number().int().positive(),
-  /** 'hurt' holds a full gauge until a heal has someone to heal (or a cleanse someone poisoned). */
-  castWhen: z.enum(['always', 'hurt']).default('always'),
-};
-/** A class skill: `powerByLevel` multiplies every percentage (index 0 = level 1); a legendary caster adds `legendary`, a mythic one `mythic` instead. */
-export const unitSkillSchema = z.object({
-  ...skillBase,
-  effects: z.array(unitSkillEffect).min(1),
-  powerByLevel: z.array(z.number().positive()).min(1),
-  legendary: z.array(unitSkillEffect),
-  mythic: z.array(unitSkillEffect),
-});
-export const monsterSkillSchema = z.object({ ...skillBase, effects: z.array(monsterSkillEffect).min(1) });
-export type UnitSkillDef = z.infer<typeof unitSkillSchema>;
-export type MonsterSkillDef = z.infer<typeof monsterSkillSchema>;
-export type SkillDef = UnitSkillDef | MonsterSkillDef;
 
 const unitTier = z.object({ hp: z.number().positive(), atk: z.number().nonnegative(), armor: z.number().nonnegative(), heal: z.number().positive().optional() });
 export const unitSchema = z.object({
@@ -181,8 +126,8 @@ export const unitSchema = z.object({
   row: z.number().int().nonnegative(),
   role: z.enum(['melee', 'backline', 'aoe', 'healer']),
   aoeShare: z.number().positive().max(1).optional(),
-  /** Signature skill, cast automatically when the gauge is full. */
-  skill: unitSkillSchema.optional(),
+  /** The skills the player can pick from (the first is the default), cast automatically when the gauge is full. */
+  skills: z.array(unitSkillSchema).default([]),
   tiers: z.array(unitTier).min(1),
 });
 
@@ -304,6 +249,8 @@ export const shopItemSchema = z.object({
     z.object({ kind: z.literal('relic') }),
     /** +1 skill level for a class on the team, chosen when the bazaar opens. */
     z.object({ kind: z.literal('skill_scroll') }),
+    /** A piece of equipment rolled when the bazaar opens; never drawn as a normal offer (items.json sets how many and their price). */
+    z.object({ kind: z.literal('gear') }),
   ]),
 });
 
