@@ -12,13 +12,14 @@ const MAX_ACTIONS = 8000;
 const LONG_TEST_MS = 120_000;
 
 /** Event streams recorded before difficulties existed (RunReward is new and left out of the hash). */
+// Re-pinned when the charm pool grew to 55 (charm offers changed the runs; rules did not).
 const GOLDEN: Array<[string, number, number, string]> = [
-  ['random', 7, 1630, '2bc89aa44c8d74e8'],
-  ['random', 42, 927, '9a1e11322bd20992'],
-  ['random', 20261206, 1234, '900043375c7070df'],
-  ['smart', 7, 2836, 'db4bc8a0e675f14e'],
-  ['smart', 42, 2886, 'ee119b9431e8eefb'],
-  ['smart', 20261206, 3620, '13c3dbebc76738a8'],
+  ['random', 7, 2782, 'dbd4ac14fc90ff89'],
+  ['random', 42, 927, '318096187a70675b'],
+  ['random', 20261206, 1274, '3018f98e8e18824a'],
+  ['smart', 7, 2948, '1081acd33f0af130'],
+  ['smart', 42, 2260, 'd30880cf98b86010'],
+  ['smart', 20261206, 3224, '0ca047d2fa1df6e1'],
 ];
 
 function record(seed: number, bot: typeof randomBot, options?: Parameters<typeof playRun>[5]): { log: GameEvent[]; json: string } {

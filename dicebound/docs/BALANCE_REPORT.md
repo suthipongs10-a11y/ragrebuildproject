@@ -8,24 +8,24 @@
 
 | ระดับ | เป้าบอทสุ่ม | วัดได้ | เป้าบอทฉลาด | วัดได้ (โลภ / ซินเนอร์จี) | ผล |
 |---|---|---|---|---|---|
-| normal | < 5% | 3.4% | 50–70% | 60.7% / 68.5% | ผ่าน |
-| hard | < 1.5% | 0.0% | 30–45% | 39.3% / 43.1% | ผ่าน |
-| hell | < 0.5% | 0.0% | 8–20% | 13.9% / 16.5% | ผ่าน |
-| gale_road | < 5% | 2.7% | 35–50% | 37.1% / 46.5% | ผ่าน |
+| normal | < 5% | 3.1% | 50–70% | 62.6% / 68.0% | ผ่าน |
+| hard | < 1.5% | 0.0% | 30–45% | 40.4% / 43.2% | ผ่าน |
+| hell | < 0.5% | 0.0% | 8–20% | 10.6% / 13.9% | ผ่าน |
+| gale_road | < 5% | 1.9% | 35–50% | 36.0% / 47.1% | ผ่าน |
 
 ## normal — ผลรวมต่อบอท (10 รอบ)
 
 | บอท | ชนะ | ตาเฉลี่ย | แพ้ช่วงต้น / กลาง / ท้าย | ยกประตูนานสุด | อีลิทต่อรัน | shards เฉลี่ย |
 |---|---|---|---|---|---|---|
-| สุ่ม | 3.4% | 26.1 | 37% / 39% / 24% | 40 | 0.0 | 4.9 |
-| โลภ อัปทุกช่อง | 60.7% | 45.8 | 1% / 1% / 98% | 40 | 0.0 | 12.6 |
-| เน้นซินเนอร์จี | 68.5% | 45.8 | 1% / 1% / 98% | 40 | 0.0 | 13.1 |
+| สุ่ม | 3.1% | 26.4 | 36% / 38% / 25% | 40 | 0.0 | 5.0 |
+| โลภ อัปทุกช่อง | 62.6% | 45.8 | 1% / 1% / 98% | 40 | 0.0 | 12.7 |
+| เน้นซินเนอร์จี | 68.0% | 45.9 | 1% / 1% / 99% | 40 | 0.0 | 13.1 |
 
 แพ้ที่รอบ (1→10):
 
-- สุ่ม: 10 · 103 · 112 · 132 · 177 · 141 · 56 · 64 · 62 · 109
-- โลภ อัปทุกช่อง: 0 · 0 · 3 · 2 · 0 · 1 · 2 · 4 · 6 · 375
-- เน้นซินเนอร์จี: 0 · 0 · 3 · 1 · 0 · 1 · 2 · 2 · 4 · 302
+- สุ่ม: 11 · 107 · 108 · 126 · 152 · 146 · 75 · 60 · 54 · 130
+- โลภ อัปทุกช่อง: 0 · 0 · 2 · 0 · 1 · 2 · 2 · 1 · 5 · 361
+- เน้นซินเนอร์จี: 0 · 0 · 2 · 0 · 1 · 1 · 0 · 1 · 2 · 313
 
 ### ด่านประตู normal — บอท โลภ อัปทุกช่อง
 
@@ -33,16 +33,16 @@
 
 | รอบ | ด่าน | สู้ | ชนะ | ยกเฉลี่ยเมื่อชนะ | เลือดเหลือเฉลี่ยเมื่อชนะ |
 |---|---|---|---|---|---|
-| 1 | elite alpha_wolf | 1000 | 97.2% | 4.0 | 88.7% |
-| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 1000 | 99.5% | 3.9 | 93.6% |
-| 3 | boss stone_golem | 1000 | 94.5% | 7.5 | 65.9% |
-| 4 | elite giant_spider | 996 | 98.8% | 3.2 | 64.7% |
-| 5 | elite giant_spider+bat+bat | 995 | 98.8% | 3.9 | 63.3% |
-| 6 | boss swamp_witch | 994 | 96.3% | 7.6 | 84.5% |
-| 7 | elite dark_captain | 994 | 98.3% | 4.4 | 50.8% |
-| 8 | elite dark_captain+imp+imp | 992 | 89.5% | 6.0 | 43.6% |
-| 9 | boss fire_dragon | 987 | 82.9% | 9.6 | 58.5% |
-| 10 | boss dice_demon | 982 | 61.8% | 10.4 | 55.7% |
+| 1 | elite alpha_wolf | 1000 | 97.7% | 4.0 | 88.5% |
+| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 1000 | 99.9% | 3.9 | 93.1% |
+| 3 | boss stone_golem | 1000 | 94.0% | 7.4 | 66.5% |
+| 4 | elite giant_spider | 998 | 98.7% | 3.2 | 64.2% |
+| 5 | elite giant_spider+bat+bat | 998 | 97.9% | 3.8 | 63.3% |
+| 6 | boss swamp_witch | 997 | 96.8% | 7.8 | 83.8% |
+| 7 | elite dark_captain | 995 | 98.6% | 4.1 | 51.1% |
+| 8 | elite dark_captain+imp+imp | 993 | 92.2% | 6.2 | 41.5% |
+| 9 | boss fire_dragon | 990 | 83.0% | 9.7 | 59.4% |
+| 10 | boss dice_demon | 987 | 63.4% | 11.0 | 54.8% |
 
 ### ด่านประตู normal — บอท เน้นซินเนอร์จี
 
@@ -50,30 +50,30 @@
 
 | รอบ | ด่าน | สู้ | ชนะ | ยกเฉลี่ยเมื่อชนะ | เลือดเหลือเฉลี่ยเมื่อชนะ |
 |---|---|---|---|---|---|
-| 1 | elite alpha_wolf | 1000 | 97.2% | 4.0 | 88.7% |
-| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 1000 | 99.5% | 3.9 | 93.7% |
-| 3 | boss stone_golem | 1000 | 94.8% | 7.5 | 66.3% |
-| 4 | elite giant_spider | 996 | 99.1% | 3.2 | 65.2% |
-| 5 | elite giant_spider+bat+bat | 996 | 98.7% | 3.9 | 63.9% |
-| 6 | boss swamp_witch | 996 | 97.2% | 7.4 | 84.5% |
-| 7 | elite dark_captain | 995 | 98.8% | 4.1 | 52.7% |
-| 8 | elite dark_captain+imp+imp | 993 | 91.3% | 6.1 | 43.4% |
-| 9 | boss fire_dragon | 991 | 82.9% | 9.4 | 60.9% |
-| 10 | boss dice_demon | 987 | 69.4% | 10.8 | 57.2% |
+| 1 | elite alpha_wolf | 1000 | 97.7% | 4.0 | 88.5% |
+| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 1000 | 99.9% | 3.9 | 93.1% |
+| 3 | boss stone_golem | 1000 | 94.4% | 7.4 | 67.3% |
+| 4 | elite giant_spider | 998 | 98.6% | 3.1 | 65.5% |
+| 5 | elite giant_spider+bat+bat | 998 | 98.0% | 3.7 | 64.2% |
+| 6 | boss swamp_witch | 997 | 97.5% | 7.5 | 84.6% |
+| 7 | elite dark_captain | 996 | 98.4% | 3.9 | 53.1% |
+| 8 | elite dark_captain+imp+imp | 996 | 92.1% | 5.8 | 44.5% |
+| 9 | boss fire_dragon | 994 | 84.0% | 9.0 | 61.7% |
+| 10 | boss dice_demon | 993 | 68.5% | 10.6 | 56.2% |
 
 ## hard — ผลรวมต่อบอท (15 รอบ)
 
 | บอท | ชนะ | ตาเฉลี่ย | แพ้ช่วงต้น / กลาง / ท้าย | ยกประตูนานสุด | อีลิทต่อรัน | shards เฉลี่ย |
 |---|---|---|---|---|---|---|
-| สุ่ม | 0.0% | 14.5 | 91% / 8% / 1% | 40 | 8.5 | 4.4 |
-| โลภ อัปทุกช่อง | 39.3% | 57.5 | 15% / 25% / 60% | 40 | 37.7 | 27.9 |
-| เน้นซินเนอร์จี | 43.1% | 59.2 | 16% / 19% / 65% | 40 | 38.9 | 29.0 |
+| สุ่ม | 0.0% | 14.5 | 91% / 7% / 2% | 40 | 8.5 | 4.4 |
+| โลภ อัปทุกช่อง | 40.4% | 58.9 | 13% / 23% / 64% | 40 | 38.4 | 28.6 |
+| เน้นซินเนอร์จี | 43.2% | 60.3 | 14% / 16% / 70% | 40 | 39.3 | 29.5 |
 
 แพ้ที่รอบ (1→15):
 
-- สุ่ม: 174 · 216 · 291 · 156 · 72 · 29 · 11 · 11 · 18 · 14 · 5 · 2 · 0 · 1 · 0
-- โลภ อัปทุกช่อง: 8 · 9 · 28 · 18 · 29 · 12 · 8 · 16 · 44 · 73 · 65 · 35 · 22 · 47 · 193
-- เน้นซินเนอร์จี: 8 · 8 · 28 · 17 · 28 · 12 · 2 · 7 · 26 · 61 · 74 · 26 · 19 · 45 · 208
+- สุ่ม: 174 · 210 · 298 · 167 · 64 · 29 · 13 · 10 · 8 · 12 · 7 · 3 · 2 · 1 · 2
+- โลภ อัปทุกช่อง: 8 · 8 · 26 · 19 · 18 · 10 · 1 · 13 · 41 · 70 · 65 · 30 · 14 · 56 · 217
+- เน้นซินเนอร์จี: 8 · 7 · 26 · 18 · 20 · 10 · 1 · 8 · 26 · 48 · 52 · 32 · 18 · 47 · 247
 
 ### ด่านประตู hard — บอท โลภ อัปทุกช่อง
 
@@ -81,21 +81,21 @@
 
 | รอบ | ด่าน | สู้ | ชนะ | ยกเฉลี่ยเมื่อชนะ | เลือดเหลือเฉลี่ยเมื่อชนะ |
 |---|---|---|---|---|---|
-| 1 | elite alpha_wolf | 1000 | 96.8% | 6.1 | 84.4% |
-| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 988 | 98.7% | 5.6 | 89.8% |
-| 3 | boss stone_golem | 983 | 76.0% | 8.2 | 39.9% |
-| 4 | elite giant_spider | 954 | 91.1% | 6.1 | 48.3% |
-| 5 | elite giant_spider+bat+bat | 931 | 92.5% | 6.3 | 50.0% |
-| 6 | boss swamp_witch | 905 | 94.3% | 7.7 | 66.8% |
-| 7 | elite giant_spider+poison_toad+mushroom_shaman | 895 | 96.9% | 5.3 | 65.4% |
-| 8 | elite dark_captain | 887 | 88.3% | 8.2 | 38.6% |
-| 9 | elite dark_captain+imp+imp | 868 | 79.0% | 9.9 | 39.6% |
-| 10 | boss fire_dragon | 820 | 69.8% | 11.0 | 39.0% |
-| 11 | elite dark_captain+gargoyle+necromancer | 752 | 72.6% | 10.7 | 41.6% |
-| 12 | boss stone_golem+skeleton_knight+skeleton_knight | 682 | 90.2% | 7.2 | 63.5% |
-| 13 | boss swamp_witch+bog_zombie+mushroom_shaman | 650 | 90.3% | 8.6 | 73.8% |
-| 14 | boss fire_dragon | 632 | 80.7% | 8.7 | 47.9% |
-| 15 | boss dice_demon | 573 | 68.6% | 10.9 | 64.8% |
+| 1 | elite alpha_wolf | 1000 | 96.9% | 6.0 | 84.6% |
+| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 991 | 98.6% | 5.5 | 89.6% |
+| 3 | boss stone_golem | 984 | 76.2% | 8.2 | 39.9% |
+| 4 | elite giant_spider | 957 | 91.1% | 6.0 | 48.4% |
+| 5 | elite giant_spider+bat+bat | 937 | 92.4% | 6.0 | 52.8% |
+| 6 | boss swamp_witch | 921 | 94.8% | 7.4 | 68.8% |
+| 7 | elite giant_spider+poison_toad+mushroom_shaman | 911 | 97.1% | 5.2 | 65.4% |
+| 8 | elite dark_captain | 909 | 87.8% | 8.0 | 38.3% |
+| 9 | elite dark_captain+imp+imp | 895 | 76.8% | 10.6 | 37.4% |
+| 10 | boss fire_dragon | 848 | 67.5% | 10.7 | 38.6% |
+| 11 | elite dark_captain+gargoyle+necromancer | 775 | 72.0% | 10.1 | 42.7% |
+| 12 | boss stone_golem+skeleton_knight+skeleton_knight | 717 | 90.4% | 7.3 | 63.4% |
+| 13 | boss swamp_witch+bog_zombie+mushroom_shaman | 685 | 90.1% | 8.5 | 73.8% |
+| 14 | boss fire_dragon | 673 | 77.1% | 9.0 | 44.3% |
+| 15 | boss dice_demon | 612 | 66.0% | 10.5 | 61.1% |
 
 ### ด่านประตู hard — บอท เน้นซินเนอร์จี
 
@@ -103,35 +103,35 @@
 
 | รอบ | ด่าน | สู้ | ชนะ | ยกเฉลี่ยเมื่อชนะ | เลือดเหลือเฉลี่ยเมื่อชนะ |
 |---|---|---|---|---|---|
-| 1 | elite alpha_wolf | 1000 | 96.8% | 6.1 | 84.5% |
-| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 988 | 98.7% | 5.6 | 89.9% |
-| 3 | boss stone_golem | 984 | 76.4% | 8.1 | 40.6% |
-| 4 | elite giant_spider | 955 | 92.8% | 6.1 | 48.7% |
-| 5 | elite giant_spider+bat+bat | 937 | 93.7% | 6.3 | 50.7% |
-| 6 | boss swamp_witch | 910 | 94.6% | 7.6 | 67.1% |
-| 7 | elite giant_spider+poison_toad+mushroom_shaman | 899 | 96.9% | 5.4 | 65.7% |
-| 8 | elite dark_captain | 896 | 91.9% | 8.1 | 39.2% |
-| 9 | elite dark_captain+imp+imp | 888 | 79.6% | 9.8 | 40.2% |
-| 10 | boss fire_dragon | 858 | 71.9% | 10.2 | 41.2% |
-| 11 | elite dark_captain+gargoyle+necromancer | 799 | 74.7% | 10.2 | 42.4% |
-| 12 | boss stone_golem+skeleton_knight+skeleton_knight | 726 | 90.9% | 6.7 | 64.0% |
-| 13 | boss swamp_witch+bog_zombie+mushroom_shaman | 700 | 91.6% | 8.5 | 72.4% |
-| 14 | boss fire_dragon | 681 | 83.7% | 8.9 | 45.7% |
-| 15 | boss dice_demon | 628 | 68.6% | 11.0 | 63.2% |
+| 1 | elite alpha_wolf | 1000 | 96.9% | 6.0 | 84.6% |
+| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 991 | 98.7% | 5.5 | 89.6% |
+| 3 | boss stone_golem | 985 | 76.8% | 8.2 | 40.3% |
+| 4 | elite giant_spider | 958 | 92.2% | 6.0 | 48.5% |
+| 5 | elite giant_spider+bat+bat | 939 | 93.4% | 5.9 | 53.5% |
+| 6 | boss swamp_witch | 921 | 95.0% | 7.2 | 69.9% |
+| 7 | elite giant_spider+poison_toad+mushroom_shaman | 911 | 97.8% | 5.0 | 67.0% |
+| 8 | elite dark_captain | 910 | 90.2% | 8.2 | 39.9% |
+| 9 | elite dark_captain+imp+imp | 901 | 78.0% | 9.9 | 39.5% |
+| 10 | boss fire_dragon | 873 | 72.1% | 10.1 | 39.6% |
+| 11 | elite dark_captain+gargoyle+necromancer | 823 | 75.7% | 10.1 | 42.0% |
+| 12 | boss stone_golem+skeleton_knight+skeleton_knight | 768 | 89.7% | 7.1 | 62.9% |
+| 13 | boss swamp_witch+bog_zombie+mushroom_shaman | 742 | 91.1% | 8.3 | 72.5% |
+| 14 | boss fire_dragon | 722 | 81.2% | 9.0 | 45.8% |
+| 15 | boss dice_demon | 668 | 64.7% | 11.2 | 61.9% |
 
 ## hell — ผลรวมต่อบอท (20 รอบ)
 
 | บอท | ชนะ | ตาเฉลี่ย | แพ้ช่วงต้น / กลาง / ท้าย | ยกประตูนานสุด | อีลิทต่อรัน | shards เฉลี่ย |
 |---|---|---|---|---|---|---|
-| สุ่ม | 0.0% | 12.8 | 97% / 4% / 0% | 40 | 8.6 | 5.5 |
-| โลภ อัปทุกช่อง | 13.9% | 61.4 | 17% / 53% / 30% | 40 | 48.0 | 39.8 |
-| เน้นซินเนอร์จี | 16.5% | 64.2 | 16% / 49% / 35% | 40 | 50.2 | 42.0 |
+| สุ่ม | 0.0% | 12.7 | 97% / 3% / 0% | 40 | 8.7 | 5.5 |
+| โลภ อัปทุกช่อง | 10.6% | 61.6 | 17% / 49% / 34% | 40 | 48.1 | 39.3 |
+| เน้นซินเนอร์จี | 13.9% | 63.7 | 16% / 48% / 36% | 40 | 50.0 | 41.3 |
 
 แพ้ที่รอบ (1→20):
 
-- สุ่ม: 278 · 277 · 177 · 122 · 59 · 37 · 15 · 5 · 8 · 5 · 6 · 8 · 0 · 3 · 0 · 0 · 0 · 0 · 0 · 0
-- โลภ อัปทุกช่อง: 27 · 11 · 13 · 40 · 21 · 16 · 18 · 1 · 7 · 28 · 84 · 171 · 71 · 97 · 63 · 32 · 14 · 56 · 43 · 48
-- เน้นซินเนอร์จี: 27 · 12 · 12 · 34 · 20 · 16 · 14 · 4 · 9 · 19 · 63 · 136 · 67 · 109 · 68 · 36 · 16 · 60 · 50 · 63
+- สุ่ม: 277 · 267 · 190 · 127 · 63 · 35 · 11 · 3 · 5 · 4 · 3 · 8 · 5 · 1 · 0 · 0 · 0 · 0 · 1 · 0
+- โลภ อัปทุกช่อง: 24 · 16 · 14 · 29 · 21 · 26 · 22 · 0 · 4 · 28 · 80 · 134 · 81 · 110 · 81 · 31 · 23 · 64 · 42 · 64
+- เน้นซินเนอร์จี: 24 · 17 · 11 · 23 · 22 · 22 · 17 · 1 · 2 · 15 · 77 · 126 · 77 · 119 · 81 · 30 · 16 · 69 · 46 · 66
 
 ### ด่านประตู hell — บอท โลภ อัปทุกช่อง
 
@@ -139,26 +139,26 @@
 
 | รอบ | ด่าน | สู้ | ชนะ | ยกเฉลี่ยเมื่อชนะ | เลือดเหลือเฉลี่ยเมื่อชนะ |
 |---|---|---|---|---|---|
-| 1 | elite alpha_wolf | 990 | 91.8% | 7.7 | 80.6% |
-| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 968 | 95.6% | 6.8 | 88.0% |
-| 3 | elite alpha_wolf+cactus_brute+scorpion | 961 | 97.2% | 6.3 | 90.3% |
-| 4 | boss stone_golem | 948 | 87.7% | 6.5 | 61.2% |
-| 5 | elite giant_spider | 909 | 93.9% | 5.9 | 54.1% |
-| 6 | elite giant_spider+bat+bat | 885 | 91.8% | 6.6 | 54.3% |
-| 7 | boss swamp_witch | 872 | 90.1% | 7.7 | 74.8% |
-| 8 | elite giant_spider+poison_toad+mushroom_shaman | 854 | 98.2% | 5.8 | 64.5% |
-| 9 | boss swamp_witch+bog_zombie | 853 | 95.3% | 8.5 | 80.0% |
-| 10 | elite dark_captain | 841 | 80.0% | 10.0 | 38.5% |
-| 11 | elite dark_captain+imp+imp | 808 | 65.7% | 11.1 | 38.0% |
-| 12 | boss fire_dragon | 720 | 48.6% | 9.5 | 55.0% |
-| 13 | elite dark_captain+gargoyle+necromancer | 558 | 78.5% | 10.5 | 43.1% |
-| 14 | boss fire_dragon+imp+imp | 476 | 55.3% | 10.2 | 54.0% |
-| 15 | elite dark_captain+giant_spider | 391 | 73.4% | 11.3 | 45.0% |
-| 16 | boss stone_golem+skeleton_knight+skeleton_knight | 323 | 83.3% | 7.5 | 65.2% |
-| 17 | boss swamp_witch+mushroom_shaman+bog_zombie | 295 | 88.5% | 9.2 | 73.9% |
-| 18 | elite dark_captain+alpha_wolf+giant_spider | 283 | 62.9% | 10.9 | 54.5% |
-| 19 | boss fire_dragon+gargoyle | 225 | 66.2% | 10.8 | 64.3% |
-| 20 | boss dice_demon | 181 | 76.8% | 12.2 | 73.3% |
+| 1 | elite alpha_wolf | 994 | 92.1% | 7.8 | 79.7% |
+| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 973 | 95.8% | 7.0 | 86.5% |
+| 3 | elite alpha_wolf+cactus_brute+scorpion | 959 | 96.1% | 6.4 | 89.4% |
+| 4 | boss stone_golem | 946 | 86.5% | 6.2 | 61.2% |
+| 5 | elite giant_spider | 917 | 94.7% | 6.2 | 52.2% |
+| 6 | elite giant_spider+bat+bat | 893 | 89.5% | 6.6 | 54.8% |
+| 7 | boss swamp_witch | 870 | 89.4% | 7.8 | 74.5% |
+| 8 | elite giant_spider+poison_toad+mushroom_shaman | 848 | 98.7% | 5.7 | 65.1% |
+| 9 | boss swamp_witch+bog_zombie | 848 | 94.3% | 8.6 | 79.8% |
+| 10 | elite dark_captain | 843 | 81.6% | 9.7 | 39.0% |
+| 11 | elite dark_captain+imp+imp | 804 | 64.3% | 11.2 | 38.3% |
+| 12 | boss fire_dragon | 729 | 47.2% | 9.1 | 56.0% |
+| 13 | elite dark_captain+gargoyle+necromancer | 595 | 74.1% | 11.1 | 43.7% |
+| 14 | boss fire_dragon+imp+imp | 498 | 50.0% | 10.3 | 57.0% |
+| 15 | elite dark_captain+giant_spider | 409 | 66.3% | 11.7 | 47.1% |
+| 16 | boss stone_golem+skeleton_knight+skeleton_knight | 317 | 82.6% | 7.6 | 66.8% |
+| 17 | boss swamp_witch+mushroom_shaman+bog_zombie | 291 | 87.3% | 9.7 | 78.9% |
+| 18 | elite dark_captain+alpha_wolf+giant_spider | 272 | 52.6% | 10.6 | 52.7% |
+| 19 | boss fire_dragon+gargoyle | 207 | 61.8% | 11.0 | 63.3% |
+| 20 | boss dice_demon | 161 | 65.8% | 12.6 | 74.0% |
 
 ### ด่านประตู hell — บอท เน้นซินเนอร์จี
 
@@ -166,40 +166,40 @@
 
 | รอบ | ด่าน | สู้ | ชนะ | ยกเฉลี่ยเมื่อชนะ | เลือดเหลือเฉลี่ยเมื่อชนะ |
 |---|---|---|---|---|---|
-| 1 | elite alpha_wolf | 990 | 91.9% | 7.7 | 80.5% |
-| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 968 | 95.6% | 6.8 | 88.0% |
-| 3 | elite alpha_wolf+cactus_brute+scorpion | 960 | 97.5% | 6.3 | 90.4% |
-| 4 | boss stone_golem | 948 | 88.1% | 6.2 | 62.8% |
-| 5 | elite giant_spider | 915 | 94.8% | 5.8 | 54.8% |
-| 6 | elite giant_spider+bat+bat | 893 | 91.8% | 6.5 | 55.2% |
-| 7 | boss swamp_witch | 879 | 91.9% | 7.5 | 75.5% |
-| 8 | elite giant_spider+poison_toad+mushroom_shaman | 865 | 98.2% | 5.8 | 66.3% |
-| 9 | boss swamp_witch+bog_zombie | 861 | 94.9% | 8.0 | 81.4% |
-| 10 | elite dark_captain | 850 | 83.9% | 9.1 | 42.5% |
-| 11 | elite dark_captain+imp+imp | 827 | 70.5% | 10.8 | 43.0% |
-| 12 | boss fire_dragon | 754 | 56.0% | 9.2 | 56.4% |
-| 13 | elite dark_captain+gargoyle+necromancer | 629 | 76.6% | 10.4 | 47.6% |
-| 14 | boss fire_dragon+imp+imp | 555 | 55.7% | 10.8 | 56.9% |
-| 15 | elite dark_captain+giant_spider | 455 | 73.8% | 11.7 | 48.7% |
-| 16 | boss stone_golem+skeleton_knight+skeleton_knight | 385 | 85.7% | 7.7 | 67.9% |
-| 17 | boss swamp_witch+mushroom_shaman+bog_zombie | 351 | 88.9% | 10.2 | 77.1% |
-| 18 | elite dark_captain+alpha_wolf+giant_spider | 338 | 61.2% | 10.7 | 52.9% |
-| 19 | boss fire_dragon+gargoyle | 273 | 59.3% | 10.0 | 60.1% |
-| 20 | boss dice_demon | 222 | 74.3% | 12.1 | 73.4% |
+| 1 | elite alpha_wolf | 994 | 92.2% | 7.8 | 79.7% |
+| 2 | elite alpha_wolf+sand_wolf+sand_wolf | 973 | 95.7% | 6.9 | 86.5% |
+| 3 | elite alpha_wolf+cactus_brute+scorpion | 958 | 96.7% | 6.3 | 89.6% |
+| 4 | boss stone_golem | 948 | 87.1% | 6.1 | 61.8% |
+| 5 | elite giant_spider | 925 | 95.1% | 5.7 | 53.4% |
+| 6 | elite giant_spider+bat+bat | 901 | 90.7% | 6.6 | 54.6% |
+| 7 | boss swamp_witch | 880 | 90.3% | 7.5 | 75.6% |
+| 8 | elite giant_spider+poison_toad+mushroom_shaman | 864 | 99.1% | 5.9 | 65.4% |
+| 9 | boss swamp_witch+bog_zombie | 863 | 95.1% | 8.6 | 80.3% |
+| 10 | elite dark_captain | 860 | 81.9% | 9.3 | 40.5% |
+| 11 | elite dark_captain+imp+imp | 839 | 66.6% | 11.3 | 40.3% |
+| 12 | boss fire_dragon | 755 | 51.5% | 9.4 | 55.0% |
+| 13 | elite dark_captain+gargoyle+necromancer | 638 | 74.3% | 11.2 | 41.8% |
+| 14 | boss fire_dragon+imp+imp | 543 | 52.1% | 10.6 | 56.0% |
+| 15 | elite dark_captain+giant_spider | 443 | 65.2% | 11.7 | 46.3% |
+| 16 | boss stone_golem+skeleton_knight+skeleton_knight | 357 | 85.4% | 7.3 | 68.7% |
+| 17 | boss swamp_witch+mushroom_shaman+bog_zombie | 333 | 89.8% | 9.5 | 78.4% |
+| 18 | elite dark_captain+alpha_wolf+giant_spider | 316 | 48.7% | 10.4 | 50.8% |
+| 19 | boss fire_dragon+gargoyle | 245 | 57.1% | 10.4 | 56.7% |
+| 20 | boss dice_demon | 196 | 70.9% | 12.7 | 70.6% |
 
 ## gale_road — ผลรวมต่อบอท (10 รอบ)
 
 | บอท | ชนะ | ตาเฉลี่ย | แพ้ช่วงต้น / กลาง / ท้าย | ยกประตูนานสุด | อีลิทต่อรัน | shards เฉลี่ย |
 |---|---|---|---|---|---|---|
-| สุ่ม | 2.7% | 25.0 | 45% / 33% / 21% | 40 | 0.0 | 4.5 |
-| โลภ อัปทุกช่อง | 37.1% | 45.7 | 0% / 4% / 95% | 40 | 0.0 | 11.0 |
-| เน้นซินเนอร์จี | 46.5% | 46.0 | 0% / 3% / 97% | 40 | 0.0 | 11.7 |
+| สุ่ม | 1.9% | 25.6 | 44% / 32% / 24% | 40 | 0.0 | 4.6 |
+| โลภ อัปทุกช่อง | 36.0% | 45.5 | 0% / 4% / 96% | 40 | 0.0 | 11.0 |
+| เน้นซินเนอร์จี | 47.1% | 46.0 | 0% / 2% / 98% | 40 | 0.0 | 11.8 |
 
 แพ้ที่รอบ (1→10):
 
-- สุ่ม: 5 · 114 · 175 · 147 · 164 · 106 · 53 · 54 · 42 · 113
-- โลภ อัปทุกช่อง: 0 · 0 · 1 · 0 · 5 · 13 · 10 · 20 · 25 · 555
-- เน้นซินเนอร์จี: 0 · 0 · 1 · 0 · 2 · 6 · 9 · 3 · 13 · 501
+- สุ่ม: 5 · 110 · 171 · 147 · 160 · 92 · 62 · 56 · 53 · 125
+- โลภ อัปทุกช่อง: 0 · 0 · 0 · 0 · 5 · 10 · 8 · 26 · 24 · 567
+- เน้นซินเนอร์จี: 0 · 0 · 0 · 0 · 4 · 5 · 3 · 8 · 11 · 498
 
 ### ด่านประตู gale_road — บอท โลภ อัปทุกช่อง
 
@@ -207,16 +207,16 @@
 
 | รอบ | ด่าน | สู้ | ชนะ | ยกเฉลี่ยเมื่อชนะ | เลือดเหลือเฉลี่ยเมื่อชนะ |
 |---|---|---|---|---|---|
-| 1 | elite pit_boss | 1000 | 99.7% | 3.6 | 82.2% |
-| 2 | elite pit_boss+tomb_rat+tomb_rat | 1000 | 99.7% | 3.9 | 88.3% |
-| 3 | boss baron_snake_eyes | 1000 | 81.1% | 11.2 | 38.0% |
-| 4 | elite cog_warden | 999 | 96.2% | 5.8 | 39.4% |
-| 5 | elite cog_warden+clock_spider+clock_spider | 999 | 92.6% | 6.3 | 47.2% |
-| 6 | boss grand_mechanism | 990 | 92.5% | 9.0 | 59.1% |
-| 7 | elite seraph_dealer | 980 | 94.6% | 5.9 | 42.5% |
-| 8 | elite seraph_dealer+storm_harpy+storm_harpy | 970 | 81.2% | 7.3 | 35.8% |
-| 9 | boss fortuna | 950 | 65.3% | 12.5 | 64.2% |
-| 10 | boss dice_demon+oracle_eye+star_wisp | 922 | 40.2% | 11.9 | 53.6% |
+| 1 | elite pit_boss | 1000 | 99.9% | 3.5 | 82.7% |
+| 2 | elite pit_boss+tomb_rat+tomb_rat | 1000 | 99.8% | 3.8 | 88.8% |
+| 3 | boss baron_snake_eyes | 1000 | 82.3% | 10.7 | 39.1% |
+| 4 | elite cog_warden | 1000 | 97.1% | 5.7 | 39.4% |
+| 5 | elite cog_warden+clock_spider+clock_spider | 999 | 93.3% | 6.1 | 46.3% |
+| 6 | boss grand_mechanism | 994 | 92.4% | 9.0 | 59.7% |
+| 7 | elite seraph_dealer | 984 | 94.2% | 5.8 | 41.6% |
+| 8 | elite seraph_dealer+storm_harpy+storm_harpy | 975 | 79.1% | 7.8 | 35.2% |
+| 9 | boss fortuna | 948 | 66.2% | 12.3 | 63.5% |
+| 10 | boss dice_demon+oracle_eye+star_wisp | 924 | 39.0% | 11.4 | 52.6% |
 
 ### ด่านประตู gale_road — บอท เน้นซินเนอร์จี
 
@@ -224,24 +224,24 @@
 
 | รอบ | ด่าน | สู้ | ชนะ | ยกเฉลี่ยเมื่อชนะ | เลือดเหลือเฉลี่ยเมื่อชนะ |
 |---|---|---|---|---|---|
-| 1 | elite pit_boss | 1000 | 99.7% | 3.6 | 82.2% |
-| 2 | elite pit_boss+tomb_rat+tomb_rat | 1000 | 99.7% | 3.8 | 88.4% |
-| 3 | boss baron_snake_eyes | 1000 | 83.4% | 10.7 | 38.7% |
-| 4 | elite cog_warden | 999 | 96.7% | 5.6 | 40.5% |
-| 5 | elite cog_warden+clock_spider+clock_spider | 999 | 93.0% | 6.0 | 47.0% |
-| 6 | boss grand_mechanism | 997 | 95.9% | 8.4 | 60.3% |
-| 7 | elite seraph_dealer | 991 | 96.2% | 5.4 | 43.5% |
-| 8 | elite seraph_dealer+storm_harpy+storm_harpy | 982 | 83.7% | 7.2 | 37.2% |
-| 9 | boss fortuna | 979 | 72.5% | 11.9 | 64.6% |
-| 10 | boss dice_demon+oracle_eye+star_wisp | 965 | 48.2% | 10.8 | 54.6% |
+| 1 | elite pit_boss | 1000 | 99.9% | 3.5 | 82.7% |
+| 2 | elite pit_boss+tomb_rat+tomb_rat | 1000 | 99.8% | 3.8 | 88.7% |
+| 3 | boss baron_snake_eyes | 1000 | 84.7% | 10.1 | 40.7% |
+| 4 | elite cog_warden | 1000 | 97.1% | 5.5 | 41.3% |
+| 5 | elite cog_warden+clock_spider+clock_spider | 999 | 94.0% | 5.8 | 48.4% |
+| 6 | boss grand_mechanism | 994 | 95.8% | 8.4 | 61.7% |
+| 7 | elite seraph_dealer | 990 | 95.8% | 5.2 | 45.8% |
+| 8 | elite seraph_dealer+storm_harpy+storm_harpy | 988 | 84.0% | 6.6 | 38.6% |
+| 9 | boss fortuna | 979 | 71.1% | 11.6 | 65.7% |
+| 10 | boss dice_demon+oracle_eye+star_wisp | 967 | 48.7% | 11.6 | 51.9% |
 
 ## เศรษฐกิจในรันที่ชนะ — normal (ค่าเฉลี่ยต่อรัน)
 
 | บอท | ทองที่ได้ | อัปช่อง | ร้านค้า | ซื้อทอยใหม่ | แคมป์ | เสียพนัน/โดนขโมย | เหลือตอนจบ | ดาวเฉลี่ยต่อช่อง |
 |---|---|---|---|---|---|---|---|---|
-| สุ่ม | 1499 | 568 | 129 | 136 | 394 | 34 | 262 | 1.72 |
-| โลภ อัปทุกช่อง | 1904 | 1146 | 260 | 20 | 255 | 20 | 228 | 2.34 |
-| เน้นซินเนอร์จี | 1916 | 981 | 305 | 23 | 310 | 20 | 304 | 2.14 |
+| สุ่ม | 1664 | 604 | 117 | 146 | 446 | 39 | 340 | 1.74 |
+| โลภ อัปทุกช่อง | 1917 | 1139 | 264 | 24 | 272 | 20 | 224 | 2.35 |
+| เน้นซินเนอร์จี | 1945 | 970 | 306 | 24 | 334 | 20 | 317 | 2.15 |
 
 ## ช่องที่ถูกอัปในรันที่ชนะ — normal บอทโลภ
 
@@ -249,21 +249,21 @@
 
 | ช่อง | อัปใน % ของรันที่ชนะ | |
 |---|---|---|
-| recruit_warrior | 96% | สูง |
+| recruit_warrior | 95% | สูง |
 | recruit_knight | 99% | สูง |
 | recruit_archer | 100% | สูง |
 | recruit_mage | 99% | สูง |
 | recruit_cleric | 99% | สูง |
-| buff_attack | 96% | สูง |
+| buff_attack | 97% | สูง |
 | buff_shield | 99% | สูง |
-| gold_mine | 97% | สูง |
-| heal_campfire | 94% | สูง |
+| gold_mine | 96% | สูง |
+| heal_campfire | 91% | สูง |
 | risk_gamble | 74% | สูง |
-| treasure_vault | 28% |  |
-| moonwell | 20% |  |
-| mana_crystal | 24% |  |
+| treasure_vault | 26% |  |
+| moonwell | 22% |  |
+| mana_crystal | 22% |  |
 | grimoire | 28% |  |
-| supply_cache | 25% |  |
-| bazaar | 77% | สูง |
-| fate_deck | 64% | สูง |
+| supply_cache | 26% |  |
+| bazaar | 78% | สูง |
+| fate_deck | 68% | สูง |
 | wind_vane | 0% | ต่ำ |
