@@ -93,9 +93,12 @@ export class BattleView extends Container {
     for (const actor of this.actors.values()) actor.breathe(this.elapsed);
   }
 
-  private teamSpot(slot: number): { x: number; y: number } {
-    const { centerX, frontOffset, teamGap, ground, depthStep } = LAYOUT.battle;
-    return { x: centerX - frontOffset - slot * teamGap, y: ground + (slot % 2) * depthStep };
+  /** A big team closes ranks so the rear unit stays inside the left edge of the battle panel. */
+  private teamSpot(slot: number, count: number): { x: number; y: number } {
+    const { centerX, frontOffset, teamGap, teamMinX, ground, depthStep } = LAYOUT.battle;
+    const front = centerX - frontOffset;
+    const gap = count > 1 ? Math.min(teamGap, (front - teamMinX) / (count - 1)) : teamGap;
+    return { x: front - slot * gap, y: ground + (slot % 2) * depthStep };
   }
 
   private enemySpot(slot: number, count: number, boss: boolean): { x: number; y: number } {
@@ -133,9 +136,9 @@ export class BattleView extends Container {
     if (skill) actor.setCharge(0, skill.charge, false);
     this.actors.set(uid, actor);
     this.actorLayer.addChild(actor);
-    formation(this.content, state).forEach((member, slot) => {
+    formation(this.content, state).forEach((member, slot, line) => {
       const existing = this.actors.get(member.uid);
-      if (existing) this.place(existing, this.teamSpot(slot));
+      if (existing) this.place(existing, this.teamSpot(slot, line.length));
     });
   }
 
@@ -154,7 +157,7 @@ export class BattleView extends Container {
       }
       if (unit.hp > 0 && actor.dead) actor.revive();
       const slot = line.findIndex((u) => u.uid === unit.uid);
-      if (slot >= 0) this.place(actor, this.teamSpot(slot));
+      if (slot >= 0) this.place(actor, this.teamSpot(slot, line.length));
       actor.setHp(unit.hp, maxHp(this.content, state, unit), unit.shield, false);
       actor.setLook(def.sprite, unit.tier);
       actor.setWeaponGlow(unit.equipment.weapon?.rarity ?? null);
