@@ -97,10 +97,10 @@ export class MenuView extends Container {
       view.eventMode = 'static';
       view.cursor = 'pointer';
       view.on('pointerover', () => this.setFocus(index));
-      // A click on the right half of an adjustable row steps forward, the left half back.
+      // A click right of the value's middle steps forward, anywhere left of it back: the two arrows around the value are the targets.
       view.on('pointertap', (event) => {
         this.setFocus(index);
-        if (row.adjust && !row.activate) row.adjust(event.getLocalPosition(view).x < ROW.width / 2 ? -1 : 1);
+        if (row.adjust && !row.activate) row.adjust(event.getLocalPosition(view).x < (value ? value.x - value.width / 2 : ROW.width / 2) ? -1 : 1);
         else this.handle('confirm');
         this.refresh();
       });
