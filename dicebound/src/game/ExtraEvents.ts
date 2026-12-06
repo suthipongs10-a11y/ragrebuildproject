@@ -3,6 +3,7 @@ import { t } from '../app/i18n';
 import type { Content } from '../data/content';
 import type { LapDef } from '../data/gameSchema';
 import { difficultyOrder, lapsFor, runLaps } from '../sim/difficulty';
+import { mapDef } from '../sim/maps';
 import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
@@ -16,6 +17,7 @@ import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
+import type { DragonCutIn } from './views/DragonCutIn';
 import { FrostCues } from './FrostCues';
 import { TideCues } from './TideCues';
 import type { HudView } from './views/HudView';
@@ -50,6 +52,9 @@ export function requiredImages(content: Content): string[] {
     if (lap.gate.kind === 'boss' && lead) for (const id of bossIntroImages(content, lead)) ids.add(id);
   }
   for (const id of LEVEL_UP_BANNERS) ids.add(id);
+  // Map art: picker cards and board frames; boss portraits for the intro cut-in.
+  for (const map of Object.values(content.maps.byId)) for (const id of [map.art?.card, map.art?.frame]) if (id) ids.add(id);
+  for (const monster of Object.values(content.monsters)) if (monster.art?.portrait) ids.add(monster.art.portrait);
   ids.add('bg_chip_tree');
   for (const id of UI_IMAGES) ids.add(id);
   // Dragon portraits: the altar's dragon cards and the awakening cut-in.
@@ -66,7 +71,7 @@ export class ExtraEvents {
   readonly combos: ComboCues;
   readonly landing: LandingCues;
   private readonly difficulty: DifficultyCues;
-  private readonly frost: FrostCues;
+  readonly frost: FrostCues;
   private readonly tide: TideCues;
 
   constructor(
@@ -79,7 +84,7 @@ export class ExtraEvents {
   ) {
     this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
     this.difficulty = new DifficultyCues(content, tweener, battle, hud);
-    this.frost = new FrostCues(battle, hud);
+    this.frost = new FrostCues(content, tweener, board, battle, hud);
     this.tide = new TideCues(board, battle, hud);
     this.landing = new LandingCues(content, board);
     this.wind = new WindCues(content, tweener, hud);
@@ -94,8 +99,17 @@ export class ExtraEvents {
     this.theme = def.theme;
     this.backdrop = backdropOf(def);
     this.board.setBoardImage(`board_${def.theme}`);
+    this.board.setFrameImage(mapDef(this.content, state.map).art?.frame ?? null);
     this.battle.setBackdrop(`bg_${this.backdrop}`);
     if (!quiet) this.hud.log(lap === laps.length ? t('ui.final') : t('log.act', { act: def.act }));
+  }
+
+  /** A boss with a portrait steps out on the cut-in with its name and title; the others get their splash picture. */
+  async bossIntro(monsterId: string, cutIn: DragonCutIn): Promise<void> {
+    const portrait = this.content.monsters[monsterId]?.art?.portrait;
+    if (!portrait) return this.hud.splash(bossIntroImages(this.content, monsterId));
+    const card = { portrait, kicker: t('boss_intro.kicker'), name: t(`boss_intro.${monsterId}.name`), title: t(`boss_intro.${monsterId}.title`) };
+    await cutIn.show({ ...card, accent: TUNING.cinder.intro.accent });
   }
 
   /** Bosses stand taller than the rest: numbers go above their heads. */
@@ -113,7 +127,7 @@ export class ExtraEvents {
     const { hud, board, battle, tweener } = this;
     if (await this.difficulty.play(event)) return;
     if (await this.wind.play(event, after)) return;
-    if (await this.frost.play(event)) return;
+    if (await this.frost.play(event, after)) return;
     if (await this.tide.play(event)) return;
     switch (event.type) {
       case 'RollCombo':

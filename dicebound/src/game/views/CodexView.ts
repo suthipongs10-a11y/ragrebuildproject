@@ -1,3 +1,4 @@
+import { monsterRestFrame } from '../unitLook';
 import { tileFrameId } from '../tileArt';
 import { Container, Graphics, Sprite, type Text } from 'pixi.js';
 import { realFrame } from '../artStore';
@@ -145,7 +146,7 @@ export class CodexView extends Container {
   private entriesFor(kind: CodexKind): Entry[] {
     const c = this.content;
     if (kind === 'items') return itemEntries(c);
-    if (kind === 'monsters') return Object.values(c.monsters).map((m) => ({ id: m.id, icon: `${m.sprite}_idle`, name: t(`monster.${m.id}.name`), detail: this.monsterDetail(m.id) }));
+    if (kind === 'monsters') return Object.values(c.monsters).map((m) => ({ id: m.id, icon: monsterRestFrame(m), name: t(`monster.${m.id}.name`), detail: this.monsterDetail(m.id) }));
     if (kind === 'relics') return Object.values(c.relics).map((r) => ({ id: r.id, icon: r.icon, name: t(`relic.${r.id}.name`), detail: relicText(c, r.id) }));
     if (kind === 'faces') return Object.values(c.faces).map((f) => ({ id: f.id, icon: f.icon, name: t(`face.${f.id}.name`), detail: t(`face.${f.id}.desc`) }));
     return Object.values(c.tiles).map((tile) => ({ id: tile.id, icon: tileFrameId(tile.id, tile.icon, this.assets), name: t(`tile.${tile.id}.name`), detail: [tileEffectText(c, { tileId: tile.id, stars: 1, hazard: null }), tileDropLine(c, tile.id)].filter(Boolean).join('\n') }));

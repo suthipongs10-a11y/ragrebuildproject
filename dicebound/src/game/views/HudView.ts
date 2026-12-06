@@ -1,3 +1,4 @@
+import { monsterRestFrame } from '../unitLook';
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
@@ -161,7 +162,7 @@ export class HudView extends Container {
     monsterIds.forEach((monsterId, i) => {
       const def = this.content.monsters[monsterId];
       if (!def) return;
-      const icon = new Sprite(this.assets.frame(`${def.sprite}_idle`));
+      const icon = new Sprite(this.assets.frame(monsterRestFrame(def)));
       icon.width = LAYOUT.nextWave.iconSize;
       icon.height = LAYOUT.nextWave.iconSize;
       icon.x = i * LAYOUT.nextWave.iconGap;

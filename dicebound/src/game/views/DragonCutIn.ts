@@ -10,6 +10,17 @@ import { txt } from '../ui/inventory/kit';
 const C = TUNING.dragons.cutIn;
 /** Golden angle: spreads the sparks evenly without a random source. */
 const SPREAD = 2.399963;
+const WHITE = 0xffffff;
+
+/** What a cut-in shows: a standalone portrait image, a small line over the name, the name and its title. */
+export interface CutInCard {
+  portrait: string;
+  kicker: string;
+  name: string;
+  title: string;
+  /** Colour of the name and the sparks. */
+  accent: number;
+}
 
 /**
  * The awakening moment of a dragon, over everything: the screen dims, the portrait slides in from the right with the
@@ -39,7 +50,8 @@ export class DragonCutIn extends Container {
     const sparkLayer = new Container();
     sparkLayer.eventMode = 'none';
     for (let i = 0; i < C.sparks; i++) {
-      const spark = new Graphics().circle(0, 0, C.sparkSize).fill(C.gold);
+      // White, tinted per card: the dragons' gold, a boss's own colour.
+      const spark = new Graphics().circle(0, 0, C.sparkSize).fill(WHITE);
       spark.blendMode = 'add';
       this.sparks.push(spark);
       sparkLayer.addChild(spark);
@@ -48,15 +60,20 @@ export class DragonCutIn extends Container {
   }
 
   async play(helperId: string): Promise<void> {
+    await this.show({ portrait: `summon_dragon_${helperId}_portrait`, kicker: t('dragon.awakened'), name: t(`helper.${helperId}.name`), title: t(`helper.${helperId}.title`), accent: C.gold });
+  }
+
+  /** The same moment for anyone with a portrait: a boss stepping out before its fight. */
+  async show(card: CutInCard): Promise<void> {
     const token = ++this.token;
     const calm = prefersReducedMotion();
-    const portraitId = `summon_dragon_${helperId}_portrait`;
-    this.portrait.visible = this.assets.hasImage(portraitId);
+    this.portrait.visible = this.assets.hasImage(card.portrait);
     if (this.portrait.visible) {
-      this.portrait.texture = this.assets.image(portraitId);
+      this.portrait.texture = this.assets.image(card.portrait);
       this.portrait.scale.set(C.portraitH / this.portrait.texture.height);
     }
-    this.layoutWords(helperId);
+    this.layoutWords(card);
+    for (const spark of this.sparks) spark.tint = card.accent;
     for (const spark of this.sparks) {
       spark.visible = !calm;
       spark.alpha = 0;
@@ -88,11 +105,11 @@ export class DragonCutIn extends Container {
     this.visible = false;
   }
 
-  private layoutWords(helperId: string): void {
+  private layoutWords(card: CutInCard): void {
     for (const child of this.words.removeChildren()) child.destroy();
-    const kicker = txt(t('dragon.awakened'), C.kickerSize, UI_COLOR.dim, { bold: true });
-    const name = txt(t(`helper.${helperId}.name`), C.nameSize, C.gold, { bold: true, wrap: C.textW });
-    const title = txt(t(`helper.${helperId}.title`), C.titleSize, UI_COLOR.text, { bold: true, wrap: C.textW });
+    const kicker = txt(card.kicker, C.kickerSize, UI_COLOR.dim, { bold: true });
+    const name = txt(card.name, C.nameSize, card.accent, { bold: true, wrap: C.textW });
+    const title = txt(card.title, C.titleSize, UI_COLOR.text, { bold: true, wrap: C.textW });
     kicker.position.set(C.nameX, C.nameY - kicker.height - C.kickerGap);
     name.position.set(C.nameX, C.nameY);
     title.position.set(C.nameX, C.nameY + name.height + C.titleGap);

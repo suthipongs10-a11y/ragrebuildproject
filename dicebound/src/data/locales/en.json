@@ -1247,5 +1247,22 @@
   "log.reordered": "{name} throws the line out of order!",
   "log.great_toll": "{name} rings the Great Toll!",
   "log.dived": "{name} dives out of reach.",
-  "log.surfaced": "{name} resurfaces, dazed and open to attack!"
+  "log.surfaced": "{name} resurfaces, dazed and open to attack!",
+  "tip.frost": "Frost seals some tiles each lap. Landing on ice gives only dust and leaves the tile molten; landing on a molten tile pays its gifts twice, but the heat burns your front unit.",
+  "boss_intro.kicker": "Guardian of the Deeps",
+  "boss_intro.brannoch.name": "Brannoch Coldhammer",
+  "boss_intro.brannoch.title": "the Frost Anvil",
+  "boss_intro.kaldrith.name": "Kaldrith",
+  "boss_intro.kaldrith.title": "the Sleeping Sun",
+  "float.blocked": "BLOCKED",
+  "float.halved": "HALVED",
+  "float.armor_cracked": "ARMOR CRACKED",
+  "float.rally": "ATK +{n}%",
+  "float.shielded": "SHIELDED −{n}%",
+  "float.molten_x": "×{n}",
+  "float.chilled": "CHILLED",
+  "banner.kaldrith_awakens": "KALDRITH AWAKENS",
+  "banner.kaldrith_awakens_sub": "The sun beneath the ice is free.",
+  "float.eruption_bonus": "Eruption +{n}% (molten tiles left)",
+  "log.eruption_bonus": "Unused molten tiles feed the eruption: +{n}%."
 }

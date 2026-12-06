@@ -1247,5 +1247,22 @@
   "log.reordered": "{name} ทำให้แถวสับสน!",
   "log.great_toll": "{name} ตีระฆังมหานาท!",
   "log.dived": "{name} ดำน้ำหนีไปพ้นระยะ",
-  "log.surfaced": "{name} โผล่ขึ้นมา มึนงงและเปิดช่องโหว่!"
+  "log.surfaced": "{name} โผล่ขึ้นมา มึนงงและเปิดช่องโหว่!",
+  "tip.frost": "ทุกรอบกระดานจะมีช่องโดนน้ำแข็งเกาะ ตกช่องน้ำแข็งจะได้แค่ผง แล้วช่องจะกลายเป็นลาวา ตกช่องลาวาได้ของจากช่องสองเท่า แต่ความร้อนจะลวกตัวหน้าสุด",
+  "boss_intro.kicker": "ผู้พิทักษ์แห่งห้วงลึก",
+  "boss_intro.brannoch.name": "แบรนน็อค ค้อนเยือก",
+  "boss_intro.brannoch.title": "ทั่งน้ำแข็ง",
+  "boss_intro.kaldrith.name": "คัลดริธ",
+  "boss_intro.kaldrith.title": "สุริยันนิทรา",
+  "float.blocked": "กันได้",
+  "float.halved": "ลดครึ่ง",
+  "float.armor_cracked": "เกราะแตก",
+  "float.rally": "พลังโจมตี +{n}%",
+  "float.shielded": "มีโล่ −{n}%",
+  "float.molten_x": "×{n}",
+  "float.chilled": "เยือกแข็ง",
+  "banner.kaldrith_awakens": "คัลดริธตื่นแล้ว",
+  "banner.kaldrith_awakens_sub": "ดวงอาทิตย์ใต้น้ำแข็งหลุดพ้นแล้ว",
+  "float.eruption_bonus": "ปะทุ +{n}% (ช่องลาวาที่เหลือ)",
+  "log.eruption_bonus": "ช่องลาวาที่ไม่ได้ใช้เติมแรงปะทุ: +{n}%"
 }

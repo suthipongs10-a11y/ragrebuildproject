@@ -18,6 +18,8 @@ export interface MenuRow {
   enabled?: boolean;
   /** Frame id of a small emblem drawn left of the value (pack 09 art); nothing when it returns null or the art is missing. */
   icon?: () => string | null;
+  /** Standalone image shown beside the list while it returns an id (a map's card); nothing for null or missing art. */
+  picture?: () => string | null;
 }
 
 /** A line under the body text with a small picture before it (the Bone Chip count). */
@@ -36,12 +38,16 @@ const BODY_WIDTH = 1100;
 const EMBLEM = 46;
 const TAIL_ICON = 52;
 const TAIL_GAP = 12;
+/** The row picture (a map card): a square left of the list, its top level with the first row. */
+const PICTURE = { size: 340, gap: 40, line: 4 };
 
 /** A vertical list driven by up/down/left/right/confirm/cancel — the same on mouse, keyboard and gamepad. */
 export class MenuView extends Container {
   private focus = 0;
   private readonly rowViews: Array<{ back: Graphics; value: Text | null; emblem: Sprite | null }> = [];
   private readonly hintText: Text;
+  private readonly picture = new Sprite();
+  private readonly pictureFrame = new Graphics();
 
   constructor(
     title: string,
@@ -72,6 +78,10 @@ export class MenuView extends Container {
     }
     if (tail) y += this.addTail(tail, y - HINT_GAP - 20);
     const left = (DESIGN_WIDTH - ROW.width) / 2;
+    this.picture.position.set(left - PICTURE.gap - PICTURE.size, y);
+    this.pictureFrame.rect(0, 0, PICTURE.size, PICTURE.size).stroke({ width: PICTURE.line, color: UI_COLOR.gold });
+    this.pictureFrame.position.copyFrom(this.picture.position);
+    this.addChild(this.picture, this.pictureFrame);
     rows.forEach((row, index) => {
       const view = new Container();
       view.position.set(left, y + index * (ROW.height + ROW.gap));
@@ -173,6 +183,21 @@ export class MenuView extends Container {
       }
     });
     this.hintText.text = this.rows[this.focus]?.hint?.() ?? '';
+    this.showPicture();
+  }
+
+  /** The first row with a picture to show puts it beside the list. */
+  private showPicture(): void {
+    const art = artStore();
+    const id = this.rows.map((row) => row.picture?.() ?? null).find((pick) => pick !== null) ?? null;
+    const shown = id !== null && !!art?.hasImage(id);
+    this.picture.visible = this.pictureFrame.visible = shown;
+    // Beside a picture the hint keeps to the list's column, so it never runs over the card.
+    this.hintText.style.wordWrapWidth = shown ? ROW.width : BODY_WIDTH;
+    this.hintText.x = shown ? (DESIGN_WIDTH - ROW.width) / 2 + ROW.width / 2 : DESIGN_WIDTH / 2;
+    if (!shown || !art) return;
+    this.picture.texture = art.image(id);
+    this.picture.width = this.picture.height = PICTURE.size;
   }
 
   handle(action: InputAction): void {

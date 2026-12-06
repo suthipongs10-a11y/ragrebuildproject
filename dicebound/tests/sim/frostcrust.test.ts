@@ -78,8 +78,8 @@ describe('frostcrust: freezing', () => {
     }
   });
 
-  it('stays off the map picker (hidden) and keeps the run JSON', () => {
-    expect(listedMaps(content)).not.toContain(CINDER);
+  it('is on the map picker (its art is in) and keeps the run JSON', () => {
+    expect(listedMaps(content)).toContain(CINDER);
     const state = cinder(4);
     expect(JSON.parse(JSON.stringify(state))).toEqual(state);
   });

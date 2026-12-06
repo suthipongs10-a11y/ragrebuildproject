@@ -117,6 +117,7 @@ export class GameScene extends Container {
     this.board.update(deltaMs);
     this.hud.update(deltaMs);
     this.player.combos.update(deltaMs);
+    this.player.frost.update(deltaMs);
   }
 
   setSpeed(speed: number): void {
@@ -206,6 +207,7 @@ export class GameScene extends Container {
     this.battle.syncTeam(state);
     this.battle.syncEnemies(state);
     this.hud.sync(state);
+    this.player.frost.sync(state);
   }
 
   private async present(state: RunState, events: GameEvent[]): Promise<void> {

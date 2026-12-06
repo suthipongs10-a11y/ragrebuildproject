@@ -8,7 +8,7 @@ import { arc, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
 import { UI_COLOR } from '../theme';
-import { unitPrefix } from '../unitLook';
+import { monsterPrefix, monsterRestPose, unitPrefix } from '../unitLook';
 import { fighterInfo, unitSkillOf } from '../skillText';
 import { Actor } from './Actor';
 import { FxLayer } from './FxLayer';
@@ -21,6 +21,9 @@ const BOSS_Z = 5;
 export const DIM_Z = 10000;
 /** Spots on the enemy side before newcomers start doubling up. */
 const MAX_SLOTS = 4;
+/** Below every fighter (their zIndex is their y): pools and marks on the ground. */
+const GROUND_Z = -1;
+const WHITE = 0xffffff;
 
 /** The right-hand battlefield: backdrop, both lines of fighters, effects. */
 export class BattleView extends Container {
@@ -90,6 +93,18 @@ export class BattleView extends Container {
     const scale = Math.max(width / backdrop.texture.width, height / backdrop.texture.height);
     backdrop.scale.set(scale);
     backdrop.position.set((width - backdrop.texture.width * scale) / 2, height - backdrop.texture.height * scale);
+    backdrop.tint = WHITE;
+  }
+
+  /** Washes the painting with a colour (a boss changing the mood); the next backdrop starts clean. */
+  tintBackdrop(color: number): void {
+    this.backdrop.tint = color;
+  }
+
+  /** Lays something on the ground under every fighter (a burning pool). */
+  addGround(node: Container): void {
+    node.zIndex = GROUND_Z;
+    this.actorLayer.addChild(node);
   }
 
   actor(uid: number): Actor | undefined {
@@ -255,7 +270,8 @@ export class BattleView extends Container {
     if (!def || this.actors.has(enemy.uid)) return;
     const big = this.isBig(enemy.monsterId);
     const slot = this.enemyCount++ % MAX_SLOTS;
-    const actor = new Actor(this.assets, this.tweener, def.sprite, -1, big ? LAYOUT.hpBar.bossWidth : LAYOUT.hpBar.width, UI_COLOR.hpEnemy);
+    const actor = new Actor(this.assets, this.tweener, monsterPrefix(def), -1, big ? LAYOUT.hpBar.bossWidth : LAYOUT.hpBar.width, UI_COLOR.hpEnemy);
+    actor.setBasePose(monsterRestPose(def));
     this.watch(actor, enemy.uid);
     if (def.skill) actor.setCharge(0, def.skill.charge, false);
     this.actors.set(enemy.uid, actor);
@@ -277,6 +293,8 @@ export class BattleView extends Container {
       const skill = this.content.monsters[enemy.monsterId]?.skill;
       if (skill) actor?.setCharge(enemy.charge, skill.charge, false);
       if (enemy.enraged) actor?.setBasePose('enraged');
+      const def = this.content.monsters[enemy.monsterId];
+      if (def && enemy.phase2 && actor && actor.prefix !== monsterPrefix(def, true)) actor.setPrefix(monsterPrefix(def, true));
     }
     this.lastState = state;
     this.refreshInfo();

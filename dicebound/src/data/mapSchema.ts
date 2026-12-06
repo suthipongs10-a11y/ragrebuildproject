@@ -83,6 +83,8 @@ export const mapSchema = z
     tide: tideRuleSchema.optional(),
     /** Absent = no cap on crowd control. */
     crowdControl: crowdControlSchema.optional(),
+    /** Display only: the map picker's card picture and emblem, and the frame drawn round the board. */
+    art: z.object({ card: id.optional(), emblem: id.optional(), frame: id.optional() }).strict().optional(),
     /** Kept off the map picker (its art is not made yet); runs can still be started on it by id. */
     hidden: z.boolean().optional(),
   })

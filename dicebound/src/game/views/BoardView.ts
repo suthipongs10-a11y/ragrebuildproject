@@ -56,7 +56,8 @@ export class BoardView extends Container {
   ) {
     super();
     this.setBoardImage(boardImageId);
-    this.addChild(this.backdrop, this.links);
+    this.frameArt.visible = false;
+    this.addChild(this.backdrop, this.frameArt, this.links);
     this.fx = new FxLayer(assets, tweener);
     this.landing = new LandingFx(tweener, this.tileHalf);
     this.shaker = new BoardShake(this, tweener);
@@ -66,6 +67,10 @@ export class BoardView extends Container {
 
   private pawnPrefix = '';
   private readonly backdrop = new Sprite();
+  /** A map's own frame round the board, over the painting and under the tiles. */
+  private readonly frameArt = new Sprite();
+  /** Board-rule marks drawn over the tiles (frost and molten overlays); their owner fills it. */
+  readonly overlays = new Container();
   private readonly hazards: Sprite[] = [];
   private readonly pots: Text[] = [];
 
@@ -74,6 +79,15 @@ export class BoardView extends Container {
     this.backdrop.texture = this.assets.image(imageId);
     this.backdrop.width = this.size;
     this.backdrop.height = this.size;
+  }
+
+  /** A map's frame picture round the board; null (or missing art) takes it away. */
+  setFrameImage(imageId: string | null): void {
+    this.frameArt.visible = imageId !== null && this.assets.hasImage(imageId);
+    if (!imageId || !this.frameArt.visible) return;
+    this.frameArt.texture = this.assets.image(imageId);
+    this.frameArt.width = this.size;
+    this.frameArt.height = this.size;
   }
 
   /** The pawn is the run's leader. */
@@ -124,7 +138,7 @@ export class BoardView extends Container {
         this.pots.push(pot);
         this.addChild(icon, hazard, frame, pot);
       });
-      this.addChild(this.shimmer, this.path, this.glow, this.highlight, this.pawn, this.landing, this.fx);
+      this.addChild(this.overlays, this.shimmer, this.path, this.glow, this.highlight, this.pawn, this.landing, this.fx);
     }
     state.board.forEach((tile, index) => {
       const def = this.content.tiles[tile.tileId];

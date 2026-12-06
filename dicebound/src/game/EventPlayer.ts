@@ -15,7 +15,7 @@ import { CombatFx } from './CombatFx';
 import { SkillCues } from './SkillCues';
 import { ItemCues } from './itemdrop/ItemCues';
 import { StrikeCues } from './StrikeCues';
-import { bossIntroImages, ExtraEvents } from './ExtraEvents';
+import { ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
@@ -61,6 +61,11 @@ export class EventPlayer {
     return this.helpers.cutIn;
   }
 
+  /** Cinderfrost marks: kept in step with the state and animated every frame by the scene. */
+  get frost(): ExtraEvents['frost'] {
+    return this.extras.frost;
+  }
+
   get wind(): WindCues {
     return this.extras.wind;
   }
@@ -98,6 +103,7 @@ export class EventPlayer {
   private async playOne(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
     this.landing.react(event);
+    if (await this.extras.frost.before(event, after)) return;
     if (await this.helpers.play(event, after)) return;
     if (await this.skills.play(event, after)) return;
     if (await this.items.play(event, after)) return;
@@ -212,7 +218,7 @@ export class EventPlayer {
         const name = lead ? t(`monster.${lead.monsterId}.name`) : '';
         hud.log(t(event.kind === 'boss' ? 'log.gate_boss' : 'log.gate_elite', { name }));
         if (event.kind === 'boss' && lead) {
-          await hud.splash(bossIntroImages(this.content, lead.monsterId));
+          await this.extras.bossIntro(lead.monsterId, this.helpers.cutIn);
           void hud.banner('banner_boss');
         }
         await battle.spawnEnemies(event.enemies);

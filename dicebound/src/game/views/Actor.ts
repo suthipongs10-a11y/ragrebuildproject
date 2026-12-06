@@ -117,6 +117,10 @@ export class Actor extends Container {
     this.addChildAt(node, this.getChildIndex(this.body));
   }
 
+  get prefix(): string {
+    return this.spritePrefix;
+  }
+
   setPrefix(prefix: string): void {
     this.spritePrefix = prefix;
     this.setPose('idle');
@@ -133,8 +137,8 @@ export class Actor extends Container {
   /** Uses the closest pose the creature has art for. */
   setPose(pose: string): void {
     const wanted = pose === 'idle' ? this.basePose : pose;
-    const options = [wanted, ...(POSE_FALLBACK[wanted] ?? []), 'idle'];
-    const found = options.find((option) => this.assets.has(`${this.spritePrefix}_${option}`)) ?? 'idle';
+    const options = [wanted, ...(POSE_FALLBACK[wanted] ?? []), this.basePose, 'idle'];
+    const found = options.find((option) => this.assets.has(`${this.spritePrefix}_${option}`)) ?? this.basePose;
     this.body.texture = this.assets.frame(`${this.spritePrefix}_${found}`);
   }
 
@@ -240,7 +244,13 @@ export class Actor extends Container {
       });
   }
 
-  async die(pose: string | null): Promise<void> {
+  /** Share of max HP shown on the bar (0..1). */
+  get hpShare(): number {
+    return this.hp / this.maxHp;
+  }
+
+  /** `keep`: the body stays where it fell (a broken pillar); `duration` overrides the collapse time. */
+  async die(pose: string | null, options: { keep?: boolean; duration?: number } = {}): Promise<void> {
     this.dead = true;
     this.bar.visible = false;
     this.shieldNumber.visible = false;
@@ -249,7 +259,8 @@ export class Actor extends Container {
     if (this.badge) this.badge.visible = false;
     if (this.gauge) this.gauge.visible = false;
     if (pose) this.setPose(pose);
-    await this.tweener.run(TUNING.death.duration, (t) => {
+    if (options.keep) return;
+    await this.tweener.run(options.duration ?? TUNING.death.duration, (t) => {
       this.body.scale.set(1 + 0.15 * t, 1 - 0.75 * t);
       this.body.alpha = 1 - t;
     }, easeIn);

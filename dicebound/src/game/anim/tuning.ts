@@ -4,6 +4,7 @@ import { DRAGON_TUNING } from './dragonTuning';
 import { DIFFICULTY_TUNING } from './difficultyTuning';
 import { SKILL_TUNING } from './skillTuning';
 import { WIND_TUNING } from './windTuning';
+import { CINDER_TUNING } from './cinderTuning';
 
 /** Every animation timing and feel value lives here (CLAUDE.md §4). Times are milliseconds. */
 export const TUNING = {
@@ -198,6 +199,8 @@ export const TUNING = {
   helpers: HELPER_TUNING,
   /** The altar dragons in battle and their awakening cut-in (see dragonTuning.ts). */
   dragons: DRAGON_TUNING,
+  /** Cinderfrost Deeps: frostcrust board, its monsters and bosses. */
+  cinder: CINDER_TUNING,
 } as const;
 
 let reduceMotionSetting = false;

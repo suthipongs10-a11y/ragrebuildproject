@@ -1,3 +1,4 @@
+import { takeBlocked } from './cinder/blockedHits';
 import { t } from '../app/i18n';
 import type { GameEvent, RunState } from '../sim/types';
 import { prefersReducedMotion, TUNING } from './anim/tuning';
@@ -14,6 +15,8 @@ const HIT_LIFT = 90;
 
 /** Writes the number of a hit. A critical hit gets a bigger, gold, slammed-in number and a "CRIT!" above it. */
 export function showDamage(battle: BattleView, head: { x: number; y: number }, event: Extract<GameEvent, { type: 'UnitAttacked' }>): void {
+  // A plate swallowed it: the block is shown in place of a "0".
+  if (event.side === 'team' && event.damage === 0 && takeBlocked(event.target)) return;
   const color = event.side === 'team' ? UI_COLOR.damage : UI_COLOR.warn;
   if (event.crit !== true) return battle.fx.float(String(event.damage), head.x, head.y, color);
   battle.fx.float(t('float.crit'), head.x, head.y - S.crit.labelLift, S.crit.labelColor, S.crit.label, true);

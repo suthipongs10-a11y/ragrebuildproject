@@ -36,6 +36,8 @@ export function runSetupRows(content: Content, profile: Profile, start: (pick: R
       label: t('setup.map'),
       value: () => `${t(`map.${pick.mapId}.name`)}${lockTag(mapUnlocked(content, profile, pick.mapId))}`,
       hint: () => (mapUnlocked(content, profile, pick.mapId) ? t(`map.${pick.mapId}.desc`) : t('setup.map_locked', { how: t(`map.${pick.mapId}.unlock`) })),
+      icon: () => mapDef(content, pick.mapId).art?.emblem ?? null,
+      picture: () => mapDef(content, pick.mapId).art?.card ?? null,
       adjust: (direction) => {
         pick.mapId = cycle(maps, pick.mapId, direction);
       },

@@ -163,6 +163,20 @@ export const monsterSchema = z.object({
   /** Cast when its gauge is full; a boss's special still runs on its own cycle. */
   skill: monsterSkillSchema.optional(),
   mechanics: mechanicsSchema.optional(),
+  /** Display only (the sim never reads it): extra art the battle view uses for this monster. */
+  art: z
+    .object({
+      /** Frame prefix the battle draws instead of `sprite` (a prop whose poses are not idle / attack). */
+      sprite: id.optional(),
+      /** Pose drawn at rest instead of `idle`, with `sprite`'s frames. */
+      basePose: id.optional(),
+      /** Frame prefix drawn once the boss enters phase 2 (mechanics.phase2BelowPct). */
+      phase2: id.optional(),
+      /** Standalone image of the boss intro cut-in (shown with its name and title). */
+      portrait: id.optional(),
+    })
+    .strict()
+    .optional(),
 });
 
 export { boardSchema, tileEffectSchema, tileSchema } from './tileSchema';
