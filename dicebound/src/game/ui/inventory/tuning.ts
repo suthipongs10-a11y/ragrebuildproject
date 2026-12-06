@@ -25,7 +25,7 @@ export const INV = {
   art: { inFrameShare: 0.8, bareShare: 1, auraScale: 1.3, auraFrameMs: 110, ghostAlpha: 0.6 },
   flash: { duration: 620, scale: 0.12, alpha: 0.95 },
   /** Card over the portrait listing what an equip or unequip changed; position is relative to the stats panel. */
-  statToast: { x: 0, y: -560, w: 340, pad: 18, size: 44, lineH: 56, radius: 18, hold: 1500, fade: 300, back: 0x1b1024, backAlpha: 0.92 },
+  statToast: { x: 0, y: -560, w: 340, pad: 18, size: 44, lineH: 56, radius: 18, hold: 1500, fade: 480, back: 0x1b1024, backAlpha: 0.92, fx: { stagger: 110, slide: 260, from: 150, flash: 520, flashAlpha: 0.75, pool: 36, perLine: 7, spark: 16, travel: 130, sway: 26, life: 620, drift: 34, gold: 0xffd75e } },
   statAnim: { duration: 520, deltaHold: 1500, up: 0x7dff92, down: 0xff6b5e },
   /** Item detail card. */
   card: { w: 1120, pad: 34, radius: 22, line: 5, iconSize: 190, rowH: 56, buttonH: 124, buttonGap: 22, maxH: 1000, closeSize: 110, dimAlpha: 0.7 },
