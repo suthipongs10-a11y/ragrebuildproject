@@ -50,6 +50,10 @@
    "atlases/effects-0.webp",
    "atlases/effects-1.webp",
    "atlases/effects-2.webp"
+  ],
+  "ui_polish": [
+   "atlases/ui_polish-0.webp",
+   "atlases/ui_polish-1.webp"
   ]
  },
  "frames": {
@@ -11284,6 +11288,753 @@
    "h": 64,
    "anchor": "center",
    "blend": "add"
+  },
+  "btn_item_equip_normal": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1038,
+   "y": 1292,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_equip_pressed": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1424,
+   "y": 1292,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_equip_disabled": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 652,
+   "y": 1292,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_unequip_normal": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 774,
+   "y": 1536,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_unequip_pressed": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1160,
+   "y": 1536,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_unequip_disabled": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 388,
+   "y": 1536,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_sell_normal": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 388,
+   "y": 1422,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_sell_pressed": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 774,
+   "y": 1422,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_sell_disabled": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 2,
+   "y": 1422,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_smelt_normal": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1546,
+   "y": 1422,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_smelt_pressed": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 2,
+   "y": 1536,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_smelt_disabled": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1160,
+   "y": 1422,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_upgrade_normal": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 2,
+   "y": 1650,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_upgrade_pressed": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 388,
+   "y": 1650,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "btn_item_upgrade_disabled": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1546,
+   "y": 1536,
+   "w": 384,
+   "h": 112,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_action_equip": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1262,
+   "y": 904,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_action_unequip": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1782,
+   "y": 904,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_action_sell": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1392,
+   "y": 904,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_action_smelt": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1522,
+   "y": 904,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_action_upgrade": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1912,
+   "y": 904,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_action_summon": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1652,
+   "y": 904,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_action_dismiss": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1132,
+   "y": 904,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_action_back": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1002,
+   "y": 904,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_dust_iron": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 522,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_dust_hide": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 262,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_dust_gem": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 2,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_dust_iron_pile": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 652,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_dust_hide_pile": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 392,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_dust_gem_pile": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 132,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_item_card_common": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 2,
+   "y": 564,
+   "w": 512,
+   "h": 400,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_item_card_advanced": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 1088,
+   "y": 2,
+   "w": 512,
+   "h": 400,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_item_card_rare": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 516,
+   "y": 966,
+   "w": 512,
+   "h": 400,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_item_card_legendary": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 516,
+   "y": 564,
+   "w": 512,
+   "h": 400,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_item_card_mythic": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 1030,
+   "y": 564,
+   "w": 512,
+   "h": 400,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_item_card_plain": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 2,
+   "y": 966,
+   "w": 512,
+   "h": 400,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_equip_slot_weapon": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 840,
+   "y": 904,
+   "w": 160,
+   "h": 160,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_equip_slot_armor": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 678,
+   "y": 904,
+   "w": 160,
+   "h": 160,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_equip_slot_accessory": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 516,
+   "y": 904,
+   "w": 160,
+   "h": 160,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_stat_toast_gain": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1034,
+   "y": 646,
+   "w": 512,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_stat_toast_loss": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 2,
+   "y": 904,
+   "w": 512,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_tab_idle": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 392,
+   "y": 1292,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_tab_selected": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 522,
+   "y": 1292,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_close_normal": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1432,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_close_pressed": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1562,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_helper_card_available": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 360,
+   "h": 560,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_helper_card_owned": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 726,
+   "y": 2,
+   "w": 360,
+   "h": 560,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_helper_card_locked": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 364,
+   "y": 2,
+   "w": 360,
+   "h": 560,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_star_empty": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1068,
+   "y": 1650,
+   "w": 96,
+   "h": 96,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_star_full": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1166,
+   "y": 1650,
+   "w": 96,
+   "h": 96,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_star_shine": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1264,
+   "y": 1650,
+   "w": 96,
+   "h": 96,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_helper_ember_wisp": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 912,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_helper_stone_pup": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1302,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_helper_dew_sprite": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 782,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_helper_gale_hawk": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1042,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_helper_grave_imp": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1172,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_smelt_0": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1542,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_smelt_1": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 2,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_smelt_2": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 260,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_smelt_3": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 518,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_smelt_4": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 776,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_smelt_5": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1034,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_upgrade_0": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1292,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_upgrade_1": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1550,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_upgrade_2": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 2,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_upgrade_3": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 260,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_upgrade_4": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 518,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_upgrade_5": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 776,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_die_promise_0": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 1030,
+   "y": 966,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_die_promise_1": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 1416,
+   "y": 966,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_die_promise_2": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 2,
+   "y": 1368,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_die_promise_3": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 388,
+   "y": 1368,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_die_promise_4": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 774,
+   "y": 1368,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_die_promise_5": {
+   "atlas": "atlases/ui_polish-0.webp",
+   "x": 1160,
+   "y": 1368,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "ui_drop_badge_weapon": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 970,
+   "y": 1650,
+   "w": 96,
+   "h": 96,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_drop_badge_armor": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 872,
+   "y": 1650,
+   "w": 96,
+   "h": 96,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_drop_badge_accessory": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 774,
+   "y": 1650,
+   "w": 96,
+   "h": 96,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_codex_cell_unseen": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1822,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_codex_cell_seen": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 1692,
+   "y": 1162,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_codex_ring": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 2,
+   "y": 1292,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_page_arrow_left": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 132,
+   "y": 1292,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_page_arrow_right": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 262,
+   "y": 1292,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_gain_card_frame": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 2,
+   "y": 2,
+   "w": 768,
+   "h": 384,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_gain_card_ribbon": {
+   "atlas": "atlases/ui_polish-1.webp",
+   "x": 772,
+   "y": 2,
+   "w": 768,
+   "h": 384,
+   "anchor": "center",
+   "blend": "normal"
   }
  },
  "images": {
@@ -11337,6 +12088,11 @@
    "w": 1920,
    "h": 1080
   },
+  "bg_codex": {
+   "file": "images/bg_codex.webp",
+   "w": 1536,
+   "h": 1024
+  },
   "bg_final_void": {
    "file": "images/bg_final_void.webp",
    "w": 1536,
@@ -11367,6 +12123,11 @@
    "w": 1920,
    "h": 1080
   },
+  "bg_inventory": {
+   "file": "images/bg_inventory.webp",
+   "w": 1536,
+   "h": 1024
+  },
   "bg_spire_parlour": {
    "file": "images/bg_spire_parlour.webp",
    "w": 1536,
@@ -11379,6 +12140,11 @@
   },
   "bg_spire_vault": {
    "file": "images/bg_spire_vault.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_summon_altar": {
+   "file": "images/bg_summon_altar.webp",
    "w": 1536,
    "h": 1024
   },
@@ -11506,6 +12272,11 @@
    "file": "images/ui_divine_cutin.webp",
    "w": 1024,
    "h": 218
+  },
+  "ui_dust_counter": {
+   "file": "images/ui_dust_counter.webp",
+   "w": 768,
+   "h": 132
   },
   "ui_inventory_panel": {
    "file": "images/ui_inventory_panel.webp",

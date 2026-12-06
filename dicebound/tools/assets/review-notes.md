@@ -51,3 +51,9 @@
   (`magentaHaloFiles` in `config.ts`). A one-pixel pale rim remains; fine at node size.
 - `fx_summon_leave` now shows a swordsman silhouette dissolving (was a fairy).
 - Not looked at frame by frame: divine art fx sheets, item art, skill icons.
+
+## 8. Pack 11 (UI polish, 20 files)
+
+- All 20 delivered text-free; every sheet cut to the expected count (83 new frames).
+- `ui_item_buttons`: 15 plates (equip / unequip / sell / smelt / upgrade x normal / pressed / disabled), emblem socket at the left.
+- Not checked frame by frame: the three fx sheets on black.
