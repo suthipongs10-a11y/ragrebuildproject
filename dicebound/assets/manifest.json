@@ -25,6 +25,13 @@
    "atlases/gear_fx-4.webp",
    "atlases/gear_fx-5.webp"
   ],
+  "summons_arts": [
+   "atlases/summons_arts-0.webp",
+   "atlases/summons_arts-1.webp",
+   "atlases/summons_arts-2.webp",
+   "atlases/summons_arts-3.webp",
+   "atlases/summons_arts-4.webp"
+  ],
   "monsters": [
    "atlases/monsters-0.webp",
    "atlases/monsters-1.webp",
@@ -6328,6 +6335,1284 @@
    "anchor": "bottom",
    "blend": "normal"
   },
+  "tile_cursed_overlay": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_ember_wisp_idle": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1100,
+   "y": 2,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_stone_pup_idle": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 390,
+   "y": 260,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_dew_sprite_idle": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 712,
+   "y": 2,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_gale_hawk_idle": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1488,
+   "y": 2,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_grave_imp_idle": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 2,
+   "y": 260,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_ember_wisp_attack": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 906,
+   "y": 2,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_stone_pup_attack": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 196,
+   "y": 260,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_dew_sprite_attack": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 518,
+   "y": 2,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_gale_hawk_attack": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1294,
+   "y": 2,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_small_grave_imp_attack": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1682,
+   "y": 2,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_guardian_cinder_warden_idle": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 260,
+   "y": 1548,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_guardian_cinder_warden_attack": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1550,
+   "y": 1290,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_guardian_cinder_warden_hurt": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 2,
+   "y": 1548,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_guardian_moss_sentinel_idle": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1034,
+   "y": 1548,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_guardian_moss_sentinel_attack": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 518,
+   "y": 1548,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_guardian_moss_sentinel_hurt": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 776,
+   "y": 1548,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_guardian_tempest_lancer_idle": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_guardian_tempest_lancer_attack": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1292,
+   "y": 1548,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_guardian_tempest_lancer_hurt": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1550,
+   "y": 1548,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_enter": {
+   "atlas": "atlases/summons_arts-0.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_idle": {
+   "atlas": "atlases/summons_arts-0.webp",
+   "x": 516,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_attack": {
+   "atlas": "atlases/summons_arts-0.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_hurt": {
+   "atlas": "atlases/summons_arts-0.webp",
+   "x": 2,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_enter": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_idle": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_cast": {
+   "atlas": "atlases/summons_arts-0.webp",
+   "x": 1030,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_hurt": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "fx_summon_portal_0": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 2,
+   "y": 1290,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_portal_1": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 260,
+   "y": 1290,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_portal_2": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 518,
+   "y": 1290,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_portal_3": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 776,
+   "y": 1290,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_portal_4": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1034,
+   "y": 1290,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_portal_5": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1292,
+   "y": 1290,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_fire_breath_0": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 774,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_fire_breath_1": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1032,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_fire_breath_2": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1290,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_fire_breath_3": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1548,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_fire_breath_4": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 2,
+   "y": 774,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_fire_breath_5": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 260,
+   "y": 774,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_moon_shield_0": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 518,
+   "y": 774,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_moon_shield_1": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 776,
+   "y": 774,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_moon_shield_2": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1034,
+   "y": 774,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_moon_shield_3": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1292,
+   "y": 774,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_moon_shield_4": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1550,
+   "y": 774,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dragon_moon_shield_5": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 2,
+   "y": 1032,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_leave_0": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 260,
+   "y": 1032,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_leave_1": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 518,
+   "y": 1032,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_leave_2": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 776,
+   "y": 1032,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_leave_3": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1034,
+   "y": 1032,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_leave_4": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1292,
+   "y": 1032,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_summon_leave_5": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1550,
+   "y": 1032,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_dawnsplitter_0": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 388,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_dawnsplitter_1": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 774,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_dawnsplitter_2": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 1160,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_dawnsplitter_3": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 1546,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_dawnsplitter_4": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 2,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_dawnsplitter_5": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 388,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_aegis_0": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 1544,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_aegis_1": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 2,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_aegis_2": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 388,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_aegis_3": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 774,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_aegis_4": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 1160,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_aegis_5": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 1546,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_gale_rain_0": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 774,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_gale_rain_1": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1160,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_gale_rain_2": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1546,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_gale_rain_3": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 2,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_gale_rain_4": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 388,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_gale_rain_5": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 774,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_moonless_paradox_0": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1546,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_moonless_paradox_1": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 2,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_moonless_paradox_2": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 388,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_moonless_paradox_3": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 774,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_moonless_paradox_4": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1160,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_moonless_paradox_5": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1546,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_sunrise_covenant_0": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 2,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_sunrise_covenant_1": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 388,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_sunrise_covenant_2": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 774,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_sunrise_covenant_3": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1160,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_sunrise_covenant_4": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1546,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_sunrise_covenant_5": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 2,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_trinity_barrage_0": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 388,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_trinity_barrage_1": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 774,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_trinity_barrage_2": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1160,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_trinity_barrage_3": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 1546,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_trinity_barrage_4": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 2,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_trinity_barrage_5": {
+   "atlas": "atlases/summons_arts-3.webp",
+   "x": 388,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_ladder_of_dawn_0": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1160,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_ladder_of_dawn_1": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1546,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_ladder_of_dawn_2": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 2,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_ladder_of_dawn_3": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 388,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_ladder_of_dawn_4": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 774,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_ladder_of_dawn_5": {
+   "atlas": "atlases/summons_arts-2.webp",
+   "x": 1160,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_crown_of_fate_0": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 2,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_crown_of_fate_1": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 388,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_crown_of_fate_2": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 774,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_crown_of_fate_3": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 1160,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_crown_of_fate_4": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 1546,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_divine_crown_of_fate_5": {
+   "atlas": "atlases/summons_arts-1.webp",
+   "x": 2,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "item_art_lanternwisp_rod": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1302,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_tallybone_saber": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 262,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_ringstring_bow": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1822,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_bloodtithe_glaive": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 392,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_vesper_censer": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 392,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_hourglass_wand": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1172,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_emberkin_cuirass": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 782,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_pipmail_brigandine": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1692,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_second_thought_vest": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 2,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_chainlink_hauberk": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 522,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_hollow_crown_mail": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 912,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_mourners_plate": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1562,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_hollow_lantern": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1042,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_loaded_knucklebone": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1432,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_wayfarers_compass": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 522,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_cracked_tithe_seal": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 652,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_spare_pip_charm": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 132,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_art_ashen_phoenix_locket": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 262,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_choir_of_wisps": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1884,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_bastion_stance": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1624,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_fate_fletching": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 132,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_doomsigil": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 2,
+   "y": 454,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_blood_oath": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1754,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_divine_dawnsplitter": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 844,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_divine_aegis": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 584,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_divine_gale_rain": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 974,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_divine_moonless_paradox": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1234,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_divine_sunrise_covenant": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1364,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_divine_trinity_barrage": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1494,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_divine_ladder_of_dawn": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1104,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_divine_crown_of_fate": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 714,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_quest_stamps_done": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1172,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_quest_stamps_failed": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1302,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_quest_stamps_reward": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1432,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_chip_node_locked": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 912,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_chip_node_available": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 652,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_chip_node_owned": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 1042,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_chip_node_keystone": {
+   "atlas": "atlases/summons_arts-4.webp",
+   "x": 782,
+   "y": 584,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_cinder_confessor_idle": {
+   "atlas": "atlases/summons_arts-0.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_cinder_confessor_attack": {
+   "atlas": "atlases/summons_arts-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_cinder_confessor_hurt": {
+   "atlas": "atlases/summons_arts-0.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_cinder_confessor_cast": {
+   "atlas": "atlases/summons_arts-0.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
   "mon_sand_wolf_idle": {
    "atlas": "atlases/monsters-3.webp",
    "x": 2,
@@ -10007,6 +11292,16 @@
    "w": 1024,
    "h": 1024
   },
+  "banner_divine_art_en": {
+   "file": "images/banner_divine_art_en.webp",
+   "w": 768,
+   "h": 256
+  },
+  "banner_divine_art_th": {
+   "file": "images/banner_divine_art_th.webp",
+   "w": 768,
+   "h": 248
+  },
   "bg_act1_desert": {
    "file": "images/bg_act1_desert.webp",
    "w": 1536,
@@ -10036,6 +11331,11 @@
    "file": "images/bg_act3_castle_sky.webp",
    "w": 1536,
    "h": 1024
+  },
+  "bg_chip_tree": {
+   "file": "images/bg_chip_tree.webp",
+   "w": 1920,
+   "h": 1080
   },
   "bg_final_void": {
    "file": "images/bg_final_void.webp",
@@ -10082,6 +11382,11 @@
    "w": 1536,
    "h": 1024
   },
+  "bg_trial_ashen": {
+   "file": "images/bg_trial_ashen.webp",
+   "w": 1920,
+   "h": 1080
+  },
   "board_act1_desert": {
    "file": "images/board_act1_desert.webp",
    "w": 1024,
@@ -10111,6 +11416,11 @@
    "file": "images/boss_baron_snake_eyes_intro.webp",
    "w": 1536,
    "h": 1024
+  },
+  "boss_cinder_confessor_portrait": {
+   "file": "images/boss_cinder_confessor_portrait.webp",
+   "w": 737,
+   "h": 768
   },
   "boss_dice_demon_intro": {
    "file": "images/boss_dice_demon_intro.webp",
@@ -10167,6 +11477,16 @@
    "w": 1536,
    "h": 1024
   },
+  "summon_dragon_ashmaw_portrait": {
+   "file": "images/summon_dragon_ashmaw_portrait.webp",
+   "w": 749,
+   "h": 768
+  },
+  "summon_dragon_moonscale_portrait": {
+   "file": "images/summon_dragon_moonscale_portrait.webp",
+   "w": 721,
+   "h": 768
+  },
   "ui_banner_level_up_en": {
    "file": "images/ui_banner_level_up_en.webp",
    "w": 768,
@@ -10182,6 +11502,11 @@
    "w": 1024,
    "h": 674
   },
+  "ui_divine_cutin": {
+   "file": "images/ui_divine_cutin.webp",
+   "w": 1023,
+   "h": 315
+  },
   "ui_inventory_panel": {
    "file": "images/ui_inventory_panel.webp",
    "w": 1024,
@@ -10191,6 +11516,11 @@
    "file": "images/ui_menu_bg.webp",
    "w": 1080,
    "h": 1920
+  },
+  "ui_quest_scroll": {
+   "file": "images/ui_quest_scroll.webp",
+   "w": 1024,
+   "h": 338
   },
   "ui_run_map": {
    "file": "images/ui_run_map.webp",
