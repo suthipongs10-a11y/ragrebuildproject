@@ -23,7 +23,7 @@ export interface Settings {
   windowMode: 'windowed' | 'borderless' | 'fullscreen';
 }
 
-export type CodexKind = 'monsters' | 'relics' | 'tiles' | 'faces';
+export type CodexKind = 'monsters' | 'relics' | 'tiles' | 'faces' | 'items';
 
 /** Everything that outlives a run: stats that drive unlocks, the collection book, settings. */
 export interface Profile {
@@ -52,7 +52,7 @@ export function defaultSettings(): Settings {
 }
 
 export function defaultProfile(): Profile {
-  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, difficultyWins: {}, mapWins: {}, shards: 0, perks: [], seen: { monsters: [], relics: [], tiles: [], faces: [] }, tips: [], settings: defaultSettings() };
+  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, difficultyWins: {}, mapWins: {}, shards: 0, perks: [], seen: { monsters: [], relics: [], tiles: [], faces: [], items: [] }, tips: [], settings: defaultSettings() };
 }
 
 /** One step per version: migrations[n] turns a version-n save into version n+1. */
@@ -113,6 +113,9 @@ export function unlockedIds(content: Content, profile: Profile): string[] {
   return content.unlocks.filter((u) => conditionMet(profile, u)).map((u) => u.id);
 }
 
+/** Collection id of one item entry: a base at a rarity. */
+export const itemEntryId = (baseId: string, rarity: string): string => `${baseId}:${rarity}`;
+
 function note(list: string[], id: string | undefined): void {
   if (id && !list.includes(id)) list.push(id);
 }
@@ -127,6 +130,8 @@ export function recordSeen(profile: Profile, events: GameEvent[], boardTiles: st
     if (event.type === 'RelicGained') note(profile.seen.relics, event.relicId);
     if (event.type === 'FacePlaced') note(profile.seen.faces, event.faceId);
     if (event.type === 'TilePlaced') note(profile.seen.tiles, event.tileId);
+    // ItemDropped is raised for every item the player receives (drops and bazaar purchases alike), never for stock merely shown.
+    if (event.type === 'ItemDropped') note(profile.seen.items, itemEntryId(event.item.baseId, event.item.rarity));
   }
   return JSON.stringify(profile.seen) !== before;
 }
