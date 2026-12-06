@@ -88,8 +88,15 @@ try {
     ...Object.keys(content.difficulty.eliteTraits).flatMap((id) => [`elite.${id}.name`, `elite.${id}.desc`]),
     ...Object.keys(content.difficulty.modifiers).flatMap((id) => [`modifier.${id}.name`, `modifier.${id}.desc`]),
     'currency.shards.name',
+    ...content.maps.order.flatMap((id) => [`map.${id}.name`, `map.${id}.desc`, `map.${id}.unlock`]),
+    ...Object.keys(content.boards).map((id) => `board.${id}.name`),
   ];
   for (const key of described) if (reference && !(key in reference)) errors.push(`locales: missing "${key}"`);
+  // A map lap's backdrop must be a real picture (assets/manifest.json images).
+  const imageIds = new Set(Object.keys((JSON.parse(readFileSync(fileURLToPath(new URL('../assets/manifest.json', import.meta.url)), 'utf8')) as { images: object }).images));
+  for (const [set, laps] of Object.entries(content.maps.laps)) {
+    for (const lap of laps) if (lap.backdrop && !imageIds.has(`bg_${lap.backdrop}`)) errors.push(`laps_${set}.json: lap ${lap.lap} backdrop "bg_${lap.backdrop}" is not in assets/manifest.json`);
+  }
   for (const modifier of Object.values(content.difficulty.modifiers)) if (!assetIds.has(modifier.icon)) errors.push(`modifier ${modifier.id}: icon "${modifier.icon}" is not in assets/manifest.json`);
   const tierCount = content.rules.unitXpForTier.length;
   for (const unit of Object.values(content.units)) {

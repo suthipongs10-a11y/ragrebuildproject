@@ -3,12 +3,14 @@ import type { DifficultyId } from '../data/difficultySchema';
 import { placeHazards } from './board';
 import { offerCharm } from './charmOffer';
 import { rollModifiers } from './difficulty';
+import { defaultMapId, mapAllows, mapDef } from './maps';
 import { mod, nudgesPerLap, rerollsPerLap } from './mods';
 import { createRng, createRngState } from './rng';
 import { startingSkillLevels } from './skillLevels';
 import { gainUnitXp } from './team';
 import type { GameEvent, RunState, StepResult, TurnState } from './types';
 import { drawWave, spawnNextWave } from './waves';
+import { startLapWind } from './wind';
 
 export function freshTurn(): TurnState {
   return { roll: null, crit: false, face: null, tileBoost: 1, warp: false, teamAtkPct: 0, enemyAtkPct: 0, passedGate: false };
@@ -17,7 +19,10 @@ export function freshTurn(): TurnState {
 export interface RunOptions {
   leaderId?: string;
   ascension?: number;
+  /** Board for a map without one of its own; omitted = rules.startingBoard. */
   boardId?: string;
+  /** Map (maps.json); omitted = the original map, which plays exactly as before maps existed. */
+  mapId?: string;
   /** Reward pools; omitted = everything in the data. */
   rewardTiles?: string[];
   rewardFaces?: string[];
@@ -34,10 +39,13 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   const { rules } = content;
   const opts: RunOptions = typeof options === 'string' ? { leaderId: options } : options;
   const leaderId = opts.leaderId ?? rules.startingLeader;
-  const board = content.boards[opts.boardId ?? rules.startingBoard];
+  const mapId = opts.mapId ?? defaultMapId(content);
+  const boardId = mapDef(content, mapId).board ?? opts.boardId ?? rules.startingBoard;
+  const board = content.boards[boardId];
   const leader = content.leaders[leaderId];
   const difficulty = opts.difficulty ?? 'normal';
-  if (!board) throw new Error(`unknown board "${rules.startingBoard}"`);
+  if (!board) throw new Error(`unknown board "${boardId}"`);
+  if (!mapAllows(content, mapId, difficulty)) throw new Error(`map "${mapId}" cannot be played on "${difficulty}"`);
   if (!leader) throw new Error(`unknown leader "${leaderId}"`);
   if (!(difficulty in content.difficulty.levels)) throw new Error(`unknown difficulty "${difficulty}"`);
   for (const id of opts.modifiers ?? []) if (!(id in content.difficulty.modifiers)) throw new Error(`unknown run modifier "${id}"`);
@@ -46,6 +54,8 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     seed,
     rng: createRngState(seed),
     leaderId,
+    map: mapId,
+    wind: null,
     ascension: opts.ascension ?? 0,
     difficulty,
     modifiers: [],
@@ -104,6 +114,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   state.nextWave = drawWave(content, state, rng);
   spawnNextWave(content, state, rng, events);
   events.push({ type: 'LapStarted', lap: 1 });
+  startLapWind(content, state, rng, events);
   placeHazards(content, state, rng, events);
   if (content.charmOffer.offerAtStart && opts.startCharmOffer !== false) offerCharm(content, state, rng, events);
   state.rng = rng.getState();

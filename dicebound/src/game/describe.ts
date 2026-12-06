@@ -19,6 +19,11 @@ export function tileEffectText(content: Content, tile: TileState, starLevel: num
   if (effect.kind === 'recruit') return t('effect.recruit', { unit: t(`unit.${effect.unit}.name`), value });
   if (effect.kind === 'gamble') return t('effect.gamble', { value, lose: effect.loseGold });
   if (effect.kind === 'shop') return t('effect.shop', { value: content.rules.shopDiscountByStars[starLevel - 1] ?? 0 });
+  if (effect.kind === 'wind_vane') {
+    const nudges = effect.nudges[starLevel - 1] ?? 0;
+    // Only the gifts this star level gives: a 1-star vane just turns the wind.
+    return [t('effect.wind_vane'), ...(value > 0 ? [t('effect.wind_vane_reroll', { n: value })] : []), ...(nudges > 0 ? [t('effect.wind_vane_nudge', { n: nudges })] : [])].join(' · ');
+  }
   if (effect.kind === 'fate') return t('effect.fate', { value: content.rules.fateGoodChanceByStars[starLevel - 1] ?? 0 });
   return t(`effect.${effect.kind}`, { value });
 }

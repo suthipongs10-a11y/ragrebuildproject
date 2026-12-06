@@ -1,6 +1,6 @@
 import type { CharmHook, CharmRule } from '../data/charmSchema';
 import type { Rarity } from '../data/gameSchema';
-import type { Combo, ItemInstance, ItemSlot, RewardOption, ShopOffer } from './types';
+import type { Combo, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
 
 /** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, or the bazaar. */
 export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm';
@@ -26,6 +26,8 @@ export type GameEvent =
   | { type: 'NudgesChanged'; delta: number; total: number }
   /** The pending roll was shifted by a nudge; `left`: nudges still in hand. The move follows. */
   | { type: 'RollNudged'; from: number; to: number; left: number }
+  /** The wind changed: a new lap brought its forecast wind ('lap'), or a Wind Vane turned it ('vane'). */
+  | { type: 'WindChanged'; wind: Wind; forecast: Wind; source: 'lap' | 'vane' }
   | { type: 'CharmOffered'; options: string[] }
   | { type: 'CharmGained'; charmId: string }
   | { type: 'CharmSkipped'; gold: number }

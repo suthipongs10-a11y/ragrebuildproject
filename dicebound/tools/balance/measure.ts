@@ -3,6 +3,7 @@ import type { Content } from '../../src/data/content';
 import type { DifficultyId } from '../../src/data/difficultySchema';
 import { playRun, type Bot } from '../../src/sim/bots/randomBot';
 import { lapsFor } from '../../src/sim/difficulty';
+import { mapLaps } from '../../src/sim/maps';
 import { maxHp } from '../../src/sim/team';
 
 const MAX_ACTIONS = 12000;
@@ -25,9 +26,22 @@ export interface Measured {
   shards: number;
 }
 
-export function measure(content: Content, bot: Bot, difficulty: DifficultyId, runs: number): Measured {
+/** One balance scenario: a difficulty level on a map (omitted = the original map). */
+export interface Scenario {
+  id: string;
+  difficulty: DifficultyId;
+  mapId?: string;
+}
+
+/** The lap list a scenario plays. */
+export function scenarioLaps(content: Content, scenario: Scenario): ReturnType<typeof lapsFor> {
+  return (scenario.mapId ? mapLaps(content, scenario.mapId) : null) ?? lapsFor(content, scenario.difficulty);
+}
+
+export function measure(content: Content, bot: Bot, scenario: Scenario, runs: number): Measured {
+  const { difficulty, mapId } = scenario;
   const leaders = Object.keys(content.leaders);
-  const laps = lapsFor(content, difficulty);
+  const laps = scenarioLaps(content, scenario);
   // Money is tallied over winning runs only: they are the ones that played the whole game.
   const economy: Economy = { earned: 0, spent: {}, left: 0, stars: 0, runs: 0 };
   const gates: GateStat[] = laps.map(() => ({ fights: 0, wins: 0, rounds: [], hpLeft: [] }));
@@ -70,7 +84,7 @@ export function measure(content: Content, bot: Bot, difficulty: DifficultyId, ru
           stat.hpLeft.push((100 * alive.reduce((sum, u) => sum + u.hp / maxHp(content, state, u), 0)) / Math.max(1, state.team.length));
         }
       }
-    }, { leaderId: leaders[seed % leaders.length] ?? content.rules.startingLeader, difficulty });
+    }, { leaderId: leaders[seed % leaders.length] ?? content.rules.startingLeader, difficulty, ...(mapId ? { mapId } : {}) });
     out.turns += run.turns;
     if (run.result === 'won') {
       out.wins++;

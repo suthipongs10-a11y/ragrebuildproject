@@ -16,6 +16,7 @@ import { flashRule, ruleValue } from './charmRules';
 import { fireCharms, startLapCharms } from './charms';
 import type { GameEvent, Phase, RunState } from './types';
 import { drawWave, lapDef, spawnGate, spawnNextWave } from './waves';
+import { moveSteps, startLapWind } from './wind';
 
 const PERCENT = 100;
 
@@ -97,6 +98,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   state.rerollsLeft = rerollsPerLap(content, state);
   state.paidRerolls = 0;
   events.push({ type: 'LapStarted', lap: state.lap });
+  startLapWind(content, state, rng, events);
   startLapCharms(content, state, rng, events);
   placeHazards(content, state, rng, events);
   const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
@@ -148,17 +150,21 @@ export function afterTile(content: Content, state: RunState, rng: Rng, events: G
   else finishTurn(content, state, rng, events);
 }
 
-/** Moves by the roll in effect (a nudge has already shifted it). `counts` is false for a warp, which neither makes nor breaks a roll combo. */
+/**
+ * Moves by the roll in effect (a nudge or force die has already set it) plus the wind. `counts` is false for a
+ * warp, which neither makes nor breaks a roll combo. Combos and charms read the die value, not the steps walked.
+ */
 export function movePawn(content: Content, state: RunState, rng: Rng, events: GameEvent[], counts = true): void {
-  const steps = state.turnState.roll;
-  if (steps === null) throw new Error('no roll to move with');
+  const roll = state.turnState.roll;
+  if (roll === null) throw new Error('no roll to move with');
+  const steps = moveSteps(content, state, roll);
   const from = state.position;
   const size = state.board.length;
   state.turnState.passedGate = from + steps >= size;
   state.position = (from + steps) % size;
   events.push({ type: 'PawnMoved', from, to: state.position, steps, passedGate: state.turnState.passedGate });
-  fireCharms(content, state, rng, 'move', { value: counts ? steps : null }, events);
-  const combo = resolveCombo(content, state, counts ? steps : null, events, rng);
+  fireCharms(content, state, rng, 'move', { value: counts ? roll : null }, events);
+  const combo = resolveCombo(content, state, counts ? roll : null, events, rng);
   applyTile(content, state, rng, events, combo);
   if (state.shop.length > 0) state.phase = 'shop';
   else afterTile(content, state, rng, events);

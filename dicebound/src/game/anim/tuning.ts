@@ -1,6 +1,7 @@
 import { DROP_TUNING } from './dropTuning';
 import { DIFFICULTY_TUNING } from './difficultyTuning';
 import { SKILL_TUNING } from './skillTuning';
+import { WIND_TUNING } from './windTuning';
 
 /** Every animation timing and feel value lives here (CLAUDE.md §4). Times are milliseconds. */
 export const TUNING = {
@@ -183,6 +184,8 @@ export const TUNING = {
   drop: DROP_TUNING,
   /** Run modifiers, elites, shields and boss phases (see difficultyTuning.ts). */
   difficulty: DIFFICULTY_TUNING,
+  /** Wind indicator and banner on wind maps (see windTuning.ts). */
+  wind: WIND_TUNING,
 } as const;
 
 let reduceMotionSetting = false;

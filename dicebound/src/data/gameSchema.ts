@@ -177,6 +177,8 @@ export const tileEffectSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('shop'), values }),
   z.object({ kind: z.literal('fate'), values }),
   z.object({ kind: z.literal('gamble'), winChance: z.number().min(0).max(1), values, loseGold: z.number().int().nonnegative() }),
+  /** Flips the wind (maps.json `wind`); `values` = rerolls and `nudges` = nudges granted, by stars. */
+  z.object({ kind: z.literal('wind_vane'), values, nudges: values }),
 ]);
 export const tileSchema = z.object({
   id,

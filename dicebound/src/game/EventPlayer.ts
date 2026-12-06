@@ -5,6 +5,7 @@ import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { stars, tileName } from './describe';
 import type { ComboCues } from './ComboCues';
+import type { WindCues } from './WindCues';
 import type { LandingCues } from './LandingCues';
 import { CharmCues, type CharmParts } from './CharmCues';
 import { CombatFx } from './CombatFx';
@@ -45,6 +46,10 @@ export class EventPlayer {
     this.skills = new SkillCues(content, tweener, board, battle, hud, cue);
     this.items = new ItemCues(content, tweener, board, battle, hud, cue);
     this.strikes = new StrikeCues(battle, tweener, hud);
+  }
+
+  get wind(): WindCues {
+    return this.extras.wind;
   }
 
   get combos(): ComboCues {

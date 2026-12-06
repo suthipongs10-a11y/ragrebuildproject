@@ -4,6 +4,7 @@ import { campPrices, paidRerollCost } from '../extras';
 import { itemValueFor } from '../items';
 import { maxHp } from '../team';
 import type { Action, Combo, RunState } from '../types';
+import { moveSteps } from '../wind';
 import type { Bot } from './randomBot';
 
 /** How much the bot wants to land on a tile right now. Hand-tuned, only meant to be sensible. */
@@ -34,8 +35,9 @@ function teamHealth(content: Content, state: RunState): number {
   return alive.reduce((sum, u) => sum + u.hp / maxHp(content, state, u), 0) / alive.length;
 }
 
-function landingScore(content: Content, state: RunState, steps: number): number {
-  const landing = state.position + steps;
+/** `roll` is the die value; the wind (if any) decides how far it actually carries. */
+function landingScore(content: Content, state: RunState, roll: number): number {
+  const landing = state.position + moveSteps(content, state, roll);
   const tile = state.board[landing % state.board.length];
   const effect = tile ? content.tiles[tile.tileId]?.effect : undefined;
   if (!tile || !effect) return 0;
@@ -60,6 +62,7 @@ function landingScore(content: Content, state: RunState, steps: number): number 
       break;
     case 'team_atk_pct':
     case 'team_shield':
+    case 'wind_vane':
       score += WANT.buff;
       break;
     case 'shop':

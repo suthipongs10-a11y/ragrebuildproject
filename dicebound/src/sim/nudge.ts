@@ -1,5 +1,6 @@
 import type { Content } from '../data/content';
 import { critMultiplier } from './mods';
+import { landingIndex } from './wind';
 import type { GameEvent, RunState } from './types';
 
 export interface NudgeOption {
@@ -25,7 +26,7 @@ export function nudgeOptions(content: Content, state: RunState): NudgeOption[] {
   return DIRECTIONS.flatMap((dir): NudgeOption[] => {
     const value = roll + dir;
     if (value < min || value > max) return [];
-    return [{ dir, value, tileIndex: (state.position + value) % state.board.length }];
+    return [{ dir, value, tileIndex: landingIndex(content, state, value) }];
   });
 }
 

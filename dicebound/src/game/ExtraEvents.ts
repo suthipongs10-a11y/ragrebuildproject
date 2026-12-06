@@ -1,5 +1,6 @@
 import { t } from '../app/i18n';
 import type { Content } from '../data/content';
+import type { LapDef } from '../data/gameSchema';
 import { difficultyOrder, lapsFor, runLaps } from '../sim/difficulty';
 import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
@@ -8,6 +9,7 @@ import { ComboCues } from './ComboCues';
 import { DifficultyCues } from './DifficultyCues';
 import { LandingCues } from './LandingCues';
 import { RarityCues } from './RarityCues';
+import { WindCues } from './WindCues';
 import { tileName } from './describe';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
@@ -25,12 +27,18 @@ export function bossIntroImage(content: Content, monsterId: string): string {
   return `${(content.monsters[monsterId]?.sprite ?? '').replace(/_p\d$/, '')}_intro`;
 }
 
+/** A map lap may bring its own backdrop; otherwise the act theme names it. */
+function backdropOf(lap: LapDef & { backdrop?: string }): string {
+  return lap.backdrop ?? lap.theme;
+}
+
 /** Board and backdrop pictures for every act, plus the boss introductions. */
 export function requiredImages(content: Content): string[] {
   const ids = new Set<string>();
-  // Every difficulty's laps, so a Hard or Hell run never waits on a missing picture.
-  for (const lap of difficultyOrder(content).flatMap((id) => lapsFor(content, id))) {
-    ids.add(`board_${lap.theme}`).add(`bg_${lap.theme}`);
+  // Every difficulty's and every map's laps, so no run ever waits on a missing picture.
+  const mapLaps = Object.values(content.maps.laps).flat();
+  for (const lap of [...difficultyOrder(content).flatMap((id) => lapsFor(content, id)), ...mapLaps]) {
+    ids.add(`board_${lap.theme}`).add(`bg_${backdropOf(lap)}`);
     const lead = lap.gate.monsters[0];
     if (lap.gate.kind === 'boss' && lead) ids.add(bossIntroImage(content, lead));
   }
@@ -40,7 +48,9 @@ export function requiredImages(content: Content): string[] {
 /** Playback for the systems added after the core loop: shop, relics, die faces, poison, summons, hazards, acts. */
 export class ExtraEvents {
   private theme = '';
+  private backdrop = '';
   readonly rarity: RarityCues;
+  readonly wind: WindCues;
   readonly combos: ComboCues;
   readonly landing: LandingCues;
   private readonly difficulty: DifficultyCues;
@@ -56,6 +66,7 @@ export class ExtraEvents {
     this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
     this.difficulty = new DifficultyCues(content, tweener, battle, hud);
     this.landing = new LandingCues(content, board);
+    this.wind = new WindCues(content, tweener, hud);
     this.combos = new ComboCues(content, tweener, board, battle, hud, cue, this.landing);
   }
 
@@ -63,10 +74,11 @@ export class ExtraEvents {
   enterLap(lap: number, state: RunState, quiet = false): void {
     const laps = runLaps(this.content, state);
     const def = laps[lap - 1];
-    if (!def || def.theme === this.theme) return;
+    if (!def || (def.theme === this.theme && backdropOf(def) === this.backdrop)) return;
     this.theme = def.theme;
+    this.backdrop = backdropOf(def);
     this.board.setBoardImage(`board_${def.theme}`);
-    this.battle.setBackdrop(`bg_${def.theme}`);
+    this.battle.setBackdrop(`bg_${this.backdrop}`);
     if (!quiet) this.hud.log(lap === laps.length ? t('ui.final') : t('log.act', { act: def.act }));
   }
 
@@ -84,6 +96,7 @@ export class ExtraEvents {
   async play(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
     if (await this.difficulty.play(event)) return;
+    if (await this.wind.play(event, after)) return;
     switch (event.type) {
       case 'RollCombo':
         return this.combos.combo(event);

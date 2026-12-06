@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import type { DifficultyDef, DifficultyId, RunRuleKey } from '../data/difficultySchema';
 import type { LapDef, ModKey, Rarity } from '../data/gameSchema';
+import { mapLaps } from './maps';
 import type { Rng } from './rng';
 import type { RunRewardBreakdown, RunState } from './types';
 
@@ -14,9 +15,9 @@ export function lapsFor(content: Content, id: DifficultyId): LapDef[] {
   return content.difficulty.laps[id];
 }
 
-/** The lap list this run plays: use it instead of content.laps for lap counts, acts and backdrops. */
+/** The lap list this run plays (its map's own, else its level's): use it instead of content.laps for lap counts, acts and backdrops. */
 export function runLaps(content: Content, state: RunState): LapDef[] {
-  return lapsFor(content, state.difficulty);
+  return mapLaps(content, state.map) ?? lapsFor(content, state.difficulty);
 }
 
 /** Every level, easiest first. */

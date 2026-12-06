@@ -93,6 +93,15 @@ export interface TurnState {
   passedGate: boolean;
 }
 
+/** Which way a wind map's wind blows this lap: a tailwind lengthens every move, a headwind shortens it. */
+export type Wind = 'tailwind' | 'headwind';
+
+/** The wind on a wind map: this lap's, and the next lap's (already drawn, so it can be forecast). */
+export interface WindState {
+  current: Wind;
+  forecast: Wind;
+}
+
 /** A pattern in the last die values the pawn moved with, weakest first. */
 export type Combo = 'pair' | 'straight' | 'triple';
 
@@ -118,6 +127,10 @@ export interface RunState {
   seed: number;
   rng: RngState;
   leaderId: string;
+  /** The map (maps.json) the run is played on; it decides the board, the laps and any board rules. */
+  map: string;
+  /** Null unless the map has wind (maps.json `wind`). */
+  wind: WindState | null;
   /** 0 = normal; each level stacks one more handicap. */
   ascension: number;
   /** Difficulty level picked at creation (difficulties.json); decides the lap list and the mechanics switched on. */

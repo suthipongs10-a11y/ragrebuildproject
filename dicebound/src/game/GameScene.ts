@@ -8,6 +8,7 @@ import { upgradeCost } from '../sim/board';
 import { omenRarity } from '../sim/rarity';
 import { paidRerollCost } from '../sim/extras';
 import { lapsFor } from '../sim/difficulty';
+import { landingIndex, passesGate } from '../sim/wind';
 import { createRun, type RunOptions } from '../sim/run';
 import type { Action, GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
@@ -268,6 +269,7 @@ export class GameScene extends Container {
     this.controls.setDock(this.nudge.sync(state, this.busy));
     this.board.setTarget(null);
     this.player.combos.sync(state, this.busy);
+    this.player.wind.sync(state);
     if (!here) return;
     switch (state.phase) {
       case 'ended':
@@ -293,14 +295,13 @@ export class GameScene extends Container {
         );
       case 'decide': {
         const roll = state.turnState.roll ?? 0;
-        const landing = state.position + roll;
-        const index = landing % state.board.length;
+        const index = landingIndex(content, state, roll);
         const target = state.board[index];
         if (!target) return;
         // Hidden while the die is still tumbling; shown again once input is back.
         this.board.setTarget(this.busy ? null : index, omenRarity(content, state, index));
         return this.setInfo(
-          t(landing >= state.board.length ? 'info.target_gate' : 'info.target', { roll, tile: tileName(target), stars: stars(target.stars), effect: tileEffectText(content, target) }),
+          t(passesGate(content, state, roll) ? 'info.target_gate' : 'info.target', { roll, tile: tileName(target), stars: stars(target.stars), effect: tileEffectText(content, target) }),
         );
       }
     }

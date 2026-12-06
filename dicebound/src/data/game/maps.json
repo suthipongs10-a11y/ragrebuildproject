@@ -1,0 +1,4 @@
+[
+  {"id": "classic", "board": null, "laps": null, "difficulties": ["normal", "hard", "hell"], "unlockedBy": null, "wind": null},
+  {"id": "gale_road", "board": "gale_road", "laps": "gale", "difficulties": ["normal"], "unlockedBy": {"map": "classic", "difficulty": "normal"}, "wind": {"tailwindSteps": 1, "headwindSteps": -1, "minSteps": 1, "tailwindChance": 0.5}}
+]

@@ -18,5 +18,6 @@
   {"id": "grimoire", "icon": "tile_grimoire", "type": "recruit", "upgradable": true, "reward": true, "effect": {"kind": "xp_all", "values": [1, 1, 2]}},
   {"id": "supply_cache", "icon": "tile_supply", "type": "economy", "upgradable": true, "reward": true, "effect": {"kind": "force_die", "values": [1, 1, 2]}},
   {"id": "bazaar", "icon": "tile_market", "type": "economy", "upgradable": true, "reward": true, "effect": {"kind": "shop", "values": [0, 0, 0]}},
-  {"id": "fate_deck", "icon": "tile_fate_card", "type": "risk", "upgradable": true, "reward": true, "effect": {"kind": "fate", "values": [0, 0, 0]}}
+  {"id": "fate_deck", "icon": "tile_fate_card", "type": "risk", "upgradable": true, "reward": true, "effect": {"kind": "fate", "values": [0, 0, 0]}},
+  {"id": "wind_vane", "icon": "tile_storm", "type": "buff", "upgradable": true, "reward": false, "effect": {"kind": "wind_vane", "values": [0, 1, 1], "nudges": [0, 0, 1]}}
 ]

@@ -1,22 +1,25 @@
 // `npm run balance`: three bots per difficulty, measured against the targets in CLAUDE.md §5 and difficulties.json.
-// BALANCE_RUNS (default 1000) sets the runs per bot and difficulty; BALANCE_ONLY=hard,hell limits the levels played.
+// Every difficulty on the original map, plus each other map on Normal (reported separately).
+// BALANCE_RUNS (default 1000) sets the runs per bot and scenario; BALANCE_ONLY=hard,gale_road limits the scenarios played.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadContent } from '../../src/data/content';
 import { DIFFICULTY_IDS, type DifficultyId } from '../../src/data/difficultySchema';
 import { randomBot, type Bot } from '../../src/sim/bots/randomBot';
 import { smartBot, synergyBot } from '../../src/sim/bots/smartBot';
-import { lapsFor } from '../../src/sim/difficulty';
-import { lossThirds, measure, type Measured } from './measure';
+import { lossThirds, measure, scenarioLaps, type Measured, type Scenario } from './measure';
 
 const RUNS = Number(process.env['BALANCE_RUNS'] ?? 1000);
-const ONLY = (process.env['BALANCE_ONLY'] ?? DIFFICULTY_IDS.join(',')).split(',') as DifficultyId[];
 const TARGET = { bossRounds: [8, 14], bossHp: [30, 60], upgradeMin: 10, upgradeMax: 60 };
 /** Win-rate targets (percent) per level: random bot below `randomMax`, best smart bot within [smartMin, smartMax]. */
 const WIN_TARGETS: Record<DifficultyId, { randomMax: number; smartMin: number; smartMax: number }> = {
   normal: { randomMax: 5, smartMin: 50, smartMax: 70 },
   hard: { randomMax: 1.5, smartMin: 30, smartMax: 45 },
   hell: { randomMax: 0.5, smartMin: 8, smartMax: 20 },
+};
+/** Maps other than the original are harder on purpose: their own targets (owner's brief for Gale Road). */
+const MAP_TARGETS: Record<string, { randomMax: number; smartMin: number; smartMax: number }> = {
+  gale_road: { randomMax: 5, smartMin: 35, smartMax: 50 },
 };
 
 const content = loadContent();
@@ -30,22 +33,29 @@ const bots: Array<[string, string, Bot]> = [
   ['synergy', 'เน้นซินเนอร์จี', synergyBot],
 ];
 type Result = Measured & { id: string; label: string };
-const levels = DIFFICULTY_IDS.filter((id) => ONLY.includes(id));
-const results = new Map<DifficultyId, Result[]>(levels.map((d) => [d, bots.map(([id, label, bot]) => ({ id, label, ...measure(content, bot, d, RUNS) }))]));
+const allScenarios: Scenario[] = [
+  ...DIFFICULTY_IDS.map((difficulty): Scenario => ({ id: difficulty, difficulty })),
+  ...content.maps.order.slice(1).map((mapId): Scenario => ({ id: mapId, difficulty: 'normal', mapId })),
+];
+const ONLY = (process.env['BALANCE_ONLY'] ?? allScenarios.map((s) => s.id).join(',')).split(',');
+const scenarios = allScenarios.filter((s) => ONLY.includes(s.id));
+const byId = new Map(scenarios.map((s) => [s.id, s]));
+const results = new Map<string, Result[]>(scenarios.map((s) => [s.id, bots.map(([id, label, bot]) => ({ id, label, ...measure(content, bot, s, RUNS) }))]));
+const lapsOf = (id: string): ReturnType<typeof scenarioLaps> => scenarioLaps(content, byId.get(id) ?? { id, difficulty: 'normal' });
 
 const out: string[] = ['# BALANCE REPORT — DICEBOUND', '', `> สร้างโดย \`npm run balance\` · บอทละ ${RUNS} รันต่อระดับความยาก หมุนผู้นำทีม 3 คน · ห้ามแก้มือ`, ''];
-out.push('## เทียบกับเป้า', '', '| ระดับ | เป้าบอทสุ่ม | วัดได้ | เป้าบอทฉลาด | วัดได้ (โลภ / ซินเนอร์จี) | ผล |', '|---|---|---|---|---|---|');
-for (const [difficulty, rs] of results) {
-  const goal = WIN_TARGETS[difficulty];
+out.push('## เทียบกับเป้า', '', 'แถว normal/hard/hell = แมพเดิม · แถวชื่อแมพ (เช่น gale_road) = แมพนั้นระดับ normal', '', '| ระดับ | เป้าบอทสุ่ม | วัดได้ | เป้าบอทฉลาด | วัดได้ (โลภ / ซินเนอร์จี) | ผล |', '|---|---|---|---|---|---|');
+for (const [id, rs] of results) {
+  const goal = MAP_TARGETS[id] ?? WIN_TARGETS[byId.get(id)?.difficulty ?? 'normal'];
   const random = (100 * (rs[0]?.wins ?? 0)) / RUNS;
   const smart = rs.slice(1).map((r) => (100 * r.wins) / RUNS);
   const best = Math.max(...smart);
   const ok = random < goal.randomMax && best >= goal.smartMin && best <= goal.smartMax;
-  out.push(`| ${difficulty} | < ${goal.randomMax}% | ${random.toFixed(1)}% | ${goal.smartMin}–${goal.smartMax}% | ${smart.map((r) => `${r.toFixed(1)}%`).join(' / ')} | ${mark(ok)} |`);
+  out.push(`| ${id} | < ${goal.randomMax}% | ${random.toFixed(1)}% | ${goal.smartMin}–${goal.smartMax}% | ${smart.map((r) => `${r.toFixed(1)}%`).join(' / ')} | ${mark(ok)} |`);
 }
 
 for (const [difficulty, rs] of results) {
-  const laps = lapsFor(content, difficulty);
+  const laps = lapsOf(difficulty);
   out.push('', `## ${difficulty} — ผลรวมต่อบอท (${laps.length} รอบ)`, '', '| บอท | ชนะ | ตาเฉลี่ย | แพ้ช่วงต้น / กลาง / ท้าย | ยกประตูนานสุด | อีลิทต่อรัน | shards เฉลี่ย |', '|---|---|---|---|---|---|---|');
   for (const r of rs) {
     const thirds = lossThirds(r.lostOnLap).map((v) => `${v.toFixed(0)}%`).join(' / ');
@@ -80,11 +90,11 @@ if (normal) {
   }
 }
 // A partial run (BALANCE_ONLY / fewer runs) is for tuning: it prints but leaves the report alone.
-if (levels.length === DIFFICULTY_IDS.length && RUNS >= 1000) writeFileSync(fileURLToPath(new URL('../../docs/BALANCE_REPORT.md', import.meta.url)), `${out.join('\n')}\n`);
-console.log(out.slice(4, 4 + 4 + levels.length).join('\n'));
+if (scenarios.length === allScenarios.length && RUNS >= 1000) writeFileSync(fileURLToPath(new URL('../../docs/BALANCE_REPORT.md', import.meta.url)), `${out.join('\n')}\n`);
+console.log(out.slice(4, 4 + 6 + scenarios.length).join('\n'));
 for (const [difficulty, rs] of results) {
   console.log(`\n${difficulty}:`);
   for (const r of rs) console.log(`  ${r.id}: win ${pct(r.wins, RUNS)} losses early/mid/late ${lossThirds(r.lostOnLap).map((v) => v.toFixed(0)).join('/')}% lostOnLap ${r.lostOnLap.join(',')} longestGate ${r.longestGate}`);
   const greedy = rs[1];
-  if (greedy) greedy.gates.forEach((g, i) => console.log(`    lap ${i + 1} ${lapsFor(content, difficulty)[i]?.gate.monsters[0]}: win ${pct(g.wins, g.fights)} (${g.fights}) rounds ${avg(g.rounds)} hp ${avg(g.hpLeft)}%`));
+  if (greedy) greedy.gates.forEach((g, i) => console.log(`    lap ${i + 1} ${lapsOf(difficulty)[i]?.gate.monsters[0]}: win ${pct(g.wins, g.fights)} (${g.fights}) rounds ${avg(g.rounds)} hp ${avg(g.hpLeft)}%`));
 }

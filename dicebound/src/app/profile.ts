@@ -2,9 +2,13 @@ import type { Content } from '../data/content';
 import type { DifficultyId } from '../data/difficultySchema';
 import type { UnlockDef } from '../data/gameSchema';
 import { difficultyDef, difficultyOrder, difficultyUnlocked, lapsFor, runShards } from '../sim/difficulty';
+import { defaultMapId, mapDef, mapOwnedBoards, mapUnlocked } from '../sim/maps';
 import type { GameEvent } from '../sim/types';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
+
+/** The only map before v3: every win booked until then was won on it. */
+const V2_MAP = 'classic';
 
 export interface Settings {
   masterVolume: number;
@@ -31,6 +35,8 @@ export interface Profile {
   ascensionUnlocked: number;
   /** Runs won on each difficulty: a win on one opens the next (difficultyUnlocked). */
   difficultyWins: Partial<Record<DifficultyId, number>>;
+  /** Runs won on each map, per difficulty: a win can open a new map (mapUnlocked). */
+  mapWins: Record<string, Partial<Record<DifficultyId, number>>>;
   /** Cross-run currency banked by every finished run (difficulties.json shards); nothing spends it yet. */
   shards: number;
   seen: Record<CodexKind, string[]>;
@@ -44,7 +50,7 @@ export function defaultSettings(): Settings {
 }
 
 export function defaultProfile(): Profile {
-  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, difficultyWins: {}, shards: 0, seen: { monsters: [], relics: [], tiles: [], faces: [] }, tips: [], settings: defaultSettings() };
+  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, difficultyWins: {}, mapWins: {}, shards: 0, seen: { monsters: [], relics: [], tiles: [], faces: [] }, tips: [], settings: defaultSettings() };
 }
 
 /** One step per version: migrations[n] turns a version-n save into version n+1. */
@@ -53,6 +59,8 @@ const migrations: Array<(old: Record<string, unknown>) => Record<string, unknown
   () => ({ ...defaultProfile() }),
   // v1 -> v2: difficulties and shards. Every win so far was on Normal, so those players already have Hard open.
   (old) => ({ ...old, difficultyWins: { normal: typeof old['wins'] === 'number' ? old['wins'] : 0 }, shards: 0 }),
+  // v2 -> v3: wins per map. Every win so far was on the original map.
+  (old) => ({ ...old, mapWins: { [V2_MAP]: { ...((old['difficultyWins'] as Record<string, number> | undefined) ?? {}) } } }),
 ];
 
 /** Upgrades an old save step by step, then fills in anything a newer build added. Throws on a save from the future. */
@@ -75,6 +83,7 @@ export function migrateProfile(raw: unknown): Profile {
     saveVersion: SAVE_VERSION,
     seen: { ...base.seen, ...(loaded.seen ?? {}) },
     difficultyWins: { ...(loaded.difficultyWins ?? {}) },
+    mapWins: Object.fromEntries(Object.entries(loaded.mapWins ?? {}).map(([id, wins]) => [id, { ...wins }])),
     settings: { ...base.settings, ...(loaded.settings ?? {}) },
   };
 }
@@ -88,7 +97,8 @@ function conditionMet(profile: Profile, unlock: UnlockDef): boolean {
 export function available(content: Content, profile: Profile, kind: UnlockDef['kind']): string[] {
   const all: Record<UnlockDef['kind'], string[]> = {
     leader: Object.keys(content.leaders),
-    board: Object.keys(content.boards),
+    // A board a map fixes for itself comes with that map, not with the board picker.
+    board: Object.keys(content.boards).filter((id) => !mapOwnedBoards(content).has(id)),
     face: Object.keys(content.faces),
     tile: Object.values(content.tiles).filter((t) => t.reward).map((t) => t.id),
   };
@@ -125,6 +135,8 @@ export interface RunOutcome {
   ascension: number;
   /** Omitted = 'normal'. */
   difficulty?: DifficultyId;
+  /** Omitted = the original map. */
+  map?: string;
 }
 
 /** What recordRun reports: unlocks, a new ascension, the shards banked and a difficulty the run opened. */
@@ -133,6 +145,8 @@ export interface RunRecord {
   ascensionUp: boolean;
   shards: number;
   difficultyUnlocked: DifficultyId | null;
+  /** Maps this run opened. */
+  mapsUnlocked: string[];
 }
 
 /** Books a finished run (stats, wins per difficulty, shards) and reports what it unlocked. */
@@ -140,6 +154,8 @@ export function recordRun(content: Content, profile: Profile, outcome: RunOutcom
   const before = new Set(unlockedIds(content, profile));
   const difficulty = outcome.difficulty ?? 'normal';
   const closed = difficultyOrder(content).filter((id) => !difficultyUnlocked(content, profile, id));
+  const closedMaps = content.maps.order.filter((id) => !mapUnlocked(content, profile, id));
+  const map = outcome.map ?? defaultMapId(content);
   profile.runs++;
   profile.bestLap = Math.max(profile.bestLap, outcome.won ? lapsFor(content, difficulty).length + 1 : outcome.lap);
   const { shards } = runShards(content, difficulty, outcome.won, outcome.lap);
@@ -148,6 +164,8 @@ export function recordRun(content: Content, profile: Profile, outcome: RunOutcom
   if (outcome.won) {
     profile.wins++;
     profile.difficultyWins[difficulty] = (profile.difficultyWins[difficulty] ?? 0) + 1;
+    const wins = (profile.mapWins[map] ??= {});
+    wins[difficulty] = (wins[difficulty] ?? 0) + 1;
     // Winning at your highest available level opens the next one.
     if (outcome.ascension >= profile.ascensionUnlocked && profile.ascensionUnlocked < content.ascensions.length) {
       profile.ascensionUnlocked++;
@@ -155,5 +173,6 @@ export function recordRun(content: Content, profile: Profile, outcome: RunOutcom
     }
   }
   const opened = closed.find((id) => difficultyUnlocked(content, profile, id) && difficultyDef(content, id).unlockedBy === difficulty) ?? null;
-  return { unlocked: content.unlocks.filter((u) => conditionMet(profile, u) && !before.has(u.id)), ascensionUp, shards, difficultyUnlocked: opened };
+  const mapsUnlocked = closedMaps.filter((id) => mapUnlocked(content, profile, id) && mapDef(content, id).unlockedBy?.map === map);
+  return { unlocked: content.unlocks.filter((u) => conditionMet(profile, u) && !before.has(u.id)), ascensionUp, shards, difficultyUnlocked: opened, mapsUnlocked };
 }

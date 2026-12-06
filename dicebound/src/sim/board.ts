@@ -14,6 +14,7 @@ import { fireCharms, markVisit, visitedThisLap } from './charms';
 import { gainUnitXp, keepHpShare } from './team';
 import { runRule } from './difficulty';
 import { lapDef } from './waves';
+import { flipWind } from './wind';
 import type { Combo, GameEvent, RunState, TileState } from './types';
 
 const PERCENT = 100;
@@ -106,6 +107,17 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
     case 'gold':
       changeGold(content, state, value * boost + mod(content, state, 'tileGoldFlat'), 'tile', events);
       break;
+    case 'wind_vane': {
+      // Discrete gifts: a crit or a pair does not double them.
+      flipWind(state, events);
+      if (value > 0) applyInstant(content, state, { kind: 'reroll', value }, 'tile', events);
+      const nudges = effect.nudges[tile.stars - 1] ?? 0;
+      if (nudges > 0) {
+        state.nudges += nudges;
+        events.push({ type: 'NudgesChanged', delta: nudges, total: state.nudges });
+      }
+      break;
+    }
     case 'damage_pct':
     case 'enemy_atk_pct':
       applyInstant(content, state, { kind: effect.kind, value: wardedHarm(content, state, def.type, value, events) }, 'tile', events);

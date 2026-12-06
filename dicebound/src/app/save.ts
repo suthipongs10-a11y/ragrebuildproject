@@ -9,7 +9,7 @@ const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
 
 /** Runs are short, so a run saved with an older state shape is dropped rather than migrated. Bump on any RunState change. */
-const RUN_SAVE_VERSION = 7;
+const RUN_SAVE_VERSION = 8;
 
 interface RunFile {
   saveVersion: number;
