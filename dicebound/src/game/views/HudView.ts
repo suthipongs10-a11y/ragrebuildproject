@@ -193,7 +193,8 @@ export class HudView extends Container {
 
   /** The die tumbles in the middle of the board, then settles on its face. */
   async rollDie(value: number): Promise<void> {
-    const frames = ['dice3d_tilt', 'dice3d_spin', 'dice3d_normal', 'dice3d_spin'];
+    const art = this.assets.sequence('dice_tumble');
+    const frames = art.length > 0 ? art.map((_, i) => `dice_tumble_${i}`) : ['dice3d_tilt', 'dice3d_spin', 'dice3d_normal', 'dice3d_spin'];
     // Size is set after the texture: frames differ in pixel size, the die on screen must not.
     const show = (id: string, zoom: number): void => {
       this.die.texture = this.assets.frame(id);
@@ -205,15 +206,21 @@ export class HudView extends Container {
     await this.tweener.run(TUNING.dice.tumble, (v) => {
       const index = Math.floor((v * TUNING.dice.tumble) / TUNING.dice.tumbleFrame) % frames.length;
       show(frames[index] ?? 'dice3d_normal', 1);
-      this.die.rotation = v * Math.PI * 2;
+      // The tumble art is already mid-spin; only the old placeholder frames need the extra turn.
+      this.die.rotation = art.length > 0 ? 0 : v * Math.PI * 2;
     });
     this.die.rotation = 0;
-    await this.tweener.run(TUNING.dice.settle, (v) => show(`die_${value}`, 1.25 - 0.25 * v), easeOut);
+    await this.tweener.run(TUNING.dice.settle, (v) => show(this.faceId(value), 1.25 - 0.25 * v), easeOut);
+  }
+
+  /** The settled die: pack 09 face art when it exists, else the older pip sprite. */
+  private faceId(value: number): string {
+    return this.assets.has(`dice_face_${value}`) ? `dice_face_${value}` : `die_${value}`;
   }
 
   /** A nudge changed the pending roll: the new face slides in from the side the push came from. */
   async nudgeDie(value: number, dir: number): Promise<void> {
-    this.die.texture = this.assets.frame(`die_${value}`);
+    this.die.texture = this.assets.frame(this.faceId(value));
     this.die.width = LAYOUT.die.size;
     this.die.height = LAYOUT.die.size;
     if (prefersReducedMotion()) return;
@@ -247,7 +254,10 @@ export class HudView extends Container {
   }
 
   /** A full-screen picture that fades in and out (boss introductions). */
-  async splash(imageId: string): Promise<void> {
+  async splash(imageIds: string[]): Promise<void> {
+    // The first candidate that exists; a boss with no picture gets no splash rather than a white box.
+    const imageId = imageIds.find((id) => this.assets.hasImage(id));
+    if (!imageId) return;
     const sprite = new Sprite(this.assets.image(imageId));
     const scale = Math.max(DESIGN_WIDTH / sprite.texture.width, DESIGN_HEIGHT / sprite.texture.height);
     sprite.scale.set(scale);

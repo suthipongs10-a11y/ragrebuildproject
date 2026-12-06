@@ -1,11 +1,12 @@
 import type { Content } from '../data/content';
 import type { MonsterSkillDef, SkillEffect, UnitSkillDef } from '../data/gameSchema';
 import { enemySkill, spendCharge, unitSkill } from './charge';
+import { flipWind } from './wind';
 import { mod } from './mods';
 import type { Rng } from './rng';
 import { skillLevel } from './skillLevels';
 import { affixTotal, unitStats } from './stats';
-import { enemyAttack, enemyTarget, hitEnemy, hitUnit, livingEnemies, poisonEnemy, teamAttack } from './strike';
+import { enemyAttack, enemyTarget, hitEnemy, hitUnit, livingEnemies, poisonEnemy, summon, teamAttack } from './strike';
 import { formation, maxHp, poisonUnit } from './team';
 import type { EnemyState, GameEvent, RunState, SkillTier, UnitState } from './types';
 
@@ -30,7 +31,7 @@ function planTargets<A extends Actor, F extends Actor>(effects: SkillEffect[], c
   let primary: F[] | null = null;
   return effects.map((effect): Array<A | F> => {
     if (effect.kind === 'cleanse') return allies;
-    if (effect.kind === 'taunt') return [caster];
+    if (effect.kind === 'taunt' || effect.kind === 'summon' || effect.kind === 'flip_wind') return [caster];
     if (effect.target === 'self') return [caster];
     if (effect.target === 'ally_all') return allies;
     if (effect.target === 'ally_weakest') return [pick.weakest()].filter((a): a is A => a !== undefined);
@@ -194,6 +195,28 @@ function applyEnemyEffect(content: Content, state: RunState, caster: EnemyState,
         monster.enraged = true;
         monster.atk = Math.round(monster.atk * (1 + effect.atkPct / PERCENT));
         events.push({ type: 'EnemyEnraged', uid: monster.uid });
+      }
+      return;
+    case 'empower':
+      // Stacks on every cast, unlike enrage; shown as the same attack-up cue.
+      for (const monster of monsters) {
+        monster.atk = Math.round(monster.atk * (1 + effect.atkPct / PERCENT));
+        events.push({ type: 'EnemyEnraged', uid: monster.uid });
+      }
+      return;
+    case 'flip_wind':
+      flipWind(state, events, 'boss');
+      return;
+    case 'drain_charge':
+      for (const unit of units) {
+        const max = unitSkill(content, unit)?.charge;
+        if (max !== undefined && unit.charge > 0) spendCharge('team', unit, max, events);
+      }
+      return;
+    case 'summon':
+      for (const monsterId of effect.monsters) {
+        const alive = livingEnemies(state).filter((e) => e.monsterId === monsterId).length;
+        if (caster.hp > 0 && alive < effect.max) summon(content, state, caster, monsterId, events);
       }
       return;
     default:

@@ -33,7 +33,7 @@ export function skillValues(def: SkillDef, power: number): Record<string, number
     else if (effect.kind === 'shield') values.shield ??= Math.round(effect.maxHpPct * power);
     else if (effect.kind === 'taunt') values.n = effect.attacks;
     else if (effect.kind === 'poison') values.n = effect.stacks;
-    else if (effect.kind === 'enrage') values.atk = Math.round(effect.atkPct);
+    else if (effect.kind === 'enrage' || effect.kind === 'empower') values.atk = Math.round(effect.atkPct);
   }
   return values;
 }

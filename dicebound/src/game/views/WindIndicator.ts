@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
+import { artStore } from '../artStore';
 import { t } from '../../app/i18n';
 import type { Wind } from '../../sim/types';
 import { TUNING } from '../anim/tuning';
@@ -16,6 +17,9 @@ export class WindIndicator extends Container {
   private readonly plate = new Graphics();
   private readonly arrow = new Graphics();
   private readonly nextArrow = new Graphics();
+  /** Pack 09 vane badges (pointing the way the wind pushes); the drawn arrows above are the fallback. */
+  private readonly badge = new Sprite();
+  private readonly nextBadge = new Sprite();
   private readonly now = label('', TUNING.wind.indicator.font, UI_COLOR.text, true);
   private readonly next = label('', TUNING.wind.indicator.small, UI_COLOR.dim, true);
   private shown: string | null = null;
@@ -24,7 +28,8 @@ export class WindIndicator extends Container {
     super();
     this.now.anchor.set(0, HALF);
     this.next.anchor.set(0, HALF);
-    this.addChild(this.plate, this.arrow, this.nextArrow, this.now, this.next);
+    for (const s of [this.badge, this.nextBadge]) s.anchor.set(HALF);
+    this.addChild(this.plate, this.arrow, this.nextArrow, this.badge, this.nextBadge, this.now, this.next);
     this.position.set(TUNING.wind.indicator.x, TUNING.wind.indicator.y);
     this.eventMode = 'none';
     this.visible = false;
@@ -51,8 +56,8 @@ export class WindIndicator extends Container {
     const width = w.arrow + w.arrowGap + Math.max(this.now.width, this.next.width);
     const left = 0;
     const top = 0;
-    this.drawArrow(this.arrow, current, w.arrow, left + w.arrow / 2, top + rowOne / 2);
-    this.drawArrow(this.nextArrow, forecast, w.arrow * w.small / w.font, left + w.arrow / 2, top + rowOne + w.gap + rowTwo / 2);
+    this.drawArrow(this.arrow, current, w.arrow, left + w.arrow / 2, top + rowOne / 2, this.badge);
+    this.drawArrow(this.nextArrow, forecast, w.arrow * w.small / w.font, left + w.arrow / 2, top + rowOne + w.gap + rowTwo / 2, this.nextBadge);
     this.now.position.set(left + w.arrow + w.arrowGap, top + rowOne / 2);
     this.next.position.set(left + w.arrow + w.arrowGap, top + rowOne + w.gap + rowTwo / 2);
     const height = rowOne + w.gap + rowTwo;
@@ -65,7 +70,17 @@ export class WindIndicator extends Container {
     if (changed) void this.pop();
   }
 
-  private drawArrow(g: Graphics, wind: Wind, size: number, x: number, y: number): void {
+  private drawArrow(g: Graphics, wind: Wind, size: number, x: number, y: number, badge: Sprite): void {
+    const art = artStore();
+    const id = wind === 'tailwind' ? 'ui_wind_indicator_right' : 'ui_wind_indicator_left';
+    badge.visible = !!art?.has(id);
+    if (art && badge.visible) {
+      badge.texture = art.frame(id);
+      badge.width = badge.height = size * TUNING.wind.indicator.badgeScale;
+      badge.position.set(x, y);
+      g.clear();
+      return;
+    }
     // A tailwind points the way the pawn walks (right), a headwind against it.
     const dir = wind === 'tailwind' ? 1 : -1;
     const p = (fx: number, fy: number): number[] => [x + dir * fx * size, y + fy * size];

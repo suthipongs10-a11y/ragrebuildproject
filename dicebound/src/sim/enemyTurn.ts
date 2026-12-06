@@ -54,7 +54,9 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
     if (enemy.windingUp) {
       enemy.windingUp = false;
       events.push({ type: 'BossSpecial', uid: enemy.uid });
-      for (const target of line) {
+      // A front special lands where a plain attack would (a taunt still pulls it).
+      const front = def.special.target === 'front' ? enemyTarget(line, false, true) : undefined;
+      for (const target of front ? [front] : line) {
         hitUnit(content, state, enemy, target, atk * def.special.damageMultiplier, true, events);
         poisonUnit(content, target, def.special.poison ?? 0, events);
       }

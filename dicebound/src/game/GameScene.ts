@@ -19,6 +19,7 @@ import { EventPlayer } from './EventPlayer';
 import { LAYOUT } from './layout';
 import { phaseChoice } from './phaseChoice';
 import { COLOR } from './theme';
+import { setArtStore } from './artStore';
 import { InventoryUi } from './ui/inventory/InventoryUi';
 import { CharmBar } from './ui/charms/CharmBar';
 import { CharmOffer } from './ui/charms/CharmOffer';
@@ -75,6 +76,7 @@ export class GameScene extends Container {
     private readonly hooks: GameHooks,
   ) {
     super();
+    setArtStore(assets);
     this.addChild(new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(COLOR.background));
     const firstTheme = lapsFor(content, 'normal')[0]?.theme ?? '';
     this.board = new BoardView(content, assets, this.tweener, `board_${firstTheme}`, (index) => this.hoverTile(index), (index) => void this.tryAction({ type: 'placeTile', index }));

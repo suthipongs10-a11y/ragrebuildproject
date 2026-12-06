@@ -16,6 +16,7 @@ import { resolveLocale, setLocale, t } from './i18n';
 import { GLYPHS, Input, type InputAction } from './input';
 import { settingsRows, tipFor, unlockHow, unlockName } from './menus';
 import { available, recordRun, recordSeen, type Profile } from './profile';
+import { boneChipFrame } from '../game/ui/emblems';
 import { runSetupRows, type RunSetupChoice } from './runSetup';
 import type { SaveService } from './save';
 import { SpireSession, type Screen } from './spireSession';
@@ -159,7 +160,8 @@ export class App {
     if (import.meta.env.DEV) rows.push({ label: t('menu.spire'), activate: () => this.spire.openEntry() });
     if (desktopBridge()) rows.push({ label: t('menu.quit'), activate: () => this.platform.quit() });
     const note = this.save.profileWasReset ? `${t('menu.save_reset')}\n` : '';
-    this.menu(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}\n${t('menu.shards', { n: this.profile.shards })}`);
+    const tail = { text: t('menu.shards', { n: this.profile.shards }), frame: boneChipFrame(this.profile.shards) };
+    this.push(new MenuView(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`, tail));
   }
 
   private openCodex(): void {

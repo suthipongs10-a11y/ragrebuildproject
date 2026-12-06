@@ -4,8 +4,10 @@ import type { GameEvent, RunState } from '../sim/types';
 import { prefersReducedMotion, TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { RARITY_COLOR, UI_COLOR } from './theme';
-import { TEXT } from './layout';
+import { artStore } from './artStore';
+import { LAYOUT, TEXT } from './layout';
 import { pathPlan } from './views/pathPlan';
+import { LevelUpBanner } from './views/LevelUpBanner';
 import { Wings } from './views/Wings';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
@@ -22,6 +24,7 @@ const STING_SOUND = { rare: 'upgrade', legendary: 'jackpot', mythic: 'jackpot' }
 /** The roll sting (what the target tile would drop) and the moment a unit's tier rises. */
 export class RarityCues {
   private readonly wings: Wings;
+  private readonly banner: LevelUpBanner;
 
   constructor(
     private readonly content: Content,
@@ -32,6 +35,8 @@ export class RarityCues {
     private readonly cue: (id: string) => void,
   ) {
     this.wings = new Wings(tweener);
+    this.banner = new LevelUpBanner(tweener);
+    battle.addChild(this.banner);
   }
 
   /** Once the die settles the light runs from the pawn to the target tile and ends on its glow; a rare omen adds a burst. */
@@ -61,15 +66,18 @@ export class RarityCues {
       if (sprite) actor.setLook(sprite, event.tier);
       void this.battle.fx.play('fx_level_up_beam', actor.x, actor.y - BURST_LIFT, TIER_BEAM_SCALE);
     }
-    const wings = actor ? this.wings.play(actor) : Promise.resolve();
+    // The pack 09 wings are cleaner at phone size than the drawn pair (which whites the unit out); the drawn pair stays for reduced motion and missing art.
+    const art = !!artStore()?.has('fx_level_up_wings_0') && !prefersReducedMotion();
+    const wings = !actor ? Promise.resolve() : art ? this.battle.fx.play('fx_level_up_wings', actor.x, actor.y - BURST_LIFT, TUNING.levelBanner.wingsScale) : this.wings.play(actor);
     if (actor) {
       await this.tweener.wait(TUNING.fx.frame * TIER_BEAM_FRAMES);
       actor.setPose('victory');
       this.battle.fx.float(t('float.tier'), actor.x, actor.y - HEAD_OFFSET - TIER_TEXT_LIFT, UI_COLOR.gold, TEXT.title);
     }
     this.hud.log(t('log.tier_up', { unit: unit ? t(`unit.${unit.unitId}.name`) : '', tier: event.tier }));
-    // The banner art has a brown wedge baked in (see ASSET_REPORT); the float text and wings carry the moment instead.
-    await Promise.all([this.tweener.wait(TUNING.banner.hold), wings]);
+    // The redrawn banner (pack 09) rides above the unit; it keeps the old hold so the beat is unchanged.
+    const at = actor ? { x: actor.x, y: Math.max(TUNING.levelBanner.width / 8, actor.y - TUNING.levelBanner.lift) } : { x: LAYOUT.battle.centerX, y: LAYOUT.banner.y };
+    await Promise.all([this.banner.play(at.x, at.y, TUNING.banner.hold), wings]);
     actor?.setPose('idle');
   }
 }

@@ -1,3 +1,4 @@
+import { tileFrameId } from '../tileArt';
 import { Container, Graphics, Sprite, type Text } from 'pixi.js';
 import type { Rarity } from '../../data/gameSchema';
 import type { Content } from '../../data/content';
@@ -130,7 +131,7 @@ export class BoardView extends Container {
       const icon = this.tiles[index];
       const frame = this.frames[index];
       if (!def || !icon || !frame) return;
-      icon.texture = this.assets.frame(def.icon);
+      icon.texture = this.assets.frame(tileFrameId(def.id, def.icon, this.assets));
       icon.width = tileSize;
       icon.height = tileSize;
       const hazardDef = tile.hazard ? this.content.hazards[tile.hazard] : undefined;

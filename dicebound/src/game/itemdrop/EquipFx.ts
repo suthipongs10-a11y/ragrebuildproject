@@ -41,9 +41,10 @@ export class EquipFx {
     if (item.slot === 'weapon') actor.setWeaponGlow(unit?.equipment.weapon?.rarity ?? null);
     const top = actor.y - E.lift;
     this.battle.fx.float(mainStatLine(this.content, item), actor.x, top - E.statRise, color, TEXT.title);
-    void this.popIcon(item, actor.x, top, color);
+    void this.popIcon(item, actor.x, top);
     if (prefersReducedMotion()) return this.tweener.wait(E.glint / 3);
     this.kit.flashActor(actor, color, E.glint);
+    void this.battle.fx.play('fx_equip_flash', actor.x, actor.y - TUNING.drop.art.equipFlashLift, TUNING.drop.art.equipFlashScale);
     void this.kit.ring(actor.x, actor.y - 6, { ...E.ring, color, time: E.ringTime, from: 0.5, to: 1.7 });
     for (let i = 0; i < E.sparks; i++) {
       const angle = (i / E.sparks) * TAU;
@@ -66,10 +67,10 @@ export class EquipFx {
     this.board.fx.float(t('float.sold', { n: gold }), local.x, local.y + TUNING.drop.sold.rise, UI_COLOR.gold, TUNING.drop.sold.size);
   }
 
-  private async popIcon(item: ItemInstance, x: number, y: number, color: number): Promise<void> {
+  private async popIcon(item: ItemInstance, x: number, y: number): Promise<void> {
     const icon = this.icons.pop() ?? new DropIcon();
-    icon.show(item.baseId, color, E.iconSize);
-    const base = icon.scale.x;
+    icon.showItem(item.rarity, item.baseId, E.iconSize);
+    const base = 1;
     this.battle.fx.addChild(icon);
     await this.tweener.run(E.iconTime, (v) => {
       const pop = v < POP_PEAK ? backOut(v / POP_PEAK) : 1;

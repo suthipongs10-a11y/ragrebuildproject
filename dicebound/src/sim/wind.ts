@@ -52,9 +52,9 @@ export function startLapWind(content: Content, state: RunState, rng: Rng, events
   events.push({ type: 'WindChanged', wind: current, forecast: state.wind.forecast, source: 'lap' });
 }
 
-/** A Wind Vane turns this lap's wind around; the forecast stays. */
-export function flipWind(state: RunState, events: GameEvent[]): void {
+/** A Wind Vane (or a storm boss's skill) turns this lap's wind around; the forecast stays. */
+export function flipWind(state: RunState, events: GameEvent[], source: 'vane' | 'boss' = 'vane'): void {
   if (!state.wind) return;
   state.wind.current = state.wind.current === 'tailwind' ? 'headwind' : 'tailwind';
-  events.push({ type: 'WindChanged', wind: state.wind.current, forecast: state.wind.forecast, source: 'vane' });
+  events.push({ type: 'WindChanged', wind: state.wind.current, forecast: state.wind.forecast, source });
 }

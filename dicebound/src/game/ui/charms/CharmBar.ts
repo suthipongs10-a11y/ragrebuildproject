@@ -1,3 +1,4 @@
+import { ShotFx } from '../../views/ShotFx';
 import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../../app/i18n';
 import type { Content } from '../../../data/content';
@@ -27,11 +28,13 @@ export class CharmBar extends Container {
   private readonly card: CharmInfoCard;
   private state: RunState | null = null;
   private key = '';
+  private readonly triggerFx: ShotFx;
 
   constructor(private readonly content: Content, private readonly assets: GameAssets, private readonly tweener: Tweener) {
     super();
     this.card = new CharmInfoCard(content, assets);
-    this.addChild(this.slotLayer, this.card);
+    this.triggerFx = new ShotFx(tweener, 'fx_charm_trigger');
+    this.addChild(this.slotLayer, this.triggerFx, this.card);
   }
 
   /** Scene position of a slot's centre (the picture sits on it). */
@@ -137,6 +140,7 @@ export class CharmBar extends Container {
     if (!first) return;
     const { pop, float, bar } = CHARM;
     const calm = prefersReducedMotion();
+    void this.triggerFx.play(first.view.x, first.view.y, bar.icon * CHARM.pop.fxScale);
     const name = txt(t(`charm.${id}.name`), float.size, RARITY_COLOR[this.content.charms[id]?.rarity ?? 'common'], { bold: true });
     name.anchor.set(0.5);
     const baseY = first.view.y + bar.icon / 2 + float.below;

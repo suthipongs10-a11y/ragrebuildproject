@@ -14,13 +14,15 @@ export const INV = {
   /** Left column: portrait, three slots, stats. */
   portrait: { x: 44, y: 176, w: 340, spriteBox: 300, nameY: 486, starsY: 538, hpY: 586 },
   slots: { x: 408, y: 176, size: 170, gap: 20, textX: 196, textW: 300, nameLines: 2 },
-  stats: { x: 44, y: 756, colW: 420, colGap: 20, rowH: 78, row0: 0, labelSize: 38, valueSize: 40 },
+  stats: { x: 44, y: 756, colW: 420, colGap: 20, rowH: 78, row0: 0, iconSize: 64, labelSize: 38, valueSize: 40 },
   swipe: { min: 150, maxDrift: 120 },
   /** Right column: bag grid, then skills. */
   bag: { x: 930, y: 176, w: 946, headH: 56, tile: 164, gap: 14, cols: 5, gridY: 240 },
   skills: { headY: 590, cardY: 660, cardH: 382, gap: 26, pad: 18, title: 38, line: 32, body: 36, activeBorder: 7 },
   /** Item tile: rarity frame, corner gems, lock mark, "better" arrow. */
   tile: { radius: 18, lineByRarity: [4, 5, 6, 8, 10], iconShare: 0.82, gem: 12, gemStep: 26, gemInset: 14, lockSize: 22, upSize: 17, dimAlpha: 0.38, selectLine: 6, back: 0x1b1024, emptyLine: 0x5a4670, ghost: 0x6a5880 },
+  /** Pack 09 item art: share of the frame the sprite fills, aura size relative to the frame, aura frame time (ms). */
+  art: { inFrameShare: 0.8, bareShare: 1, auraScale: 1.3, auraFrameMs: 110, ghostAlpha: 0.6 },
   flash: { duration: 620, scale: 0.12, alpha: 0.95 },
   statAnim: { duration: 520, deltaHold: 1500, up: 0x7dff92, down: 0xff6b5e },
   /** Item detail card. */

@@ -12,6 +12,9 @@ import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
 import { ChainBolts } from './views/ChainBolt';
 import { ChainPreview } from './views/ChainPreview';
+import { artStore } from './artStore';
+import { FxLayer } from './views/FxLayer';
+import { DESIGN_WIDTH } from '../app/viewport';
 import { ComboBanner } from './views/ComboBanner';
 import type { LandingCues } from './LandingCues';
 import { pathPlan } from './views/pathPlan';
@@ -29,6 +32,8 @@ export class ComboCues {
   private readonly preview: ChainPreview;
   private readonly bolts: ChainBolts;
   private readonly banner: ComboBanner;
+  /** Scene-space layer for the combo flourish behind the banner (hud coordinates). */
+  private readonly flourish: FxLayer | null;
   private readonly tileHalf = (LAYOUT.board.tileSize * (LAYOUT.board.size / LAYOUT.board.sourceSize)) / 2;
 
   constructor(
@@ -45,6 +50,9 @@ export class ComboCues {
     this.bolts = new ChainBolts(tweener, this.tileHalf);
     this.banner = new ComboBanner(tweener);
     board.addChild(this.preview, this.strip, this.bolts);
+    const art = artStore();
+    this.flourish = art ? new FxLayer(art, tweener) : null;
+    if (this.flourish) hud.addChild(this.flourish);
     hud.addChild(this.banner);
   }
 
@@ -82,6 +90,7 @@ export class ComboCues {
     this.hud.log(t(`log.combo_${event.kind}`, { n: rules.pairMultiplier }));
     this.cue(COMBO_SOUND[event.kind]);
     this.board.shake(event.kind === 'triple' ? 'huge' : 'heavy');
+    if (!prefersReducedMotion()) void this.flourish?.play(`fx_combo_${event.kind}`, DESIGN_WIDTH / 2, LAYOUT.banner.y, TUNING.combo.flourishScale);
     await this.banner.show(t(`combo.${event.kind}`), sub, COMBO_COLOR[event.kind], event.kind === 'triple');
   }
 
@@ -111,7 +120,7 @@ export class ComboCues {
     void this.bolts.flash(from);
     await this.bolts.strike(from, to);
     void this.bolts.flash(to);
-    if (!prefersReducedMotion()) void this.bolts.spark(to);
+    if (!prefersReducedMotion()) void this.board.fx.play('fx_chain_spark', to.x, to.y, TUNING.combo.sparkArtScale);
     const toTile = after.board[event.to];
     if (toTile) await this.landing.hit(event.to, toTile.tileId, true);
     else await this.board.pulse(event.to, TUNING.combo.hit.pop);

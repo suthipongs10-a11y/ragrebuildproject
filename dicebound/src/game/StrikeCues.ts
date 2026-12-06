@@ -24,6 +24,7 @@ export function showDamage(battle: BattleView, head: { x: number; y: number }, e
 export function critImpact(battle: BattleView, target: Actor, event: Extract<GameEvent, { type: 'UnitAttacked' }>): boolean {
   if (event.crit !== true) return false;
   void battle.fx.play('fx_crit_flash', target.x, target.y - HIT_LIFT, S.crit.flashScale);
+  if (!prefersReducedMotion()) void battle.fx.play('fx_crit_slash', target.x, target.y - HIT_LIFT, S.crit.slashScale);
   if (!prefersReducedMotion()) battle.shake(TUNING.shake.light);
   return true;
 }

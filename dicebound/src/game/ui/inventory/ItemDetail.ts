@@ -63,7 +63,7 @@ export class ItemDetail extends Container {
 
     const tile = new ItemTile(card.iconSize, this.tweener, () => undefined);
     tile.eventMode = 'none';
-    tile.set(m.item);
+    tile.set(m.item, { bigAura: true });
     tile.position.set(card.pad, y);
     const textX = card.pad + card.iconSize + 30;
     const textW = card.w - textX - card.pad - card.closeSize + 20;

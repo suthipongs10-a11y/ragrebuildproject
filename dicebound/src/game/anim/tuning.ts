@@ -13,9 +13,13 @@ export const TUNING = {
   pawn: { hop: 150, hopHeight: 26 },
   dice: { tumble: 620, tumbleFrame: 70, settle: 220, critHold: 500 },
   tile: { pulse: 260, pulseScale: 1.14 },
-  fx: { frame: 55 },
+  fx: { frame: 55, loopFrame: 120, bloomLift: 60, bloomScale: 0.9 },
+  /** Pack 09 dice vfx: scales are relative to the 256 px source frames; lifts and drops are board px. */
+  diceFx: { trailScale: 1.5, trailLift: 20, swirlScale: 1.4, glowScale: 1.4, dustScale: 1.5, dustDrop: 80, critScale: 1.8, arrowScale: 1.3 },
   floatText: { duration: 800, rise: 56 },
   banner: { in: 180, hold: 720, out: 220 },
+  /** The tier-up lettering (pack 09): width in scene px, slam-in start scale, ms. */
+  levelBanner: { wingsScale: 1.6, width: 720, startScale: 1.5, in: 200, out: 260, lift: 250 },
   shake: { light: 6, heavy: 14, duration: 240 },
   hpBar: { tween: 160 },
   round: { gap: 120 },
@@ -111,6 +115,8 @@ export const TUNING = {
   combo: {
     /** Strip centre in board-local pixels: chips sit between the die and the bottom row, the combo name above the die. */
     strip: { centerX: 340, chipY: 486, labelY: 195, chip: 66, gap: 10, pendingGap: 28, radius: 14, digit: 48, line: 4, fill: 0x2a1a35, fillAlpha: 0.9, label: 45, tripleLabel: 51, pulsePeriod: 560, pulseDepth: 0.35 },
+    flourishScale: 3,
+    sparkArtScale: 1,
     banner: { in: 170, hold: 700, holdCalm: 380, out: 220, title: 76, tripleTitle: 96, sub: 34, gap: 14, plateAlpha: 0.62, platePadX: 44, platePadY: 18, startScale: 1.45, shake: 0.5 },
     /** Chain preview: outlines, a wash, the arc (glow, body, core) and the pulses that travel along it. */
     preview: { outline: 9, outlineAlpha: 0.95, wash: 0.22, pad: 6, radius: 14, arc: 6, arcGlow: 24, arcGlowAlpha: 0.3, arcAlpha: 0.9, core: 0xffffff, coreWidth: 2.5, bulge: 0.3, bulgeMax: 90, inset: 22, pulsePeriod: 900, pulseDepth: 0.22, travel: 1000, travelStagger: 0.17, dot: 10, dotGlow: 24, dotGlowAlpha: 0.4 },
@@ -174,7 +180,7 @@ export const TUNING = {
   },
   /** Crits and speed-won extra actions. */
   strike: {
-    crit: { number: 62, label: 40, labelLift: 56, numberColor: 0xffd23a, labelColor: 0xff5a3a, flashScale: 1.5 },
+    crit: { number: 62, label: 40, labelLift: 56, numberColor: 0xffd23a, labelColor: 0xff5a3a, flashScale: 1.5, slashScale: 1.1 },
     extra: { lines: 3, speed: 1300, length: 150, spread: 42, label: 36, lift: 190, lean: 22, time: 200 },
   },
   speeds: [1, 2],

@@ -1,6 +1,6 @@
-import { Graphics } from 'pixi.js';
+import type { Rarity } from '../../data/gameSchema';
 import { LAYOUT } from '../layout';
-import { drawItemIcon, ICON_BOX, ICON_TILT } from '../ui/inventory/itemIcons';
+import { ItemIcon } from '../ui/inventory/ItemIcon';
 import { INV } from '../ui/inventory/tuning';
 
 export interface Anchor {
@@ -37,15 +37,11 @@ export function bagArrived(): void {
 }
 
 /**
- * SEAM for item art: the picture an item card, the flying orb and the equip pop show. It is the inventory's own icon
- * drawing (itemIcons.ts), so a sword looks the same in the card, in the bag and on the unit's sheet.
+ * The picture an item card, the flying orb and the equip pop show: the item sprite (pack 09), optionally inside its
+ * rarity frame with the aura behind. `size` is the side in px; the icon is centred on the origin.
  */
-export class DropIcon extends Graphics {
-  /** Draws the icon of an item base in a rarity colour, centred on the origin, `size` px across. */
-  show(baseId: string, accent: number, size: number): void {
-    drawItemIcon(this, baseId, accent);
-    this.pivot.set(ICON_BOX / 2);
-    this.scale.set(size / ICON_BOX);
-    this.rotation = ICON_TILT[baseId] ?? 0;
+export class DropIcon extends ItemIcon {
+  showItem(rarity: Rarity, baseId: string, size: number, framed = false): void {
+    this.show(rarity, baseId, size, framed ? { frame: true, aura: 'all' } : {});
   }
 }

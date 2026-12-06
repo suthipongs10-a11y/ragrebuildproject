@@ -26,8 +26,8 @@ export type GameEvent =
   | { type: 'NudgesChanged'; delta: number; total: number }
   /** The pending roll was shifted by a nudge; `left`: nudges still in hand. The move follows. */
   | { type: 'RollNudged'; from: number; to: number; left: number }
-  /** The wind changed: a new lap brought its forecast wind ('lap'), or a Wind Vane turned it ('vane'). */
-  | { type: 'WindChanged'; wind: Wind; forecast: Wind; source: 'lap' | 'vane' }
+  /** The wind changed: a new lap brought its forecast wind ('lap'), a Wind Vane turned it ('vane'), or a boss skill did ('boss'). */
+  | { type: 'WindChanged'; wind: Wind; forecast: Wind; source: 'lap' | 'vane' | 'boss' }
   | { type: 'CharmOffered'; options: string[] }
   | { type: 'CharmGained'; charmId: string }
   | { type: 'CharmSkipped'; gold: number }

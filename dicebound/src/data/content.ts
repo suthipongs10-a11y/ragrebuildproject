@@ -150,7 +150,8 @@ export function parseContent(raw: RawContent): Content {
   }
   for (const monster of Object.values(monsters)) {
     if (monster.traits.includes('thief') && monster.stealGold === undefined) problems.push(`monsters.json: thief ${monster.id} needs "stealGold"`);
-    for (const ref of [...(monster.onDeath?.spawn ?? []), ...(monster.summon ? [monster.summon.monster] : [])]) need('monsters.json', 'monster', monsters, ref);
+    const skillSummons = (monster.skill?.effects ?? []).flatMap((e) => (e.kind === 'summon' ? e.monsters : []));
+    for (const ref of [...(monster.onDeath?.spawn ?? []), ...(monster.summon ? [monster.summon.monster] : []), ...skillSummons]) need('monsters.json', 'monster', monsters, ref);
   }
   for (const tile of Object.values(tiles)) {
     const effect = tile.effect;

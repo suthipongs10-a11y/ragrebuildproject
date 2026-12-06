@@ -3,7 +3,7 @@ export const SKILL_TUNING = {
   /** Live particles across every skill effect at once. */
   particleCap: 56,
   /** Pips under the HP bar. Big on purpose: the scene is shown at about a third of its size on a phone. */
-  gauge: { height: 14, gap: 3, offsetY: 6, edge: 2, empty: 0x2a1a35, team: 0x4cc4ff, enemy: 0xff9a3c, full: 0xfff2a0, glow: 0xffe066, pulsePeriod: 560, pulseLow: 0.35, pulseHigh: 0.95, pop: 200, flash: 280, extra: 10 },
+  gauge: { height: 14, gap: 3, offsetY: 6, edge: 2, empty: 0x2a1a35, team: 0x4cc4ff, enemy: 0xff9a3c, full: 0xfff2a0, glow: 0xffe066, pulsePeriod: 560, pulseLow: 0.35, pulseHigh: 0.95, pop: 200, flash: 280, extra: 10, readySize: 110 },
   taunt: { ringRx: 78, ringRy: 22, line: 7, color: 0xff7a3a, badgeX: 50, badgeY: -142, badgeRadius: 30, font: 38, pulsePeriod: 700, pop: 300 },
   cast: {
     step: 30,

@@ -4,7 +4,7 @@ import type { ItemInstance, ItemSlot } from '../../../sim/types';
 import { prefersReducedMotion } from '../../anim/tuning';
 import { easeOut, type Tweener } from '../../anim/tween';
 import { RARITY_COLOR, UI_COLOR } from '../../theme';
-import { drawItemIcon, ICON_BOX, ICON_TILT, SLOT_GHOST } from './itemIcons';
+import { hasRarityFrame, ItemIcon } from './ItemIcon';
 import { INV } from './tuning';
 
 export interface TileLook {
@@ -15,12 +15,14 @@ export interface TileLook {
   better?: boolean;
   /** Which silhouette an empty tile shows (the slot it stands for); none = a plain empty cell. */
   ghost?: ItemSlot;
+  /** Show the looping aura for every rarity (the big detail card), not only rare and above. */
+  bigAura?: boolean;
 }
 
 /** One cell of the bag or one equipment slot: rarity frame, icon, 1-5 corner gems. Redrawn only when what it shows changes. */
 export class ItemTile extends Container {
   private readonly back = new Graphics();
-  private readonly icon = new Graphics();
+  private readonly icon = new ItemIcon();
   private readonly marks = new Graphics();
   private readonly ring = new Graphics();
   private readonly glow = new Graphics();
@@ -37,7 +39,7 @@ export class ItemTile extends Container {
   }
 
   set(item: ItemInstance | null, look: TileLook = {}): void {
-    const key = `${item?.id ?? 'none'}|${look.locked ? 1 : 0}${look.selected ? 1 : 0}${look.better ? 1 : 0}|${look.ghost ?? ''}`;
+    const key = `${item?.id ?? 'none'}|${look.locked ? 1 : 0}${look.selected ? 1 : 0}${look.better ? 1 : 0}|${look.ghost ?? ''}${look.bigAura ? 'A' : ''}`;
     this.item = item;
     if (key === this.key) return;
     this.key = key;
@@ -45,8 +47,11 @@ export class ItemTile extends Container {
     const { tile } = INV;
     const color = item ? RARITY_COLOR[item.rarity] : tile.emptyLine;
     const line = item ? (tile.lineByRarity[RARITIES.indexOf(item.rarity)] ?? tile.lineByRarity[0]) : 3;
-    this.back.clear().roundRect(0, 0, size, size, tile.radius).fill(tile.back).stroke({ width: line, color, alignment: 1 });
-    if (item && (item.rarity === 'legendary' || item.rarity === 'mythic')) this.back.roundRect(line + 4, line + 4, size - 2 * line - 8, size - 2 * line - 8, tile.radius - 4).stroke({ width: 2, color, alpha: 0.55 });
+    const framed = !!item && hasRarityFrame(item.rarity);
+    this.back.clear();
+    // The rarity frame art carries its own dark inside and border; the drawn box is only the fallback and the empty cell.
+    if (!framed) this.back.roundRect(0, 0, size, size, tile.radius).fill(tile.back).stroke({ width: line, color, alignment: 1 });
+    if (!framed && item && (item.rarity === 'legendary' || item.rarity === 'mythic')) this.back.roundRect(line + 4, line + 4, size - 2 * line - 8, size - 2 * line - 8, tile.radius - 4).stroke({ width: 2, color, alpha: 0.55 });
     this.drawIcon(item, look);
     this.drawMarks(item, look);
     this.ring.clear();
@@ -54,14 +59,10 @@ export class ItemTile extends Container {
   }
 
   private drawIcon(item: ItemInstance | null, look: TileLook): void {
-    const base = item ? item.baseId : look.ghost ? SLOT_GHOST[look.ghost] : '';
+    const base = item ? item.baseId : (look.ghost ?? '');
     this.icon.visible = base !== '';
     if (!base) return;
-    drawItemIcon(this.icon, base, item ? RARITY_COLOR[item.rarity] : 0, item === null);
-    const scale = (this.size * INV.tile.iconShare) / ICON_BOX;
-    this.icon.pivot.set(ICON_BOX / 2);
-    this.icon.scale.set(scale);
-    this.icon.rotation = ICON_TILT[base] ?? 0;
+    this.icon.show(item?.rarity ?? null, base, this.size, { frame: true, aura: look.bigAura ? 'all' : 'rare', ghost: item === null });
     this.icon.position.set(this.size / 2, this.size / 2);
     this.icon.alpha = look.locked ? INV.tile.dimAlpha : 1;
   }

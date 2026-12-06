@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
+import { artStore } from '../artStore';
 import { LAYOUT } from '../layout';
 import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { easeOut, type Tweener } from '../anim/tween';
@@ -31,6 +32,9 @@ export class ChainBolts extends Container {
   private readonly pool: Graphics[] = [];
   private readonly centre: Point = { x: LAYOUT.board.size / 2, y: LAYOUT.board.size / 2 };
   private counter = 0;
+  /** Pack 09 bolt art laid along the chord between two tiles, over the drawn arc. */
+  private readonly art = new Sprite();
+  private artFrames: Texture[] = [];
 
   constructor(
     private readonly tweener: Tweener,
@@ -38,6 +42,30 @@ export class ChainBolts extends Container {
   ) {
     super();
     this.eventMode = 'none';
+    this.art.anchor.set(0.5);
+    this.art.blendMode = 'add';
+    this.art.visible = false;
+  }
+
+  /** Lays the bolt art from a to b and steps its frames over `time` ms (the sequence is 4 frames of one crackling bolt). */
+  private async zap(a: Point, b: Point, time: number): Promise<void> {
+    const store = artStore();
+    if (this.artFrames.length === 0 && store) this.artFrames = store.sequence('fx_chain_lightning');
+    const frames = this.artFrames;
+    const first = frames[0];
+    if (!first) return;
+    const length = Math.hypot(b.x - a.x, b.y - a.y);
+    this.art.texture = first;
+    this.art.position.set((a.x + b.x) / 2, (a.y + b.y) / 2);
+    this.art.rotation = Math.atan2(b.y - a.y, b.x - a.x);
+    this.art.scale.set(length / first.width);
+    this.art.visible = true;
+    this.addChild(this.art);
+    await this.tweener.run(time, (v) => {
+      this.art.texture = frames[Math.min(frames.length - 1, Math.floor(v * frames.length))] as Texture;
+      this.art.alpha = 1 - v * v;
+    });
+    this.art.visible = false;
   }
 
   private take(additive: boolean): Graphics {
@@ -121,6 +149,7 @@ export class ChainBolts extends Container {
     const g = this.take(false);
     const seed = (this.counter += 1) * 7919;
     const calm = prefersReducedMotion();
+    if (!calm) void this.zap(a, b, grow + flicker * redraws);
     if (calm) {
       this.draw(g, this.shape(arc, jitterSource(seed)), 1);
       await this.tweener.wait(calmHold);

@@ -1,3 +1,4 @@
+import { LEVEL_UP_BANNERS } from './views/LevelUpBanner';
 import { t } from '../app/i18n';
 import type { Content } from '../data/content';
 import type { LapDef } from '../data/gameSchema';
@@ -22,9 +23,10 @@ const BOSS_HEAD_OFFSET = 300;
 const WHITE = 0xffffff;
 const POISON_COLOR = 0xb38cff;
 
-export function bossIntroImage(content: Content, monsterId: string): string {
-  // Both forms of the final boss share one introduction picture.
-  return `${(content.monsters[monsterId]?.sprite ?? '').replace(/_p\d$/, '')}_intro`;
+/** Candidate splash pictures for a boss, best first: its intro, else its portrait. Both forms of a two-phase boss share them. */
+export function bossIntroImages(content: Content, monsterId: string): string[] {
+  const base = (content.monsters[monsterId]?.sprite ?? '').replace(/_p\d$/, '');
+  return [`${base}_intro`, `${base}_portrait`];
 }
 
 /** A map lap may bring its own backdrop; otherwise the act theme names it. */
@@ -40,8 +42,9 @@ export function requiredImages(content: Content): string[] {
   for (const lap of [...difficultyOrder(content).flatMap((id) => lapsFor(content, id)), ...mapLaps]) {
     ids.add(`board_${lap.theme}`).add(`bg_${backdropOf(lap)}`);
     const lead = lap.gate.monsters[0];
-    if (lap.gate.kind === 'boss' && lead) ids.add(bossIntroImage(content, lead));
+    if (lap.gate.kind === 'boss' && lead) for (const id of bossIntroImages(content, lead)) ids.add(id);
   }
+  for (const id of LEVEL_UP_BANNERS) ids.add(id);
   return [...ids];
 }
 

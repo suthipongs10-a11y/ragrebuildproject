@@ -27,7 +27,7 @@ export const CHARM = {
   /** The small card a tap on a held charm opens. */
   info: { w: 700, pad: 26, radius: 22, line: 6, icon: 104, gapY: 14, dim: 0.35 },
   /** A charm acting: the icon pops, a ring flashes out of it and its name floats away. */
-  pop: { duration: 460, scale: 0.34, ring: 0.9, hold: 280 },
+  pop: { fxScale: 2.2, duration: 460, scale: 0.34, ring: 0.9, hold: 280 },
   float: { size: 36, rise: 56, duration: 1000, below: 30 },
   gain: { pop: 360, scale: 0.4 },
 } as const;

@@ -1,9 +1,10 @@
-import { Container, Text } from 'pixi.js';
+import { Container, Sprite, Text } from 'pixi.js';
 import { t } from '../../../app/i18n';
 import type { UnitStats } from '../../../sim/stats';
 import { prefersReducedMotion } from '../../anim/tuning';
 import { easeOut, type Tweener } from '../../anim/tween';
 import { UI_COLOR } from '../../theme';
+import { artStore } from '../../artStore';
 import { num, STAT_LIST, type StatKey } from './itemModel';
 import { txt } from './kit';
 import { INV } from './tuning';
@@ -24,14 +25,23 @@ export class StatsPanel extends Container {
 
   constructor(private readonly tweener: Tweener) {
     super();
-    const { colW, colGap, rowH, labelSize, valueSize } = INV.stats;
+    const { colW, colGap, rowH, labelSize, valueSize, iconSize } = INV.stats;
+    const assets = artStore();
     STAT_LIST.forEach((entry, i) => {
       const x = (i % 2) * (colW + colGap);
       const y = Math.floor(i / 2) * rowH;
       const label = txt('', labelSize, UI_COLOR.dim, { bold: true });
       const value = txt('', valueSize, UI_COLOR.text, { bold: true });
       const delta = txt('', INV.text.small, UI_COLOR.heal, { bold: true });
-      label.position.set(x, y);
+      const iconId = `ui_stat_icons_${entry.key === 'maxHp' ? 'hp' : entry.key}`;
+      const hasIcon = !!assets?.has(iconId);
+      if (hasIcon && assets) {
+        const icon = new Sprite(assets.frame(iconId));
+        icon.width = icon.height = iconSize;
+        icon.position.set(x, y + (rowH - iconSize) / 2 - 8);
+        this.addChild(icon);
+      }
+      label.position.set(x + (hasIcon ? iconSize + 10 : 0), y);
       value.anchor.set(1, 0);
       value.position.set(x + colW - 4, y - 2);
       delta.anchor.set(1, 0);

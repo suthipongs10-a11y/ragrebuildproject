@@ -43,6 +43,8 @@ export const BOSS_SPECIAL: Record<string, SpecialFx> = {
   fire_dragon: { cast: { fx: 'fx_fire_breath', scale: 2.6, dx: -280, dy: -90 }, hit: { fx: 'fx_explosion', scale: 0.9, stagger: true } },
   dice_demon: { cast: { fx: 'fx_curse_chains', scale: 2.4, dx: -260, dy: -80 }, hit: { fx: 'fx_curse_chains', scale: 1, stagger: true } },
   dice_demon_awakened: { cast: { fx: 'fx_explosion', scale: 2.4, dx: -260, dy: -80 }, hit: { fx: 'fx_curse_chains', scale: 1, stagger: true } },
+  storm_tyrant: { cast: { fx: 'fx_storm_tyrant_special', scale: 2.2, dx: -260, dy: -80 }, hit: { fx: 'fx_lightning', scale: 1.2 } },
+  storm_tyrant_awakened: { cast: { fx: 'fx_storm_tyrant_special', scale: 2.6, dx: -260, dy: -80 }, hit: { fx: 'fx_lightning', scale: 1.4 } },
 };
 
 /** What an unlisted special does: the old shared slam. */

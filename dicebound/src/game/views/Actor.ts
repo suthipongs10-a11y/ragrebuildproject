@@ -6,6 +6,7 @@ import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
 import { FONT_FAMILY, UI_COLOR } from '../theme';
 import { unitPrefix } from '../unitLook';
+import { LoopFx } from './LoopFx';
 import { EliteBadge } from './EliteBadge';
 import { RarityAura } from './RarityAura';
 import { SkillGauge } from './SkillGauge';
@@ -15,7 +16,7 @@ import { TierStars } from './TierStars';
 const HP_RADIUS = 3;
 const WHITE = 0xffffff;
 /** When a creature has no art for a pose, try these instead, in order, before idle. */
-const POSE_FALLBACK: Record<string, string[]> = { special: ['curse', 'attack'], windup: ['curse'], defeated: ['hurt'] };
+const POSE_FALLBACK: Record<string, string[]> = { special: ['curse', 'ultimate', 'cast', 'attack'], windup: ['curse', 'cast'], defeated: ['hurt'] };
 
 /** A fighter on the battlefield: sprite, pose frames, HP bar and its own little animations. */
 export class Actor extends Container {
@@ -27,6 +28,8 @@ export class Actor extends Container {
   private maxHp = 1;
   private shownHp = 1;
   private shield = 0;
+  private readonly eliteRing = new LoopFx('fx_elite_aura');
+  private readonly shieldBubble = new LoopFx('fx_enemy_shield', TUNING.difficulty.loops.shieldFrames);
   private readonly shieldNumber: Text;
   private badge: EliteBadge | null = null;
   private breathSeed = 0;
@@ -52,7 +55,7 @@ export class Actor extends Container {
     this.shieldNumber.anchor.set(0, 1);
     this.shieldNumber.position.set(barWidth / 2 + sn.gap, LAYOUT.hpBar.offsetY + LAYOUT.hpBar.height + sn.lift);
     this.shieldNumber.visible = false;
-    this.addChild(this.aura, this.body, this.aura.front, this.bar, this.stars, this.shieldNumber);
+    this.addChild(this.aura, this.eliteRing, this.body, this.shieldBubble, this.aura.front, this.bar, this.stars, this.shieldNumber);
     this.bar.position.set(-barWidth / 2, LAYOUT.hpBar.offsetY);
     // Just above the bar: below it, the back row of the formation would be cut by the battlefield's lower edge.
     // Only the team shows a tier, so enemies leave it hidden.
@@ -164,6 +167,14 @@ export class Actor extends Container {
     if (this.shield > 0) this.bar.roundRect(0, -sh - gap, Math.min(this.barWidth, this.barWidth * (this.shield / this.maxHp)), sh, 2).fill(UI_COLOR.shield);
     this.shieldNumber.visible = this.facing === -1 && this.shield > 0 && !this.dead;
     this.shieldNumber.text = this.shield > 0 ? String(Math.ceil(this.shield)) : '';
+    this.showShieldBubble();
+  }
+
+  /** The bubble hugs a shielded enemy; it goes with the shield. */
+  private showShieldBubble(): void {
+    const l = TUNING.difficulty.loops;
+    if (this.facing === -1 && this.shield > 0 && !this.dead) this.shieldBubble.place(0, -this.body.height / 2, Math.max(l.shieldMin, this.body.height * l.shieldSize));
+    else this.shieldBubble.hide();
   }
 
   /** An enemy gains shield mid-fight (an elite trait, a run modifier). */
@@ -180,6 +191,8 @@ export class Actor extends Container {
       this.addChild(this.badge);
     }
     this.badge.show(label, -this.body.height);
+    const l = TUNING.difficulty.loops;
+    this.eliteRing.place(0, -l.eliteLift, this.body.width * l.eliteWidth);
   }
 
   /** Called every frame: the idle "breathing" (no allocation here). */
@@ -231,6 +244,8 @@ export class Actor extends Container {
     this.dead = true;
     this.bar.visible = false;
     this.shieldNumber.visible = false;
+    this.shieldBubble.hide();
+    this.eliteRing.hide();
     if (this.badge) this.badge.visible = false;
     if (this.gauge) this.gauge.visible = false;
     if (pose) this.setPose(pose);

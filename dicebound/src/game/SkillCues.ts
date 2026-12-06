@@ -235,7 +235,7 @@ export class SkillCues {
         if (!target) return true;
         target.changeHp(event.amount);
         if (def.heal) def.heal(c, target, event.amount);
-        else void battle.fx.play('fx_holy_heal', target.x, target.y - 90, 0.9);
+        else void battle.fx.play('fx_heal_bloom', target.x, target.y - TUNING.fx.bloomLift, TUNING.fx.bloomScale);
         battle.fx.float(`+${event.amount}`, target.x, target.y - this.headOffset(event.target), UI_COLOR.heal);
         await this.tweener.wait(S.cast.healGap);
         return true;

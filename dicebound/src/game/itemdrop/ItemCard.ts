@@ -6,6 +6,7 @@ import type { ItemInstance } from '../../sim/types';
 import { TUNING } from '../anim/tuning';
 import { RARITY_COLOR, UI_COLOR } from '../theme';
 import { label } from '../ui/widgets';
+import { hasRarityFrame } from '../ui/inventory/ItemIcon';
 import { DropIcon } from './dropAnchors';
 
 const CARD = TUNING.drop.card;
@@ -64,9 +65,14 @@ export class ItemCard extends Container {
     this.plate.roundRect(-width / 2, -height / 2, width, height, radius).stroke({ width: border, color });
     this.plate.roundRect(-width / 2, -height / 2, width, height, radius).stroke({ width: border * RIM_SHARE, color: WHITE, alpha: RIM_ALPHA });
     this.disc.clear();
-    this.disc.circle(0, 0, disc).fill({ color: OUTLINE, alpha: 0.85 }).circle(0, 0, disc).fill({ color, alpha: CARD.plateShade });
-    this.disc.circle(0, 0, disc).stroke({ width: border * 0.7, color });
-    this.icon.show(item.baseId, color, CARD.icon);
+    // With the pack 09 frame the art brings its own border and aura; the drawn disc is only the fallback.
+    if (hasRarityFrame(item.rarity)) {
+      this.icon.showItem(item.rarity, item.baseId, disc * 2, true);
+    } else {
+      this.disc.circle(0, 0, disc).fill({ color: OUTLINE, alpha: 0.85 }).circle(0, 0, disc).fill({ color, alpha: CARD.plateShade });
+      this.disc.circle(0, 0, disc).stroke({ width: border * 0.7, color });
+      this.icon.showItem(item.rarity, item.baseId, CARD.icon);
+    }
     const max = width / 2 - CARD.pad - (-width / 2 + CARD.pad * 2 + disc * 2);
     this.title.text = t(`item.${item.baseId}.name`);
     this.title.style.fill = UI_COLOR.text;

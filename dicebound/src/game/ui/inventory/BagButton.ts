@@ -1,7 +1,8 @@
-import { Container, Graphics, type Text } from 'pixi.js';
+import { Container, Graphics, Sprite, type Text } from 'pixi.js';
 import { prefersReducedMotion } from '../../anim/tuning';
 import { arc, type Tweener } from '../../anim/tween';
 import { UI_COLOR } from '../../theme';
+import { artStore } from '../../artStore';
 import { txt } from './kit';
 import { INV } from './tuning';
 
@@ -10,6 +11,8 @@ export class BagButton extends Container {
   private readonly count: Text;
   private readonly alert = new Container();
   private pulsing = false;
+  private readonly art: Sprite | null;
+  private upgrade = false;
 
   constructor(private readonly tweener: Tweener, onPress: () => void) {
     super();
@@ -27,6 +30,15 @@ export class BagButton extends Container {
     shape(44, 40, 12, 14, 3, UI_COLOR.gold);
     bag.circle(50 * s, 14 * s, 8 * s).stroke({ width: 8, color: 0x1a0e22 });
     bag.circle(50 * s, 14 * s, 8 * s).stroke({ width: 3, color: 0xe6c08a });
+    // Pack 09 art: three states of one round button. The drawn satchel stays as the fallback if a frame is missing.
+    const assets = artStore();
+    const useArt = !!assets?.has('ui_bag_button_normal');
+    this.art = useArt && assets ? new Sprite(assets.frame('ui_bag_button_normal')) : null;
+    if (this.art) {
+      this.art.width = this.art.height = size;
+      back.visible = false;
+      bag.visible = false;
+    }
     const dot = new Graphics().circle(0, 0, badge).fill(UI_COLOR.panel).stroke({ width: 4, color: UI_COLOR.gold });
     this.count = txt('0', 34, UI_COLOR.text, { bold: true });
     this.count.anchor.set(0.5);
@@ -39,15 +51,26 @@ export class BagButton extends Container {
     this.alert.addChild(bang, mark);
     this.alert.position.set(badge * 0.4, badge * 0.4);
     this.alert.visible = false;
-    this.addChild(back, bag, dot, this.count, this.alert);
+    this.addChild(back, bag, ...(this.art ? [this.art] : []), dot, this.count, this.alert);
     this.eventMode = 'static';
     this.cursor = 'pointer';
     this.on('pointertap', onPress);
+    this.on('pointerdown', () => this.showState(true));
+    for (const name of ['pointerup', 'pointerupoutside', 'pointerout'] as const) this.on(name, () => this.showState(false));
+  }
+
+  private showState(pressed: boolean): void {
+    const assets = artStore();
+    if (!this.art || !assets) return;
+    const id = pressed ? 'ui_bag_button_pressed' : this.upgrade ? 'ui_bag_button_new_item' : 'ui_bag_button_normal';
+    this.art.texture = assets.frame(id);
   }
 
   set(count: number, upgrade: boolean): void {
     this.count.text = String(count);
     this.alert.visible = upgrade;
+    this.upgrade = upgrade;
+    this.showState(false);
     if (upgrade && !this.pulsing && !prefersReducedMotion()) void this.pulse();
   }
 

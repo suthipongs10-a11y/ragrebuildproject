@@ -1,12 +1,12 @@
 [
-  {"lap": 1, "act": 1, "theme": "act1_desert", "backdrop": "spire_parlour", "wavePool": "gale_act1", "enemyScale": 0.7, "gate": {"kind": "elite", "monsters": ["pit_boss"]}},
-  {"lap": 2, "act": 1, "theme": "act1_desert", "backdrop": "spire_parlour", "wavePool": "gale_act1", "enemyScale": 0.85, "gate": {"kind": "elite", "monsters": ["pit_boss", "tomb_rat", "tomb_rat"]}},
-  {"lap": 3, "act": 1, "theme": "act1_desert", "backdrop": "spire_parlour", "wavePool": "gale_act1", "enemyScale": 1.0, "gate": {"kind": "boss", "monsters": ["baron_snake_eyes"]}},
-  {"lap": 4, "act": 2, "theme": "act2_swamp", "backdrop": "spire_vault", "wavePool": "gale_act2", "enemyScale": 0.75, "gate": {"kind": "elite", "monsters": ["cog_warden"]}, "hazard": {"kind": "swamp", "count": 2}},
-  {"lap": 5, "act": 2, "theme": "act2_swamp", "backdrop": "spire_vault", "wavePool": "gale_act2", "enemyScale": 0.9, "gate": {"kind": "elite", "monsters": ["cog_warden", "clock_spider", "clock_spider"]}, "hazard": {"kind": "swamp", "count": 2}},
-  {"lap": 6, "act": 2, "theme": "act2_swamp", "backdrop": "spire_vault", "wavePool": "gale_act2", "enemyScale": 1.05, "gate": {"kind": "boss", "monsters": ["grand_mechanism"]}, "hazard": {"kind": "swamp", "count": 2}},
-  {"lap": 7, "act": 3, "theme": "act3_castle", "backdrop": "spire_sanctum", "wavePool": "gale_act3", "enemyScale": 0.8, "gate": {"kind": "elite", "monsters": ["seraph_dealer"]}, "hazard": {"kind": "curse", "count": 2}},
-  {"lap": 8, "act": 3, "theme": "act3_castle", "backdrop": "spire_sanctum", "wavePool": "gale_act3", "enemyScale": 0.95, "gate": {"kind": "elite", "monsters": ["seraph_dealer", "storm_harpy", "storm_harpy"]}, "hazard": {"kind": "curse", "count": 2}},
-  {"lap": 9, "act": 3, "theme": "act3_castle", "backdrop": "spire_sanctum", "wavePool": "gale_act3", "enemyScale": 1.1, "gate": {"kind": "boss", "monsters": ["fortuna"]}, "hazard": {"kind": "curse", "count": 2}},
-  {"lap": 10, "act": 4, "theme": "final_void", "wavePool": "gale_final", "enemyScale": 1.2, "gate": {"kind": "boss", "monsters": ["dice_demon", "oracle_eye", "star_wisp"]}, "hazard": {"kind": "curse", "count": 3}}
+  {"lap": 1, "act": 1, "theme": "act1_desert", "backdrop": "gale_act1", "wavePool": "gale_act1", "enemyScale": 0.7, "gate": {"kind": "elite", "monsters": ["pit_boss"]}},
+  {"lap": 2, "act": 1, "theme": "act1_desert", "backdrop": "gale_act1", "wavePool": "gale_act1", "enemyScale": 0.85, "gate": {"kind": "elite", "monsters": ["pit_boss", "tomb_rat", "tomb_rat"]}},
+  {"lap": 3, "act": 1, "theme": "act1_desert", "backdrop": "gale_act1", "wavePool": "gale_act1", "enemyScale": 1.0, "gate": {"kind": "boss", "monsters": ["baron_snake_eyes"]}},
+  {"lap": 4, "act": 2, "theme": "act2_swamp", "backdrop": "gale_act2", "wavePool": "gale_act2", "enemyScale": 0.75, "gate": {"kind": "elite", "monsters": ["cog_warden"]}, "hazard": {"kind": "swamp", "count": 2}},
+  {"lap": 5, "act": 2, "theme": "act2_swamp", "backdrop": "gale_act2", "wavePool": "gale_act2", "enemyScale": 0.9, "gate": {"kind": "elite", "monsters": ["cog_warden", "clock_spider", "clock_spider"]}, "hazard": {"kind": "swamp", "count": 2}},
+  {"lap": 6, "act": 2, "theme": "act2_swamp", "backdrop": "gale_act2", "wavePool": "gale_act2", "enemyScale": 1.05, "gate": {"kind": "boss", "monsters": ["grand_mechanism"]}, "hazard": {"kind": "swamp", "count": 2}},
+  {"lap": 7, "act": 3, "theme": "act3_castle", "backdrop": "gale_act3", "wavePool": "gale_act3", "enemyScale": 0.8, "gate": {"kind": "elite", "monsters": ["seraph_dealer"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 8, "act": 3, "theme": "act3_castle", "backdrop": "gale_act3", "wavePool": "gale_act3", "enemyScale": 0.95, "gate": {"kind": "elite", "monsters": ["seraph_dealer", "storm_harpy", "storm_harpy"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 9, "act": 3, "theme": "act3_castle", "backdrop": "gale_act3", "wavePool": "gale_act3", "enemyScale": 1.1, "gate": {"kind": "boss", "monsters": ["fortuna"]}, "hazard": {"kind": "curse", "count": 2}},
+  {"lap": 10, "act": 4, "theme": "final_void", "backdrop": "gale_final", "wavePool": "gale_final", "enemyScale": 1.2, "gate": {"kind": "boss", "monsters": ["storm_tyrant"]}, "hazard": {"kind": "curse", "count": 3}}
 ]

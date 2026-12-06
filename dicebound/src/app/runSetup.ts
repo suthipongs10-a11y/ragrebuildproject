@@ -1,5 +1,6 @@
 import type { Content } from '../data/content';
 import type { DifficultyId } from '../data/difficultySchema';
+import { difficultyEmblem } from '../game/ui/emblems';
 import type { MenuRow } from '../game/ui/MenuView';
 import { difficultyOrder, difficultyUnlocked } from '../sim/difficulty';
 import { defaultMapId, mapAllows, mapDef, mapUnlocked } from '../sim/maps';
@@ -43,6 +44,7 @@ export function runSetupRows(content: Content, profile: Profile, start: (pick: R
       label: t('setup.difficulty'),
       value: () => `${t(`difficulty.${pick.difficulty}.name`)}${lockTag(difficultyUnlocked(content, profile, pick.difficulty) && mapAllows(content, pick.mapId, pick.difficulty))}`,
       hint: () => blocked(content, profile, pick) ?? t(`difficulty.${pick.difficulty}.desc`),
+      icon: () => difficultyEmblem(levels.indexOf(pick.difficulty)),
       adjust: (direction) => {
         pick.difficulty = cycle(levels, pick.difficulty, direction);
       },

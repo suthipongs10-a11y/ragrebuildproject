@@ -2,6 +2,7 @@ import { Container, Graphics } from 'pixi.js';
 import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { easeOut, type Tweener } from '../anim/tween';
 import { SKILL_COLOR } from '../theme';
+import { ShotFx } from './ShotFx';
 
 /** One pip per charge step under the HP bar; the whole row glows and pulses once the skill is ready. */
 export class SkillGauge extends Container {
@@ -11,6 +12,7 @@ export class SkillGauge extends Container {
   private charge = 0;
   private max = 0;
   private full = false;
+  private readonly readyFx: ShotFx;
 
   constructor(
     private readonly span: number,
@@ -21,7 +23,8 @@ export class SkillGauge extends Container {
     this.glow.alpha = 0;
     this.flash.alpha = 0;
     this.eventMode = 'none';
-    this.addChild(this.glow, this.pips, this.flash);
+    this.readyFx = new ShotFx(tweener, 'fx_skill_charge_full');
+    this.addChild(this.glow, this.pips, this.flash, this.readyFx);
   }
 
   /** `animate` pops the row on a gain and flashes it when a full gauge empties. */
@@ -32,9 +35,11 @@ export class SkillGauge extends Container {
     if (max === this.max && charge === this.charge) return;
     this.charge = charge;
     this.max = max;
+    const wasFull = this.full;
     this.full = charge >= max && max > 0;
     this.draw();
     if (!animate) return;
+    if (this.full && !wasFull) void this.readyFx.play(this.span / 2, TUNING.skill.gauge.height / 2, TUNING.skill.gauge.readySize);
     if (gained) {
       void this.tweener.run(pop, (t) => {
         this.scale.y = 1 + 0.45 * Math.sin(t * Math.PI);

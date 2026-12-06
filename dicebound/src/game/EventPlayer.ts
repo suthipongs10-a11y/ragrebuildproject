@@ -8,11 +8,12 @@ import type { ComboCues } from './ComboCues';
 import type { WindCues } from './WindCues';
 import type { LandingCues } from './LandingCues';
 import { CharmCues, type CharmParts } from './CharmCues';
+import { DiceCues } from './DiceCues';
 import { CombatFx } from './CombatFx';
 import { SkillCues } from './SkillCues';
 import { ItemCues } from './itemdrop/ItemCues';
 import { StrikeCues } from './StrikeCues';
-import { bossIntroImage, ExtraEvents } from './ExtraEvents';
+import { bossIntroImages, ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
@@ -29,6 +30,7 @@ export class EventPlayer {
   private readonly items: ItemCues;
   private readonly strikes: StrikeCues;
   private readonly charmCues: CharmCues;
+  private readonly dice: DiceCues;
 
   constructor(
     private readonly content: Content,
@@ -39,6 +41,7 @@ export class EventPlayer {
     cue: (id: string) => void,
     charms: CharmParts,
   ) {
+    this.dice = new DiceCues(board);
     this.charmCues = new CharmCues(tweener, board, hud, charms, cue);
     this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
     this.landing = this.extras.landing;
@@ -97,7 +100,9 @@ export class EventPlayer {
         // A reroll or a forced die: the old light goes out before the new one runs.
         board.setTarget(null);
         board.path.clear();
+        this.dice.begin(event);
         await hud.rollDie(event.value);
+        this.dice.settled(event);
         this.landing.dieSettled(event, after);
         // The die and the pawn already show a plain roll and where it landed; the log keeps only what they cannot.
         if (event.source === 'forced' || event.source === 'warp') hud.log(t('log.forced', { value: event.value }));
@@ -173,7 +178,7 @@ export class EventPlayer {
         return;
       case 'TileUpgraded': {
         const tile = after.board[event.index];
-        void board.playAt(event.index, 'fx_level_up_beam');
+        void board.playAt(event.index, 'fx_tile_upgrade_star');
         await tweener.wait(TUNING.fx.frame * 3);
         board.sync(after);
         if (tile) hud.log(t('log.upgraded', { tile: tileName(tile), stars: stars(event.stars) }));
@@ -193,7 +198,7 @@ export class EventPlayer {
         const name = lead ? t(`monster.${lead.monsterId}.name`) : '';
         hud.log(t(event.kind === 'boss' ? 'log.gate_boss' : 'log.gate_elite', { name }));
         if (event.kind === 'boss' && lead) {
-          await hud.splash(bossIntroImage(this.content, lead.monsterId));
+          await hud.splash(bossIntroImages(this.content, lead.monsterId));
           void hud.banner('banner_boss');
         }
         await battle.spawnEnemies(event.enemies);
@@ -283,7 +288,7 @@ export class EventPlayer {
     if (!actor) return;
     const head = this.headOf(uid);
     actor.changeHp(amount);
-    void this.battle.fx.play('fx_holy_heal', actor.x, actor.y - 90, 0.9);
+    void this.battle.fx.play('fx_heal_bloom', actor.x, actor.y - TUNING.fx.bloomLift, TUNING.fx.bloomScale);
     this.battle.fx.float(`+${amount}`, head.x, head.y, UI_COLOR.heal);
   }
 }

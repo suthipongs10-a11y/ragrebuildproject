@@ -34,7 +34,9 @@ interface DropProfile {
 
 export const DROP_TUNING = {
   card: { width: 520, height: 230, pad: 22, disc: 84, icon: 118, name: 54, rarity: 40, stat: 40, radius: 26, border: 9, back: 0.94, plateShade: 0.35 },
-  orb: { radius: 44, icon: 62, arc: 150, pulse: 0.1 },
+  /** Pack 09 chest and light: sizes in scene px, times in ms, `quick` shortens the chest beat for common and advanced drops. */
+  art: { chestSize: 150, chestIn: 110, chestShut: 130, chestOpen: 220, chestFade: 110, openPop: 1.18, beamLift: 70, beamScale: 1.6, burstLift: 60, burstScale: 1.3, revealScale: 3.2, quick: 0.55, equipFlashLift: 90, equipFlashScale: 1.2 },
+  orb: { radius: 44, icon: 78, arc: 150, pulse: 0.1 },
   /** Where the card is shown, in scene px: the middle of the board. */
   stage: { x: 384, y: 432, titleLift: 196 },
   /** Particles come from the shared capped pool; these shape one burst. */

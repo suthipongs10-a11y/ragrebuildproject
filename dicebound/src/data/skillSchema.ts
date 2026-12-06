@@ -22,10 +22,19 @@ const unitSkillEffect = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('cleanse') }),
   z.object({ kind: z.literal('taunt'), attacks: z.number().int().positive() }),
 ]);
-/** Enrage is the existing once-per-monster enrage, at this attack bonus. */
+/**
+ * Enrage is the existing once-per-monster enrage, at this attack bonus; empower raises attack again on every
+ * cast. flip_wind turns the lap's wind around (on a wind map); drain_charge empties the gauges of the foes
+ * reached; summon calls each helper while fewer than `max` of
+ * that kind are alive (the field cap still applies).
+ */
 const monsterSkillEffect = z.discriminatedUnion('kind', [
   damageFx, healFx, poisonFx,
   z.object({ kind: z.literal('enrage'), target: allyTarget, atkPct: z.number().positive() }),
+  z.object({ kind: z.literal('empower'), target: allyTarget, atkPct: z.number().positive() }),
+  z.object({ kind: z.literal('flip_wind') }),
+  z.object({ kind: z.literal('drain_charge'), target: foeTarget }),
+  z.object({ kind: z.literal('summon'), monsters: z.array(id).min(1), max: z.number().int().positive() }),
 ]);
 export type SkillEffect = z.infer<typeof unitSkillEffect> | z.infer<typeof monsterSkillEffect>;
 const skillBase = {

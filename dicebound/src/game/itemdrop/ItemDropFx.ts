@@ -14,6 +14,7 @@ import type { BoardView } from '../views/BoardView';
 import type { BattleView } from '../views/BattleView';
 import { Wings } from '../views/Wings';
 import { DropIcon, type Anchor } from './dropAnchors';
+import { DropArt } from './DropArt';
 import { ItemCard } from './ItemCard';
 import { dropSource } from './dropSource';
 
@@ -69,6 +70,7 @@ export class ItemDropFx {
   private readonly parts: ParticlePool;
   private readonly light: AwakeningFx;
   private readonly wings: Wings;
+  private readonly art: DropArt;
 
   constructor(
     private readonly content: Content,
@@ -89,8 +91,9 @@ export class ItemDropFx {
     this.parts = new ParticlePool(this.layer, tweener);
     this.light = new AwakeningFx(tweener);
     this.wings = new Wings(tweener);
+    this.art = new DropArt(tweener);
     this.hideAll();
-    this.layer.addChild(this.wash, this.rays, this.card, this.title, this.orb, ...this.rings, this.flash);
+    this.layer.addChild(this.wash, this.rays, this.card, this.title, this.orb, ...this.rings, this.art, this.flash);
   }
 
   private hideAll(): void {
@@ -118,6 +121,7 @@ export class ItemDropFx {
     if (calm) {
       await this.reveal(item, p, color, calm);
     } else {
+      if (this.art.has(item.rarity)) await this.art.openChest(item.rarity, from, color, p.hold > 0 ? 1 : D.art.quick);
       this.burstAt(from, color, p.ring, p.burst);
       if (p.beam) void this.light.play(this.layer, from.x, from.y, color, p.beam, p.ring >= D.tiers.legendary.ring);
       await this.flyOrb(from, p.pop);
@@ -131,7 +135,7 @@ export class ItemDropFx {
   private setupOrb(item: ItemInstance, color: number): void {
     const { radius, icon } = D.orb;
     this.orbDisc.clear().circle(0, 0, radius + 6).fill(DARK).circle(0, 0, radius).fill(color).circle(0, 0, radius * 0.8).fill({ color: DARK, alpha: 0.82 });
-    this.orbIcon.show(item.baseId, color, icon);
+    this.orbIcon.showItem(item.rarity, item.baseId, icon);
   }
 
   /** Ring and sparks at a point, in the rarity's colour. */
@@ -200,6 +204,7 @@ export class ItemDropFx {
       this.wings.position.set(0, TUNING.wings.shoulderY * D.wings.scale + D.wings.lift);
       void this.wings.play(this.card, WING_COLOR, D.wings.scale);
     }
+    if (item.rarity === 'mythic') this.art.reveal({ x: D.stage.x, y: D.stage.y });
     this.burstAt({ x: D.stage.x, y: D.stage.y }, color, p.ring * 0.7, Math.round(p.burst * 0.6));
     await Promise.all(tasks);
   }
