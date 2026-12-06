@@ -1,3 +1,4 @@
+import { DROP_TUNING } from './dropTuning';
 import { SKILL_TUNING } from './skillTuning';
 
 /** Every animation timing and feel value lives here (CLAUDE.md §4). Times are milliseconds. */
@@ -47,8 +48,6 @@ export const TUNING = {
     tagPadY: 4,
     tagBackAlpha: 0.82,
     sting: { hold: 480, holdCalm: 120, burstScale: 1.5 },
-    up: { burstScale: 1.5, hold: 330 },
-    ring: { rx: 68, ry: 19, line: 6, alpha: 1, fillAlpha: 0.45, legendaryPulse: 0.3 },
     /** Presence behind a legendary or mythic body: soft layered ellipses drawn once, then only alpha moves. */
     aura: {
       centerY: -86,
@@ -56,8 +55,10 @@ export const TUNING = {
       rx: 62,
       ry: 86,
       layerStep: 0.16,
-      legendary: { alpha: 0.9, pulse: 0.25 },
-      mythic: { alpha: 1, pulse: 0.3 },
+      legendary: { alpha: 0.5, pulse: 0.25 },
+      mythic: { alpha: 0.65, pulse: 0.3 },
+      /** The ring of light on the ground under a unit that holds a legendary or mythic weapon. */
+      feet: { rx: 74, ry: 21, line: 5, alpha: 0.9, fillAlpha: 0.3 },
       rim: 3,
       rimAlpha: 0.7,
       calmShare: 0.8,
@@ -97,18 +98,10 @@ export const TUNING = {
     calmFade: 260,
     drift: { count: 6, size: 30, fall: 120, sway: 22, startSpread: 90 },
   },
+  /** The pillar and rings reused by the mythic item drop (AwakeningFx). */
   awaken: {
-    dim: { alpha: 0.6, in: 220, out: 320 },
-    rise: { height: 22, up: 380, down: 300 },
-    pillar: { width: 130, height: 528, slices: 22, layers: [1, 0.62, 0.3], layerAlpha: [0.28, 0.4, 0.8], startScaleY: 0.15, grow: 320, hold: 420, fade: 520, delay: 120 },
+    pillar: { width: 130, height: 528, slices: 22, layers: [1, 0.62, 0.3], layerAlpha: [0.28, 0.4, 0.8], startScaleY: 0.15 },
     shock: { rx: 70, ry: 20, line: 7, scale: 3.6, duration: 700, second: 220 },
-    beamScale: 2.1,
-    textDelay: 260,
-    swapDelay: 520,
-    soundGap: 280,
-    settle: 380,
-    calm: { dim: 0.35, total: 520 },
-    shakeDelay: 360,
   },
   /** Roll combos and tile chains: the recent-rolls strip, the combo banner, the chain preview and the lightning. */
   combo: {
@@ -175,9 +168,16 @@ export const TUNING = {
     die: { ring: 520, from: 1, to: 3.1, alpha: 1, line: 15, halo: 260, haloAlpha: 1, comboBoost: 1.25, radius: 130 },
     shake: { light: 6, medium: 11, heavy: 18, huge: 26, duration: 300, cycles: 5, vertical: 0.55 },
   },
+  /** Crits and speed-won extra actions. */
+  strike: {
+    crit: { number: 62, label: 40, labelLift: 56, numberColor: 0xffd23a, labelColor: 0xff5a3a, flashScale: 1.5 },
+    extra: { lines: 3, speed: 1300, length: 150, spread: 42, label: 36, lift: 190, lean: 22, time: 200 },
+  },
   speeds: [1, 2],
   /** Skill gauge, cast moment and skill effects (see skillTuning.ts). */
   skill: SKILL_TUNING,
+  /** The item drop moment, card, flight and equip feedback (see dropTuning.ts). */
+  drop: DROP_TUNING,
 } as const;
 
 let reduceMotionSetting = false;

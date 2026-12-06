@@ -121,7 +121,10 @@ export class App {
     const top = this.screens[this.screens.length - 1];
     if (top && top === this.spire.scene && action === 'pause') return this.spire.openPause();
     if (top) return top.handle(action);
-    if (action === 'pause') return this.openPause();
+    if (action === 'pause') {
+      if (!this.game.inventory.handle(action)) this.openPause();
+      return;
+    }
     this.game.handle(action);
   }
 

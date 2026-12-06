@@ -39,6 +39,12 @@ export const SKILL_TUNING = {
     regen: { rings: 3, ringGap: 100, ring: 480, plus: 3 },
     venom: { blobs: 8, life: 1000, size: 170, bubbles: 8, squat: 160 },
     shock: { speed: 1250, lift: 40, rocks: 10, crest: 80 },
+    /** Class B skills: shield wall, execute, piercing shot, chain lightning, blessing. */
+    wall: { rise: 240, hold: 560, fade: 320, width: 130, height: 210, offsetX: 76, stagger: 55, ring: 540, dust: 6, glint: 380 },
+    cleave: { rear: 260, drop: 120, length: 480, width: 86, tilt: 0.22, hold: 140, fade: 280, flash: 260, flashAlpha: 0.5, ring: 600, lunge: 60, charge: 280 },
+    pierce: { charge: 220, speed: 3600, glow: 30, core: 12, trail: 420, extend: 200, star: 120, arrow: 150, spark: 7 },
+    chain: { charge: 200, jitter: 26, step: 40, under: 28, glow: 18, core: 8, time: 340, sparks: 5, hop: 90 },
+    bless: { rise: 280, hold: 440, fade: 360, width: 150, height: 500, slices: 18, motes: 7, halo: 640, shimmer: 8, lift: 230 },
     frenzy: { flare: 360, jitter: 6, slashes: 5, slashGap: 48, length: 150 },
   },
   skillBannerSparks: 8,

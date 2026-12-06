@@ -1,0 +1,32 @@
+/**
+ * Every size, colour and timing of the character & equipment screen (scene pixels on the 1920x1080 canvas, times in ms).
+ * The scene is shown at about a third of its size on a phone: tap targets stay at 120 or more, body text at 36 or more.
+ */
+export const INV = {
+  dimAlpha: 0.88,
+  panel: { x: 20, y: 16, w: 1880, h: 1048, radius: 26, line: 5, back: 0x24142e, backAlpha: 0.98 },
+  text: { title: 46, body: 40, label: 36, small: 32 },
+  open: { fade: 150, scaleFrom: 0.96 },
+  /** Unit tabs along the top. */
+  tabs: { x: 44, y: 30, w: 152, h: 128, gap: 10, portrait: 78, radius: 16, fallenAlpha: 0.45 },
+  close: { x: 1750, y: 30, w: 130, h: 120 },
+  note: { x: 1010, y: 36, w: 720, size: 34 },
+  /** Left column: portrait, three slots, stats. */
+  portrait: { x: 44, y: 176, w: 340, spriteBox: 300, nameY: 486, starsY: 538, hpY: 586 },
+  slots: { x: 408, y: 176, size: 170, gap: 20, textX: 196, textW: 300, nameLines: 2 },
+  stats: { x: 44, y: 756, colW: 420, colGap: 20, rowH: 78, row0: 0, labelSize: 38, valueSize: 40 },
+  swipe: { min: 150, maxDrift: 120 },
+  /** Right column: bag grid, then skills. */
+  bag: { x: 930, y: 176, w: 946, headH: 56, tile: 164, gap: 14, cols: 5, gridY: 240 },
+  skills: { headY: 590, cardY: 660, cardH: 382, gap: 26, pad: 18, title: 38, line: 32, body: 36, activeBorder: 7 },
+  /** Item tile: rarity frame, corner gems, lock mark, "better" arrow. */
+  tile: { radius: 18, lineByRarity: [4, 5, 6, 8, 10], iconShare: 0.82, gem: 12, gemStep: 26, gemInset: 14, lockSize: 22, upSize: 17, dimAlpha: 0.38, selectLine: 6, back: 0x1b1024, emptyLine: 0x5a4670, ghost: 0x6a5880 },
+  flash: { duration: 620, scale: 0.12, alpha: 0.95 },
+  statAnim: { duration: 520, deltaHold: 1500, up: 0x7dff92, down: 0xff6b5e },
+  /** Item detail card. */
+  card: { w: 1120, pad: 34, radius: 22, line: 5, iconSize: 190, rowH: 56, buttonH: 124, buttonGap: 22, maxH: 1000, closeSize: 110, dimAlpha: 0.7 },
+  /** The BAG button on the main screen. */
+  bagButton: { x: 1758, y: 44, size: 124, badge: 31, pulse: 1100, pulseScale: 0.14, radius: 22 },
+  button: { radius: 20, line: 4, disabledAlpha: 0.4 },
+  color: { equip: 0x2f8f4f, equipEdge: 0x8cf0a0, sell: 0x8a5a1c, sellEdge: 0xffd36a, danger: 0xa8322c, dangerEdge: 0xff9a90, neutral: 0x4a2f63, neutralEdge: 0x9a78bb, edge: 0x1a0e22 },
+} as const;

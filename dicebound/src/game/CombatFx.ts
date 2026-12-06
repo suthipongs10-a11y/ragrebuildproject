@@ -5,6 +5,7 @@ import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { BOSS_SPECIAL, DEFAULT_HIT, DEFAULT_SPECIAL, ROLE_HIT, UNIT_HIT, type HitFx } from './hitTable';
 import { TEXT } from './layout';
+import { critImpact, showDamage } from './StrikeCues';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 
@@ -79,8 +80,9 @@ export class CombatFx {
     target.hurt();
     target.changeHp(-event.damage, -event.absorbed);
     if (event.absorbed > 0) battle.fx.float(t('float.shield'), head.x, head.y - 30, UI_COLOR.shield, TEXT.small);
-    battle.fx.float(String(event.damage), head.x, head.y, event.side === 'team' ? UI_COLOR.damage : UI_COLOR.warn);
-    if (after.turnState.crit && event.side === 'team') battle.shake(TUNING.shake.light);
+    showDamage(battle, head, event);
+    if (critImpact(battle, target, event)) await tweener.wait(TUNING.hurt.hitStop);
+    else if (after.turnState.crit && event.side === 'team') battle.shake(TUNING.shake.light);
     if (!sameSwing) await tweener.wait(TUNING.attack.stagger);
     else if (hit.stagger) await tweener.wait(TUNING.attack.areaStagger);
   }

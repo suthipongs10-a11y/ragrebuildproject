@@ -1,7 +1,6 @@
 import { t } from '../app/i18n';
 import type { Content } from '../data/content';
 import type { GameEvent, RunState } from '../sim/types';
-import { AwakeningFx } from './AwakeningFx';
 import { prefersReducedMotion, TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { RARITY_COLOR, UI_COLOR } from './theme';
@@ -20,10 +19,9 @@ const TIER_TEXT_LIFT = 30;
 /** Existing audio ids; the cue callback hands them to the app's audio service. */
 const STING_SOUND = { rare: 'upgrade', legendary: 'jackpot', mythic: 'jackpot' } as const;
 
-/** Presentation for the rarity system: the roll sting and the moment a unit's rarity rises. */
+/** The roll sting (what the target tile would drop) and the moment a unit's tier rises. */
 export class RarityCues {
   private readonly wings: Wings;
-  private readonly awakening: AwakeningFx;
 
   constructor(
     private readonly content: Content,
@@ -34,7 +32,6 @@ export class RarityCues {
     private readonly cue: (id: string) => void,
   ) {
     this.wings = new Wings(tweener);
-    this.awakening = new AwakeningFx(tweener, battle, cue);
   }
 
   /** Once the die settles the light runs from the pawn to the target tile and ends on its glow; a rare omen adds a burst. */
@@ -55,34 +52,13 @@ export class RarityCues {
     await this.tweener.wait(calm ? TUNING.rarity.sting.holdCalm : TUNING.rarity.sting.hold);
   }
 
-  async rarityUp(event: Extract<GameEvent, { type: 'UnitRarityUp' }>, after: RunState): Promise<void> {
-    const unit = after.team.find((u) => u.uid === event.uid);
-    const sprite = unit ? this.content.units[unit.unitId]?.sprite : undefined;
-    const actor = this.battle.actor(event.uid);
-    const color = RARITY_COLOR[event.rarity];
-    this.hud.log(t('log.rarity_up', { unit: unit ? t(`unit.${unit.unitId}.name`) : '', rarity: t(`rarity.${event.rarity}`) }));
-    this.board.shake(event.awakened ? 'huge' : 'heavy');
-    if (!event.awakened) this.cue(event.rarity === 'legendary' ? 'jackpot' : 'level_up');
-    if (!actor) return;
-    const apply = (): void => (sprite ? actor.setLook(sprite, event.rarity) : actor.setRarity(event.rarity));
-    if (event.awakened) {
-      await this.awakening.play(actor, apply);
-      return;
-    }
-    apply();
-    this.battle.fx.float(t(`rarity.${event.rarity}`), actor.x, actor.y - HEAD_OFFSET - TEXT.title, color, TEXT.title);
-    if (!prefersReducedMotion()) void this.battle.fx.play('fx_level_up_beam', actor.x, actor.y - BURST_LIFT, TUNING.rarity.up.burstScale, color);
-    // Reaching legendary earns the wings too, in gold; lesser rises keep the short burst.
-    const wings = event.rarity === 'legendary' ? this.wings.play(actor, color) : Promise.resolve();
-    await Promise.all([this.tweener.wait(TUNING.rarity.up.hold), wings]);
-  }
-
-  /** Tier is shown as stars now, so a tier-up is a celebration: beam, wings, banner. */
+  /** A tier-up swaps the unit to its next art set and celebrates: beam, wings, banner. */
   async tierUp(event: Extract<GameEvent, { type: 'UnitTierUp' }>, after: RunState): Promise<void> {
     const actor = this.battle.actor(event.uid);
     const unit = after.team.find((u) => u.uid === event.uid);
+    const sprite = unit ? this.content.units[unit.unitId]?.sprite : undefined;
     if (actor) {
-      actor.setTier(event.tier);
+      if (sprite) actor.setLook(sprite, event.tier);
       void this.battle.fx.play('fx_level_up_beam', actor.x, actor.y - BURST_LIFT, TIER_BEAM_SCALE);
     }
     const wings = actor ? this.wings.play(actor) : Promise.resolve();

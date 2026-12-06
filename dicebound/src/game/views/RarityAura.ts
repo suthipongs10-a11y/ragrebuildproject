@@ -17,9 +17,11 @@ function sharedEmber(): GraphicsContext {
   return emberDot;
 }
 
-/** Soft glow behind a legendary body, plus rising embers for a mythic one. Everything is drawn once; update only moves it. */
+/** Soft glow behind the body and a ring at the feet of a unit holding a legendary or mythic weapon, plus rising embers for a mythic one. Everything is drawn once; update only moves it. */
 export class RarityAura extends Container {
   private readonly glow = new Graphics();
+  /** A ring on the ground: the weapon's light, readable even where the body glow is faint. */
+  private readonly feet = new Graphics();
   /** Sparks are drawn in front of the body: behind it they would be hidden by the sprite. */
   readonly front = new Container();
   private readonly embers: Graphics[] = [];
@@ -29,7 +31,7 @@ export class RarityAura extends Container {
     super();
     this.eventMode = 'none';
     // Normal blend: additive colour vanishes against the bright desert ground.
-    this.addChild(this.glow);
+    this.addChild(this.glow, this.feet);
     const { count } = TUNING.rarity.embers;
     for (let i = 0; i < count; i++) {
       const ember = new Graphics(sharedEmber());
@@ -48,6 +50,7 @@ export class RarityAura extends Container {
     this.visible = on;
     this.front.visible = on;
     this.glow.clear();
+    this.feet.clear();
     for (const ember of this.embers) ember.visible = false;
     if (!on) return;
     const { centerY, layers, rx, ry, layerStep } = TUNING.rarity.aura;
@@ -58,6 +61,8 @@ export class RarityAura extends Container {
     }
     // A crisp rim keeps the glow readable where the colour matches the ground.
     this.glow.ellipse(0, centerY, rx * (1 + layers * layerStep), ry * (1 + layers * layerStep)).stroke({ width: TUNING.rarity.aura.rim, color: RARITY_COLOR[rarity], alpha: TUNING.rarity.aura.rimAlpha });
+    const { rx: footX, ry: footY, line, alpha, fillAlpha } = TUNING.rarity.aura.feet;
+    this.feet.ellipse(0, -footY / 2, footX, footY).fill({ color: RARITY_COLOR[rarity], alpha: fillAlpha }).stroke({ width: line, color: RARITY_COLOR[rarity], alpha });
     // A pale core so the gold of a legendary still reads against orange sand.
     this.glow.ellipse(0, centerY, rx * 0.7, ry * 0.7).fill({ color: WHITE, alpha: CORE_ALPHA });
     if (rarity === 'mythic' && !prefersReducedMotion()) for (const ember of this.embers) ember.visible = true;

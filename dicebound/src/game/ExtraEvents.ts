@@ -14,6 +14,8 @@ import type { BoardView } from './views/BoardView';
 import type { HudView } from './views/HudView';
 
 const HEAD_OFFSET = 150;
+const BOSS_HEAD_OFFSET = 300;
+const WHITE = 0xffffff;
 const POISON_COLOR = 0xb38cff;
 
 export function bossIntroImage(content: Content, monsterId: string): string {
@@ -62,6 +64,12 @@ export class ExtraEvents {
     if (!quiet) this.hud.log(lap === this.content.laps.length ? t('ui.final') : t('log.act', { act: def.act }));
   }
 
+  /** Bosses stand taller than the rest: numbers go above their heads. */
+  private headOffset(uid: number): number {
+    const id = this.battle.monsterIdOf(uid);
+    return id !== undefined && this.content.monsters[id]?.traits.includes('boss') ? BOSS_HEAD_OFFSET : HEAD_OFFSET;
+  }
+
   private monsterName(uid: number): string {
     const id = this.battle.monsterIdOf(uid);
     return id ? t(`monster.${id}.name`) : '';
@@ -70,8 +78,6 @@ export class ExtraEvents {
   async play(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
     switch (event.type) {
-      case 'UnitRarityUp':
-        return this.rarity.rarityUp(event, after);
       case 'RollCombo':
         return this.combos.combo(event);
       case 'TeamShielded':
@@ -116,8 +122,9 @@ export class ExtraEvents {
         return;
       }
       case 'PoisonApplied': {
+        // A uid can be a unit or an enemy: both are actors on the field.
         const actor = battle.actor(event.uid);
-        if (actor) battle.fx.float(t('float.poison'), actor.x, actor.y - HEAD_OFFSET - 24, POISON_COLOR, TEXT.small);
+        if (actor) battle.fx.float(t('float.poison'), actor.x, actor.y - this.headOffset(event.uid) - 24, POISON_COLOR, TEXT.small);
         return;
       }
       case 'PoisonTick': {
@@ -125,7 +132,11 @@ export class ExtraEvents {
         if (!actor) return;
         actor.changeHp(-event.damage);
         void battle.fx.play('fx_poison_cloud', actor.x, actor.y - 80, 0.7);
-        battle.fx.float(String(event.damage), actor.x, actor.y - HEAD_OFFSET, POISON_COLOR, TEXT.small);
+        battle.fx.float(String(event.damage), actor.x, actor.y - this.headOffset(event.uid), POISON_COLOR, TEXT.small);
+        actor.body.tint = TUNING.poison.tint;
+        void tweener.wait(TUNING.hurt.duration).then(() => {
+          actor.body.tint = WHITE;
+        });
         return;
       }
       case 'MonsterSummoned': {

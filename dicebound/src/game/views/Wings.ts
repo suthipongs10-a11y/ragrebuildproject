@@ -1,7 +1,6 @@
 import { Container, Graphics, GraphicsContext } from 'pixi.js';
 import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { backOut, easeIn, easeOut, type Tweener } from '../anim/tween';
-import type { Actor } from './Actor';
 
 const RAD = Math.PI / 180;
 const WHITE = 0xffffff;
@@ -30,7 +29,7 @@ export class Wings extends Container {
   private readonly sides: Container[] = [];
   private readonly fans: Feather[][] = [];
   private readonly drifters: Graphics[] = [];
-  private owner: Actor | null = null;
+  private owner: Container | null = null;
   private run = 0;
 
   constructor(private readonly tweener: Tweener) {
@@ -106,12 +105,14 @@ export class Wings extends Container {
     for (const glow of this.glows) glow.alpha = alpha;
   }
 
-  /** Unfold behind `actor`, hold, then fade while a few feathers drift down. Resolves when gone. */
-  async play(actor: Actor, tint: number = WHITE): Promise<void> {
+  /** Unfold behind `host` (an actor, or any container for an item card), hold, then fade while a few feathers drift down. Resolves when gone. */
+  async play(host: Container & { attachBehind?: (node: Container) => void }, tint: number = WHITE, scale = 1): Promise<void> {
     const token = ++this.run;
     this.owner?.removeChild(this);
-    this.owner = actor;
-    actor.attachBehind(this);
+    this.owner = host;
+    this.scale.set(scale);
+    if (host.attachBehind) host.attachBehind(this);
+    else host.addChild(this);
     const calm = prefersReducedMotion();
     const { unfold, hold, fade, calmUnfold, calmHold, calmFade, glowColor, glowAlpha, drift } = TUNING.wings;
     for (const wing of this.sides) wing.tint = tint;

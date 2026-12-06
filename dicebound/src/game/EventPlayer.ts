@@ -8,6 +8,8 @@ import type { ComboCues } from './ComboCues';
 import type { LandingCues } from './LandingCues';
 import { CombatFx } from './CombatFx';
 import { SkillCues } from './SkillCues';
+import { ItemCues } from './itemdrop/ItemCues';
+import { StrikeCues } from './StrikeCues';
 import { bossIntroImage, ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
@@ -22,6 +24,8 @@ export class EventPlayer {
   private readonly combat: CombatFx;
   private readonly skills: SkillCues;
   private readonly landing: LandingCues;
+  private readonly items: ItemCues;
+  private readonly strikes: StrikeCues;
 
   constructor(
     private readonly content: Content,
@@ -35,6 +39,8 @@ export class EventPlayer {
     this.landing = this.extras.landing;
     this.combat = new CombatFx(content, tweener, battle);
     this.skills = new SkillCues(content, tweener, board, battle, hud, cue);
+    this.items = new ItemCues(content, tweener, board, battle, hud, cue);
+    this.strikes = new StrikeCues(battle, tweener, hud);
   }
 
   get combos(): ComboCues {
@@ -47,6 +53,7 @@ export class EventPlayer {
   }
 
   async play(events: GameEvent[], after: RunState): Promise<void> {
+    this.items.begin(events);
     for (const event of events) await this.playOne(event, after);
     this.combat.endBatch();
     this.skills.endBatch();
@@ -70,6 +77,7 @@ export class EventPlayer {
     const { hud, board, battle, tweener } = this;
     this.landing.react(event);
     if (await this.skills.play(event, after)) return;
+    if (await this.items.play(event, after)) return;
     switch (event.type) {
       case 'RunStarted':
       case 'RoundStarted':
@@ -184,6 +192,8 @@ export class EventPlayer {
       case 'UnitAttacked':
         await this.combat.attack(event, after);
         return;
+      case 'ExtraAction':
+        return this.strikes.extra(event, after);
       case 'UnitHealed':
         battle.actor(event.source)?.setPose('attack');
         this.heal(event.target, event.amount);

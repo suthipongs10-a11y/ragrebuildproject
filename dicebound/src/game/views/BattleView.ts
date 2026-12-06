@@ -29,10 +29,12 @@ export class BattleView extends Container {
   private readonly enemyIds = new Map<number, string>();
   private elapsed = 0;
   private readonly backdrop = new Sprite();
-  /** Black wash over the field behind a raised actor; alpha is driven by effects such as the awakening. */
+  /** Black wash over the field behind a raised actor; alpha is driven by effects such as a skill cast. */
   readonly dim = new Graphics();
   private enemyCount = 0;
   private info: UnitInfoPanel | null = null;
+  /** Taps on a team unit go here (the character sheet) instead of the skill card. */
+  onTeamTap: ((uid: number) => void) | null = null;
   private lastState: RunState | null = null;
   private bossFight = false;
 
@@ -116,9 +118,9 @@ export class BattleView extends Container {
     const unit = state.team.find((u) => u.uid === uid);
     const def = unit ? this.content.units[unit.unitId] : undefined;
     if (!unit || !def || this.actors.has(uid)) return;
-    const actor = new Actor(this.assets, this.tweener, unitPrefix(this.assets, def.sprite, 'common'), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
-    actor.setTier(1);
-    // Starts common: the rarity ring appears when UnitRarityUp plays.
+    const actor = new Actor(this.assets, this.tweener, unitPrefix(def.sprite, 1), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
+    // Starts at tier 1: the UnitTierUp event raises it.
+    actor.setLook(def.sprite, 1);
     actor.setHp(hp, hp, 0, false);
     this.watch(actor, uid);
     const skill = unitSkillOf(this.content, unit);
@@ -139,7 +141,7 @@ export class BattleView extends Container {
       if (!def) continue;
       let actor = this.actors.get(unit.uid);
       if (!actor) {
-        actor = new Actor(this.assets, this.tweener, unitPrefix(this.assets, def.sprite, unit.rarity), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
+        actor = new Actor(this.assets, this.tweener, unitPrefix(def.sprite, unit.tier), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
         this.watch(actor, unit.uid);
         this.actors.set(unit.uid, actor);
         this.actorLayer.addChild(actor);
@@ -148,8 +150,8 @@ export class BattleView extends Container {
       const slot = line.findIndex((u) => u.uid === unit.uid);
       if (slot >= 0) this.place(actor, this.teamSpot(slot));
       actor.setHp(unit.hp, maxHp(this.content, state, unit), unit.shield, false);
-      actor.setLook(def.sprite, unit.rarity);
-      actor.setTier(unit.tier);
+      actor.setLook(def.sprite, unit.tier);
+      actor.setWeaponGlow(unit.equipment.weapon?.rarity ?? null);
       const skill = unitSkillOf(this.content, unit);
       if (skill) actor.setCharge(unit.charge, skill.charge, false);
       actor.setTaunt(unit.taunt);
@@ -164,6 +166,7 @@ export class BattleView extends Container {
 
   /** Tap a fighter to read its skill; tap the card (or the same fighter) to put it away. */
   toggleInfo(uid: number): void {
+    if (this.onTeamTap && !this.enemyIds.has(uid)) return this.onTeamTap(uid);
     const open = this.info?.fighter === uid;
     this.closeInfo();
     if (open) return;

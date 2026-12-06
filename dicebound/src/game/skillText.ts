@@ -52,7 +52,12 @@ function effectLine(effect: SkillEffect, power: number): string | null {
   return null;
 }
 
-/** What a legendary or mythic caster adds on top of the base skill. */
+/** The skill tier a unit casts at comes from the weapon in its hand (units themselves are always common). */
+function weaponRarity(unit: UnitState): Rarity {
+  return unit.equipment.weapon?.rarity ?? 'common';
+}
+
+/** What a legendary or mythic weapon adds on top of the base skill. */
 export function bonusLines(def: UnitSkillDef, rarity: Rarity, level: number): string[] {
   if (rarity !== 'legendary' && rarity !== 'mythic') return [];
   const power = skillPower(def, level);
@@ -87,8 +92,8 @@ export function fighterInfo(content: Content, state: RunState, uid: number, mons
     skill: skillName(def.id),
     level: t('skill.level', { n: level, max: content.rules.skills.maxLevel }),
     desc: skillDescription(def, level),
-    bonus: bonusLines(def, unit.rarity, level),
+    bonus: bonusLines(def, weaponRarity(unit), level),
     charge: t('skill.charge', { n: unit.charge, max: def.charge }),
-    tier: unit.rarity,
+    tier: weaponRarity(unit),
   };
 }

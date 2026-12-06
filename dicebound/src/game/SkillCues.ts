@@ -8,6 +8,7 @@ import { FxKit } from './skillfx/kit';
 import { SKILL_FX } from './skillfx';
 import type { CastCtx, SkillCastEvent, SkillFxDef } from './skillfx/types';
 import { classSkillOf, skillName } from './skillText';
+import { critImpact, showDamage } from './StrikeCues';
 import { SKILL_COLOR, UI_COLOR } from './theme';
 import type { Actor } from './views/Actor';
 import { DIM_Z, type BattleView } from './views/BattleView';
@@ -222,7 +223,8 @@ export class SkillCues {
         target.changeHp(-event.damage, -event.absorbed);
         const head = { x: target.x, y: target.y - this.headOffset(event.target) };
         if (event.absorbed > 0) battle.fx.float(t('float.shield'), head.x, head.y - 30, UI_COLOR.shield, TEXT.small);
-        battle.fx.float(String(event.damage), head.x, head.y, event.side === 'team' ? UI_COLOR.damage : UI_COLOR.warn);
+        showDamage(battle, head, event);
+        critImpact(battle, target, event);
         await this.tweener.wait(def.hitGap ?? S.cast.hitGap);
         return true;
       }

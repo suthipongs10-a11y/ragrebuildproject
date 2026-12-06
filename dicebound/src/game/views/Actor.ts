@@ -1,10 +1,10 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import type { Rarity } from '../../data/gameSchema';
-import { TUNING, prefersReducedMotion } from '../anim/tuning';
+import { TUNING } from '../anim/tuning';
 import { arc, easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
-import { RARITY_COLOR, UI_COLOR } from '../theme';
+import { UI_COLOR } from '../theme';
 import { unitPrefix } from '../unitLook';
 import { RarityAura } from './RarityAura';
 import { SkillGauge } from './SkillGauge';
@@ -20,10 +20,8 @@ const POSE_FALLBACK: Record<string, string[]> = { special: ['curse', 'attack'], 
 export class Actor extends Container {
   readonly body = new Sprite();
   private readonly bar = new Graphics();
-  private readonly ring = new Graphics();
   private readonly aura = new RarityAura();
   private readonly stars = new TierStars();
-  private ringRarity: Rarity = 'common';
   private hp = 1;
   private maxHp = 1;
   private shownHp = 1;
@@ -46,7 +44,7 @@ export class Actor extends Container {
     super();
     this.body.anchor.set(0.5, 1);
     // Normal blend: an additive ring washes out on bright ground such as the desert.
-    this.addChild(this.aura, this.ring, this.body, this.aura.front, this.bar, this.stars);
+    this.addChild(this.aura, this.body, this.aura.front, this.bar, this.stars);
     this.bar.position.set(-barWidth / 2, LAYOUT.hpBar.offsetY);
     // Just above the bar: below it, the back row of the formation would be cut by the battlefield's lower edge.
     // Only the team shows a tier, so enemies leave it hidden.
@@ -62,23 +60,16 @@ export class Actor extends Container {
     return hash;
   }
 
-  /** Coloured ring under the feet; common units carry none. Drawn only when the rarity changes. */
-  setRarity(rarity: Rarity): void {
-    if (rarity === this.ringRarity && (rarity === 'common') === !this.ring.visible) return;
-    this.ringRarity = rarity;
-    this.ring.visible = rarity !== 'common';
-    this.aura.setRarity(rarity);
-    this.ring.clear();
-    if (rarity === 'common') return;
-    const { rx, ry, line, alpha, fillAlpha } = TUNING.rarity.ring;
-    this.ring.ellipse(0, -ry / 2, rx, ry).fill({ color: RARITY_COLOR[rarity], alpha: fillAlpha }).stroke({ width: line, color: RARITY_COLOR[rarity], alpha });
+  /** Art set and stars follow the unit's tier (1-3); rarity lives on the gear, not on the unit. */
+  setLook(sprite: string, tier: number): void {
+    const prefix = unitPrefix(sprite, tier);
+    if (prefix !== this.spritePrefix) this.setPrefix(prefix);
+    this.stars.setTier(tier);
   }
 
-  /** Art set follows rarity (see unitLook); the ring and aura follow it too. */
-  setLook(sprite: string, rarity: Rarity): void {
-    const prefix = unitPrefix(this.assets, sprite, rarity);
-    if (prefix !== this.spritePrefix) this.setPrefix(prefix);
-    this.setRarity(rarity);
+  /** A legendary or mythic weapon puts a soft glow under the unit's feet (it upgrades the unit's skill); null or lower rarities clear it. */
+  setWeaponGlow(rarity: Rarity | null): void {
+    this.aura.setRarity(rarity ?? 'common');
   }
 
   /** Skill gauge under the HP bar; hidden for fighters without a skill. */
@@ -110,17 +101,9 @@ export class Actor extends Container {
     this.body.on('pointertap', handler);
   }
 
-  setTier(tier: number): void {
-    this.stars.setTier(tier);
-  }
-
   /** Puts an effect between the glow/ring and the body, so wings and pillars stay behind the unit. */
   attachBehind(node: Container): void {
     this.addChildAt(node, this.getChildIndex(this.body));
-  }
-
-  get rarity(): Rarity {
-    return this.ringRarity;
   }
 
   setPrefix(prefix: string): void {
@@ -180,7 +163,6 @@ export class Actor extends Container {
     this.aura.update(timeMs);
     this.gauge?.update(timeMs);
     this.taunt?.update(timeMs);
-    if (this.ringRarity === 'legendary') this.ring.alpha = prefersReducedMotion() ? 1 : 1 - TUNING.rarity.ring.legendaryPulse * (0.5 + 0.5 * Math.sin(phase * Math.PI * 2));
   }
 
   /** Crouch, lunge forward switching to the attack frame, then spring back. Resolves at the moment of impact. */

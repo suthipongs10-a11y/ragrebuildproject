@@ -8,14 +8,16 @@ import { upgradeCost } from '../sim/board';
 import { omenRarity } from '../sim/rarity';
 import { campPrices, paidRerollCost } from '../sim/extras';
 import { createRun, type RunOptions } from '../sim/run';
-import type { Action, GameEvent, RewardOption, RunState } from '../sim/types';
+import type { Action, GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import { Tweener } from './anim/tween';
 import type { GameAssets } from './assets';
-import { relicText, shopItemText, stars, tileEffectText, tileHoverText, tileName } from './describe';
+import { shopItemText, stars, tileEffectText, tileHoverText, tileName } from './describe';
 import { EventPlayer } from './EventPlayer';
 import { LAYOUT } from './layout';
+import { rewardCard } from './rewardCard';
 import { COLOR } from './theme';
+import { InventoryUi } from './ui/inventory/InventoryUi';
 import { Button } from './ui/widgets';
 import { BattleView } from './views/BattleView';
 import { BoardView } from './views/BoardView';
@@ -46,6 +48,8 @@ export class GameScene extends Container {
   private readonly hud: HudView;
   private readonly controls: ControlsView;
   private readonly overlay: ChoiceOverlay;
+  /** The BAG button and the character & equipment sheet. */
+  readonly inventory: InventoryUi;
   private readonly player: EventPlayer;
   private readonly speedButton: Button;
   private state: RunState | null = null;
@@ -71,12 +75,14 @@ export class GameScene extends Container {
     this.hud = new HudView(content, assets, this.tweener, (hint) => this.controls.setInfo(hint ?? this.baseInfo));
     this.controls = new ControlsView(assets, (action) => void this.tryAction(action));
     this.controls.position.set(LAYOUT.controls.x, LAYOUT.controls.y);
+    this.inventory = new InventoryUi(content, assets, this.tweener, (action) => void this.tryAction(action));
+    this.battle.onTeamTap = (uid) => this.inventory.open(uid);
     this.overlay = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'));
     this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id) => this.hooks.onCue(id));
 
     this.speedButton = new Button(assets.frame('btn_green'), assets.frame('btn_green_pressed'), SPEED_WIDTH, SPEED_HEIGHT, '', () => this.cycleSpeed());
     this.speedButton.position.set(LAYOUT.status.x + LAYOUT.status.width - SPEED_WIDTH - LAYOUT.panelPad, LAYOUT.status.y + LAYOUT.panelPad / 2);
-    this.addChild(this.battle, this.board, this.controls, this.hud, this.speedButton, this.overlay);
+    this.addChild(this.battle, this.board, this.controls, this.hud, this.speedButton, this.inventory, this.overlay);
     this.setSpeed(1);
   }
 
@@ -141,6 +147,7 @@ export class GameScene extends Container {
 
   handle(action: InputAction): void {
     if (action === 'speed') return this.cycleSpeed();
+    if (this.inventory.handle(action)) return;
     // Nothing may start while the last action is still playing out (it would overlap two runs).
     const state = this.state;
     if (this.busy || !state || state.phase === 'ended') return;
@@ -204,20 +211,6 @@ export class GameScene extends Container {
     } else this.hooks.onStable(state);
   }
 
-  private rewardCard(option: RewardOption, index: number): ChoiceCard {
-    const onPick = (): void => void this.tryAction({ type: 'chooseReward', index });
-    if (option.kind === 'relic') {
-      const relic = this.content.relics[option.relicId];
-      return { icon: this.assets.frame(relic?.icon ?? ''), tag: t('ui.reward_relic'), title: t(`relic.${option.relicId}.name`), body: relicText(this.content, option.relicId), footer: '', enabled: true, onPick };
-    }
-    if (option.kind === 'face') {
-      const face = this.content.faces[option.faceId];
-      return { icon: this.assets.frame(face?.icon ?? ''), tag: t('ui.reward_face'), title: t(`face.${option.faceId}.name`), body: t(`face.${option.faceId}.desc`), footer: '', enabled: true, onPick };
-    }
-    const tile = { tileId: option.tileId, stars: 1, hazard: null };
-    return { icon: this.assets.frame(this.content.tiles[option.tileId]?.icon ?? ''), tag: t('ui.reward_tile'), title: tileName(tile), body: tileEffectText(this.content, tile), footer: '', enabled: true, onPick };
-  }
-
   /** Shop and camp phases are answered on a card overlay rather than with the two buttons. */
   private showPhaseOverlay(): void {
     const state = this.state;
@@ -225,7 +218,7 @@ export class GameScene extends Container {
     if (state.phase === 'reward') {
       const prices = campPrices(this.content, state);
       const cards = state.rewardOptions.map((option, index): ChoiceCard => ({
-        ...this.rewardCard(option, index),
+        ...rewardCard(this.content, this.assets, option, () => void this.tryAction({ type: 'chooseReward', index })),
         footer: prices.reward === 0 ? t('ui.free') : t('ui.cost', { cost: prices.reward }),
         enabled: state.gold >= prices.reward,
       }));
@@ -265,6 +258,7 @@ export class GameScene extends Container {
 
   private refreshControls(): void {
     const { state, content } = this;
+    this.inventory.sync(state, this.busy);
     if (!state) return;
     const here = state.board[state.position];
     const glyphs = GLYPHS[this.device];

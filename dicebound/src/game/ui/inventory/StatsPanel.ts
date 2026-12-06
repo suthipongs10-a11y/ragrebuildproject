@@ -1,0 +1,93 @@
+import { Container, Text } from 'pixi.js';
+import { t } from '../../../app/i18n';
+import type { UnitStats } from '../../../sim/stats';
+import { prefersReducedMotion } from '../../anim/tuning';
+import { easeOut, type Tweener } from '../../anim/tween';
+import { UI_COLOR } from '../../theme';
+import { num, STAT_LIST, type StatKey } from './itemModel';
+import { txt } from './kit';
+import { INV } from './tuning';
+
+interface Row {
+  label: Text;
+  value: Text;
+  delta: Text;
+  shown: number;
+  /** Bumped by every change so an older animation stops writing. */
+  run: number;
+}
+
+/** The effective stats of one unit in two columns; a stat that changes counts to its new value and shows what it gained or lost. */
+export class StatsPanel extends Container {
+  private readonly rows = new Map<StatKey, Row>();
+  private unit = -1;
+
+  constructor(private readonly tweener: Tweener) {
+    super();
+    const { colW, colGap, rowH, labelSize, valueSize } = INV.stats;
+    STAT_LIST.forEach((entry, i) => {
+      const x = (i % 2) * (colW + colGap);
+      const y = Math.floor(i / 2) * rowH;
+      const label = txt('', labelSize, UI_COLOR.dim, { bold: true });
+      const value = txt('', valueSize, UI_COLOR.text, { bold: true });
+      const delta = txt('', INV.text.small, UI_COLOR.heal, { bold: true });
+      label.position.set(x, y);
+      value.anchor.set(1, 0);
+      value.position.set(x + colW - 4, y - 2);
+      delta.anchor.set(1, 0);
+      delta.position.set(x + colW - 4, y + valueSize);
+      delta.alpha = 0;
+      this.addChild(label, value, delta);
+      this.rows.set(entry.key, { label, value, delta, shown: Number.NaN, run: 0 });
+    });
+  }
+
+  /** Shows `stats` for unit `uid`; numbers animate only when the same unit's stats changed since last time. */
+  set(uid: number, stats: UnitStats): void {
+    const animate = uid === this.unit && !prefersReducedMotion();
+    this.unit = uid;
+    for (const entry of STAT_LIST) {
+      const row = this.rows.get(entry.key);
+      if (!row) continue;
+      row.label.text = t(entry.label);
+      const next = stats[entry.key];
+      // A refresh with the same numbers (the game redraws more than once per action) must not cut a running count short.
+      if (next === row.shown) continue;
+      if (Number.isNaN(row.shown) || !animate || next === row.shown) this.write(row, next, entry.suffix);
+      else this.change(row, next, entry.suffix);
+    }
+  }
+
+  private write(row: Row, value: number, suffix: string): void {
+    row.run++;
+    row.shown = value;
+    row.value.text = `${num(value)}${suffix}`;
+    row.value.style.fill = UI_COLOR.text;
+    row.delta.alpha = 0;
+  }
+
+  private change(row: Row, to: number, suffix: string): void {
+    const from = row.shown;
+    const run = ++row.run;
+    row.shown = to;
+    const up = to > from;
+    const tint = up ? INV.statAnim.up : INV.statAnim.down;
+    row.delta.text = `${up ? '▲ +' : '▼ '}${num(to - from)}${suffix}`;
+    row.delta.style.fill = tint;
+    row.value.style.fill = tint;
+    row.delta.alpha = 1;
+    void this.tweener
+      .run(INV.statAnim.duration, (v) => {
+        if (row.run === run) row.value.text = `${num(from + (to - from) * v)}${suffix}`;
+      }, easeOut)
+      .then(() => {
+        if (row.run === run) row.value.text = `${num(to)}${suffix}`;
+        return this.tweener.wait(INV.statAnim.deltaHold);
+      })
+      .then(() => {
+        if (row.run !== run) return;
+        row.delta.alpha = 0;
+        row.value.style.fill = UI_COLOR.text;
+      });
+  }
+}
