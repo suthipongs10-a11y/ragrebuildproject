@@ -52,8 +52,8 @@ export function rollItem(content: Content, state: RunState, rng: Rng, rarity: Ra
   const rules = content.items;
   const base = content.items.bases[rng.int(0, rules.bases.length - 1)];
   if (!base) throw new Error('no item bases');
-  const spread = (rng.next() * 2 - 1) * (rules.budgetSpreadPct / PERCENT);
-  const budget = rules.budget[rarity] * (1 + (rules.budgetPerLapPct * (state.lap - 1)) / PERCENT) * (1 + spread);
+  const spread = rng.next() * 2 - 1;
+  const budget = itemBudget(content, rarity, state.lap, spread);
   const extras = drawSome(rng, ITEM_STATS.filter((stat) => stat !== base.main), rules.extraStats[rarity]);
   const mainPoints = extras.length === 0 ? budget : budget * rules.mainShare;
   const stats: Partial<Record<ItemStat, number>> = { [base.main]: statValue(content, base.main, mainPoints) };
@@ -61,6 +61,20 @@ export function rollItem(content: Content, state: RunState, rng: Rng, rarity: Ra
   const affixes = Object.keys(content.affixes);
   const affix = rules.affixRarities.includes(rarity) && affixes.length > 0 ? (affixes[rng.int(0, affixes.length - 1)] ?? null) : null;
   return { id: state.nextItemId++, baseId: base.id, slot: base.slot, rarity, stats, affix };
+}
+
+/** Stat budget (points) of an item of `rarity` found on `lap`; `spread` in [-1, 1] is the roll's share of the +- spread. */
+function itemBudget(content: Content, rarity: Rarity, lap: number, spread: number): number {
+  const rules = content.items;
+  return rules.budget[rarity] * (1 + (rules.budgetPerLapPct * (lap - 1)) / PERCENT) * (1 + spread * (rules.budgetSpreadPct / PERCENT));
+}
+
+/** The lowest and highest main-stat value (percent) a base can roll at `rarity` on `lap`, from the same budget rollItem uses. */
+export function mainStatRange(content: Content, baseId: string, rarity: Rarity, lap = 1): { min: number; max: number } {
+  const base = content.itemBases[baseId];
+  if (!base) throw new Error(`unknown item "${baseId}"`);
+  const share = content.items.extraStats[rarity] === 0 ? 1 : content.items.mainShare;
+  return { min: statValue(content, base.main, itemBudget(content, rarity, lap, -1) * share), max: statValue(content, base.main, itemBudget(content, rarity, lap, 1) * share) };
 }
 
 /** Points turned into a whole stat value; an item stat is never below 1. */

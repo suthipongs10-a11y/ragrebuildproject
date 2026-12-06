@@ -17,6 +17,8 @@ export interface TileLook {
   ghost?: ItemSlot;
   /** Show the looping aura for every rarity (the big detail card), not only rare and above. */
   bigAura?: boolean;
+  /** No looping aura at all (the collection book's unseen entries). */
+  noAura?: boolean;
 }
 
 /** One cell of the bag or one equipment slot: rarity frame, icon, 1-5 corner gems. Redrawn only when what it shows changes. */
@@ -41,7 +43,7 @@ export class ItemTile extends Container {
   }
 
   set(item: ItemInstance | null, look: TileLook = {}): void {
-    const key = `${item?.id ?? 'none'}|${look.locked ? 1 : 0}${look.selected ? 1 : 0}${look.better ? 1 : 0}|${look.ghost ?? ''}${look.bigAura ? 'A' : ''}`;
+    const key = `${item?.id ?? 'none'}|${look.locked ? 1 : 0}${look.selected ? 1 : 0}${look.better ? 1 : 0}|${look.ghost ?? ''}${look.bigAura ? 'A' : ''}${look.noAura ? 'N' : ''}`;
     this.item = item;
     if (key === this.key) return;
     this.key = key;
@@ -64,7 +66,7 @@ export class ItemTile extends Container {
     const base = item ? item.baseId : (look.ghost ?? '');
     this.icon.visible = base !== '';
     if (!base) return;
-    this.icon.show(item?.rarity ?? null, base, this.size, { frame: true, aura: look.bigAura ? 'all' : 'rare', ghost: item === null });
+    this.icon.show(item?.rarity ?? null, base, this.size, { frame: true, aura: look.noAura ? 'none' : look.bigAura ? 'all' : 'rare', ghost: item === null });
     this.icon.position.set(this.size / 2, this.size / 2);
     this.icon.alpha = look.locked ? INV.tile.dimAlpha : 1;
   }
