@@ -49,36 +49,32 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 - `monster_gale_minions.png`: 40 pixels still look magenta after the key — check the edges for a pink fringe
 - `monster_gale_minions.png`: 23 pink edge pixels had no clean neighbour and were removed
 - `summon_small_sheet.png`: 14 pixels still look magenta after the key — check the edges for a pink fringe
-- `summon_small_sheet.png`: 82 pink edge pixels had no clean neighbour and were removed
-- `summon_guardians_sheet.png`: 192 pixels still look magenta after the key — check the edges for a pink fringe
-- `summon_guardians_sheet.png`: 287 pink edge pixels had no clean neighbour and were removed
-- `summon_dragon_ashmaw.png`: 36 pixels still look magenta after the key — check the edges for a pink fringe
-- `summon_dragon_ashmaw.png`: 116 pink edge pixels had no clean neighbour and were removed
-- `summon_dragon_moonscale.png`: 2027 pixels still look magenta after the key — check the edges for a pink fringe
-- `summon_dragon_moonscale.png`: 360 pink edge pixels had no clean neighbour and were removed
-- `summon_dragon_ashmaw_portrait.png`: 27 pink edge pixels had no clean neighbour and were removed
-- `summon_dragon_moonscale_portrait.png`: 11447 pixels still look magenta after the key — check the edges for a pink fringe
-- `summon_dragon_moonscale_portrait.png`: 67 pink edge pixels had no clean neighbour and were removed
-- `banner_divine_art_en.png`: 295 pixels still look magenta after the key — check the edges for a pink fringe
-- `banner_divine_art_th.png`: 1100 pixels still look magenta after the key — check the edges for a pink fringe
-- `item_new_weapons.png`: 18684 pixels still look magenta after the key — check the edges for a pink fringe
-- `item_new_weapons.png`: 132 pink edge pixels had no clean neighbour and were removed
-- `item_new_armors.png`: 1568 pixels still look magenta after the key — check the edges for a pink fringe
-- `item_new_armors.png`: 1 pink edge pixels had no clean neighbour and were removed
-- `item_new_accessories.png`: 31 pixels still look magenta after the key — check the edges for a pink fringe
-- `icons_skills_special.png`: 1179 pixels still look magenta after the key — check the edges for a pink fringe
-- `icons_skills_special.png`: 286 pink edge pixels had no clean neighbour and were removed
-- `icons_divine_arts.png`: 5029 pixels still look magenta after the key — check the edges for a pink fringe
-- `icons_divine_arts.png`: 28 pink edge pixels had no clean neighbour and were removed
-- `ui_quest_scroll.png`: 1 pink edge pixels had no clean neighbour and were removed
-- `ui_chip_tree_nodes.png`: 7271 pixels still look magenta after the key — check the edges for a pink fringe
-- `ui_chip_tree_nodes.png`: 8 pink edge pixels had no clean neighbour and were removed
-- `tile_cursed_overlay.png`: 1421 pixels still look magenta after the key — check the edges for a pink fringe
-- `tile_cursed_overlay.png`: 2431 pink edge pixels had no clean neighbour and were removed
-- `boss_cinder_confessor.png`: 315 pixels still look magenta after the key — check the edges for a pink fringe
-- `boss_cinder_confessor.png`: 1406 pink edge pixels had no clean neighbour and were removed
-- `boss_cinder_confessor_portrait.png`: 653 pixels still look magenta after the key — check the edges for a pink fringe
-- `boss_cinder_confessor_portrait.png`: 507 pink edge pixels had no clean neighbour and were removed
+- `summon_small_sheet.png`: 55 pink edge pixels had no clean neighbour and were removed
+- `summon_guardians_sheet.png`: 11 pixels still look magenta after the key — check the edges for a pink fringe
+- `summon_guardians_sheet.png`: 2072 pink edge pixels had no clean neighbour and were removed
+- `summon_dragon_ashmaw.png`: 5 pixels still look magenta after the key — check the edges for a pink fringe
+- `summon_dragon_ashmaw.png`: 56 pink edge pixels had no clean neighbour and were removed
+- `summon_dragon_moonscale.png`: 285 pixels still look magenta after the key — check the edges for a pink fringe
+- `summon_dragon_moonscale.png`: 101 pink edge pixels had no clean neighbour and were removed
+- `summon_dragon_ashmaw_portrait.png`: 5 pink edge pixels had no clean neighbour and were removed
+- `summon_dragon_moonscale_portrait.png`: 9689 pixels still look magenta after the key — check the edges for a pink fringe
+- `summon_dragon_moonscale_portrait.png`: 329 pink edge pixels had no clean neighbour and were removed
+- `banner_divine_art_en.png`: 594 pixels still look magenta after the key — check the edges for a pink fringe
+- `banner_divine_art_en.png`: 22 pink edge pixels had no clean neighbour and were removed
+- `banner_divine_art_th.png`: 147 pixels still look magenta after the key — check the edges for a pink fringe
+- `item_new_weapons.png`: 5448 pixels still look magenta after the key — check the edges for a pink fringe
+- `item_new_weapons.png`: 247 pink edge pixels had no clean neighbour and were removed
+- `item_new_armors.png`: 6 pixels still look magenta after the key — check the edges for a pink fringe
+- `item_new_armors.png`: 8 pink edge pixels had no clean neighbour and were removed
+- `icons_skills_special.png`: 64 pixels still look magenta after the key — check the edges for a pink fringe
+- `icons_divine_arts.png`: 1242 pixels still look magenta after the key — check the edges for a pink fringe
+- `icons_divine_arts.png`: 16 pink edge pixels had no clean neighbour and were removed
+- `ui_quest_scroll.png`: 9466 pixels still look magenta after the key — check the edges for a pink fringe
+- `ui_quest_scroll.png`: 233 pink edge pixels had no clean neighbour and were removed
+- `ui_quest_stamps.png`: 3 pink edge pixels had no clean neighbour and were removed
+- `tile_cursed_overlay.png`: 264 pink edge pixels had no clean neighbour and were removed
+- `boss_cinder_confessor.png`: 11 pixels still look magenta after the key — check the edges for a pink fringe
+- `boss_cinder_confessor.png`: 682 pink edge pixels had no clean neighbour and were removed
 
 ## 4. Every file
 
@@ -415,39 +411,39 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 
 | File | Pieces | How it was cut | Scale | Final size |
 |---|---|---|---|---|
-| summon_small_sheet.png | 10/10 ok | blobs grouped by grid cell + magenta key (16873 edge px recoloured) | 0.62 | 192x192 each |
-| summon_guardians_sheet.png | 9/9 ok | blobs grouped by grid cell + magenta key (25872 edge px recoloured) | 0.52 | 256x256 per cell |
-| summon_dragon_ashmaw.png | 4/4 ok | connected blobs + magenta key (9701 edge px recoloured) | 1.00 | 512x512 per cell |
-| summon_dragon_moonscale.png | 4/4 ok | connected blobs + magenta key (18115 edge px recoloured) | 1.00 | 512x512 per cell |
-| summon_dragon_ashmaw_portrait.png | 1/1 ok | trimmed to artwork + magenta key (5780 edge px recoloured) | 0.77 | 768x768 |
-| summon_dragon_moonscale_portrait.png | 1/1 ok | trimmed to artwork + magenta key (16653 edge px recoloured) | 0.76 | 768x768 |
-| fx_summon_portal.png | 6/6 ok | blobs grouped by grid cell | 0.58 | 256x256 per frame |
-| fx_dragon_fire_breath.png | 6/6 ok | blobs grouped by grid cell | 0.53 | 256x256 per frame |
-| fx_dragon_moon_shield.png | 6/6 ok | blobs grouped by grid cell | 0.54 | 256x256 per frame |
-| fx_summon_leave.png | 6/6 ok | blobs grouped by grid cell | 0.56 | 256x256 per frame |
-| fx_divine_dawnsplitter.png | 6/6 ok | blobs grouped by grid cell | 0.77 | 384x384 per frame |
-| fx_divine_aegis.png | 6/6 ok | blobs grouped by grid cell | 0.78 | 384x384 per frame |
-| fx_divine_gale_rain.png | 6/6 ok | blobs grouped by grid cell | 0.80 | 384x384 per frame |
-| fx_divine_moonless_paradox.png | 6/6 ok | blobs grouped by grid cell | 0.82 | 384x384 per frame |
-| fx_divine_sunrise_covenant.png | 6/6 ok | blobs grouped by grid cell | 0.80 | 384x384 per frame |
-| fx_divine_trinity_barrage.png | 6/6 ok | blobs grouped by grid cell | 0.78 | 384x384 per frame |
-| fx_divine_ladder_of_dawn.png | 6/6 ok | blobs grouped by grid cell | 0.82 | 384x384 per frame |
-| fx_divine_crown_of_fate.png | 6/6 ok | blobs grouped by grid cell | 0.75 | 384x384 per frame |
-| banner_divine_art_en.png | 1/1 ok | trimmed to artwork + magenta key (15424 edge px recoloured) | 0.50 | 768 wide |
-| banner_divine_art_th.png | 1/1 ok | trimmed to artwork + magenta key (13885 edge px recoloured) | 0.50 | 768 wide |
-| ui_divine_cutin.png | 1/1 ok | trimmed to artwork + magenta key (3470 edge px recoloured) | 0.67 | 1024 wide |
-| item_new_weapons.png | 6/6 ok | blobs grouped by grid cell + magenta key (14489 edge px recoloured) | 0.26 | 128x128 each |
-| item_new_armors.png | 6/6 ok | blobs grouped by grid cell + magenta key (7843 edge px recoloured) | 0.25 | 128x128 each |
-| item_new_accessories.png | 6/6 ok | blobs grouped by grid cell + magenta key (7505 edge px recoloured) | 0.28 | 128x128 each |
-| icons_skills_special.png | 5/5 ok | blobs grouped by grid cell + magenta key (9275 edge px recoloured) | 0.43 | 128x128 each |
-| icons_divine_arts.png | 8/8 ok | blobs grouped by grid cell + magenta key (15526 edge px recoloured) | 0.36 | 128x128 each |
-| ui_quest_scroll.png | 1/1 ok | trimmed to artwork + magenta key (8021 edge px recoloured) | 0.71 | 1024 wide |
-| ui_quest_stamps.png | 3/3 ok | blobs grouped by grid cell + magenta key (3381 edge px recoloured) | 0.27 | 128x128 each |
-| ui_chip_tree_nodes.png | 4/4 ok | blobs grouped by grid cell + magenta key (13178 edge px recoloured) | 0.29 | 128x128 each |
+| summon_small_sheet.png | 10/10 ok | blobs grouped by grid cell + magenta key (14853 edge px recoloured) | 0.62 | 192x192 each |
+| summon_guardians_sheet.png | 9/9 ok | blobs grouped by grid cell + magenta key (21263 edge px recoloured) | 0.50 | 256x256 per cell |
+| summon_dragon_ashmaw.png | 4/4 ok | connected blobs + magenta key (8040 edge px recoloured) | 1.00 | 512x512 per cell |
+| summon_dragon_moonscale.png | 4/4 ok | connected blobs + magenta key (12307 edge px recoloured) | 1.00 | 512x512 per cell |
+| summon_dragon_ashmaw_portrait.png | 1/1 ok | trimmed to artwork + magenta key (6496 edge px recoloured) | 0.77 | 768x768 |
+| summon_dragon_moonscale_portrait.png | 1/1 ok | trimmed to artwork + magenta key (14200 edge px recoloured) | 0.78 | 768x768 |
+| fx_summon_portal.png | 6/6 ok | blobs grouped by grid cell | 0.63 | 256x256 per frame |
+| fx_dragon_fire_breath.png | 6/6 ok | blobs grouped by grid cell | 0.50 | 256x256 per frame |
+| fx_dragon_moon_shield.png | 6/6 ok | blobs grouped by grid cell | 0.59 | 256x256 per frame |
+| fx_summon_leave.png | 6/6 ok | blobs grouped by grid cell | 0.61 | 256x256 per frame |
+| fx_divine_dawnsplitter.png | 6/6 ok | blobs grouped by grid cell | 0.81 | 384x384 per frame |
+| fx_divine_aegis.png | 6/6 ok | blobs grouped by grid cell | 0.79 | 384x384 per frame |
+| fx_divine_gale_rain.png | 6/6 ok | blobs grouped by grid cell | 0.88 | 384x384 per frame |
+| fx_divine_moonless_paradox.png | 6/6 ok | blobs grouped by grid cell | 0.89 | 384x384 per frame |
+| fx_divine_sunrise_covenant.png | 6/6 ok | blobs grouped by grid cell | 0.86 | 384x384 per frame |
+| fx_divine_trinity_barrage.png | 6/6 ok | blobs grouped by grid cell | 0.82 | 384x384 per frame |
+| fx_divine_ladder_of_dawn.png | 6/6 ok | blobs grouped by grid cell | 0.96 | 384x384 per frame |
+| fx_divine_crown_of_fate.png | 6/6 ok | blobs grouped by grid cell | 0.79 | 384x384 per frame |
+| banner_divine_art_en.png | 1/1 ok | trimmed to artwork + magenta key (14442 edge px recoloured) | 0.52 | 768 wide |
+| banner_divine_art_th.png | 1/1 ok | trimmed to artwork + magenta key (13341 edge px recoloured) | 0.52 | 768 wide |
+| ui_divine_cutin.png | 1/1 ok | trimmed to artwork + magenta key (1882 edge px recoloured) | 0.67 | 1024 wide |
+| item_new_weapons.png | 6/6 ok | blobs grouped by grid cell + magenta key (19711 edge px recoloured) | 0.29 | 128x128 each |
+| item_new_armors.png | 6/6 ok | blobs grouped by grid cell + magenta key (8552 edge px recoloured) | 0.25 | 128x128 each |
+| item_new_accessories.png | 6/6 ok | blobs grouped by grid cell + magenta key (5433 edge px recoloured) | 0.31 | 128x128 each |
+| icons_skills_special.png | 5/5 ok | blobs grouped by grid cell + magenta key (2659 edge px recoloured) | 0.44 | 128x128 each |
+| icons_divine_arts.png | 8/8 ok | blobs grouped by grid cell + magenta key (10032 edge px recoloured) | 0.35 | 128x128 each |
+| ui_quest_scroll.png | 1/1 ok | trimmed to artwork + magenta key (6987 edge px recoloured) | 0.77 | 1024 wide |
+| ui_quest_stamps.png | 3/3 ok | blobs grouped by grid cell + magenta key (2870 edge px recoloured) | 0.32 | 128x128 each |
+| ui_chip_tree_nodes.png | 4/4 ok | blobs grouped by grid cell + magenta key (0 edge px recoloured) | 0.36 | 128x128 each |
 | bg_chip_tree.png | 1/1 ok | whole image | 1.00 | 1920x1080 |
-| tile_cursed_overlay.png | 1/1 ok | trimmed to artwork + magenta key (22568 edge px recoloured) | 0.28 | 256x256 |
-| boss_cinder_confessor.png | 4/4 ok | connected blobs + magenta key (18449 edge px recoloured) | 1.00 | 512x512 per cell |
-| boss_cinder_confessor_portrait.png | 1/1 ok | trimmed to artwork + magenta key (8280 edge px recoloured) | 0.77 | 768x768 |
+| tile_cursed_overlay.png | 1/1 ok | trimmed to artwork + magenta key (6755 edge px recoloured) | 0.30 | 256x256 |
+| boss_cinder_confessor.png | 4/4 ok | connected blobs + magenta key (15141 edge px recoloured) | 1.00 | 512x512 per cell |
+| boss_cinder_confessor_portrait.png | 1/1 ok | trimmed to artwork + magenta key (5800 edge px recoloured) | 0.76 | 768x768 |
 | bg_trial_ashen.png | 1/1 ok | whole image | 1.00 | 1920x1080 |
 
 ## 5. Review notes (written by hand)
@@ -488,4 +484,11 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
   - **ข้อ 60 `boss_storm_tyrant_b.png`:** ✅ สร้างใหม่แล้ว (2026-12-06) ท่า cast และร่าง 2 เป็นน้ำเงินเทา ขนาดและเกราะเข้าชุดกับชีต A แล้ว
 - **ขนาดที่เลือก:** ไอเทม/ไอคอน 128 · หีบ 256 · เต๋า 128 (หน้า) / 192 (หมุน) · เอฟเฟกต์ 256 (สายฟ้าลูกโซ่ 768x128) · กรอบ/ริบบิ้น/การ์ด ขนาดเดิม · บอสและมินเนียนใช้ 512 / 256 สเกลเดียวกันทั้งตัวละคร (บอสทั้ง 8 ท่าใช้สเกลเดียว มินเนียน 4 ท่าสเกลเดียว) · ฉาก 1920x1080 เท่าต้นฉบับ
 - **ผลข้างเคียงต่อเกม:** `GameAssets.load` โหลด atlas ทุกหมวดตอนเริ่ม → หมวด `gear_fx` (6 หน้า ~3.5 MB) เพิ่มเวลาโหลดแรก ถ้าไม่ต้องการให้โหลดแบบ lazy เป็นงานแยก
+
+## 7. ชุด 10 (`raw/10_summons_arts/`, 34 ไฟล์ จาก `docs/ART_REQUEST_10.md`)
+- ได้ครบ 34/34 ตัดเฟรมผ่านทุกไฟล์ (manifest สร้างด้วย `tools/assets/gen-manifest-10.py`) ยังไม่ได้ต่อเข้าเกม รอระบบผู้ช่วย/ท่าไม้ตาย/ภารกิจ/ต้นไม้เศษกระดูก
+- **ควรสร้างใหม่ (ไม่ด่วน):**
+  - ข้อ 29 `ui_chip_tree_nodes.png`: ช่อง available และ keystone มีขอบเรืองแสงที่ผสมกับพื้นชมพู → ได้ขอบสีชมพู ให้สร้างใหม่แบบ "no outer glow, hard clean edge" (แสงเรืองทำด้วยโค้ดแทน)
+  - ข้อ 4 `summon_dragon_moonscale.png`: มีเงาวงรีสีม่วงใต้ตัว (มังกรบินไม่ควรมีเงาพื้น) และโล่จันทร์ในท่า cast ติดโทนชมพูม่วง
+- **ข้อสังเกต:** ข้อ 3 มังกร Ashmaw ยืนบนพื้นหิน (สร้างจากคำสั่งฉบับแรกก่อนแก้เป็นมังกรบิน) เจ้าของโปรเจกต์ชอบภาพนี้ → ในเกมให้ลอย/โฉบด้วยโค้ด · ข้อ 22 โคมของ Lanternwisp Rod ออกสีแดงอมชมพู ใช้ได้ · ข้อ 20 แบนเนอร์ไทยสะกด "ท่าไม้ตายเทพ" ถูกต้อง
 

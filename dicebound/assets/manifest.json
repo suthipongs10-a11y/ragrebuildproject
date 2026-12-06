@@ -6340,7 +6340,7 @@
    "x": 260,
    "y": 2,
    "w": 256,
-   "h": 256,
+   "h": 243,
    "anchor": "center",
    "blend": "normal"
   },
@@ -11295,12 +11295,12 @@
   "banner_divine_art_en": {
    "file": "images/banner_divine_art_en.webp",
    "w": 768,
-   "h": 256
+   "h": 224
   },
   "banner_divine_art_th": {
    "file": "images/banner_divine_art_th.webp",
-   "w": 768,
-   "h": 248
+   "w": 766,
+   "h": 224
   },
   "bg_act1_desert": {
    "file": "images/bg_act1_desert.webp",
@@ -11419,7 +11419,7 @@
   },
   "boss_cinder_confessor_portrait": {
    "file": "images/boss_cinder_confessor_portrait.webp",
-   "w": 737,
+   "w": 718,
    "h": 768
   },
   "boss_dice_demon_intro": {
@@ -11479,12 +11479,12 @@
   },
   "summon_dragon_ashmaw_portrait": {
    "file": "images/summon_dragon_ashmaw_portrait.webp",
-   "w": 749,
+   "w": 727,
    "h": 768
   },
   "summon_dragon_moonscale_portrait": {
    "file": "images/summon_dragon_moonscale_portrait.webp",
-   "w": 721,
+   "w": 711,
    "h": 768
   },
   "ui_banner_level_up_en": {
@@ -11504,8 +11504,8 @@
   },
   "ui_divine_cutin": {
    "file": "images/ui_divine_cutin.webp",
-   "w": 1023,
-   "h": 315
+   "w": 1024,
+   "h": 218
   },
   "ui_inventory_panel": {
    "file": "images/ui_inventory_panel.webp",
@@ -11520,7 +11520,7 @@
   "ui_quest_scroll": {
    "file": "images/ui_quest_scroll.webp",
    "w": 1024,
-   "h": 338
+   "h": 327
   },
   "ui_run_map": {
    "file": "images/ui_run_map.webp",

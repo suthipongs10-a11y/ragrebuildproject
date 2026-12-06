@@ -24,6 +24,10 @@ export const CONFIG = {
   magentaFringePx: 3,
   /** A pixel bleeds pink when min(r,b) - g reaches this (pure magenta = 255, warm browns stay far below). */
   magentaPinkMin: 45,
+  /** Sheets whose artwork was drawn with a soft pink glow around it: the glow is keyed out too. */
+  magentaHaloFiles: ['ui_chip_tree_nodes.png'] as string[],
+  /** In those sheets, pink this strong and connected to the background counts as glow. */
+  magentaHaloPinkMin: 30,
   /** After keying, an opaque pixel this pink AND this close to magenta is reported as residue. */
   magentaResidueDist: 130,
 

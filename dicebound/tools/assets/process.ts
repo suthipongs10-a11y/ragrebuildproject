@@ -146,7 +146,7 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
     base.rawSize = `${raster.width}x${raster.height}`;
     let keyNote = '';
     if (entry.background === 'magenta') {
-      const keyed = keyMagenta(raster);
+      const keyed = keyMagenta(raster, CONFIG.magentaHaloFiles.includes(entry.file));
       raster = keyed.raster;
       keyNote = keyMethod(keyed.stats);
       if (keyed.stats.residue > 0) base.warnings.push(`${keyed.stats.residue} pixels still look magenta after the key — check the edges for a pink fringe`);

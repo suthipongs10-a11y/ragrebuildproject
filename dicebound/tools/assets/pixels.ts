@@ -182,7 +182,7 @@ function pinkness(data: Buffer, i: number): number {
  * clean artwork next to them, so no pink outline survives. Alpha is binary, like the rest of
  * the pipeline. The artwork itself is never repainted.
  */
-export function keyMagenta(source: Raster): { raster: Raster; stats: KeyStats } {
+export function keyMagenta(source: Raster, halo = false): { raster: Raster; stats: KeyStats } {
   const { width, height } = source;
   const total = width * height;
   const data = Buffer.from(source.data);
@@ -197,6 +197,23 @@ export function keyMagenta(source: Raster): { raster: Raster; stats: KeyStats } 
     if (dr * dr + dg * dg + db * db <= limit) {
       clear[i] = 1;
       stats.keyed++;
+    }
+  }
+
+  if (halo) {
+    // A painted pink glow: eat every pink pixel reachable from the background.
+    const stack: number[] = [];
+    for (let i = 0; i < total; i++) if (clear[i]) stack.push(i);
+    while (stack.length > 0) {
+      const index = stack.pop() as number;
+      const x = index % width;
+      for (const n of [index - width, index + width, x > 0 ? index - 1 : -1, x < width - 1 ? index + 1 : -1]) {
+        if (n < 0 || n >= total || clear[n]) continue;
+        if (pinkness(data, n) < CONFIG.magentaHaloPinkMin) continue;
+        clear[n] = 1;
+        stats.keyed++;
+        stack.push(n);
+      }
     }
   }
 

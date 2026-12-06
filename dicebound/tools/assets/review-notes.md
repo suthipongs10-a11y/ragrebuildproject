@@ -43,3 +43,11 @@
   - ข้อ 29 `ui_chip_tree_nodes.png`: ช่อง available และ keystone มีขอบเรืองแสงที่ผสมกับพื้นชมพู → ได้ขอบสีชมพู ให้สร้างใหม่แบบ "no outer glow, hard clean edge" (แสงเรืองทำด้วยโค้ดแทน)
   - ข้อ 4 `summon_dragon_moonscale.png`: มีเงาวงรีสีม่วงใต้ตัว (มังกรบินไม่ควรมีเงาพื้น) และโล่จันทร์ในท่า cast ติดโทนชมพูม่วง
 - **ข้อสังเกต:** ข้อ 3 มังกร Ashmaw ยืนบนพื้นหิน (สร้างจากคำสั่งฉบับแรกก่อนแก้เป็นมังกรบิน) เจ้าของโปรเจกต์ชอบภาพนี้ → ในเกมให้ลอย/โฉบด้วยโค้ด · ข้อ 22 โคมของ Lanternwisp Rod ออกสีแดงอมชมพู ใช้ได้ · ข้อ 20 แบนเนอร์ไทยสะกด "ท่าไม้ตายเทพ" ถูกต้อง
+
+### Pack 10, second delivery (full regenerated set)
+
+- All 34 files replaced. Both dragons are now airborne in every pose (no ground shadow).
+- `ui_chip_tree_nodes`: the pink glow on "available" and "keystone" is removed by the glow key
+  (`magentaHaloFiles` in `config.ts`). A one-pixel pale rim remains; fine at node size.
+- `fx_summon_leave` now shows a swordsman silhouette dissolving (was a fairy).
+- Not looked at frame by frame: divine art fx sheets, item art, skill icons.

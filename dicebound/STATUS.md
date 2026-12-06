@@ -262,3 +262,5 @@ M7 ต้องการจากเจ้าของโปรเจกต์: 
 - รับภาพชุด 10 ครบ 34 ไฟล์ (`raw/10_summons_arts/`) ตัดผ่านทั้งหมด: 1248 เฟรม 31 atlas 51 ภาพ · ยังไม่ต่อเข้าเกม · รายการที่ควรสร้างใหม่อยู่ใน `tools/assets/review-notes.md` ข้อ 7
 - ร่างออกแบบจาก Forge: `docs/forge/D05/` (ท่าไม้ตายเทพ ผู้ช่วย มังกร ไอเท็ม สกิล ด่านท้าทาย ภารกิจรอบ)
 - แผน: ต้นไม้เศษกระดูก → ภารกิจรอบ → หลอมไอเท็ม → ผู้ช่วย/มังกร/ท่าไม้ตาย → ด่านท้าทาย (ตัดสายย่อยคลาสออกตามเจ้าของโปรเจกต์)
+
+- Pack 10 art replaced with the regenerated set (flying dragons). Asset tool can now key out a painted pink glow per sheet (`magentaHaloFiles`). Nothing in the game uses pack 10 yet.
