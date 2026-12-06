@@ -1,4 +1,5 @@
-import { Container, Graphics } from 'pixi.js';
+import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
+import { artStore } from '../artStore';
 import { t } from '../../app/i18n';
 import type { Rarity } from '../../data/gameSchema';
 import { isPromiseRarity, PROMISE_TUNING } from '../anim/promiseTuning';
@@ -14,6 +15,9 @@ const TAU = Math.PI * 2;
  * Reduced motion keeps the glow and the caption but holds still and skips the burst.
  */
 export class DiePromise extends Container {
+  /** `fx_die_promise_0..5`: the painted aura under the drawn halo, tinted with the rarity colour. */
+  private readonly aura = new Sprite();
+  private frames: Texture[] = [];
   private readonly halo = new Graphics();
   private readonly ring = new Graphics();
   private readonly burst = new Graphics();
@@ -25,10 +29,13 @@ export class DiePromise extends Container {
     super();
     // Additive light; the ring and caption are plain colour so they still read if a browser ignores 'add'.
     this.halo.blendMode = 'add';
+    this.aura.blendMode = 'add';
+    this.aura.anchor.set(0.5);
+    this.aura.visible = false;
     this.burst.blendMode = 'add';
     this.caption.anchor.set(0.5);
     this.caption.position.set(0, PROMISE_TUNING.captionDrop);
-    this.addChild(this.halo, this.ring, this.burst, this.caption);
+    this.addChild(this.aura, this.halo, this.ring, this.burst, this.caption);
     this.eventMode = 'none';
     this.visible = false;
   }
@@ -43,6 +50,14 @@ export class DiePromise extends Container {
     this.halo.clear();
     for (let i = PROMISE_TUNING.bands; i >= 1; i--) this.halo.circle(0, 0, (profile.radius * i) / PROMISE_TUNING.bands).fill({ color, alpha: profile.halo / PROMISE_TUNING.bands });
     this.ring.clear().circle(0, 0, profile.radius * 0.8).stroke({ width: profile.ring, color, alpha: 0.9 });
+    this.frames = artStore()?.sequence('fx_die_promise') ?? [];
+    const first = this.frames[0];
+    this.aura.visible = first !== undefined;
+    if (first) {
+      this.aura.texture = first;
+      this.aura.tint = color;
+      this.aura.scale.set((profile.radius * 2 * PROMISE_TUNING.aura.size) / first.width);
+    }
     this.caption.text = t(`promise.${rarity}`);
     this.caption.style.fontSize = profile.caption;
     this.caption.style.fill = color;
@@ -63,7 +78,13 @@ export class DiePromise extends Container {
     const calm = prefersReducedMotion();
     const wave = calm ? 1 : 0.5 + 0.5 * Math.sin((this.clock / PROMISE_TUNING.pulsePeriod) * TAU);
     const level = calm ? PROMISE_TUNING.calmAlpha : 1 - profile.pulse * (1 - wave);
-    this.halo.alpha = level;
+    this.halo.alpha = level * (this.aura.visible ? PROMISE_TUNING.aura.haloShare : 1);
+    if (this.aura.visible) {
+      // Reduced motion holds one still frame; otherwise the six frames loop.
+      const frame = calm ? PROMISE_TUNING.aura.calmFrame : Math.floor(this.clock / PROMISE_TUNING.aura.frameMs) % this.frames.length;
+      this.aura.texture = this.frames[frame] ?? this.aura.texture;
+      this.aura.alpha = level;
+    }
     this.ring.alpha = level;
     this.burst.clear();
     if (calm || this.clock >= profile.burst) return;

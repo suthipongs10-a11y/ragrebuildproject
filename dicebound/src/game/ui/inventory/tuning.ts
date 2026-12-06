@@ -8,7 +8,7 @@ export const INV = {
   text: { title: 46, body: 40, label: 36, small: 32 },
   open: { fade: 150, scaleFrom: 0.96 },
   /** Unit tabs along the top. */
-  tabs: { x: 44, y: 30, w: 152, h: 128, gap: 10, portrait: 78, radius: 16, fallenAlpha: 0.45 },
+  tabs: { x: 44, y: 30, w: 152, h: 128, gap: 10, portrait: 78, slice: 40, radius: 16, fallenAlpha: 0.45 },
   close: { x: 1750, y: 30, w: 130, h: 120 },
   note: { x: 1010, y: 36, w: 720, size: 34 },
   /** Left column: portrait, three slots, stats. */
@@ -25,18 +25,20 @@ export const INV = {
   art: { inFrameShare: 0.8, bareShare: 1, auraScale: 1.3, auraFrameMs: 110, ghostAlpha: 0.6 },
   flash: { duration: 620, scale: 0.12, alpha: 0.95 },
   /** Card over the portrait listing what an equip or unequip changed; position is relative to the stats panel. */
-  statToast: { x: 0, y: -560, w: 340, pad: 18, size: 44, lineH: 56, radius: 18, hold: 1500, fade: 480, back: 0x1b1024, backAlpha: 0.92, fx: { stagger: 110, slide: 260, from: 150, flash: 520, flashAlpha: 0.75, pool: 36, perLine: 7, spark: 16, travel: 130, sway: 26, life: 620, drift: 34, gold: 0xffd75e } },
+  statToast: { x: 0, y: -600, w: 340, plate: { x: 15, w: 481, left: 62, right: 62, top: 100, bottom: 52, scale: 0.72, gap: 4 }, pad: 18, size: 44, lineH: 56, radius: 18, hold: 1500, fade: 480, back: 0x1b1024, backAlpha: 0.92, fx: { stagger: 110, slide: 260, from: 150, flash: 520, flashAlpha: 0.75, pool: 36, perLine: 7, spark: 16, travel: 130, sway: 26, life: 620, drift: 34, gold: 0xffd75e } },
   statAnim: { duration: 520, deltaHold: 1500, up: 0x7dff92, down: 0xff6b5e },
   /** Item detail card; `x` keeps it clear of the dust counters at the right of the bag header. */
-  card: { x: 280, w: 1120, pad: 34, radius: 22, line: 5, iconSize: 190, rowH: 56, buttonH: 124, buttonGap: 22, maxH: 1000, closeSize: 110, dimAlpha: 0.7 },
+  card: { x: 262, w: 1160, pad: 34, framePad: 60, closeInset: 58, frameTop: 10, radius: 22, line: 5, iconSize: 190, rowH: 56, buttonH: 124, buttonGap: 22, maxH: 1000, closeSize: 110, dimAlpha: 0.7 },
   /** Forge dust counters (right end of the bag header) and the smelt / upgrade effects. */
   dust: {
-    x: 1426, y: 182, step: 150, gem: 26, count: 44, flashMs: 520, flashScale: 0.35,
+    x: 1454, y: 165, step: 150, gem: 26, count: 44, icon: 50, gap: 8, spacing: 30,
+    /** `ui_dust_counter` (768x132) shown `plateW` wide: socket centres, ring radius and the right ornament, in texture pixels. */
+    plate: { w: 422, tex: { w: 768, h: 132 }, sockets: [97, 327, 557], ring: 42, rightEdge: 735, textGap: 6 }, flashMs: 520, flashScale: 0.35,
     color: { iron: 0x8fa6c4, hide: 0xc9a06a, gem: 0xa66bff },
-    fx: { dissolveMs: 380, flyMs: 640, stagger: 70, perDust: 1, maxParticles: 8, size: 15, arc: 90 },
+    fx: { bursts: 3, burst: { scale: 1.9, frameMs: 100, alpha: 0.95, calmFrame: 2, calmMs: 450 }, dissolveMs: 380, flyMs: 640, stagger: 70, perDust: 1, maxParticles: 8, size: 15, arc: 90 },
   },
   /** The two forge buttons under Equip / Sell on the item card, and the dust badge drawn in them. */
-  forge: { gap: 22, equipW: 420, gemSize: 22, gemInset: 44, captionShift: 30, reasonGap: 8 },
+  forge: { gap: 16, equipW: 280, sellW: 330, gemSize: 22, gemInset: 44, captionShift: 30, reasonGap: 8 },
   /**
    * Summoning Altar: the entry button in the sheet's top row (right of the unit tabs, above the dust counters) and the
    * full-screen panel of helper cards. Cards and buttons keep phone sizes: buttons 110+ tall, text 32+.
@@ -46,10 +48,29 @@ export const INV = {
     title: { x: 64, y: 40, size: 50 },
     hint: { x: 64, y: 108, w: 1180, size: 32 },
     dust: { x: 1290, y: 52 },
-    card: { y: 200, w: 352, h: 840, gap: 14, pad: 18, radius: 20, line: 5, ownedLine: 8, back: 0x2e1a3c, art: 208, name: 40, body: 32, stars: 40, gem: 22, costStep: 120, craftH: 124, dismissH: 112, buttonGap: 14 },
+    card: { y: 192, w: 352, h: 860, gap: 14, pad: 38, bottom: 46, tag: 28, radius: 20, line: 5, ownedLine: 8, back: 0x2e1a3c, art: 172, artY: 140, name: 38, body: 32, stars: 40, gem: 22, costStep: 120, craftH: 110, dismissH: 100, buttonGap: 10, textY: 262, starsY: 218, starSize: 32, starStep: 34, kindRight: 70, starsLeft: 48, kind: 30 },
+    /** Helper card art cut (texture pixels of the 360x560 frames): rows above `top` and below `bottomFrom` are kept, `midFrom`..`bottomFrom` stretches. */
+    frame: { top: 322, cut: [140, 200], midFrom: 400, bottomFrom: 490 },
+    /** The backdrop picture behind the cards and how much black is laid over it. */
+    backdropDim: 0.62,
+    cost: { icon: 46, gap: 8 },
   },
   /** The BAG button on the main screen. */
   bagButton: { x: 1758, y: 44, size: 124, badge: 31, pulse: 1100, pulseScale: 0.14, radius: 22 },
+  /**
+   * Button plates `btn_item_*` (384x112 with 40 px of empty margin each side): the texture is trimmed to `texW`, scaled to the
+   * button's height, and only the flat middle stretches (`left` keeps the round emblem socket, `right` the end cap).
+   */
+  plate: { trim: 40, texW: 304, texH: 112, left: 120, right: 54, socket: 114, capStart: 256, gap: 6, icon: 46, edge: 8, pressDrop: 3 },
+  /** Item card frames `ui_item_card_*` (trimmed to their art, corners fixed, edge ornaments kept at natural size). */
+  cardFrame: {
+    common: { x: 33, y: 24, w: 445, h: 351, cx: 90, cy: 90, hx: 36, hy: 0, sy: 0 },
+    advanced: { x: 30, y: 20, w: 452, h: 360, cx: 100, cy: 100, hx: 58, hy: 32, sy: 14 },
+    rare: { x: 31, y: 22, w: 449, h: 355, cx: 100, cy: 100, hx: 34, hy: 32, sy: 4 },
+    legendary: { x: 28, y: 14, w: 455, h: 371, cx: 100, cy: 110, hx: 118, hy: 32, sy: 14 },
+    mythic: { x: 25, y: 14, w: 461, h: 371, cx: 105, cy: 105, hx: 52, hy: 0, sy: 0 },
+    plain: { x: 34, y: 36, w: 443, h: 327, cx: 50, cy: 50, hx: 22, hy: 22, sy: 0 },
+  },
   button: { radius: 20, line: 4, disabledAlpha: 0.4, slice: 24, padX: 36, minText: 22, textLift: 4 },
   color: { equip: 0x2f8f4f, equipEdge: 0x8cf0a0, sell: 0x8a5a1c, sellEdge: 0xffd36a, danger: 0xa8322c, dangerEdge: 0xff9a90, neutral: 0x4a2f63, neutralEdge: 0x9a78bb, forge: 0x6a3fa8, forgeEdge: 0xcaa6ff, edge: 0x1a0e22 },
 } as const;

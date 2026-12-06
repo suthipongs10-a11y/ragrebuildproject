@@ -1,6 +1,8 @@
-import { Container, Graphics, NineSliceSprite, Rectangle, Text } from 'pixi.js';
-import { artStore } from '../../artStore';
+import { Container, Graphics, NineSliceSprite, Rectangle, Sprite, Text } from 'pixi.js';
+import type { DustId } from '../../../data/itemSchema';
+import { artStore, realFrame } from '../../artStore';
 import { FONT_FAMILY, UI_COLOR } from '../../theme';
+import { PlateFace, plateTexture, type PlateKind } from './plate';
 import { INV } from './tuning';
 
 export interface TextOpts {
@@ -53,6 +55,17 @@ export function drawDiamond(g: Graphics, size: number, color: number): Graphics 
   return g.poly([0, -size, size * 0.8, 0, 0, size, -size * 0.8, 0]).fill(color).stroke({ width: Math.max(2, size / 7), color: edge });
 }
 
+/** A dust mark `size` wide centred on the origin: the `icon_dust_*` art, or the drawn diamond when it is missing. `pile` picks the sack art. */
+export function dustMark(id: DustId, size: number, pile = false): Container {
+  const tex = realFrame(pile ? `icon_dust_${id}_pile` : `icon_dust_${id}`);
+  if (!tex) return drawDiamond(new Graphics(), size / 2, INV.dust.color[id]);
+  const sprite = new Sprite(tex);
+  sprite.anchor.set(0.5);
+  sprite.scale.set(size / Math.max(tex.width, tex.height));
+  sprite.eventMode = 'none';
+  return sprite;
+}
+
 const ART_ID: Record<Tone, string> = { equip: 'btn_green', sell: 'btn_gold', forge: 'btn_gold', danger: 'btn_red', neutral: 'btn_purple' };
 
 /** A big button: the HUD's 9-sliced pixel-art frames, with the old flat drawing as the fallback when the art is missing. */
@@ -63,8 +76,10 @@ export class Btn extends Container {
   private enabled = true;
   private down = false;
   private tone: Tone = 'neutral';
-  private readonly gem = new Graphics();
+  private gem: Container = new Container();
   private hasGem = false;
+  private plate: PlateKind | null = null;
+  private plateFace: PlateFace | null = null;
   private text: string;
 
   constructor(private readonly w: number, private readonly h: number, text: string, private readonly onPress: () => void) {
@@ -98,7 +113,43 @@ export class Btn extends Container {
     return this.down ? `${base}_pressed` : base;
   }
 
+  /** Draws the button on an emblem plate (`btn_item_<kind>_*`); without that art it keeps its tone's look. */
+  setPlate(kind: PlateKind | null): void {
+    this.plate = kind;
+    this.draw();
+  }
+
+  private drawPlate(kind: PlateKind): boolean {
+    const state = !this.enabled ? 'disabled' : this.down ? 'pressed' : 'normal';
+    const tex = plateTexture(kind, state);
+    if (!tex) return false;
+    if (!this.plateFace) {
+      this.plateFace = new PlateFace(tex, this.w, this.h);
+      this.addChildAt(this.plateFace, 0);
+    }
+    this.plateFace.setTexture(tex);
+    this.plateFace.visible = true;
+    this.face.visible = false;
+    if (this.art) this.art.visible = false;
+    this.alpha = 1;
+    this.caption.alpha = this.enabled ? 1 : INV.button.disabledAlpha + 0.3;
+    const { x0, x1 } = this.plateFace.textSpan;
+    const iconRoom = this.hasGem ? INV.plate.icon + INV.plate.gap : 0;
+    const drop = this.down && this.enabled ? INV.plate.pressDrop : 0;
+    this.fit(x1 - x0 - iconRoom);
+    // Icon and caption sit together, centred in the flat area.
+    const start = x0 + (x1 - x0 - iconRoom - this.caption.width) / 2;
+    const y = this.h / 2 - INV.button.textLift + drop;
+    this.caption.position.set(start + iconRoom + this.caption.width / 2, y);
+    this.gem.position.set(start + INV.plate.icon / 2, this.h / 2 + drop);
+    this.gem.alpha = this.enabled ? 1 : INV.button.disabledAlpha + 0.3;
+    return true;
+  }
+
   private draw(): void {
+    if (this.plate && this.drawPlate(this.plate)) return;
+    if (this.plateFace) this.plateFace.visible = false;
+    this.gem.alpha = 1;
     const store = artStore();
     const id = this.frameId();
     if (store?.has(id)) {
@@ -148,14 +199,13 @@ export class Btn extends Container {
     }
   }
 
-  /** Marks the button with a dust diamond at its left edge (null removes it). */
-  setGem(color: number | null): void {
-    this.hasGem = color !== null;
-    this.gem.clear();
-    if (color !== null) {
-      drawDiamond(this.gem, INV.forge.gemSize, color);
-      this.gem.position.set(INV.forge.gemInset, this.h / 2);
-    }
+  /** Marks the button with a dust icon (the drawn diamond without that art); null removes it. */
+  setGem(dust: DustId | null): void {
+    this.hasGem = dust !== null;
+    this.removeChild(this.gem).destroy({ children: true });
+    this.gem = dust === null ? new Container() : dustMark(dust, this.plate ? INV.plate.icon : INV.forge.gemSize * 2);
+    this.gem.position.set(INV.forge.gemInset, this.h / 2);
+    this.addChild(this.gem);
     this.draw();
   }
 

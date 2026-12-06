@@ -20,7 +20,8 @@ import { ForgeFx } from './ForgeFx';
 import { ItemDetail } from './ItemDetail';
 import { ItemTile } from './ItemTile';
 import { betterFor, forgeInfo, itemName, statValues } from './itemModel';
-import { Btn, roundBox, txt } from './kit';
+import { CloseButton } from './CloseButton';
+import { roundBox, txt } from './kit';
 import { SkillCards } from './SkillCards';
 import { StatsPanel } from './StatsPanel';
 import { TeamTabs } from './TeamTabs';
@@ -74,7 +75,7 @@ export class CharacterSheet extends Container {
     const frame = roundBox(panel.w, panel.h, panel.radius, panel.back, UI_COLOR.panelLine, panel.line, panel.backAlpha);
     frame.position.set(panel.x, panel.y);
     frame.eventMode = 'static';
-    const close = new Btn(INV.close.w, INV.close.h, '✕', () => this.close());
+    const close = new CloseButton(INV.close.w, INV.close.h, () => this.close());
     close.position.set(INV.close.x, INV.close.y);
     this.note.position.set(INV.note.x, INV.note.y);
 
@@ -244,7 +245,9 @@ export class CharacterSheet extends Container {
     if (!item || !this.visible || !this.state) return;
     const slotTile = unit.equipment[item.slot]?.id === item.id ? this.slotTiles[item.slot] : undefined;
     const bagTile = this.bag.tiles[this.state.inventory.findIndex((other) => other.id === item.id)];
-    (slotTile ?? bagTile)?.flash(RARITY_COLOR[item.rarity]);
+    const tile = slotTile ?? bagTile;
+    tile?.flash(RARITY_COLOR[item.rarity]);
+    if (tile) this.forgeFx.burst('upgrade', { x: tile.x, y: tile.y }, INV.bag.tile * tile.scale.x);
   }
 
   private drawSlot(unit: UnitState, slot: ItemSlot): void {

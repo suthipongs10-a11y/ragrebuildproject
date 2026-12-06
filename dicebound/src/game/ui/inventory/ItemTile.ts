@@ -1,6 +1,7 @@
-import { Container, Graphics, Rectangle } from 'pixi.js';
+import { Container, Graphics, Rectangle, Sprite } from 'pixi.js';
 import { RARITIES } from '../../../data/gameSchema';
 import type { ItemInstance, ItemSlot } from '../../../sim/types';
+import { realFrame } from '../../artStore';
 import { prefersReducedMotion } from '../../anim/tuning';
 import { easeOut, type Tweener } from '../../anim/tween';
 import { RARITY_COLOR, UI_COLOR } from '../../theme';
@@ -24,6 +25,8 @@ export interface TileLook {
 /** One cell of the bag or one equipment slot: rarity frame, icon, 1-5 corner gems. Redrawn only when what it shows changes. */
 export class ItemTile extends Container {
   private readonly back = new Graphics();
+  /** The printed empty slot (`ui_equip_slot_*`), shown instead of the drawn box and silhouette when a worn slot is empty. */
+  private readonly slotArt = new Sprite();
   private readonly icon = new ItemIcon();
   private readonly marks = new Graphics();
   private readonly ring = new Graphics();
@@ -34,7 +37,8 @@ export class ItemTile extends Container {
   constructor(readonly size: number, private readonly tweener: Tweener, onTap: () => void) {
     super();
     this.glow.visible = false;
-    this.addChild(this.back, this.icon, this.marks, this.ring, this.glow);
+    this.slotArt.visible = false;
+    this.addChild(this.back, this.slotArt, this.icon, this.marks, this.ring, this.glow);
     this.eventMode = 'static';
     this.cursor = 'pointer';
     // The framed art is not hit-testable (the icon ignores events), so the whole cell is the tap target.
@@ -53,10 +57,18 @@ export class ItemTile extends Container {
     const line = item ? (tile.lineByRarity[RARITIES.indexOf(item.rarity)] ?? tile.lineByRarity[0]) : 3;
     const framed = !!item && hasRarityFrame(item.rarity);
     this.back.clear();
+    const emptySlot = !item && look.ghost ? realFrame(`ui_equip_slot_${look.ghost}`) : null;
+    this.slotArt.visible = emptySlot !== null;
+    if (emptySlot) {
+      this.slotArt.texture = emptySlot;
+      this.slotArt.width = size;
+      this.slotArt.height = size;
+    }
     // The rarity frame art carries its own dark inside and border; the drawn box is only the fallback and the empty cell.
-    if (!framed) this.back.roundRect(0, 0, size, size, tile.radius).fill(tile.back).stroke({ width: line, color, alignment: 1 });
+    if (!framed && !emptySlot) this.back.roundRect(0, 0, size, size, tile.radius).fill(tile.back).stroke({ width: line, color, alignment: 1 });
     if (!framed && item && (item.rarity === 'legendary' || item.rarity === 'mythic')) this.back.roundRect(line + 4, line + 4, size - 2 * line - 8, size - 2 * line - 8, tile.radius - 4).stroke({ width: 2, color, alpha: 0.55 });
     this.drawIcon(item, look);
+    if (emptySlot) this.icon.visible = false;
     this.drawMarks(item, look);
     this.ring.clear();
     if (look.selected) this.ring.roundRect(-6, -6, size + 12, size + 12, tile.radius + 4).stroke({ width: tile.selectLine, color: UI_COLOR.text });

@@ -18,6 +18,9 @@ import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
 import type { HudView } from './views/HudView';
 
+/** Standalone UI pictures: the forge dust plate and the altar and codex backdrops. */
+export const UI_IMAGES = ['ui_dust_counter', 'bg_summon_altar', 'bg_codex'] as const;
+
 const HEAD_OFFSET = 150;
 const BOSS_HEAD_OFFSET = 300;
 const WHITE = 0xffffff;
@@ -46,6 +49,7 @@ export function requiredImages(content: Content): string[] {
   }
   for (const id of LEVEL_UP_BANNERS) ids.add(id);
   ids.add('bg_chip_tree');
+  for (const id of UI_IMAGES) ids.add(id);
   return [...ids];
 }
 

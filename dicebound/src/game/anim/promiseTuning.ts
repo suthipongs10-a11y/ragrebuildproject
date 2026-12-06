@@ -24,6 +24,8 @@ export const PROMISE_TUNING = {
   /** Caption sits this far below the die centre. */
   captionDrop: 118,
   captionStroke: 8,
+  /** The painted aura: its width as a share of the glow's diameter, frame time (ms), the still frame for reduced motion, and how much of the drawn halo stays under it. */
+  aura: { size: 1.1, frameMs: 120, calmFrame: 2, haloShare: 0.55 },
   /** Steady (reduced motion) glow keeps this share of the pulse's brightest alpha. */
   calmAlpha: 0.85,
   profiles: {

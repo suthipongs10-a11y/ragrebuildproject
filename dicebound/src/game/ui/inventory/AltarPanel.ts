@@ -1,4 +1,4 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, type Texture } from 'pixi.js';
 import { t } from '../../../app/i18n';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../../app/viewport';
 import type { Content } from '../../../data/content';
@@ -8,9 +8,12 @@ import { craftBlock, helpersOf } from '../../../sim/helpers';
 import type { Action, RunState } from '../../../sim/types';
 import type { Tweener } from '../../anim/tween';
 import type { GameAssets } from '../../assets';
+import { realFrame } from '../../artStore';
 import { UI_COLOR } from '../../theme';
+import { CloseButton } from './CloseButton';
 import { DustRow } from './DustRow';
-import { Btn, drawDiamond, roundBox, txt } from './kit';
+import { buildHelperCard, type HelperCardState } from './helperCard';
+import { Btn, dustMark, roundBox, txt } from './kit';
 import { INV } from './tuning';
 
 const BLOCK_TEXT = { dust: 'altar.need_dust', max_stars: 'altar.max_stars', slots: 'altar.slots_full', ended: 'altar.need_dust' } as const;
@@ -42,15 +45,33 @@ export class AltarPanel extends Container {
     const frame = roundBox(panel.w, panel.h, panel.radius, panel.back, UI_COLOR.panelLine, panel.line, panel.backAlpha);
     frame.position.set(panel.x, panel.y);
     frame.eventMode = 'static';
+    const backdrop = this.backdrop();
     const title = txt(t('altar.title'), a.title.size, UI_COLOR.gold, { bold: true });
     title.position.set(a.title.x, a.title.y);
     const hint = txt(t('altar.hint', { max: content.helpers.maxActive }), a.hint.size, UI_COLOR.dim, { wrap: a.hint.w });
     hint.position.set(a.hint.x, a.hint.y);
     this.dust = new DustRow(tweener);
     this.dust.position.set(a.dust.x, a.dust.y);
-    const close = new Btn(INV.close.w, INV.close.h, '✕', () => this.close());
+    const close = new CloseButton(INV.close.w, INV.close.h, () => this.close());
     close.position.set(INV.close.x, INV.close.y);
-    this.addChild(dim, frame, title, hint, this.dust, close, this.cards);
+    this.addChild(dim, frame, ...(backdrop ? [backdrop] : []), title, hint, this.dust, close, this.cards);
+  }
+
+  /** The altar picture covering the panel (clipped to its rounded corners) under a dark wash, or null without the art. */
+  private backdrop(): Container | null {
+    if (!this.assets.hasImage('bg_summon_altar')) return null;
+    const { panel } = INV;
+    const out = new Container();
+    const art = new Sprite(this.assets.image('bg_summon_altar'));
+    art.anchor.set(0.5);
+    art.scale.set(Math.max(panel.w / art.texture.width, panel.h / art.texture.height));
+    art.position.set(panel.x + panel.w / 2, panel.y + panel.h / 2);
+    const wash = new Graphics().rect(panel.x, panel.y, panel.w, panel.h).fill({ color: UI_COLOR.black, alpha: INV.altar.backdropDim });
+    const clip = new Graphics().roundRect(panel.x, panel.y, panel.w, panel.h, panel.radius).fill(0xffffff);
+    out.addChild(art, wash, clip);
+    out.mask = clip;
+    out.eventMode = 'none';
+    return out;
   }
 
   get isOpen(): boolean {
@@ -98,35 +119,38 @@ export class AltarPanel extends Container {
     const { card } = INV.altar;
     const def = this.content.helpers.byId[id];
     const owned = helpersOf(state).find((h) => h.helperId === id);
+    const block = craftBlock(this.content, state, id);
+    const look: HelperCardState = owned ? 'owned' : block === 'slots' ? 'locked' : 'available';
     const view = new Container();
     const inner = card.w - card.pad * 2;
-    view.addChild(roundBox(card.w, card.h, card.radius, card.back, owned ? UI_COLOR.gold : UI_COLOR.panelLine, owned ? card.ownedLine : card.line));
+    view.addChild(buildHelperCard(look, card.w, card.h) ?? roundBox(card.w, card.h, card.radius, card.back, owned ? UI_COLOR.gold : UI_COLOR.panelLine, owned ? card.ownedLine : card.line));
 
     const art = new Sprite(this.assets.frame(`summon_${def?.tier ?? 'small'}_${id}_idle`));
     art.anchor.set(0.5);
     art.scale.set(Math.min(card.art / art.texture.width, card.art / art.texture.height));
-    art.position.set(card.w / 2, card.pad + card.art / 2);
-    const max = this.content.helpers.maxStars;
-    const stars = txt('★'.repeat(owned?.stars ?? 0) + '☆'.repeat(max - (owned?.stars ?? 0)), card.stars, owned ? UI_COLOR.gold : UI_COLOR.dim, { bold: true });
-    stars.position.set(card.pad, card.pad);
-    const kind = txt(t(def?.flying ? 'altar.flying' : 'altar.ground'), card.body, UI_COLOR.dim, { bold: true });
-    kind.anchor.set(1, 0);
-    kind.position.set(card.w - card.pad, card.pad + card.art - kind.height);
-    let y = card.pad + card.art + 6;
+    art.position.set(card.w / 2, card.artY);
+    if (look === 'locked') {
+      art.alpha = 0.25;
+      art.tint = 0x9a9a9a;
+    }
+    view.addChild(art, this.stars(owned?.stars ?? 0));
+    const kind = txt(t(def?.flying ? 'altar.flying' : 'altar.ground'), card.kind, UI_COLOR.dim, { bold: true });
+    kind.anchor.set(1, 0.5);
+    kind.position.set(card.w - card.kindRight, card.starsY);
+    let y = card.textY;
     const name = txt(t(`helper.${id}.name`), card.name, UI_COLOR.text, { bold: true, wrap: inner });
     name.position.set(card.pad, y);
-    y += name.height + 6;
-    const tag = txt(t('altar.stats', { hp: def?.hpPct ?? 0, atk: def?.atkPct ?? 0 }), card.body, UI_COLOR.dim, { wrap: inner });
+    y += name.height + 4;
+    const tag = txt(t('altar.stats', { hp: def?.hpPct ?? 0, atk: def?.atkPct ?? 0 }), card.tag, UI_COLOR.dim, { wrap: inner });
     tag.position.set(card.pad, y);
-    y += tag.height + 8;
+    y += tag.height + 4;
     const desc = txt(t(`helper.${id}.desc`), card.body, UI_COLOR.text, { wrap: inner });
     desc.position.set(card.pad, y);
-    view.addChild(art, stars, kind, name, tag, desc);
+    view.addChild(kind, name, tag, desc);
 
-    const dismissY = card.h - card.pad - card.dismissH;
+    const dismissY = card.h - card.bottom - card.dismissH;
     const craftY = dismissY - card.buttonGap - card.craftH;
-    this.costRow(view, state, id, craftY - card.gem * 2 - 18);
-    const block = craftBlock(this.content, state, id);
+    this.costRow(view, state, id, craftY - card.gem * 2 - 4);
     const craft = new Btn(inner, card.craftH, block ? t(BLOCK_TEXT[block], { max: this.content.helpers.maxActive }) : t(owned ? 'altar.star_up' : 'altar.craft'), () => this.act({ type: 'craftHelper', helperId: id }));
     craft.setTone(block ? 'neutral' : 'forge');
     craft.setEnabled(block === null && this.editable);
@@ -143,20 +167,46 @@ export class AltarPanel extends Container {
     return view;
   }
 
-  /** The craft cost as dust diamonds with amounts; an amount the player cannot cover turns red. */
-  private costRow(view: Container, state: RunState, id: string, y: number): void {
+  /** The star row under the creature's window: `ui_star_full` for stars owned, `ui_star_empty` for the rest (letters without the art). */
+  private stars(owned: number): Container {
     const { card } = INV.altar;
+    const max = this.content.helpers.maxStars;
+    const row = new Container();
+    const full = realFrame('ui_star_full');
+    const empty = realFrame('ui_star_empty');
+    if (!full || !empty) {
+      const text = txt('★'.repeat(owned) + '☆'.repeat(max - owned), card.stars, owned ? UI_COLOR.gold : UI_COLOR.dim, { bold: true });
+      text.anchor.set(0, 0.5);
+      text.position.set(card.starsLeft, card.starsY);
+      row.addChild(text);
+      return row;
+    }
+    const left = card.starsLeft + card.starSize / 2;
+    for (let i = 0; i < max; i++) {
+      const tex: Texture = i < owned ? full : empty;
+      const star = new Sprite(tex);
+      star.anchor.set(0.5);
+      star.scale.set(card.starSize / tex.width);
+      star.position.set(left + i * card.starStep, card.starsY);
+      row.addChild(star);
+    }
+    return row;
+  }
+
+  /** The craft cost as dust icons with amounts; an amount the player cannot cover turns red. */
+  private costRow(view: Container, state: RunState, id: string, y: number): void {
+    const { card, cost: size } = INV.altar;
     const cost = this.content.helpers.byId[id]?.cost ?? {};
     const dust = dustOf(state);
-    let x = card.pad + card.gem;
+    let x = card.pad + size.icon / 2;
     for (const kind of DUST_IDS) {
       const need = cost[kind];
       if (need === undefined) continue;
-      const gem = drawDiamond(new Graphics(), card.gem, INV.dust.color[kind]);
-      gem.position.set(x, y + card.gem);
+      const mark = dustMark(kind, size.icon, true);
+      mark.position.set(x, y + card.gem);
       const count = txt(String(need), INV.text.body, dust[kind] >= need ? UI_COLOR.text : UI_COLOR.warn, { bold: true });
-      count.position.set(x + card.gem + 10, y + card.gem - count.height / 2);
-      view.addChild(gem, count);
+      count.position.set(x + size.icon / 2 + size.gap, y + card.gem - count.height / 2);
+      view.addChild(mark, count);
       x += card.costStep;
     }
   }
