@@ -41,8 +41,8 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 - `ui_wind_indicator.png`: 5470 pixels still look magenta after the key — check the edges for a pink fringe
 - `boss_storm_tyrant_a.png`: 63 pixels still look magenta after the key — check the edges for a pink fringe
 - `boss_storm_tyrant_a.png`: 17 pink edge pixels had no clean neighbour and were removed
-- `boss_storm_tyrant_b.png`: 1160 pixels still look magenta after the key — check the edges for a pink fringe
-- `boss_storm_tyrant_b.png`: 866 pink edge pixels had no clean neighbour and were removed
+- `boss_storm_tyrant_b.png`: 481 pixels still look magenta after the key — check the edges for a pink fringe
+- `boss_storm_tyrant_b.png`: 561 pink edge pixels had no clean neighbour and were removed
 - `boss_storm_tyrant_portrait.png`: 10 pixels still look magenta after the key — check the edges for a pink fringe
 - `boss_storm_tyrant_portrait.png`: 9 pink edge pixels had no clean neighbour and were removed
 - `monster_gale_minions.png`: 40 pixels still look magenta after the key — check the edges for a pink fringe
@@ -369,7 +369,7 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 | ui_buttons_small.png | 6/6 ok | blobs grouped by grid cell + magenta key (2630 edge px recoloured) | 0.53 | 128x128 each |
 | tile_wind_vane.png | 1/1 ok | trimmed to artwork + magenta key (3750 edge px recoloured) | 0.28 | 256x256 |
 | boss_storm_tyrant_a.png | 4/4 ok | connected blobs + magenta key (10411 edge px recoloured) | 0.96 | 512x512 per cell |
-| boss_storm_tyrant_b.png | 4/4 ok | connected blobs + magenta key (27248 edge px recoloured) | 0.96 | 512x512 per cell |
+| boss_storm_tyrant_b.png | 4/4 ok | connected blobs + magenta key (20260 edge px recoloured) | 0.96 | 512x512 per cell |
 | boss_storm_tyrant_portrait.png | 1/1 ok | trimmed to artwork + magenta key (10095 edge px recoloured) | 0.76 | 768x768 |
 | fx_storm_tyrant_special.png | 6/6 ok | blobs grouped by grid cell | 0.57 | 256x256 per frame |
 | monster_gale_minions.png | 4/4 ok | connected blobs + magenta key (7498 edge px recoloured) | 0.70 | 256x256 per cell |
