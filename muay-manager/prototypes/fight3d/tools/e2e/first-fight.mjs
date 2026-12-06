@@ -32,51 +32,22 @@ for (const [w, h, kind] of [[390, 844, 'phone'], [1280, 720, 'computer']]) {
   ok(on, kind + ': one tap and the fight is on (no plan screen)');
   ok(await ev("GAME.save().plan && GAME.save().plan.ag") === 'balanced', kind + ': with the corner\'s balanced plan');
   await page.waitForTimeout(2500); await page.screenshot({path: S + 'first-fight-' + kind + '-2-fight.png'});
-  // 2.84: in a new fighter's first three bouts the skip opens after 18 s of the fight's clock, counted down on the button;
-  // a ×2 speed button stands beside it
-  const lock = await ev("(() => { const b = document.getElementById('gBody'), k = b.querySelector('[data-act=skip]'), c = b.querySelector('[data-skipcd]'); return {skip: !!k, shut: !!k && k.disabled, cd: c ? +c.textContent : -1, fast: !!b.querySelector('[data-act=speed2]'), text: b.innerText.replace(/\\s+/g, ' ')}; })()");
-  ok(lock.skip && lock.shut && lock.cd > 0 && lock.cd <= 18 && lock.fast, kind + ': first fight: the skip is shut with a countdown, a ×2 speed button beside it', JSON.stringify(lock).slice(0, 200));
-  ok(/Skip to the result in \d+ seconds/.test(lock.text) && /Watch your fighter go to work/.test(lock.text), kind + ': and it says so in English');
-  await ev("document.querySelector('#gBody [data-act=skip]').click()"); await page.waitForTimeout(400);
-  ok(await ev("GAME.fight() && GAME.fight().phase === 'live' && !GAME.fight().skipped"), kind + ': pressing it early does nothing');
-  await ev("document.querySelector('#gBody [data-act=speed2]').click()"); await page.waitForTimeout(300);
-  ok(await ev("document.getElementById('btnSpeed').getAttribute('aria-pressed') === 'true' && /Speed ×2 · tap for normal/.test(document.querySelector('#gBody [data-act=speed2]').innerText)"), kind + ': the card\'s ×2 runs the fight fast and says so');
-  await ev("document.getElementById('btnSpeed').click()"); await page.waitForTimeout(300);
-  ok(await ev("document.getElementById('btnSpeed').getAttribute('aria-pressed') === 'false' && !/✓/.test(document.querySelector('#gBody [data-act=speed2]').innerText)"), kind + ': the ×2 under the picture and the card\'s agree');
-  await ev("document.querySelector('#gBody [data-act=speed2]').click()");
-  const open = await page.waitForFunction("(b => !!b && !b.disabled)(document.querySelector('#gBody [data-act=skip]'))", null, {timeout: 120000}).then(() => true, () => false); // the headless screen draws a few frames a second
-  const at = await ev('LAB.t');
-  ok(open && at >= 18 && at < 26, kind + ': the skip opens once 18 s of the fight have been seen', at);
-  ok(await ev("/left today/.test(document.querySelector('#gBody [data-act=skip]').innerText) && !!document.querySelector('#gBody [data-act=speed2]')"), kind + ': as the usual skip button, the ×2 still beside it');
-  await ev("GAME.save().skip = null"); await ev("(() => { const b = document.querySelector('#gBody [data-act=skip]'); if (b) b.click(); })()");
+  // 2.85: as in 2.81 the skip is open from the first bout, no countdown (SKIP.learn 0)
+  const sk = await ev("(() => { const b = document.getElementById('gBody'), k = b.querySelector('[data-act=skip]'); return {open: !!k && !k.disabled, cd: !!b.querySelector('[data-skipcd]'), text: k ? k.innerText : ''}; })()");
+  ok(sk.open && !sk.cd && /left today/.test(sk.text), kind + ': first fight: the skip is open at once, no countdown', JSON.stringify(sk));
+  await ev("document.querySelector('#gBody [data-act=skip]').click()");
   await page.waitForFunction("!!document.querySelector('#gBody [data-act=home]')", null, {timeout: 120000}).catch(() => {});
   const rec = await ev("(() => { const r = GAME.save().rec; return r.w + r.l + (r.d || 0); })()");
   ok(rec === 1, kind + ': the fight is on his record', rec);
-  const use = await ev('GAME.save().use'); ok(use.fps > 0 && use.secs >= 5, kind + ': how fast the fight ran here and the seconds played are in the save', use.fps + ' pictures a second, ' + use.secs + ' s');
   ok(await ev("(GAME.save().use.a || {}).firstfight === 1"), kind + ': the first-fight tap is counted in the save');
-  // the result offers the next bout, one tap away (2.82)
-  const nx = await ev("(() => { const b = document.querySelector('#gBody [data-act=nextfight]'); return b ? b.closest('section').innerText.replace(/\\s+/g, ' ').slice(0, 220) : null; })()");
-  ok(!!nx && !/[\u0e01-\u0e3a\u0e40-\u0e5b]/.test(nx), kind + ': the result offers the next fight, in English', nx);
-  ok(/Next signature move/.test(nx || ''), kind + ': with how far fame is from the next signature move');
+  // the next-fight card and the daily reward (2.82) are off (ONBOARD in src/data.js)
+  ok(!await ev("!!document.querySelector('#gBody [data-act=nextfight]')"), kind + ': the result has no next-fight card');
   await page.screenshot({path: S + 'first-fight-' + kind + '-3-result.png'});
-  await ev('window.MUAY_SKIP_ANY = 1'); // the rest of this check skips at once, as the other checks do
-  const seen2 = await ev('LAB.cfg.seed'); await ev("document.querySelector('#gBody [data-act=nextfight]').click()");
-  ok(await page.waitForFunction(`!!(window.LAB && LAB.fight && LAB.cfg.seed !== ${seen2} && LAB.t > .2 && document.querySelector('.app.g-fight'))`, null, {timeout: 60000}).then(() => true, () => false), kind + ': one tap and the second fight is on');
-  await ev("GAME.save().skip = null"); await ev("(() => { const b = document.querySelector('#gBody [data-act=skip]'); if (b) b.click(); })()");
-  await page.waitForFunction("!!document.querySelector('#gBody [data-act=home]')", null, {timeout: 120000}).catch(() => {});
-  ok(await ev("(() => { const r = GAME.save().rec; return r.w + r.l + (r.d || 0); })()") === 2, kind + ': two fights on his record');
   await ev("document.querySelector('#gBody [data-act=home]').click()"); await page.waitForTimeout(1500);
-  // the daily reward: today's at the camp, then tomorrow's promised; a day later the ladder's second step
-  const dcard = await ev("(() => { const b = document.querySelector('[data-act=daily]'); return b ? b.closest('section').innerText.replace(/\\s+/g, ' ').slice(0, 200) : null; })()");
-  ok(!!dcard && !/[\u0e01-\u0e3a\u0e40-\u0e5b]/.test(dcard), kind + ': the camp has today\'s daily reward, in English', dcard);
-  const m0 = await ev('GAME.save().money'); await ev("document.querySelector('[data-act=daily]').click()"); await page.waitForTimeout(800);
-  ok(await ev('GAME.save().money') - m0 === 300, kind + ': taking it pays day one\'s ฿ 300', await ev('GAME.save().money') - m0);
-  const note = await ev("document.getElementById('gBody').innerText");
-  ok(!await ev("!!document.querySelector('[data-act=daily]')") && /Come back tomorrow for ฿ 400 \(day 2\)/.test(note), kind + ': taken once a day, and tomorrow\'s is promised', (note.match(/Come back tomorrow[^\n]*/) || [''])[0]);
-  await page.screenshot({path: S + 'first-fight-' + kind + '-4-daily.png'});
-  await ev("(() => { const S = GAME.save(), t = new Date(); t.setDate(t.getDate() - 1); S.daily.last = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); })()");
-  await ev("document.querySelector('[data-act=tab][data-v=train]').click()"); await page.waitForTimeout(400); await ev("document.querySelector('[data-act=tab][data-v=home]').click()"); await page.waitForTimeout(800);
-  ok(/Take ฿ 400/.test(await ev("(document.querySelector('[data-act=daily]') || {}).textContent || ''")), kind + ': came back the next day: day two\'s ฿ 400');
+  ok(!await ev("!!document.querySelector('[data-act=daily]')") && !/Daily reward/.test(await ev("document.getElementById('gBody').innerText")), kind + ': the camp has no daily reward card');
+  // play time reaches the save while he plays (USE_SAVE), not only when something else saves
+  const s0 = await ev('GAME.save().use.secs'); await page.waitForTimeout(36000);
+  const s1 = await ev('GAME.save().use.secs'); ok(s1 - s0 >= 30, kind + ': half a minute at the camp is half a minute more in the save', s0 + ' -> ' + s1);
   ok(!await ev("!!document.querySelector('[data-act=firstfight]')"), kind + ': after it the first-fight card is gone');
   ok(await ev("!!document.querySelector('[data-act=tab][data-v=train]')"), kind + ': the camp is back with its tabs');
   ok(!errs.length, kind + ': no script errors', errs.slice(0, 2).join(' | '));

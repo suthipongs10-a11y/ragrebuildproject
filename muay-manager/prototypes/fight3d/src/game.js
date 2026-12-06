@@ -1,7 +1,7 @@
 // Game layer: profile, training, outfits, matchmaking, corner plans, rewards and ranking.
 // It never touches fight rules: it builds two fighter specs and plans, hands them to the simulation through the viewer,
 // and turns the result into progress. Save lives in the browser and, when the page has it, in the artifact database.
-import { STYLES, STAT_TH, FIRST, CAMP, PLAN, PLAN_DEFAULT, MOVES, STYLE_PLAN, VENUE_RULES, RULES, LIVE, SPECIALS, SP_MAX, REST_AUTO, CUP_PRIZE, SKIP, SHOP, TITLES, FANS } from './data.js';
+import { STYLES, STAT_TH, FIRST, CAMP, PLAN, PLAN_DEFAULT, MOVES, STYLE_PLAN, VENUE_RULES, RULES, LIVE, SPECIALS, SP_MAX, REST_AUTO, CUP_PRIZE, SKIP, SHOP, TITLES, FANS, ONBOARD } from './data.js';
 import { buildCup, cupPlace, cupTimes, cupMatch, CUP_MIN } from './cup.js';
 import { cleanPlan, cleanSpec, cleanStats, own, matchCfg as matchInput } from './match.js';
 import { PLAN_TIPS } from './plantips.js';
@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.84', BUILD = 284;
+const VER = '2.85', BUILD = 285;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -670,7 +670,7 @@ const firstFightDue = () => !!(S && S.rec.w + S.rec.l + (S.rec.d || 0) === 0 && 
 const DAILY = [[300, 0], [400, 0], [500, 2], [600, 0], [800, 0], [1000, 0], [1500, 5]];
 const dayAfter = (d, n) => { const t = new Date(d + 'T12:00:00'); t.setDate(t.getDate() + n); return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0'); };
 function dailyDue() { // the streak today's reward would make, or 0 when it has been taken
-  if (!S || !S.daily) return 0; const d = realDay(); if (S.daily.last === d) return 0;
+  if (!ONBOARD.daily || !S || !S.daily) return 0; const d = realDay(); if (S.daily.last === d) return 0;
   return S.daily.last === dayAfter(d, -1) ? S.daily.streak + 1 : 1;
 }
 const dailyPrize = n => DAILY[Math.min(n, DAILY.length) - 1];
@@ -686,7 +686,7 @@ const dailyTomorrow = () => (S && S.daily && S.daily.last === realDay() ? 'พ�
 // their first fight): the fair's three in turn, the plan he used last, no plan screen; what it pays and how far fame is
 // from the next signature move. Too tired to fight: the way to rest instead.
 function nextFightHtml() {
-  if (!S || !F || F.live || !F.opp || F.opp.kind !== 'local') return '';
+  if (!ONBOARD.next || !S || !F || F.live || !F.opp || F.opp.kind !== 'local') return '';
   const nf = S.spOwn.length - 2 < SP_FAME.length && S.spOwn.length < SPECIALS.length ? SP_FAME[S.spOwn.length - 2] : null, lk = SPECIALS.find(k => !S.spOwn.includes(k));
   const goal = nf && lk ? '<div class="goal"><span>ท่าไม้ตายถัดไป <b>' + MOVES[lk].th + '</b></span><span>★ ' + S.fame + ' / ' + nf + '</span><i style="--p:' + Math.min(100, Math.round(S.fame / nf * 100)) + '%"></i></div>' : '';
   const tomorrow = dailyTomorrow(), tm = tomorrow ? '<p class="hint">' + tomorrow + '</p>' : '';
@@ -2063,7 +2063,7 @@ function onClick(e) {
   else if (act === 'create' || act === 'quickstart') { if (!createFighter()) return; useCount('a', act); /* counted now: before it there was no save to count in */ if (act === 'quickstart' && firstFightDue() && pickOpp('l0', true)) startFight(); }
   else if (act === 'tab') go(v);
   else if (act === 'daily') { const n = dailyDue(); if (!n) return; const p = dailyPrize(n); S.money += p[0]; S.fame += p[1]; S.daily = {last: realDay(), streak: n}; const u = unlockSpecials(); view = {note: 'รับรางวัลรายวัน วันที่ ' + n + ': ' + dailyWords(p) + (u ? ' · ' + u : '') + ' · ' + dailyTomorrow()}; save(); topBar(); render(); }
-  else if (act === 'nextfight') { if (!F || F.live || S.fatigue >= 90) return; F = null; API.stop(); CH.seenAt = 0; if (!pickOpp('l' + nextLocal(), true)) { go('fight'); return; } startFight(); }
+  else if (act === 'nextfight') { if (!ONBOARD.next || !F || F.live || S.fatigue >= 90) return; F = null; API.stop(); CH.seenAt = 0; if (!pickOpp('l' + nextLocal(), true)) { go('fight'); return; } startFight(); }
   else if (act === 'home') { const live = F && F.live; F = null; API.stop(); CH.seenAt = 0; go('home'); if (CLOUD) loadBoard(); if (!live && !S.vip && ++S.adFights % 3 === 0) MON.interstitial(); } // an advert between screens every third fight of his own, back at the camp (never around a match between players)
   else if (act === 'adr') adReward(v, el);
   else if (act === 'xfer') { if (!CLOUD || !CLOUD.acct) return; el.disabled = true; save(); pushCloud().then(() => CLOUD.acct.transferCode()).then(c => { view = Object.assign({settings: true}, c && c.code ? {code: c} : {acctNote: 'ขอรหัสไม่ได้ ลองใหม่อีกครั้ง'}); render(); }, () => { view = {settings: true, acctNote: 'ขอรหัสไม่ได้ ลองใหม่อีกครั้ง'}; render(); }); }
