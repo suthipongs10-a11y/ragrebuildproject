@@ -1,4 +1,4 @@
-import { Container, Sprite, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t } from '../../../app/i18n';
 import type { UnitStats } from '../../../sim/stats';
 import { prefersReducedMotion } from '../../anim/tuning';
@@ -22,6 +22,10 @@ interface Row {
 export class StatsPanel extends Container {
   private readonly rows = new Map<StatKey, Row>();
   private unit = -1;
+  private readonly toast = new Container();
+  private readonly toastBack = new Graphics();
+  private readonly toastLines: Text[] = [];
+  private toastRun = 0;
 
   constructor(private readonly tweener: Tweener) {
     super();
@@ -50,12 +54,18 @@ export class StatsPanel extends Container {
       this.addChild(label, value, delta);
       this.rows.set(entry.key, { label, value, delta, shown: Number.NaN, run: 0 });
     });
+    this.toast.visible = false;
+    this.toast.eventMode = 'none';
+    this.toast.addChild(this.toastBack);
+    this.addChild(this.toast);
   }
 
   /** Shows `stats` for unit `uid`; numbers animate only when the same unit's stats changed since last time. */
   set(uid: number, stats: UnitStats): void {
-    const animate = uid === this.unit && !prefersReducedMotion();
+    const same = uid === this.unit;
+    const animate = same && !prefersReducedMotion();
     this.unit = uid;
+    const changes: Array<{ label: string; diff: number; suffix: string }> = [];
     for (const entry of STAT_LIST) {
       const row = this.rows.get(entry.key);
       if (!row) continue;
@@ -63,9 +73,43 @@ export class StatsPanel extends Container {
       const next = stats[entry.key];
       // A refresh with the same numbers (the game redraws more than once per action) must not cut a running count short.
       if (next === row.shown) continue;
+      if (same && !Number.isNaN(row.shown)) changes.push({ label: t(entry.label), diff: next - row.shown, suffix: entry.suffix });
       if (Number.isNaN(row.shown) || !animate || next === row.shown) this.write(row, next, entry.suffix);
       else this.change(row, next, entry.suffix);
     }
+    if (changes.length > 0) this.showToast(changes);
+    else if (!same) this.toast.visible = false;
+  }
+
+  /** The big "what just changed" card over the portrait: green up arrows for gains, red down arrows for losses. */
+  private showToast(changes: Array<{ label: string; diff: number; suffix: string }>): void {
+    const { x, y, w, pad, size, lineH, radius, hold, fade, back, backAlpha } = INV.statToast;
+    const run = ++this.toastRun;
+    changes.forEach((c, i) => {
+      let line = this.toastLines[i];
+      if (!line) {
+        line = txt('', size, UI_COLOR.text, { bold: true });
+        this.toastLines.push(line);
+        this.toast.addChild(line);
+      }
+      const up = c.diff > 0;
+      line.text = `${up ? '▲' : '▼'} ${c.label} ${up ? '+' : ''}${num(c.diff)}${c.suffix}`;
+      line.style.fill = up ? INV.statAnim.up : INV.statAnim.down;
+      line.position.set(pad, pad + i * lineH);
+      line.visible = true;
+    });
+    this.toastLines.forEach((line, i) => (line.visible = i < changes.length));
+    const width = Math.max(w, ...this.toastLines.slice(0, changes.length).map((l) => l.width + pad * 2));
+    this.toastBack.clear().roundRect(0, 0, width, pad * 2 + changes.length * lineH, radius).fill({ color: back, alpha: backAlpha }).stroke({ width: 4, color: UI_COLOR.panelLine });
+    this.toast.position.set(x, y);
+    this.toast.alpha = 1;
+    this.toast.visible = true;
+    void this.tweener
+      .wait(hold)
+      .then(() => (run === this.toastRun ? this.tweener.run(fade, (v) => run === this.toastRun && (this.toast.alpha = 1 - v)) : undefined))
+      .then(() => {
+        if (run === this.toastRun) this.toast.visible = false;
+      });
   }
 
   private write(row: Row, value: number, suffix: string): void {
