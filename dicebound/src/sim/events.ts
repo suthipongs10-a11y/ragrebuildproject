@@ -1,0 +1,121 @@
+import type { CharmHook, CharmRule } from '../data/charmSchema';
+import type { Rarity } from '../data/gameSchema';
+import type { Combo, ItemInstance, ItemSlot, RewardOption, ShopOffer } from './types';
+
+/** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, or the bazaar. */
+export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm';
+
+export type Side = 'team' | 'enemy';
+
+/** Which version of a skill went off: a caster with a legendary weapon adds an extra effect, a mythic weapon casts the ultimate. */
+export type SkillTier = 'normal' | 'legendary' | 'mythic';
+export type SkillLevelSource = 'recruit_tile' | 'triple' | 'shop' | 'charm';
+
+/** Enough for a view to put the enemy on screen without reading the state. */
+export interface SpawnedEnemy {
+  uid: number;
+  monsterId: string;
+  hp: number;
+}
+
+export type GameEvent =
+  | { type: 'RunStarted'; seed: number }
+  | { type: 'DiceRolled'; value: number; crit: boolean; source: 'roll' | 'reroll' | 'forced' | 'warp'; face: string | null }
+  | { type: 'ForceDiceChanged'; delta: number; total: number }
+  | { type: 'RerollsChanged'; delta: number; total: number }
+  | { type: 'NudgesChanged'; delta: number; total: number }
+  /** The pending roll was shifted by a nudge; `left`: nudges still in hand. The move follows. */
+  | { type: 'RollNudged'; from: number; to: number; left: number }
+  | { type: 'CharmOffered'; options: string[] }
+  | { type: 'CharmGained'; charmId: string }
+  | { type: 'CharmSkipped'; gold: number }
+  /** A charm visibly did something: `hook` is the hook or rule that fired it; `count`/`every` for counting charms. */
+  | { type: 'CharmTriggered'; charmId: string; hook: CharmHook | CharmRule; count?: number; every?: number }
+  | { type: 'FateDrawn'; fateId: string; good: boolean }
+  | { type: 'ShopOpened'; offers: ShopOffer[] }
+  | { type: 'ItemBought'; index: number; itemId: string }
+  | { type: 'RelicGained'; relicId: string }
+  | { type: 'RewardOffered'; options: RewardOption[] }
+  | { type: 'JackpotChanged'; total: number }
+  | { type: 'JackpotWon'; amount: number }
+  | { type: 'HeartGained'; hearts: number }
+  | { type: 'TilePlaced'; index: number; tileId: string }
+  | { type: 'FacePlaced'; face: number; faceId: string }
+  | { type: 'WipePrevented'; shieldsLeft: number }
+  | { type: 'PoisonApplied'; uid: number; stacks: number }
+  | { type: 'PoisonTick'; uid: number; damage: number }
+  | { type: 'MonsterSummoned'; source: number; enemy: SpawnedEnemy }
+  | { type: 'MonsterExploded'; uid: number }
+  | { type: 'EnemyHealed'; source: number; target: number; amount: number }
+  | { type: 'EnemyEnraged'; uid: number }
+  | { type: 'HazardsPlaced'; kind: string; indices: number[] }
+  | { type: 'HazardTriggered'; index: number; kind: string }
+  | { type: 'ThornsDamage'; source: number; target: number; damage: number }
+  | { type: 'PawnMoved'; from: number; to: number; steps: number; passedGate: boolean }
+  | { type: 'TileLanded'; index: number; tileId: string; stars: number }
+  | { type: 'RollCombo'; kind: Combo; values: number[] }
+  | { type: 'TeamShielded'; amounts: Array<{ uid: number; amount: number }> }
+  | { type: 'TileChained'; from: number; to: number; share: number }
+  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' | 'sell' }
+  | { type: 'UnitRecruited'; uid: number; unitId: string; hp: number }
+  | { type: 'UnitXpGained'; uid: number; xp: number }
+  | { type: 'UnitTierUp'; uid: number; tier: number }
+  | { type: 'UnitRarityUp'; uid: number; rarity: Rarity; awakened: boolean }
+  | { type: 'TeamHealed'; amounts: Array<{ uid: number; amount: number }> }
+  | { type: 'TeamDamaged'; amounts: Array<{ uid: number; amount: number }> }
+  | { type: 'BuffApplied'; kind: 'team_atk_pct' | 'team_shield' | 'enemy_atk_pct'; value: number }
+  | { type: 'GambleResolved'; won: boolean }
+  | { type: 'TileUpgraded'; index: number; stars: number }
+  | { type: 'SynergyActivated'; id: string; tier: number }
+  | { type: 'WaveSpawned'; enemies: SpawnedEnemy[]; nextWave: string[] }
+  | { type: 'GateFightStarted'; kind: 'elite' | 'boss'; enemies: SpawnedEnemy[] }
+  | { type: 'RoundStarted'; round: number }
+  /** `crit`: a critical hit from a unit's crit stat (only set when true). */
+  | { type: 'UnitAttacked'; side: Side; source: number; target: number; damage: number; absorbed: number; area: boolean; crit?: boolean }
+  /** A unit's speed won it a second plain action this round; the action's own events follow. */
+  | { type: 'ExtraAction'; uid: number }
+  | { type: 'ItemDropped'; item: ItemInstance; source: DropSource; tileIndex?: number }
+  /** `replaced`: what was in the slot before (it went back to the inventory). `auto`: equipped by the game on a drop. */
+  | { type: 'ItemEquipped'; uid: number; slot: ItemSlot; item: ItemInstance; replaced: ItemInstance | null; auto: boolean }
+  | { type: 'ItemUnequipped'; uid: number; slot: ItemSlot; item: ItemInstance }
+  /** `auto`: sold because the inventory overflowed. */
+  | { type: 'ItemSold'; item: ItemInstance; gold: number; auto: boolean }
+  | { type: 'SkillChosen'; uid: number; skillId: string }
+  | { type: 'UnitHealed'; source: number; target: number; amount: number }
+  | { type: 'UnitDied'; side: Side; uid: number }
+  /** A skill gauge moved (gain, or emptied by a cast or a new fight). Only actors with a skill have one. */
+  | { type: 'UnitCharge'; side: Side; uid: number; charge: number; max: number }
+  /** Comes before the hits, heals and shields the skill causes, which use their usual events. `targets`: every uid it reaches, in effect order. */
+  | { type: 'SkillCast'; side: Side; source: number; skillId: string; level: number; tier: SkillTier; targets: number[] }
+  | { type: 'TauntApplied'; uid: number; attacks: number }
+  | { type: 'SkillLevelUp'; unitId: string; level: number; source: SkillLevelSource }
+  | { type: 'BossWindup'; uid: number }
+  | { type: 'BossSpecial'; uid: number }
+  | { type: 'WaveCleared' }
+  | { type: 'TeamWiped' }
+  | { type: 'HeartLost'; hearts: number }
+  | { type: 'TeamRevived' }
+  | { type: 'UnitRevived'; uid: number; hp: number }
+  | { type: 'GateFightEnded'; won: boolean }
+  | { type: 'LapStarted'; lap: number }
+  | { type: 'RunEnded'; result: 'won' | 'lost' }
+  /** Hell: the run modifiers rolled for this run, right after RunStarted. */
+  | { type: 'RunModifiers'; ids: string[] }
+  /** A wave monster turned elite (after its WaveSpawned); `shield`: what its trait put up (0 = none), `hp`: its HP with the elite bonus. */
+  | { type: 'EliteAppeared'; uid: number; trait: string; hp: number; shield: number }
+  /** Monsters entering the field behind a shield (run modifier), after their spawn event. */
+  | { type: 'EnemyShielded'; amounts: Array<{ uid: number; amount: number }> }
+  /** A boss dropped below its phase threshold: from now on it casts `skillId` with a smaller gauge. */
+  | { type: 'BossPhaseShift'; uid: number; skillId: string; charge: number }
+  /** After RunEnded, for every finished run: the currency it banks (the app layer adds it to the profile). */
+  | { type: 'RunReward'; shards: number; breakdown: RunRewardBreakdown };
+
+/** How a run's currency was worked out: (laps x perLap + winBonus) x multiplier, rounded. */
+export interface RunRewardBreakdown {
+  laps: number;
+  perLap: number;
+  /** 0 on a loss. */
+  winBonus: number;
+  multiplier: number;
+}
+

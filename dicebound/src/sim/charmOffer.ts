@@ -62,9 +62,9 @@ export function offerCharm(content: Content, state: RunState, rng: Rng, events: 
   events.push({ type: 'CharmOffered', options: [...options] });
 }
 
-/** Whether the gate just won (on `wonLap`) is followed by a charm offer. */
-export function offersAfterGate(content: Content, wonLap: number): boolean {
-  return content.charmOffer.afterGateLaps.includes(wonLap);
+/** Whether the gate just won (on `wonLap`) is followed by a charm offer; `laps` is the run level's list (difficulty.charmLaps). */
+export function offersAfterGate(content: Content, wonLap: number, laps: number[] = content.charmOffer.afterGateLaps): boolean {
+  return laps.includes(wonLap);
 }
 
 /** After a pick or a skip: on to the camp drawn at the same gate, if any, else back to rolling. */

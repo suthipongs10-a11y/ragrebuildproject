@@ -11,6 +11,7 @@ import { freshTurn } from './run';
 import { drawOmen } from './rarity';
 import { reviveTeam } from './team';
 import { offerCharm, offersAfterGate } from './charmOffer';
+import { charmLaps, runLaps, runReward } from './difficulty';
 import { flashRule, ruleValue } from './charmRules';
 import { fireCharms, startLapCharms } from './charms';
 import type { GameEvent, Phase, RunState } from './types';
@@ -45,10 +46,12 @@ export function rollDie(content: Content, state: RunState, rng: Rng, source: 'ro
   drawOmen(state, rng);
 }
 
-function endRun(state: RunState, result: 'won' | 'lost', events: GameEvent[]): void {
+/** Ends the run and books its currency (RunReward follows RunEnded for every finished run). */
+function endRun(content: Content, state: RunState, result: 'won' | 'lost', events: GameEvent[]): void {
   state.phase = 'ended';
   state.result = result;
   events.push({ type: 'RunEnded', result });
+  events.push({ type: 'RunReward', ...runReward(content, state) });
 }
 
 /** Team wiped: lose a heart (unless a relic takes the blow), then end the run or stand everyone back up. */
@@ -61,13 +64,13 @@ function loseHeart(content: Content, state: RunState, events: GameEvent[]): void
     state.hearts--;
     events.push({ type: 'HeartLost', hearts: state.hearts });
   }
-  if (state.hearts <= 0) endRun(state, 'lost', events);
+  if (state.hearts <= 0) endRun(content, state, 'lost', events);
   else reviveTeam(content, state, events);
 }
 
 /** The fight at the gate runs to a result: this is the lap's exam. */
 function fightGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
-  spawnGate(content, state, events);
+  spawnGate(content, state, rng, events);
   const kind = lapDef(content, state).gate.kind;
   let won = false;
   for (let round = 1; round <= content.rules.gateMaxRounds; round++) {
@@ -83,9 +86,9 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
     loseHeart(content, state, events);
     if (state.phase === 'ended') return;
   }
-  if (state.lap >= content.laps.length) {
+  if (state.lap >= runLaps(content, state).length) {
     // A lost final gate still ends the run: there is no lap left to recover in.
-    endRun(state, won ? 'won' : 'lost', events);
+    endRun(content, state, won ? 'won' : 'lost', events);
     return;
   }
   // The guardian's treasure is rolled at the strength of the lap it guarded.
@@ -102,7 +105,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   spawnNextWave(content, state, rng, events);
   if (won) offerReward(content, state, rng, events);
   // The charm is picked first; the camp drawn above waits for it (see charmOffer.closeOffer).
-  if (won && offersAfterGate(content, state.lap - 1)) offerCharm(content, state, rng, events);
+  if (won && offersAfterGate(content, state.lap - 1, charmLaps(content, state))) offerCharm(content, state, rng, events);
 }
 
 /** The auto-battle that closes every turn. */

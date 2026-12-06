@@ -25,9 +25,9 @@ export function liftRarity(rarity: Rarity, steps: number): Rarity {
   return RARITIES[Math.min(RARITIES.length - 1, RARITIES.indexOf(rarity) + steps)] ?? rarity;
 }
 
-/** Rarity a roll in [0, 1) stands for on the drop table of a source with `stars`. */
-export function rarityForRoll(content: Content, stars: number, roll: number): Rarity {
-  const weights = content.items.drops.weightsByStars[stars - 1];
+/** Rarity a roll in [0, 1) stands for on the drop table of a source with `stars` (`table`: a run level's own weights). */
+export function rarityForRoll(content: Content, stars: number, roll: number, table = content.items.drops.weightsByStars): Rarity {
+  const weights = table[stars - 1];
   if (!weights) throw new Error(`no rarity weights for ${stars} stars`);
   const total = RARITIES.reduce((sum, rarity) => sum + weights[rarity], 0);
   const point = roll * total;

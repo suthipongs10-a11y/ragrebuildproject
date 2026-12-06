@@ -12,6 +12,8 @@ import { raiseSkill } from './skillLevels';
 import { flashRule, hasRule, ruleValue } from './charmRules';
 import { fireCharms, markVisit, visitedThisLap } from './charms';
 import { gainUnitXp, keepHpShare } from './team';
+import { runRule } from './difficulty';
+import { lapDef } from './waves';
 import type { Combo, GameEvent, RunState, TileState } from './types';
 
 const PERCENT = 100;
@@ -62,8 +64,15 @@ function charmTileBoost(content: Content, state: RunState, revisit: boolean, eve
   return ruleValue(content, state, 'revisit_boost');
 }
 
-/** A risk tile's harm after risk_ward (percent off, never past all of it). */
-function wardedHarm(content: Content, state: RunState, type: TileDef['type'], value: number, events: GameEvent[]): number {
+/** Harm raised by the run level's riskHarmPct (risk tiles and hazards). */
+function harsher(content: Content, state: RunState, value: number): number {
+  const pct = runRule(content, state, 'riskHarmPct');
+  return pct > 0 ? value * (1 + pct / PERCENT) : value;
+}
+
+/** A risk tile's harm, raised by the run level, after risk_ward (percent off, never past all of it). */
+function wardedHarm(content: Content, state: RunState, type: TileDef['type'], base: number, events: GameEvent[]): number {
+  const value = type === 'risk' ? harsher(content, state, base) : base;
   const ward = type === 'risk' ? Math.min(PERCENT, ruleValue(content, state, 'risk_ward')) : 0;
   if (ward <= 0) return value;
   flashRule(content, state, 'risk_ward', events);
@@ -80,7 +89,7 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
   if (hazard) {
     tile.hazard = null;
     events.push({ type: 'HazardTriggered', index: state.position, kind: hazard.id });
-    for (const instant of hazard.instants) applyInstant(content, state, instant, 'effect', events);
+    for (const instant of hazard.instants) applyInstant(content, state, instant.kind === 'damage_pct' ? { ...instant, value: harsher(content, state, instant.value) } : instant, 'effect', events);
     if (hazard.blocksTile) return;
   }
   if (effect.kind === 'none') return;
@@ -170,7 +179,7 @@ export function upgradeTile(content: Content, state: RunState, events: GameEvent
 /** Clears old hazards and scatters this lap's over random tiles (never the gate, never where the pawn stands). */
 export function placeHazards(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   for (const tile of state.board) tile.hazard = null;
-  const hazard = content.laps[state.lap - 1]?.hazard;
+  const hazard = lapDef(content, state).hazard;
   if (!hazard) return;
   const open = state.board.flatMap((tile, index) => (tileDef(content, tile).type !== 'gate' && index !== state.position ? [index] : []));
   const indices: number[] = [];

@@ -316,7 +316,7 @@ export class App {
 
   private finishRun(state: RunState): void {
     const won = state.result === 'won';
-    const { unlocked, ascensionUp } = recordRun(this.content, this.profile, { won, lap: state.lap, ascension: state.ascension });
+    const { unlocked, ascensionUp } = recordRun(this.content, this.profile, { won, lap: state.lap, ascension: state.ascension, difficulty: state.difficulty });
     this.savedRun = null;
     void this.save.clearRun();
     void this.save.saveProfile(this.profile);

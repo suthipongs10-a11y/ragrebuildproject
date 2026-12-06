@@ -4,6 +4,7 @@ import { t } from '../../../app/i18n';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../../app/viewport';
 import type { Content } from '../../../data/content';
 import { ITEM_SLOTS } from '../../../data/itemSchema';
+import { inventoryMax, sellValue } from '../../../sim/inventory';
 import { canUse } from '../../../sim/items';
 import type { Action, ItemInstance, ItemSlot, RunState, UnitState } from '../../../sim/types';
 import { prefersReducedMotion } from '../../anim/tuning';
@@ -11,6 +12,7 @@ import type { Tweener } from '../../anim/tween';
 import type { GameAssets } from '../../assets';
 import { RARITY_COLOR, UI_COLOR } from '../../theme';
 import { unitPrefix } from '../../unitLook';
+import { BagGrid } from './BagGrid';
 import { ItemDetail } from './ItemDetail';
 import { ItemTile } from './ItemTile';
 import { betterFor, itemName, statValues } from './itemModel';
@@ -40,7 +42,7 @@ export class CharacterSheet extends Container {
   private readonly bagHead = txt('', INV.text.title, UI_COLOR.gold, { bold: true });
   private readonly slotTiles: Record<ItemSlot, ItemTile>;
   private readonly slotNames: Record<ItemSlot, Text>;
-  private readonly bagTiles: ItemTile[] = [];
+  private readonly bag: BagGrid;
   private readonly statsPanel: StatsPanel;
   private readonly skills = new SkillCards();
   private readonly detail: ItemDetail;
@@ -57,6 +59,7 @@ export class CharacterSheet extends Container {
     this.visible = false;
     this.statsPanel = new StatsPanel(tweener);
     this.detail = new ItemDetail(tweener);
+    this.bag = new BagGrid(tweener, (i) => this.pickBag(i));
     const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: INV.dimAlpha });
     dim.eventMode = 'static';
     dim.on('pointertap', () => this.close());
@@ -101,16 +104,10 @@ export class CharacterSheet extends Container {
 
     const b = INV.bag;
     this.bagHead.position.set(b.x, b.y);
-    const gridX = b.x + (b.w - (b.cols * b.tile + (b.cols - 1) * b.gap)) / 2;
-    for (let i = 0; i < content.items.inventoryMax; i++) {
-      const tile = new ItemTile(b.tile, tweener, () => this.pickBag(i));
-      tile.position.set(gridX + (i % b.cols) * (b.tile + b.gap), b.gridY + Math.floor(i / b.cols) * (b.tile + b.gap));
-      this.bagTiles.push(tile);
-    }
     this.skills.position.set(b.x, b.y);
     this.tabLayer.position.set(INV.tabs.x, INV.tabs.y);
     const body = new Container();
-    body.addChild(frame, this.tabLayer, close, this.note, left, this.bagHead, ...this.bagTiles, this.skills);
+    body.addChild(frame, this.tabLayer, close, this.note, left, this.bagHead, this.bag, this.skills);
     this.addChild(dim, body, this.detail);
   }
 
@@ -209,8 +206,10 @@ export class CharacterSheet extends Container {
     this.hp.text = `${t('stat.hp')} ${Math.max(0, Math.ceil(unit.hp))}/${stats.maxHp}`;
     for (const slot of ITEM_SLOTS) this.drawSlot(unit, slot);
     this.statsPanel.set(unit.uid, stats);
-    this.bagHead.text = t('ui.inventory', { n: state.inventory.length, max: content.items.inventoryMax });
-    this.bagTiles.forEach((tile, i) => {
+    const bagMax = inventoryMax(content, state);
+    this.bag.fit(bagMax);
+    this.bagHead.text = t('ui.inventory', { n: state.inventory.length, max: bagMax });
+    this.bag.tiles.forEach((tile, i) => {
       const item = state.inventory[i] ?? null;
       tile.set(item, { locked: item ? !canUse(content, unit, item) : false, selected: item !== null && this.selected?.kind === 'bag' && this.selected.id === item.id, better: item ? betterFor(content, unit, item) : false });
     });
@@ -275,7 +274,7 @@ export class CharacterSheet extends Container {
     }
     const high = item.rarity === 'legendary' || item.rarity === 'mythic';
     this.detail.show(
-      { content: this.content, unit, item, where: sel.kind, worn: unit.equipment[item.slot], bagFull: state.inventory.length >= this.content.items.inventoryMax, editable: this.editable, usable: canUse(this.content, unit, item), sellArmed: this.armed === item.id },
+      { content: this.content, unit, item, where: sel.kind, worn: unit.equipment[item.slot], bagFull: state.inventory.length >= inventoryMax(this.content, state), sellGold: sellValue(this.content, state, item), editable: this.editable, usable: canUse(this.content, unit, item), sellArmed: this.armed === item.id },
       {
         equip: () => this.act({ type: 'equipItem', itemId: item.id, uid: unit.uid }),
         unequip: () => this.act({ type: 'unequipItem', uid: unit.uid, slot: item.slot }),

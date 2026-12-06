@@ -11,8 +11,12 @@ export function unitSkill(content: Content, unit: UnitState): UnitSkillDef | und
   return skills.find((skill) => skill.id === unit.skillId) ?? skills[0];
 }
 
+/** The skill a monster casts: a granted or second-phase skill (difficulties.json) over its own, its gauge cut by chargeCut down to the floor. */
 export function enemySkill(content: Content, enemy: EnemyState): MonsterSkillDef | undefined {
-  return content.monsters[enemy.monsterId]?.skill;
+  const skill = enemy.skillRef !== undefined ? content.difficulty.skills[enemy.skillRef] : content.monsters[enemy.monsterId]?.skill;
+  const cut = enemy.chargeCut ?? 0;
+  if (!skill || cut <= 0) return skill;
+  return { ...skill, charge: Math.max(Math.min(skill.charge, content.difficulty.minSkillCharge), skill.charge - cut) };
 }
 
 /** Fills a unit's gauge (never past full). Units without a skill have no gauge. */

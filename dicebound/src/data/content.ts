@@ -2,6 +2,9 @@ import { z } from 'zod';
 import ascensionsJson from './game/ascensions.json';
 import boardsJson from './game/boards.json';
 import charmsJson from './game/charms.json';
+import difficultiesJson from './game/difficulties.json';
+import lapsHardJson from './game/laps_hard.json';
+import lapsHellJson from './game/laps_hell.json';
 import facesJson from './game/faces.json';
 import fatesJson from './game/fates.json';
 import hazardsJson from './game/hazards.json';
@@ -22,6 +25,7 @@ import {
   type AscensionDef, type BoardDef, type FaceDef, type FateDef, type HazardDef, type LapDef, type LeaderDef, type RelicDef, type ShopItemDef, type UnlockDef, type MonsterDef, type Rules, type SynergyDef, type TileDef, type UnitDef, type WavePoolDef,
 } from './gameSchema';
 import { charmsFileSchema, validateCharms, type CharmDef, type CharmOfferDef, type CharmsFile } from './charmSchema';
+import { difficultiesFileSchema, lapListSchema, validateDifficulties, type DifficultiesFile, type DifficultyContent, type DifficultyId } from './difficultySchema';
 import { validateItems } from './itemRefs';
 import { itemsSchema, type AffixDef, type ItemBaseDef, type ItemsDef } from './itemSchema';
 
@@ -53,12 +57,17 @@ export interface Content {
   charms: Record<string, CharmDef>;
   /** When and how charms are offered. */
   charmOffer: CharmOfferDef;
+  /** Difficulty levels, their lap lists, elite traits, run modifiers and the run-end currency (difficulties.json). */
+  difficulty: DifficultyContent;
 }
 
 export interface RawContent {
   rules: unknown; units: unknown; monsters: unknown; tiles: unknown;
   boards: unknown; synergies: unknown; waves: unknown; laps: unknown;
   leaders: unknown; relics: unknown; faces: unknown; shop: unknown; fates: unknown; hazards: unknown; ascensions: unknown; unlocks: unknown; items: unknown; charms: unknown;
+  difficulties: unknown;
+  /** Lap lists beyond laps.json, by lap-set id (difficulties.json `laps`). */
+  extraLaps: Record<string, unknown>;
 }
 
 export class ContentError extends Error {
@@ -103,7 +112,9 @@ export function parseContent(raw: RawContent): Content {
   const hazards = index('hazards.json', parse('hazards.json', z.array(hazardSchema), raw.hazards, []));
   const items = parse('items.json', itemsSchema, raw.items, null as unknown as ItemsDef);
   const charmsFile = parse('charms.json', charmsFileSchema, raw.charms, null as unknown as CharmsFile);
-  if (problems.length > 0 || !rules || !items || !charmsFile) throw new ContentError(problems);
+  const difficultyFile = parse('difficulties.json', difficultiesFileSchema, raw.difficulties, null as unknown as DifficultiesFile);
+  const extraLaps = Object.fromEntries(Object.entries(raw.extraLaps).map(([set, list]) => [set, parse(`laps_${set}.json`, lapListSchema, list, [])]));
+  if (problems.length > 0 || !rules || !items || !charmsFile || !difficultyFile) throw new ContentError(problems);
   const itemBases = index('items.json', items.bases);
   const affixes = index('items.json', items.affixes);
 
@@ -162,15 +173,35 @@ export function parseContent(raw: RawContent): Content {
   for (const unlock of unlocks) need('unlocks.json', unlock.kind, unlockTables[unlock.kind] ?? {}, unlock.target);
   problems.push(...validateItems(items, rules, units, tiles));
   problems.push(...validateCharms(charmsFile, rules, laps.length));
+  problems.push(...validateDifficulties(difficultyFile, extraLaps, { monsters, wavePools, hazards, normalLaps: laps, weightRows: items.drops.weightsByStars.length }));
   if (problems.length > 0) throw new ContentError(problems);
   const charms = Object.fromEntries(charmsFile.charms.map((charm) => [charm.id, charm]));
-  return { rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes, charms, charmOffer: charmsFile.offer };
+  const difficulty = indexDifficulties(difficultyFile, laps, extraLaps);
+  return { rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes, charms, charmOffer: charmsFile.offer, difficulty };
+}
+
+function indexDifficulties(file: DifficultiesFile, normalLaps: LapDef[], extraLaps: Record<string, LapDef[]>): DifficultyContent {
+  const byId = <T extends { id: string }>(list: T[]): Record<string, T> => Object.fromEntries(list.map((item) => [item.id, item]));
+  const levels = byId(file.difficulties) as DifficultyContent['levels'];
+  const lapsOf = (id: DifficultyId): LapDef[] => (levels[id].laps === 'normal' ? normalLaps : (extraLaps[levels[id].laps] ?? normalLaps));
+  return {
+    shards: file.shards,
+    minSkillCharge: file.minSkillCharge,
+    skills: file.skills,
+    grantedSkills: file.grantedSkills,
+    bossPhases: file.bossPhases,
+    eliteTraits: byId(file.eliteTraits),
+    modifiers: byId(file.modifiers),
+    levels,
+    laps: { normal: lapsOf('normal'), hard: lapsOf('hard'), hell: lapsOf('hell') },
+  };
 }
 
 export const RAW_CONTENT: RawContent = {
   rules: rulesJson, units: unitsJson, monsters: monstersJson, tiles: tilesJson,
   boards: boardsJson, synergies: synergiesJson, waves: wavesJson, laps: lapsJson,
   leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson, items: itemsJson, charms: charmsJson,
+  difficulties: difficultiesJson, extraLaps: { hard: lapsHardJson, hell: lapsHellJson },
 };
 
 export function loadContent(): Content {

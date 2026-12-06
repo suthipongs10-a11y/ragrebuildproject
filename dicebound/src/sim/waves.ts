@@ -1,12 +1,14 @@
 import type { Content } from '../data/content';
 import type { LapDef } from '../data/gameSchema';
 import { resetTeamCharge } from './charge';
+import { runLaps } from './difficulty';
+import { announceShields, maybeElite, prepareEnemy } from './elites';
 import { mod, scaled } from './mods';
 import type { Rng } from './rng';
 import type { EnemyState, GameEvent, RunState } from './types';
 
 export function lapDef(content: Content, state: RunState): LapDef {
-  const lap = content.laps[state.lap - 1];
+  const lap = runLaps(content, state)[state.lap - 1];
   if (!lap) throw new Error(`no data for lap ${state.lap}`);
   return lap;
 }
@@ -17,7 +19,9 @@ export function makeEnemy(content: Content, state: RunState, monsterId: string):
   if (!def) throw new Error(`unknown monster "${monsterId}"`);
   const scale = lapDef(content, state).enemyScale;
   const hp = Math.max(1, Math.round(scaled(def.hp * scale, mod(content, state, 'enemyHpPct'))));
-  return { uid: state.nextUid++, monsterId, hp, maxHp: hp, atk: Math.max(1, Math.round(def.atk * scale)), armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0 };
+  const enemy: EnemyState = { uid: state.nextUid++, monsterId, hp, maxHp: hp, atk: Math.max(1, Math.round(def.atk * scale)), armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0 };
+  prepareEnemy(content, state, enemy);
+  return enemy;
 }
 
 function spawn(content: Content, state: RunState, monsterIds: string[]): EnemyState[] {
@@ -37,13 +41,17 @@ export function spawnNextWave(content: Content, state: RunState, rng: Rng, event
   state.enemies = spawn(content, state, state.nextWave);
   state.nextWave = drawWave(content, state, rng);
   events.push({ type: 'WaveSpawned', enemies: state.enemies.map((e) => ({ uid: e.uid, monsterId: e.monsterId, hp: e.hp })), nextWave: [...state.nextWave] });
+  announceShields(state.enemies, events);
+  maybeElite(content, state, rng, events);
   // A new fight: every team gauge starts over.
   resetTeamCharge(content, state, events);
 }
 
-export function spawnGate(content: Content, state: RunState, events: GameEvent[]): void {
+export function spawnGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   const gate = lapDef(content, state).gate;
   state.enemies = spawn(content, state, gate.monsters);
   events.push({ type: 'GateFightStarted', kind: gate.kind, enemies: state.enemies.map((e) => ({ uid: e.uid, monsterId: e.monsterId, hp: e.hp })) });
+  announceShields(state.enemies, events);
+  if (gate.kind === 'elite') maybeElite(content, state, rng, events, true);
   resetTeamCharge(content, state, events);
 }

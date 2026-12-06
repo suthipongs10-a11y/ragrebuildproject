@@ -1,8 +1,10 @@
 import type { Content } from '../data/content';
+import type { DifficultyId } from '../data/difficultySchema';
 import type { UnlockDef } from '../data/gameSchema';
+import { difficultyDef, difficultyOrder, difficultyUnlocked, lapsFor, runShards } from '../sim/difficulty';
 import type { GameEvent } from '../sim/types';
 
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface Settings {
   masterVolume: number;
@@ -27,6 +29,10 @@ export interface Profile {
   bestLap: number;
   /** Highest ascension the player may start a run at. */
   ascensionUnlocked: number;
+  /** Runs won on each difficulty: a win on one opens the next (difficultyUnlocked). */
+  difficultyWins: Partial<Record<DifficultyId, number>>;
+  /** Cross-run currency banked by every finished run (difficulties.json shards); nothing spends it yet. */
+  shards: number;
   seen: Record<CodexKind, string[]>;
   /** Tutorial tips already shown. */
   tips: string[];
@@ -38,13 +44,15 @@ export function defaultSettings(): Settings {
 }
 
 export function defaultProfile(): Profile {
-  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, seen: { monsters: [], relics: [], tiles: [], faces: [] }, tips: [], settings: defaultSettings() };
+  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, difficultyWins: {}, shards: 0, seen: { monsters: [], relics: [], tiles: [], faces: [] }, tips: [], settings: defaultSettings() };
 }
 
 /** One step per version: migrations[n] turns a version-n save into version n+1. */
 const migrations: Array<(old: Record<string, unknown>) => Record<string, unknown>> = [
   // v0 (never shipped) -> v1: nothing to carry over.
   () => ({ ...defaultProfile() }),
+  // v1 -> v2: difficulties and shards. Every win so far was on Normal, so those players already have Hard open.
+  (old) => ({ ...old, difficultyWins: { normal: typeof old['wins'] === 'number' ? old['wins'] : 0 }, shards: 0 }),
 ];
 
 /** Upgrades an old save step by step, then fills in anything a newer build added. Throws on a save from the future. */
@@ -66,6 +74,7 @@ export function migrateProfile(raw: unknown): Profile {
     ...loaded,
     saveVersion: SAVE_VERSION,
     seen: { ...base.seen, ...(loaded.seen ?? {}) },
+    difficultyWins: { ...(loaded.difficultyWins ?? {}) },
     settings: { ...base.settings, ...(loaded.settings ?? {}) },
   };
 }
@@ -114,21 +123,37 @@ export interface RunOutcome {
   /** Lap the run ended on (a won run counts as one past the last lap for unlock purposes). */
   lap: number;
   ascension: number;
+  /** Omitted = 'normal'. */
+  difficulty?: DifficultyId;
 }
 
-/** Books a finished run and reports what it unlocked. */
-export function recordRun(content: Content, profile: Profile, outcome: RunOutcome): { unlocked: UnlockDef[]; ascensionUp: boolean } {
+/** What recordRun reports: unlocks, a new ascension, the shards banked and a difficulty the run opened. */
+export interface RunRecord {
+  unlocked: UnlockDef[];
+  ascensionUp: boolean;
+  shards: number;
+  difficultyUnlocked: DifficultyId | null;
+}
+
+/** Books a finished run (stats, wins per difficulty, shards) and reports what it unlocked. */
+export function recordRun(content: Content, profile: Profile, outcome: RunOutcome): RunRecord {
   const before = new Set(unlockedIds(content, profile));
+  const difficulty = outcome.difficulty ?? 'normal';
+  const closed = difficultyOrder(content).filter((id) => !difficultyUnlocked(content, profile, id));
   profile.runs++;
-  profile.bestLap = Math.max(profile.bestLap, outcome.won ? content.laps.length + 1 : outcome.lap);
+  profile.bestLap = Math.max(profile.bestLap, outcome.won ? lapsFor(content, difficulty).length + 1 : outcome.lap);
+  const { shards } = runShards(content, difficulty, outcome.won, outcome.lap);
+  profile.shards += shards;
   let ascensionUp = false;
   if (outcome.won) {
     profile.wins++;
+    profile.difficultyWins[difficulty] = (profile.difficultyWins[difficulty] ?? 0) + 1;
     // Winning at your highest available level opens the next one.
     if (outcome.ascension >= profile.ascensionUnlocked && profile.ascensionUnlocked < content.ascensions.length) {
       profile.ascensionUnlocked++;
       ascensionUp = true;
     }
   }
-  return { unlocked: content.unlocks.filter((u) => conditionMet(profile, u) && !before.has(u.id)), ascensionUp };
+  const opened = closed.find((id) => difficultyUnlocked(content, profile, id) && difficultyDef(content, id).unlockedBy === difficulty) ?? null;
+  return { unlocked: content.unlocks.filter((u) => conditionMet(profile, u) && !before.has(u.id)), ascensionUp, shards, difficultyUnlocked: opened };
 }

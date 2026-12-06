@@ -1,5 +1,6 @@
 import type { Content } from '../data/content';
 import { chargeEnemy } from './charge';
+import { bossRegen, extraPoison } from './elites';
 import { changeGold } from './instant';
 import { tryEnemyCast } from './skills';
 import { enemyAttack, enemyTarget, hitUnit, livingEnemies, monsterDef, summon } from './strike';
@@ -36,7 +37,7 @@ function normalAction(content: Content, state: RunState, enemy: EnemyState, atk:
   const target = enemyTarget(line, def.traits.includes('flying'), true);
   if (!target) return;
   hitUnit(content, state, enemy, target, atk, false, events);
-  poisonUnit(content, target, def.poison ?? 0, events);
+  poisonUnit(content, target, (def.poison ?? 0) + extraPoison(content, state, enemy), events);
   if (def.stealGold !== undefined) changeGold(content, state, -def.stealGold, 'stolen', events);
 }
 
@@ -45,6 +46,7 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
   const def = monsterDef(content, enemy);
   const line = formation(content, state);
   if (line.length === 0) return;
+  bossRegen(content, state, enemy, events);
   const atk = enemyAttack(content, state, enemy);
   enemy.age++;
 

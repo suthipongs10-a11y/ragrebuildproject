@@ -18,6 +18,8 @@ export interface DetailModel {
   /** What the unit wears in the item's slot (compared against when the item is in the bag). */
   worn: ItemInstance | null;
   bagFull: boolean;
+  /** Gold a sale pays now (sim sellValue: charms and relics raise it). */
+  sellGold: number;
   editable: boolean;
   usable: boolean;
   /** The sell button was tapped once: a high-rarity item waits for the second tap. */
@@ -119,7 +121,7 @@ export class ItemDetail extends Container {
       y = aDesc.y + aDesc.height + 8;
     }
 
-    const gold = m.content.items.sellGold[m.item.rarity];
+    const gold = m.sellGold;
     if (m.where === 'bag') {
       const sell = txt(t('inv.sell_value', { n: gold }), INV.text.label, UI_COLOR.gold, { bold: true });
       sell.position.set(card.pad, y + 6);

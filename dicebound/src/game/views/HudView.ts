@@ -2,17 +2,20 @@ import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
 import type { RunState } from '../../sim/types';
-import { TUNING } from '../anim/tuning';
+import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
+import { maxHearts } from '../../sim/mods';
 import { LAYOUT, TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { modsText, relicText } from '../describe';
+import { NUDGE } from '../ui/charms/tuning';
 import { label, panel } from '../ui/widgets';
 
 const BANNER_SCALE = 1.4;
 const DIM_ALPHA = 0.6;
+const HEART_MARGIN = 12;
 
 /** Everything that is neither board nor battlefield: resources, next wave, synergies, log, banners. */
 export class HudView extends Container {
@@ -28,6 +31,7 @@ export class HudView extends Container {
   private readonly dim = new Graphics();
   private readonly bannerSprite = new Sprite();
   private shownGold = 0;
+  private heartMax = 0;
 
   constructor(
     private readonly content: Content,
@@ -38,14 +42,7 @@ export class HudView extends Container {
   ) {
     super();
     const top = LAYOUT.topBar;
-    for (let i = 0; i < content.rules.hearts; i++) {
-      const heart = new Sprite(assets.frame('icon_heart'));
-      heart.width = top.heartSize;
-      heart.height = top.heartSize;
-      heart.position.set(top.x + i * top.heartGap, top.y);
-      this.hearts.push(heart);
-      this.addChild(heart);
-    }
+    this.fitHearts(content.rules.hearts);
     const coin = new Sprite(assets.frame('icon_gold'));
     coin.width = top.iconSize;
     coin.height = top.iconSize;
@@ -89,10 +86,28 @@ export class HudView extends Container {
     this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.die, this.dim, this.bannerSprite);
   }
 
-  sync(state: RunState): void {
+  /** One heart per place the run can hold (charms and ascension change it); they squeeze to stay clear of the gold. */
+  private fitHearts(max: number): void {
+    const top = LAYOUT.topBar;
+    this.heartMax = max;
+    while (this.hearts.length < max) {
+      const heart = new Sprite(this.assets.frame('icon_heart'));
+      heart.width = top.heartSize;
+      heart.height = top.heartSize;
+      this.hearts.push(heart);
+      this.addChild(heart);
+    }
+    const gap = max <= 3 ? top.heartGap : Math.floor((top.goldX - top.x - top.heartSize - HEART_MARGIN) / (max - 1));
     this.hearts.forEach((heart, i) => {
-      heart.texture = this.assets.frame(i < state.hearts ? 'icon_heart' : 'icon_heart_empty');
+      heart.visible = i < max;
+      heart.position.set(top.x + i * Math.min(top.heartGap, gap), top.y);
     });
+  }
+
+  sync(state: RunState): void {
+    const max = maxHearts(this.content, state);
+    if (max !== this.heartMax) this.fitHearts(max);
+    this.setHearts(state.hearts);
     this.shownGold = state.gold;
     this.gold.text = String(state.gold);
     this.lap.text = `${t('ui.lap', { lap: state.lap, total: this.content.laps.length })}   ${t('ui.turn', { turn: state.turn })}`;
@@ -193,6 +208,21 @@ export class HudView extends Container {
     });
     this.die.rotation = 0;
     await this.tweener.run(TUNING.dice.settle, (v) => show(`die_${value}`, 1.25 - 0.25 * v), easeOut);
+  }
+
+  /** A nudge changed the pending roll: the new face slides in from the side the push came from. */
+  async nudgeDie(value: number, dir: number): Promise<void> {
+    this.die.texture = this.assets.frame(`die_${value}`);
+    this.die.width = LAYOUT.die.size;
+    this.die.height = LAYOUT.die.size;
+    if (prefersReducedMotion()) return;
+    const home = this.die.x;
+    await this.tweener.run(NUDGE.slide.duration, (v) => {
+      this.die.x = home - dir * NUDGE.slide.distance * (1 - v);
+      this.die.alpha = v;
+    }, easeOut);
+    this.die.x = home;
+    this.die.alpha = 1;
   }
 
   hideDie(): void {

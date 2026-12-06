@@ -6,6 +6,7 @@ import type { Tweener } from './anim/tween';
 import { stars, tileName } from './describe';
 import type { ComboCues } from './ComboCues';
 import type { LandingCues } from './LandingCues';
+import { CharmCues, type CharmParts } from './CharmCues';
 import { CombatFx } from './CombatFx';
 import { SkillCues } from './SkillCues';
 import { ItemCues } from './itemdrop/ItemCues';
@@ -26,6 +27,7 @@ export class EventPlayer {
   private readonly landing: LandingCues;
   private readonly items: ItemCues;
   private readonly strikes: StrikeCues;
+  private readonly charmCues: CharmCues;
 
   constructor(
     private readonly content: Content,
@@ -34,7 +36,9 @@ export class EventPlayer {
     private readonly battle: BattleView,
     private readonly hud: HudView,
     cue: (id: string) => void,
+    charms: CharmParts,
   ) {
+    this.charmCues = new CharmCues(tweener, board, hud, charms, cue);
     this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
     this.landing = this.extras.landing;
     this.combat = new CombatFx(content, tweener, battle);
@@ -78,6 +82,7 @@ export class EventPlayer {
     this.landing.react(event);
     if (await this.skills.play(event, after)) return;
     if (await this.items.play(event, after)) return;
+    if (await this.charmCues.play(event)) return;
     switch (event.type) {
       case 'RunStarted':
       case 'RoundStarted':

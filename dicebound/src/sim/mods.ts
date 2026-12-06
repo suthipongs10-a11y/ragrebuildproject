@@ -2,11 +2,12 @@ import type { Content } from '../data/content';
 import type { ModKey } from '../data/gameSchema';
 import { charmMods } from '../data/charmSchema';
 import { hasRule, heldCharms } from './charmRules';
+import { difficultyMod } from './difficulty';
 import type { RunState } from './types';
 
-/** Total of one passive bonus from the leader, ascension, every relic, every charm (each copy) and every active synergy tier. */
+/** Total of one passive bonus from the leader, ascension, difficulty and run modifiers, every relic, every charm (each copy) and every active synergy tier. */
 export function mod(content: Content, state: RunState, key: ModKey): number {
-  let total = content.leaders[state.leaderId]?.mods[key] ?? 0;
+  let total = (content.leaders[state.leaderId]?.mods[key] ?? 0) + difficultyMod(content, state, key);
   for (const ascension of content.ascensions) {
     if (ascension.level <= state.ascension) total += ascension.mods[key] ?? 0;
   }

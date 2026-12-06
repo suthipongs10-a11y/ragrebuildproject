@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import type { MonsterDef } from '../data/gameSchema';
 import { chargeEnemy, chargeUnit } from './charge';
+import { checkBossPhase, eliteTrait, reflectedDamage } from './elites';
 import { changeGold } from './instant';
 import { critMultiplier, mod } from './mods';
 import type { Rng } from './rng';
@@ -32,10 +33,11 @@ export function enemyAttack(content: Content, state: RunState, enemy: EnemyState
   return enemy.atk * (1 + (state.turnState.enemyAtkPct + mod(content, state, 'enemyAtkPct')) / PERCENT);
 }
 
-/** Puts a new enemy on the field mid-fight, if there is room. */
-export function summon(content: Content, state: RunState, source: EnemyState, monsterId: string, events: GameEvent[]): void {
+/** Puts a new enemy on the field mid-fight, if there is room; `hpPct` starts it wounded (a split). */
+export function summon(content: Content, state: RunState, source: EnemyState, monsterId: string, events: GameEvent[], hpPct = PERCENT): void {
   if (livingEnemies(state).length >= content.rules.maxEnemies) return;
   const enemy = makeEnemy(content, state, monsterId);
+  if (hpPct < PERCENT) enemy.hp = Math.max(1, Math.round((enemy.maxHp * hpPct) / PERCENT));
   state.enemies.push(enemy);
   events.push({ type: 'MonsterSummoned', source: source.uid, enemy: { uid: enemy.uid, monsterId, hp: enemy.hp } });
 }
@@ -45,12 +47,15 @@ export function woundEnemy(content: Content, state: RunState, target: EnemyState
   if (target.hp <= 0) return;
   target.hp = Math.max(0, target.hp - damage);
   const def = monsterDef(content, target);
+  const trait = eliteTrait(content, target);
   if (target.hp > 0) {
-    if (def.enrage && !target.enraged && target.hp <= (target.maxHp * def.enrage.belowPct) / PERCENT) {
+    const enrage = def.enrage ?? trait?.enrage;
+    if (enrage && !target.enraged && target.hp <= (target.maxHp * enrage.belowPct) / PERCENT) {
       target.enraged = true;
-      target.atk = Math.round(target.atk * (1 + def.enrage.atkPct / PERCENT));
+      target.atk = Math.round(target.atk * (1 + enrage.atkPct / PERCENT));
       events.push({ type: 'EnemyEnraged', uid: target.uid });
     }
+    checkBossPhase(content, state, target, events);
     return;
   }
   events.push({ type: 'UnitDied', side: 'enemy', uid: target.uid });
@@ -60,6 +65,7 @@ export function woundEnemy(content: Content, state: RunState, target: EnemyState
     for (const unit of formation(content, state)) hitUnit(content, state, target, unit, def.onDeath.explode, true, events);
   }
   for (const monsterId of def.onDeath?.spawn ?? []) summon(content, state, target, monsterId, events);
+  if (trait?.split) for (let i = 0; i < trait.split.count; i++) summon(content, state, target, target.monsterId, events, trait.split.hpPct);
 }
 
 /** Poison stacks on a living enemy, up to the cap. */
@@ -76,10 +82,15 @@ export function poisonEnemy(content: Content, enemy: EnemyState, stacks: number,
 export function hitEnemy(content: Content, state: RunState, source: UnitState, target: EnemyState, raw: number, area: boolean, events: GameEvent[], rng: Rng): void {
   const critChance = unitStats(content, state, source).crit;
   const crit = critChance > 0 && rng.next() * PERCENT < critChance;
-  const damage = Math.max(content.rules.minDamage, Math.round(crit ? raw * content.items.critMultiplier : raw) - target.armor);
-  events.push(crit ? { type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed: 0, area, crit } : { type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed: 0, area });
+  const full = Math.max(content.rules.minDamage, Math.round(crit ? raw * content.items.critMultiplier : raw) - target.armor);
+  // An enemy shield (elite trait, run modifier) soaks the hit first.
+  const absorbed = Math.min(target.shield ?? 0, full);
+  if (absorbed > 0) target.shield = (target.shield ?? 0) - absorbed;
+  const damage = full - absorbed;
+  events.push(crit ? { type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed, area, crit } : { type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed, area });
   const dealt = Math.min(target.hp, damage);
   woundEnemy(content, state, target, damage, events);
+  reflect(content, target, source, dealt, events);
   chargeEnemy(content, target, content.rules.skills.chargeOnHurt, events);
   const leech = Math.min(maxHp(content, state, source) - source.hp, Math.round((dealt * affixTotal(content, source, 'lifesteal')) / PERCENT));
   if (leech > 0 && source.hp > 0) {
@@ -103,6 +114,15 @@ export function hitUnit(content: Content, state: RunState, source: EnemyState, t
     events.push({ type: 'ThornsDamage', source: target.uid, target: source.uid, damage: thorns });
     woundEnemy(content, state, source, thorns, events);
   }
+}
+
+/** A thorned elite sends part of a hit back at the unit that landed it (armor and shields do not help). */
+function reflect(content: Content, enemy: EnemyState, unit: UnitState, dealt: number, events: GameEvent[]): void {
+  const damage = Math.min(unit.hp, reflectedDamage(content, enemy, dealt));
+  if (damage <= 0) return;
+  unit.hp -= damage;
+  events.push({ type: 'ThornsDamage', source: enemy.uid, target: unit.uid, damage });
+  if (unit.hp === 0) events.push({ type: 'UnitDied', side: 'team', uid: unit.uid });
 }
 
 /**

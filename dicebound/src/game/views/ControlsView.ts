@@ -5,6 +5,7 @@ import type { Action } from '../../sim/types';
 import type { GameAssets } from '../assets';
 import { LAYOUT, TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
+import { NUDGE } from '../ui/charms/tuning';
 import { Button, label } from '../ui/widgets';
 
 export interface ControlsModel {
@@ -40,6 +41,7 @@ export class ControlsView extends Container {
   /** 0 = gold button, 1 = purple button, 2.. = die faces. */
   private focus = 0;
   private showFocus = false;
+  private docked = false;
   private primaryAction: Action | null = null;
   private secondaryAction: Action | null = null;
 
@@ -88,6 +90,20 @@ export class ControlsView extends Container {
 
   setInfo(text: string): void {
     this.info.text = text;
+    this.fitInfo();
+  }
+
+  /** The nudge row takes the space under the info text: the text moves up and squeezes into three lines. */
+  setDock(on: boolean): void {
+    this.docked = on;
+    this.fitInfo();
+  }
+
+  private fitInfo(): void {
+    const { dock } = NUDGE;
+    this.info.scale.set(1);
+    this.info.y = this.docked ? -dock.infoLift : 0;
+    if (this.docked && this.info.height > dock.infoMaxHeight) this.info.scale.set(Math.max(dock.infoMinScale, dock.infoMaxHeight / this.info.height));
   }
 
   /** The action bound to the big gold button (also the Space/Enter key). */

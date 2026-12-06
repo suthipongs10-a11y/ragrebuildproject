@@ -2,6 +2,7 @@ import type { Content } from '../data/content';
 import type { Rarity } from '../data/gameSchema';
 import { comboPreview } from './combos';
 import { liftRarity, rarityForRoll } from './items';
+import { dropWeights, runRule } from './difficulty';
 import { mod } from './mods';
 import type { Rng } from './rng';
 
@@ -9,8 +10,13 @@ const PERCENT = 100;
 import type { Combo, RunState, TileState } from './types';
 
 /** Rarity an omen in [0, 1) stands for on a tile of the given stars (items.json drops.weightsByStars). */
-export function rarityForOmen(content: Content, stars: number, omen: number): Rarity {
-  return rarityForRoll(content, stars, omen);
+export function rarityForOmen(content: Content, stars: number, omen: number, table = content.items.drops.weightsByStars): Rarity {
+  return rarityForRoll(content, stars, omen, table);
+}
+
+/** A dropped item's rarity at the run's level: its weights table, then lifted by dropRarityLift (scarce_loot). */
+export function dropRarity(content: Content, state: RunState, stars: number, roll: number): Rarity {
+  return liftRarity(rarityForRoll(content, stars, roll, dropWeights(content, state)), runRule(content, state, 'dropRarityLift'));
 }
 
 /** An omen level as a combo leaves it: a triple lifts it (up to the top level, mythic included; charms may lift it more). */
@@ -20,7 +26,7 @@ export function comboOmen(content: Content, state: RunState, omen: Rarity, combo
 
 /** The omen level for a tile's stars as `combo` leaves it; a tile at the top star level may be lifted by charms. */
 export function omenLevel(content: Content, state: RunState, stars: number, combo: Combo | null = null): Rarity {
-  const level = comboOmen(content, state, rarityForOmen(content, stars, state.omen), combo);
+  const level = comboOmen(content, state, dropRarity(content, state, stars, state.omen), combo);
   return stars >= content.rules.maxStars ? liftRarity(level, mod(content, state, 'topStarRarity')) : level;
 }
 

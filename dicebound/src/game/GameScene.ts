@@ -6,22 +6,25 @@ import type { Content } from '../data/content';
 import { applyAction, legalActions } from '../sim/apply';
 import { upgradeCost } from '../sim/board';
 import { omenRarity } from '../sim/rarity';
-import { campPrices, paidRerollCost } from '../sim/extras';
+import { paidRerollCost } from '../sim/extras';
 import { createRun, type RunOptions } from '../sim/run';
 import type { Action, GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import { Tweener } from './anim/tween';
 import type { GameAssets } from './assets';
-import { shopItemText, stars, tileEffectText, tileHoverText, tileName } from './describe';
+import { stars, tileEffectText, tileHoverText, tileName } from './describe';
 import { EventPlayer } from './EventPlayer';
 import { LAYOUT } from './layout';
-import { rewardCard } from './rewardCard';
+import { phaseChoice } from './phaseChoice';
 import { COLOR } from './theme';
 import { InventoryUi } from './ui/inventory/InventoryUi';
+import { CharmBar } from './ui/charms/CharmBar';
+import { CharmOffer } from './ui/charms/CharmOffer';
+import { NudgeDock } from './ui/nudge/NudgeDock';
 import { Button } from './ui/widgets';
 import { BattleView } from './views/BattleView';
 import { BoardView } from './views/BoardView';
-import { ChoiceOverlay, type ChoiceButton, type ChoiceCard } from './views/ChoiceOverlay';
+import { ChoiceOverlay } from './views/ChoiceOverlay';
 import { ControlsView } from './views/ControlsView';
 import { HudView } from './views/HudView';
 
@@ -48,6 +51,10 @@ export class GameScene extends Container {
   private readonly hud: HudView;
   private readonly controls: ControlsView;
   private readonly overlay: ChoiceOverlay;
+  /** Held charms along the top of the battle panel, the charm pick screen and the nudge row under the roll info. */
+  private readonly charmBar: CharmBar;
+  private readonly charmOffer: CharmOffer;
+  private readonly nudge: NudgeDock;
   /** The BAG button and the character & equipment sheet. */
   readonly inventory: InventoryUi;
   private readonly player: EventPlayer;
@@ -78,11 +85,15 @@ export class GameScene extends Container {
     this.inventory = new InventoryUi(content, assets, this.tweener, (action) => void this.tryAction(action));
     this.battle.onTeamTap = (uid) => this.inventory.open(uid);
     this.overlay = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'));
-    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id) => this.hooks.onCue(id));
+    this.charmBar = new CharmBar(content, assets, this.tweener);
+    this.charmOffer = new CharmOffer(content, assets, this.tweener);
+    this.nudge = new NudgeDock(content, assets, this.board, (action) => void this.tryAction(action));
+    this.controls.addChild(this.nudge);
+    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id) => this.hooks.onCue(id), { bar: this.charmBar, offer: this.charmOffer });
 
     this.speedButton = new Button(assets.frame('btn_green'), assets.frame('btn_green_pressed'), SPEED_WIDTH, SPEED_HEIGHT, '', () => this.cycleSpeed());
     this.speedButton.position.set(LAYOUT.status.x + LAYOUT.status.width - SPEED_WIDTH - LAYOUT.panelPad, LAYOUT.status.y + LAYOUT.panelPad / 2);
-    this.addChild(this.battle, this.board, this.controls, this.hud, this.speedButton, this.inventory, this.overlay);
+    this.addChild(this.battle, this.board, this.controls, this.hud, this.charmBar, this.speedButton, this.inventory, this.overlay, this.charmOffer);
     this.setSpeed(1);
   }
 
@@ -124,6 +135,7 @@ export class GameScene extends Container {
   async startRun(seed: number, options: RunOptions): Promise<void> {
     if (this.busy) return;
     this.overlay.hide();
+    this.charmOffer.hide();
     this.hud.hideResult();
     this.board.setPawn(this.content.leaders[options.leaderId ?? this.content.rules.startingLeader]?.pawn ?? '');
     const { state, events } = createRun(this.content, seed, options);
@@ -133,6 +145,8 @@ export class GameScene extends Container {
   /** Picks a saved run back up exactly where it was left. */
   resume(state: RunState): void {
     this.overlay.hide();
+    this.charmOffer.hide();
+    this.charmBar.clear();
     this.hud.hideResult();
     this.state = state;
     this.board.setPawn(this.content.leaders[state.leaderId]?.pawn ?? '');
@@ -151,6 +165,7 @@ export class GameScene extends Container {
     // Nothing may start while the last action is still playing out (it would overlap two runs).
     const state = this.state;
     if (this.busy || !state || state.phase === 'ended') return;
+    if (this.charmOffer.visible) return this.charmOffer.handle(action);
     if (this.overlay.visible) return this.overlay.handle(action);
     if (state.phase === 'placeTile') return this.handlePlacement(action, state);
     const digit = /^digit(\d)$/.exec(action);
@@ -211,39 +226,15 @@ export class GameScene extends Container {
     } else this.hooks.onStable(state);
   }
 
-  /** Shop and camp phases are answered on a card overlay rather than with the two buttons. */
+  /** Charm offers have their own screen; shop and camp phases are answered on a card overlay rather than with the two buttons. */
   private showPhaseOverlay(): void {
     const state = this.state;
     if (!state) return;
-    if (state.phase === 'reward') {
-      const prices = campPrices(this.content, state);
-      const cards = state.rewardOptions.map((option, index): ChoiceCard => ({
-        ...rewardCard(this.content, this.assets, option, () => void this.tryAction({ type: 'chooseReward', index })),
-        footer: prices.reward === 0 ? t('ui.free') : t('ui.cost', { cost: prices.reward }),
-        enabled: state.gold >= prices.reward,
-      }));
-      const buttons: ChoiceButton[] = [];
-      if (prices.reroll !== null) buttons.push({ label: t('ui.redraw', { cost: prices.reroll }), enabled: state.gold >= prices.reroll, onPress: () => void this.tryAction({ type: 'rerollReward' }) });
-      if (prices.heart !== null) buttons.push({ label: t('ui.buy_heart', { cost: prices.heart }), enabled: state.gold >= prices.heart, onPress: () => void this.tryAction({ type: 'buyHeart' }) });
-      if (state.rewardsTaken > 0) buttons.push({ label: t('ui.leave_camp'), enabled: true, onPress: () => void this.tryAction({ type: 'leaveCamp' }) });
-      const title = state.rewardsTaken === 0 ? t('ui.camp') : t('ui.camp_more', { cost: prices.reward });
-      this.overlay.show(`${title}   ·   ${t('ui.cost', { cost: state.gold })}`, cards, buttons);
-    } else if (state.phase === 'shop') {
-      const cards = state.shop.map((offer, index): ChoiceCard => {
-        const text = shopItemText(this.content, offer.itemId, offer.relicId, offer.unitId, state);
-        const icon = offer.relicId ? this.content.relics[offer.relicId]?.icon : this.content.shopItems[offer.itemId]?.icon;
-        return {
-          icon: this.assets.frame(icon ?? ''),
-          tag: t(`shop.${offer.itemId}.name`),
-          title: text.name,
-          body: text.body,
-          footer: offer.sold ? t('ui.sold') : t('ui.cost', { cost: offer.cost }),
-          enabled: !offer.sold && state.gold >= offer.cost,
-          onPick: () => void this.tryAction({ type: 'buy', index }),
-        };
-      });
-      this.overlay.show(`${t('ui.shop')}   ·   ${t('ui.cost', { cost: state.gold })}`, cards, [{ label: t('ui.leave'), enabled: true, onPress: () => void this.tryAction({ type: 'leaveShop' }) }]);
-    }
+    const send = (action: Action): void => void this.tryAction(action);
+    if (state.phase !== 'charm') this.charmOffer.hide();
+    else return this.charmOffer.show(state, send);
+    const choice = phaseChoice(this.content, this.assets, state, send);
+    if (choice) this.overlay.show(choice.title, choice.cards, choice.buttons);
   }
 
   private hoverTile(index: number | null): void {
@@ -272,6 +263,8 @@ export class GameScene extends Container {
       glyphs: { confirm: glyphs.confirm, alt: glyphs.alt },
       showFocus: this.showFocus,
     });
+    this.charmBar.sync(state, this.busy);
+    this.controls.setDock(this.nudge.sync(state, this.busy));
     this.board.setTarget(null);
     this.player.combos.sync(state, this.busy);
     if (!here) return;
@@ -282,6 +275,8 @@ export class GameScene extends Container {
         return this.setInfo(t('info.roll', { tile: tileName(here) }));
       case 'shop':
         return this.setInfo(t('info.shop'));
+      case 'charm':
+        return this.setInfo(t('info.charm'));
       case 'reward':
         return this.setInfo(t(state.rewardsTaken === 0 ? 'info.reward' : 'info.camp_more'));
       case 'placeTile': {

@@ -1,6 +1,8 @@
 import type { Content } from '../data/content';
+import type { DifficultyId } from '../data/difficultySchema';
 import { placeHazards } from './board';
 import { offerCharm } from './charmOffer';
+import { rollModifiers } from './difficulty';
 import { mod, nudgesPerLap, rerollsPerLap } from './mods';
 import { createRng, createRngState } from './rng';
 import { startingSkillLevels } from './skillLevels';
@@ -21,6 +23,10 @@ export interface RunOptions {
   rewardFaces?: string[];
   /** false skips the run-start charm offer (charms.json offer.offerAtStart); tests use it to start on 'roll'. */
   startCharmOffer?: boolean;
+  /** Difficulty level (difficulties.json); omitted = 'normal', which plays exactly as before difficulties existed. */
+  difficulty?: DifficultyId;
+  /** Run modifiers to use instead of rolling them (tests, dev tools); omitted = rolled by the level's modifierCount. */
+  modifiers?: string[];
 }
 
 /** Starts a run. Everything random about it follows from `seed`. */
@@ -30,14 +36,19 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   const leaderId = opts.leaderId ?? rules.startingLeader;
   const board = content.boards[opts.boardId ?? rules.startingBoard];
   const leader = content.leaders[leaderId];
+  const difficulty = opts.difficulty ?? 'normal';
   if (!board) throw new Error(`unknown board "${rules.startingBoard}"`);
   if (!leader) throw new Error(`unknown leader "${leaderId}"`);
+  if (!(difficulty in content.difficulty.levels)) throw new Error(`unknown difficulty "${difficulty}"`);
+  for (const id of opts.modifiers ?? []) if (!(id in content.difficulty.modifiers)) throw new Error(`unknown run modifier "${id}"`);
   const events: GameEvent[] = [{ type: 'RunStarted', seed }];
   const state: RunState = {
     seed,
     rng: createRngState(seed),
     leaderId,
     ascension: opts.ascension ?? 0,
+    difficulty,
+    modifiers: [],
     rewardTiles: opts.rewardTiles ?? Object.values(content.tiles).filter((t) => t.reward).map((t) => t.id),
     rewardFaces: opts.rewardFaces ?? Object.keys(content.faces),
     relics: [],
@@ -80,12 +91,15 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     charmOffer: [],
     charmCounters: {},
   };
-  // Ascension can shave the starting purse and hearts.
+  const rng = createRng(state.rng);
+  // Modifiers come first: they may change the purse, hearts and rerolls below. Normal and Hard draw nothing here.
+  state.modifiers = opts.modifiers ? [...opts.modifiers] : rollModifiers(content, difficulty, rng);
+  if (state.modifiers.length > 0) events.push({ type: 'RunModifiers', ids: [...state.modifiers] });
+  // Ascension (and the difficulty) can shave the starting purse and hearts.
   state.gold = Math.max(0, state.gold + mod(content, state, 'startGold'));
   state.hearts = Math.max(1, state.hearts + mod(content, state, 'hearts'));
   state.rerollsLeft = rerollsPerLap(content, state);
   state.nudges = nudgesPerLap(content, state);
-  const rng = createRng(state.rng);
   for (const unitId of [...rules.startingUnits, ...leader.startingUnits]) gainUnitXp(content, state, unitId, 1, events);
   state.nextWave = drawWave(content, state, rng);
   spawnNextWave(content, state, rng, events);

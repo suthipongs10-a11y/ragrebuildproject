@@ -59,7 +59,7 @@ try {
     for (const id of ids) if (reference && !(`${kind}.${id}.name` in reference)) errors.push(`locales: missing "${kind}.${id}.name"`);
   }
   // Skills live on their owners (units.json / monsters.json); several monsters may share one skill id.
-  const skills = [...Object.values(content.units).flatMap((unit) => unit.skills), ...Object.values(content.monsters).flatMap((monster) => (monster.skill ? [monster.skill] : []))];
+  const skills = [...Object.values(content.units).flatMap((unit) => unit.skills), ...Object.values(content.monsters).flatMap((monster) => (monster.skill ? [monster.skill] : [])), ...Object.values(content.difficulty.skills)];
   for (const id of new Set(skills.map((skill) => skill.id))) {
     for (const part of ['name', 'desc']) if (reference && !(`skill.${id}.${part}` in reference)) errors.push(`locales: missing "skill.${id}.${part}"`);
   }
@@ -82,6 +82,15 @@ try {
     }
     if (!assetIds.has(charm.icon)) errors.push(`charm ${charm.id}: icon "${charm.icon}" is not in assets/manifest.json`);
   }
+  // Difficulties: names, descriptions and unlock hints; elite traits and run modifiers named and described; modifier icons real.
+  const described: string[] = [
+    ...Object.keys(content.difficulty.levels).flatMap((id) => [`difficulty.${id}.name`, `difficulty.${id}.desc`, `difficulty.${id}.unlock`]),
+    ...Object.keys(content.difficulty.eliteTraits).flatMap((id) => [`elite.${id}.name`, `elite.${id}.desc`]),
+    ...Object.keys(content.difficulty.modifiers).flatMap((id) => [`modifier.${id}.name`, `modifier.${id}.desc`]),
+    'currency.shards.name',
+  ];
+  for (const key of described) if (reference && !(key in reference)) errors.push(`locales: missing "${key}"`);
+  for (const modifier of Object.values(content.difficulty.modifiers)) if (!assetIds.has(modifier.icon)) errors.push(`modifier ${modifier.id}: icon "${modifier.icon}" is not in assets/manifest.json`);
   const tierCount = content.rules.unitXpForTier.length;
   for (const unit of Object.values(content.units)) {
     for (let tier = 1; tier <= tierCount; tier++) {
@@ -96,7 +105,7 @@ try {
       if (!assetIds.has(`${monster.sprite}_${pose}`)) errors.push(`${monster.id}: missing frame ${monster.sprite}_${pose}`);
     }
   }
-  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps, ${Object.keys(content.charms).length} charms`;
+  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers`;
   const spire = loadSpireContent();
   for (const item of Object.values(spire.items)) {
     if (!assetIds.has(item.icon)) errors.push(`spire item ${item.id}: icon "${item.icon}" is not in assets/manifest.json`);
