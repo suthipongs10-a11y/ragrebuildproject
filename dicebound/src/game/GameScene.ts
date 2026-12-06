@@ -7,6 +7,7 @@ import { applyAction, legalActions } from '../sim/apply';
 import { upgradeCost } from '../sim/board';
 import { omenRarity } from '../sim/rarity';
 import { paidRerollCost } from '../sim/extras';
+import { lapsFor } from '../sim/difficulty';
 import { createRun, type RunOptions } from '../sim/run';
 import type { Action, GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
@@ -74,7 +75,7 @@ export class GameScene extends Container {
   ) {
     super();
     this.addChild(new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill(COLOR.background));
-    const firstTheme = content.laps[0]?.theme ?? '';
+    const firstTheme = lapsFor(content, 'normal')[0]?.theme ?? '';
     this.board = new BoardView(content, assets, this.tweener, `board_${firstTheme}`, (index) => this.hoverTile(index), (index) => void this.tryAction({ type: 'placeTile', index }));
     this.board.position.set(LAYOUT.board.x, LAYOUT.board.y);
     this.battle = new BattleView(content, assets, this.tweener, `bg_${firstTheme}`);
@@ -150,7 +151,7 @@ export class GameScene extends Container {
     this.hud.hideResult();
     this.state = state;
     this.board.setPawn(this.content.leaders[state.leaderId]?.pawn ?? '');
-    this.player.enterLap(state.lap);
+    this.player.enterLap(state);
     this.battle.clear();
     this.hud.clearLog();
     this.syncAll(state);

@@ -1,4 +1,5 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
+import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
 import { formation, maxHp } from '../../sim/team';
 import type { RunState, SpawnedEnemy } from '../../sim/types';
@@ -239,7 +240,8 @@ export class BattleView extends Container {
     for (const enemy of state.enemies) {
       if (enemy.hp > 0 && !this.actors.has(enemy.uid)) void this.addEnemy({ uid: enemy.uid, monsterId: enemy.monsterId, hp: enemy.hp });
       const actor = this.actors.get(enemy.uid);
-      actor?.setHp(enemy.hp, enemy.maxHp, 0, false);
+      actor?.setHp(enemy.hp, enemy.maxHp, enemy.shield ?? 0, false);
+      if (enemy.elite && enemy.hp > 0) actor?.markElite(`${t('elite.tag')}: ${t(`elite.${enemy.elite}.name`)}`);
       const skill = this.content.monsters[enemy.monsterId]?.skill;
       if (skill) actor?.setCharge(enemy.charge, skill.charge, false);
       if (enemy.enraged) actor?.setBasePose('enraged');

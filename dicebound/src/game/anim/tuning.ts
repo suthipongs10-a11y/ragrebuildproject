@@ -1,4 +1,5 @@
 import { DROP_TUNING } from './dropTuning';
+import { DIFFICULTY_TUNING } from './difficultyTuning';
 import { SKILL_TUNING } from './skillTuning';
 
 /** Every animation timing and feel value lives here (CLAUDE.md §4). Times are milliseconds. */
@@ -178,6 +179,8 @@ export const TUNING = {
   skill: SKILL_TUNING,
   /** The item drop moment, card, flight and equip feedback (see dropTuning.ts). */
   drop: DROP_TUNING,
+  /** Run modifiers, elites, shields and boss phases (see difficultyTuning.ts). */
+  difficulty: DIFFICULTY_TUNING,
 } as const;
 
 let reduceMotionSetting = false;

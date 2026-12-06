@@ -8,6 +8,8 @@ import { ChoiceOverlay, type ChoiceCard } from '../game/views/ChoiceOverlay';
 import { CodexView } from '../game/views/CodexView';
 import type { PlatformService } from '../platform';
 import { desktopBridge } from '../platform/storage';
+import type { DifficultyId } from '../data/difficultySchema';
+import { difficultyOrder, difficultyUnlocked, runLaps, runShards } from '../sim/difficulty';
 import type { RunState } from '../sim/types';
 import type { AudioService } from './audio';
 import { resolveLocale, setLocale, t } from './i18n';
@@ -156,7 +158,7 @@ export class App {
     if (import.meta.env.DEV) rows.push({ label: t('menu.spire'), activate: () => this.spire.openEntry() });
     if (desktopBridge()) rows.push({ label: t('menu.quit'), activate: () => this.platform.quit() });
     const note = this.save.profileWasReset ? `${t('menu.save_reset')}\n` : '';
-    this.menu(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`);
+    this.menu(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}\n${t('menu.shards', { n: this.profile.shards })}`);
   }
 
   private openCodex(): void {
@@ -248,10 +250,22 @@ export class App {
     const boards = available(this.content, this.profile, 'board');
     let ascension = 0;
     let board = boards[0] ?? this.content.rules.startingBoard;
-    const start = (): void => this.chooseLeader({ ascension, boardId: board });
-    // Nothing to set up until the player has unlocked a choice.
-    if (this.profile.ascensionUnlocked === 0 && boards.length <= 1) return start();
-    const rows: MenuRow[] = [];
+    const levels = difficultyOrder(this.content);
+    let difficulty: DifficultyId = levels[0] ?? 'normal';
+    const open = (): boolean => difficultyUnlocked(this.content, this.profile, difficulty);
+    const start = (): void => {
+      if (open()) this.chooseLeader({ ascension, boardId: board, difficulty });
+    };
+    const rows: MenuRow[] = [
+      {
+        label: t('setup.difficulty'),
+        value: () => `${t(`difficulty.${difficulty}.name`)}${open() ? '' : `  (${t('setup.locked')})`}`,
+        hint: () => (open() ? t(`difficulty.${difficulty}.desc`) : t('setup.difficulty_locked', { how: t(`difficulty.${difficulty}.unlock`) })),
+        adjust: (direction) => {
+          difficulty = levels[(levels.indexOf(difficulty) + direction + levels.length) % levels.length] ?? difficulty;
+        },
+      },
+    ];
     if (this.profile.ascensionUnlocked > 0) {
       rows.push({
         label: t('setup.ascension'),
@@ -271,11 +285,11 @@ export class App {
         },
       });
     }
-    rows.push({ label: t('setup.start'), activate: start }, { label: t('menu.back'), activate: () => this.pop() });
+    rows.push({ label: t('setup.start'), hint: () => (open() ? '' : t('setup.difficulty_locked', { how: t(`difficulty.${difficulty}.unlock`) })), activate: start }, { label: t('menu.back'), activate: () => this.pop() });
     this.menu(t('setup.title'), rows, () => this.pop());
   }
 
-  private chooseLeader(options: { ascension: number; boardId: string }): void {
+  private chooseLeader(options: { ascension: number; boardId: string; difficulty: DifficultyId }): void {
     const unlocked = available(this.content, this.profile, 'leader');
     const cards = Object.values(this.content.leaders).map((leader): ChoiceCard => {
       const open = unlocked.includes(leader.id);
@@ -293,6 +307,7 @@ export class App {
             leaderId: leader.id,
             ascension: options.ascension,
             boardId: options.boardId,
+            difficulty: options.difficulty,
             rewardTiles: available(this.content, this.profile, 'tile'),
             rewardFaces: available(this.content, this.profile, 'face'),
           });
@@ -316,13 +331,17 @@ export class App {
 
   private finishRun(state: RunState): void {
     const won = state.result === 'won';
-    const { unlocked, ascensionUp } = recordRun(this.content, this.profile, { won, lap: state.lap, ascension: state.ascension, difficulty: state.difficulty });
+    const { unlocked, ascensionUp, shards, difficultyUnlocked: opened } = recordRun(this.content, this.profile, { won, lap: state.lap, ascension: state.ascension, difficulty: state.difficulty });
     this.savedRun = null;
     void this.save.clearRun();
     void this.save.saveProfile(this.profile);
-    const lines = [won ? t('result.body_won', { level: state.ascension }) : t('result.body_lost', { lap: state.lap, total: this.content.laps.length })];
+    const lines = [won ? t('result.body_won', { level: state.ascension }) : t('result.body_lost', { lap: state.lap, total: runLaps(this.content, state).length })];
     if (unlocked.length > 0) lines.push(t('result.unlocked', { list: unlocked.map(unlockName).join(', ') }));
     if (ascensionUp) lines.push(t('result.ascension', { level: this.profile.ascensionUnlocked }));
+    const reward = runShards(this.content, state.difficulty, won, state.lap).breakdown;
+    const bonus = reward.winBonus > 0 ? t('result.shards_bonus', { win: reward.winBonus }) : '';
+    lines.push(`${t('result.shards', { shards })}\n${t('result.shards_detail', { laps: reward.laps, perLap: reward.perLap, bonus, mult: reward.multiplier })}`);
+    if (opened) lines.push(t('result.difficulty_unlocked', { name: t(`difficulty.${opened}.name`) }));
     setTimeout(() => {
       this.menu(
         t(won ? 'result.won' : 'result.lost'),

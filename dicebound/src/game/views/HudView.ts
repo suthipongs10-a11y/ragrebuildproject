@@ -6,6 +6,7 @@ import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
+import { runLaps } from '../../sim/difficulty';
 import { maxHearts } from '../../sim/mods';
 import { LAYOUT, TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
@@ -110,7 +111,7 @@ export class HudView extends Container {
     this.setHearts(state.hearts);
     this.shownGold = state.gold;
     this.gold.text = String(state.gold);
-    this.lap.text = `${t('ui.lap', { lap: state.lap, total: this.content.laps.length })}   ${t('ui.turn', { turn: state.turn })}`;
+    this.lap.text = `${t('ui.lap', { lap: state.lap, total: runLaps(this.content, state).length })}   ${t('ui.turn', { turn: state.turn })}`;
     this.counts.text = `${t('ui.rerolls', { n: state.rerollsLeft })}    ${t('ui.force_dice', { n: state.forceDice })}`;
     this.setNextWave(state.nextWave);
     this.statusIcons.removeChildren();

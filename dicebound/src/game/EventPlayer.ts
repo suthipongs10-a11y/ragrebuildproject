@@ -52,8 +52,8 @@ export class EventPlayer {
   }
 
   /** Sets the act's board and backdrop without playing anything (used when a saved run is opened). */
-  enterLap(lap: number): void {
-    this.extras.enterLap(lap, true);
+  enterLap(state: RunState): void {
+    this.extras.enterLap(state.lap, state, true);
   }
 
   async play(events: GameEvent[], after: RunState): Promise<void> {
@@ -265,7 +265,7 @@ export class EventPlayer {
         return;
       case 'LapStarted':
         hud.log(t('log.lap', { lap: event.lap }));
-        this.extras.enterLap(event.lap);
+        this.extras.enterLap(event.lap, after);
         return;
       default:
         // Everything from the later systems (shop, relics, poison, summons, hazards...) lives next door.

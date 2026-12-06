@@ -1,11 +1,12 @@
-import { Container, Graphics, Sprite } from 'pixi.js';
+import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import type { Rarity } from '../../data/gameSchema';
 import { TUNING } from '../anim/tuning';
 import { arc, easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
-import { UI_COLOR } from '../theme';
+import { FONT_FAMILY, UI_COLOR } from '../theme';
 import { unitPrefix } from '../unitLook';
+import { EliteBadge } from './EliteBadge';
 import { RarityAura } from './RarityAura';
 import { SkillGauge } from './SkillGauge';
 import { TauntMark } from './TauntMark';
@@ -26,6 +27,8 @@ export class Actor extends Container {
   private maxHp = 1;
   private shownHp = 1;
   private shield = 0;
+  private readonly shieldNumber: Text;
+  private badge: EliteBadge | null = null;
   private breathSeed = 0;
   private gauge: SkillGauge | null = null;
   private taunt: TauntMark | null = null;
@@ -44,7 +47,12 @@ export class Actor extends Container {
     super();
     this.body.anchor.set(0.5, 1);
     // Normal blend: an additive ring washes out on bright ground such as the desert.
-    this.addChild(this.aura, this.body, this.aura.front, this.bar, this.stars);
+    const sn = TUNING.difficulty.shieldNumber;
+    this.shieldNumber = new Text({ text: '', style: { fontFamily: FONT_FAMILY, fontWeight: '900', fontSize: sn.font, fill: UI_COLOR.shield, stroke: { color: UI_COLOR.black, width: sn.stroke } } });
+    this.shieldNumber.anchor.set(0, 1);
+    this.shieldNumber.position.set(barWidth / 2 + sn.gap, LAYOUT.hpBar.offsetY + LAYOUT.hpBar.height + sn.lift);
+    this.shieldNumber.visible = false;
+    this.addChild(this.aura, this.body, this.aura.front, this.bar, this.stars, this.shieldNumber);
     this.bar.position.set(-barWidth / 2, LAYOUT.hpBar.offsetY);
     // Just above the bar: below it, the back row of the formation would be cut by the battlefield's lower edge.
     // Only the team shows a tier, so enemies leave it hidden.
@@ -152,7 +160,26 @@ export class Actor extends Container {
     const share = Math.max(0, Math.min(1, this.shownHp / this.maxHp));
     this.bar.clear().roundRect(-1, -1, this.barWidth + 2, height + 2, HP_RADIUS).fill(UI_COLOR.hpBack);
     if (share > 0) this.bar.roundRect(0, 0, this.barWidth * share, height, HP_RADIUS).fill(this.barColor);
-    if (this.shield > 0) this.bar.roundRect(0, -height * 0.6, Math.min(this.barWidth, this.barWidth * (this.shield / this.maxHp) * 3), height * 0.4, 2).fill(UI_COLOR.shield);
+    const { height: sh, gap } = TUNING.difficulty.shieldBar;
+    if (this.shield > 0) this.bar.roundRect(0, -sh - gap, Math.min(this.barWidth, this.barWidth * (this.shield / this.maxHp)), sh, 2).fill(UI_COLOR.shield);
+    this.shieldNumber.visible = this.facing === -1 && this.shield > 0 && !this.dead;
+    this.shieldNumber.text = this.shield > 0 ? String(Math.ceil(this.shield)) : '';
+  }
+
+  /** An enemy gains shield mid-fight (an elite trait, a run modifier). */
+  addShield(amount: number): void {
+    this.shield += amount;
+    this.drawBar();
+  }
+
+  /** Elite: a badge with the trait name over the head, and the HP its bonus gave. */
+  markElite(label: string, hp?: number): void {
+    if (hp !== undefined) this.setHp(hp, hp, this.shield, false);
+    if (!this.badge) {
+      this.badge = new EliteBadge(this.tweener);
+      this.addChild(this.badge);
+    }
+    this.badge.show(label, -this.body.height);
   }
 
   /** Called every frame: the idle "breathing" (no allocation here). */
@@ -203,6 +230,8 @@ export class Actor extends Container {
   async die(pose: string | null): Promise<void> {
     this.dead = true;
     this.bar.visible = false;
+    this.shieldNumber.visible = false;
+    if (this.badge) this.badge.visible = false;
     if (this.gauge) this.gauge.visible = false;
     if (pose) this.setPose(pose);
     await this.tweener.run(TUNING.death.duration, (t) => {
@@ -217,6 +246,7 @@ export class Actor extends Container {
     this.dead = false;
     this.visible = true;
     this.bar.visible = true;
+    this.shieldNumber.visible = this.facing === -1 && this.shield > 0;
     if (this.gauge) this.gauge.visible = true;
     this.body.alpha = 1;
     this.body.scale.set(1);

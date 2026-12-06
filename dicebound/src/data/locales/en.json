@@ -894,5 +894,11 @@
   "currency.shards.desc": "Every finished run banks some; harder difficulties bank more. Kept between runs.",
   "result.shards": "+{shards} Bone Chips",
   "log.boss_phase": "{name} enters its second phase!",
-  "log.elite": "Elite {name}: {trait}"
+  "log.elite": "Elite {name}: {trait}",
+  "banner.boss_phase": "SECOND PHASE!",
+  "setup.difficulty_locked": "LOCKED: {how}",
+  "result.shards_detail": "{laps} laps x {perLap}{bonus} x{mult}",
+  "result.shards_bonus": " + {win} win bonus",
+  "menu.shards": "Bone Chips: {n}",
+  "result.difficulty_unlocked": "{name} difficulty unlocked!"
 }

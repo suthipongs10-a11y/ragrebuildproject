@@ -22,13 +22,14 @@ export class ComboBanner extends Container {
     this.visible = false;
   }
 
-  async show(title: string, sub: string, color: number, big: boolean): Promise<void> {
+  async show(title: string, sub: string, color: number, big: boolean, options: { subSize?: number; hold?: number } = {}): Promise<void> {
     const b = TUNING.combo.banner;
     const calm = prefersReducedMotion();
     this.title.text = title;
     this.title.style.fill = color;
     this.title.style.fontSize = big ? b.tripleTitle : b.title;
     this.sub.text = sub;
+    this.sub.style.fontSize = options.subSize ?? b.sub;
     this.title.position.set(0, 0);
     this.sub.position.set(0, this.title.height / 2 + b.gap + this.sub.height / 2);
     const width = Math.max(this.title.width, this.sub.width) + b.platePadX * 2;
@@ -40,7 +41,7 @@ export class ComboBanner extends Container {
       this.alpha = v;
       this.scale.set(calm ? 1 : b.startScale - (b.startScale - 1) * v);
     }, easeOut);
-    await this.tweener.wait(calm ? b.holdCalm : b.hold);
+    await this.tweener.wait(options.hold ?? (calm ? b.holdCalm : b.hold));
     await this.tweener.run(b.out, (v) => (this.alpha = 1 - v), easeIn);
     this.visible = false;
   }

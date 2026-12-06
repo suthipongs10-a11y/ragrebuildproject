@@ -851,12 +851,12 @@
   "difficulty.normal.name": "ปกติ",
   "difficulty.normal.desc": "รันมาตรฐาน: 10 รอบ 3 Act แล้วปิดท้ายด้วยปีศาจลูกเต๋า",
   "difficulty.normal.unlock": "เปิดให้เล่นตั้งแต่แรก",
-  "difficulty.hard.name": "โหด",
+  "difficulty.hard.name": "ยาก",
   "difficulty.hard.desc": "15 รอบ มีมอนอีลิท บอสมากขึ้นและมีร่างที่สอง มอนทุกตัวมีสกิล ของดรอปดีขึ้นและได้เครื่องรางเพิ่ม 1 ครั้ง",
   "difficulty.hard.unlock": "ชนะรันระดับปกติเพื่อปลดล็อก",
   "difficulty.hell.name": "นรก",
   "difficulty.hell.desc": "20 รอบ สกิลมอนชาร์จเร็วขึ้น ช่องอันตรายแรงขึ้น และทุกรันสุ่มคำสาป 1-2 อย่าง ของดรอปดีที่สุด",
-  "difficulty.hell.unlock": "ชนะรันระดับโหดเพื่อปลดล็อก",
+  "difficulty.hell.unlock": "ชนะรันระดับยากเพื่อปลดล็อก",
   "difficulty.unlocked": "ปลดล็อกระดับ {name} แล้ว!",
   "elite.tag": "อีลิท",
   "elite.shielded.name": "มีโล่",
@@ -894,5 +894,11 @@
   "currency.shards.desc": "ทุกรันที่จบได้สะสมไว้ ยิ่งยากยิ่งได้มาก เก็บข้ามรัน",
   "result.shards": "+{shards} เศษกระดูกเต๋า",
   "log.boss_phase": "{name} เข้าสู่ร่างที่สอง!",
-  "log.elite": "อีลิท {name}: {trait}"
+  "log.elite": "อีลิท {name}: {trait}",
+  "banner.boss_phase": "ร่างที่สอง!",
+  "setup.difficulty_locked": "ล็อก: {how}",
+  "result.shards_detail": "{laps} รอบ x {perLap}{bonus} x{mult}",
+  "result.shards_bonus": " + โบนัสชนะ {win}",
+  "menu.shards": "เศษกระดูกเต๋า: {n}",
+  "result.difficulty_unlocked": "ปลดล็อกระดับ {name} แล้ว!"
 }

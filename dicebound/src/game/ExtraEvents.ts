@@ -1,9 +1,11 @@
 import { t } from '../app/i18n';
 import type { Content } from '../data/content';
+import { difficultyOrder, lapsFor, runLaps } from '../sim/difficulty';
 import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
 import { ComboCues } from './ComboCues';
+import { DifficultyCues } from './DifficultyCues';
 import { LandingCues } from './LandingCues';
 import { RarityCues } from './RarityCues';
 import { tileName } from './describe';
@@ -26,7 +28,8 @@ export function bossIntroImage(content: Content, monsterId: string): string {
 /** Board and backdrop pictures for every act, plus the boss introductions. */
 export function requiredImages(content: Content): string[] {
   const ids = new Set<string>();
-  for (const lap of content.laps) {
+  // Every difficulty's laps, so a Hard or Hell run never waits on a missing picture.
+  for (const lap of difficultyOrder(content).flatMap((id) => lapsFor(content, id))) {
     ids.add(`board_${lap.theme}`).add(`bg_${lap.theme}`);
     const lead = lap.gate.monsters[0];
     if (lap.gate.kind === 'boss' && lead) ids.add(bossIntroImage(content, lead));
@@ -40,6 +43,7 @@ export class ExtraEvents {
   readonly rarity: RarityCues;
   readonly combos: ComboCues;
   readonly landing: LandingCues;
+  private readonly difficulty: DifficultyCues;
 
   constructor(
     private readonly content: Content,
@@ -50,18 +54,20 @@ export class ExtraEvents {
     cue: (id: string) => void,
   ) {
     this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
+    this.difficulty = new DifficultyCues(content, tweener, battle, hud);
     this.landing = new LandingCues(content, board);
     this.combos = new ComboCues(content, tweener, board, battle, hud, cue, this.landing);
   }
 
   /** Swaps the board and backdrop art when a lap belongs to a new act. */
-  enterLap(lap: number, quiet = false): void {
-    const def = this.content.laps[lap - 1];
+  enterLap(lap: number, state: RunState, quiet = false): void {
+    const laps = runLaps(this.content, state);
+    const def = laps[lap - 1];
     if (!def || def.theme === this.theme) return;
     this.theme = def.theme;
     this.board.setBoardImage(`board_${def.theme}`);
     this.battle.setBackdrop(`bg_${def.theme}`);
-    if (!quiet) this.hud.log(lap === this.content.laps.length ? t('ui.final') : t('log.act', { act: def.act }));
+    if (!quiet) this.hud.log(lap === laps.length ? t('ui.final') : t('log.act', { act: def.act }));
   }
 
   /** Bosses stand taller than the rest: numbers go above their heads. */
@@ -77,6 +83,7 @@ export class ExtraEvents {
 
   async play(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
+    if (await this.difficulty.play(event)) return;
     switch (event.type) {
       case 'RollCombo':
         return this.combos.combo(event);
