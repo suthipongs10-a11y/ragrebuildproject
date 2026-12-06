@@ -155,3 +155,129 @@ export function cropRaster(raster: Raster, box: Box, keep: ((index: number) => b
   }
   return { width, height, data };
 }
+
+export interface KeyStats {
+  /** Pixels removed as background (close to #FF00FF). */
+  keyed: number;
+  /** Edge pixels that were tinted pink by the background and got their neighbours' colour back. */
+  despilled: number;
+  /** Edge pixels that were pink with no clean neighbour to borrow from, so they were removed. */
+  dropped: number;
+  /** Opaque pixels that still look magenta after keying (should be 0). */
+  residue: number;
+}
+
+/** How pink a pixel is: pure magenta scores 255, browns/greys/blues score near or below 0. */
+function pinkness(data: Buffer, i: number): number {
+  const p = i * 4;
+  const r = data[p] ?? 0;
+  const g = data[p + 1] ?? 0;
+  const b = data[p + 2] ?? 0;
+  return Math.min(r, b) - g;
+}
+
+/**
+ * Chroma key for sheets drawn on flat #FF00FF. Background pixels (and enclosed holes) become
+ * transparent; the few edge pixels that blended with the background are recoloured from the
+ * clean artwork next to them, so no pink outline survives. Alpha is binary, like the rest of
+ * the pipeline. The artwork itself is never repainted.
+ */
+export function keyMagenta(source: Raster): { raster: Raster; stats: KeyStats } {
+  const { width, height } = source;
+  const total = width * height;
+  const data = Buffer.from(source.data);
+  const clear = new Uint8Array(total);
+  const stats: KeyStats = { keyed: 0, despilled: 0, dropped: 0, residue: 0 };
+  const limit = CONFIG.magentaKeyDist ** 2;
+  for (let i = 0; i < total; i++) {
+    const p = i * 4;
+    const dr = 255 - (data[p] ?? 0);
+    const dg = data[p + 1] ?? 0;
+    const db = 255 - (data[p + 2] ?? 0);
+    if (dr * dr + dg * dg + db * db <= limit) {
+      clear[i] = 1;
+      stats.keyed++;
+    }
+  }
+
+  // Walk outwards from the background; pink pixels within a few px of it are fringe.
+  const flagged = new Uint8Array(total);
+  const seen = Uint8Array.from(clear);
+  let frontier: number[] = [];
+  for (let i = 0; i < total; i++) if (clear[i]) frontier.push(i);
+  const neighbours = (index: number, visit: (n: number) => void): void => {
+    const x = index % width;
+    const y = (index - x) / width;
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx >= 0 && ny >= 0 && nx < width && ny < height) visit(ny * width + nx);
+      }
+    }
+  };
+  for (let depth = 0; depth < CONFIG.magentaFringePx && frontier.length > 0; depth++) {
+    const next: number[] = [];
+    for (const index of frontier) {
+      neighbours(index, (n) => {
+        if (seen[n]) return;
+        seen[n] = 1;
+        next.push(n);
+        if (pinkness(data, n) >= CONFIG.magentaPinkMin) flagged[n] = 1;
+      });
+    }
+    frontier = next;
+  }
+
+  // Recolour fringe pixels from clean neighbours, spreading inwards one ring at a time.
+  let pending = [] as number[];
+  for (let i = 0; i < total; i++) if (flagged[i]) pending.push(i);
+  for (let round = 0; round <= CONFIG.magentaFringePx && pending.length > 0; round++) {
+    const fixes: Array<[number, number, number, number]> = [];
+    for (const index of pending) {
+      let r = 0;
+      let g = 0;
+      let b = 0;
+      let count = 0;
+      neighbours(index, (n) => {
+        if (clear[n] || flagged[n]) return;
+        r += data[n * 4] ?? 0;
+        g += data[n * 4 + 1] ?? 0;
+        b += data[n * 4 + 2] ?? 0;
+        count++;
+      });
+      if (count > 0) fixes.push([index, Math.round(r / count), Math.round(g / count), Math.round(b / count)]);
+    }
+    if (fixes.length === 0) break;
+    for (const [index, r, g, b] of fixes) {
+      data[index * 4] = r;
+      data[index * 4 + 1] = g;
+      data[index * 4 + 2] = b;
+      flagged[index] = 0;
+      stats.despilled++;
+    }
+    pending = pending.filter((index) => flagged[index]);
+  }
+  for (const index of pending) {
+    clear[index] = 1;
+    stats.dropped++;
+  }
+
+  const residueLimit = CONFIG.magentaResidueDist ** 2;
+  for (let i = 0; i < total; i++) {
+    const p = i * 4;
+    if (clear[i]) {
+      data[p] = 0;
+      data[p + 1] = 0;
+      data[p + 2] = 0;
+      data[p + 3] = 0;
+      continue;
+    }
+    data[p + 3] = 255;
+    const dr = 255 - (data[p] ?? 0);
+    const dg = data[p + 1] ?? 0;
+    const db = 255 - (data[p + 2] ?? 0);
+    if (pinkness(data, i) >= CONFIG.magentaPinkMin && dr * dr + dg * dg + db * db <= residueLimit) stats.residue++;
+  }
+  return { raster: { width, height, data }, stats };
+}

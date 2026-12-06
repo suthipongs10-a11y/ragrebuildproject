@@ -2,7 +2,7 @@
 export type ResizeKernel = 'nearest' | 'lanczos';
 
 export const CONFIG = {
-  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra'] as const,
+  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra', '09_gear_fx'] as const,
   rawDir: 'raw',
   outDir: 'assets',
   reportPath: 'docs/ASSET_REPORT.md',
@@ -18,6 +18,15 @@ export const CONFIG = {
 
   /** A component is a "body" (its own pose) if it is at least this share of the largest one. */
   bodyAreaShare: 0.2,
+  /** Magenta sheets (#FF00FF): pixels this close (RGB distance) to pure magenta are background. */
+  magentaKeyDist: 70,
+  /** Edge pixels this far from the keyed background are checked for pink bleed. */
+  magentaFringePx: 3,
+  /** A pixel bleeds pink when min(r,b) - g reaches this (pure magenta = 255, warm browns stay far below). */
+  magentaPinkMin: 45,
+  /** After keying, an opaque pixel this pink AND this close to magenta is reported as residue. */
+  magentaResidueDist: 130,
+
   /** Specks smaller than this many pixels are dropped as noise. */
   speckArea: 6,
   /** Erosion radii tried, in order, to break thin bridges between touching poses. */

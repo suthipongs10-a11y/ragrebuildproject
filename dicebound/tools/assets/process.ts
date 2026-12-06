@@ -3,7 +3,7 @@ import { CONFIG } from './config';
 import namesJson from './names.json';
 import { placeOnCanvas, resizeRaster, sharedScale, solidRaster, type Anchor } from './compose';
 import type { ManifestEntry } from './manifest';
-import { alphaStats, loadRaster, type Raster } from './pixels';
+import { alphaStats, keyMagenta, loadRaster, type KeyStats, type Raster } from './pixels';
 import { sliceAlphaRow, sliceBlackRow, sliceBlackRows, sliceGrid, sliceTiles, trimAlpha, type Piece, type SliceResult } from './slice';
 
 export interface Frame {
@@ -77,7 +77,7 @@ function matchedScale(entry: ManifestEntry, pieces: Sliced['pieces'], all: Slice
 function expectedCount(entry: ManifestEntry): number {
   const s = entry.slice;
   if (s.kind === 'row' || s.kind === 'rows') return s.count;
-  if (s.kind === 'grid') return s.cols * s.rows;
+  if (s.kind === 'grid') return s.used ?? s.cols * s.rows;
   return s.kind === 'single' ? 1 : 0;
 }
 
@@ -99,6 +99,10 @@ function frameIds(entry: ManifestEntry, count: number): string[] {
   });
 }
 
+function keyMethod(stats: KeyStats): string {
+  return ` + magenta key (${stats.despilled} edge px recoloured)`;
+}
+
 function runSlice(entry: ManifestEntry, raster: Raster): SliceResult {
   const s = entry.slice;
   const black = entry.background === 'black';
@@ -106,7 +110,7 @@ function runSlice(entry: ManifestEntry, raster: Raster): SliceResult {
   if (s.kind === 'rows') return sliceBlackRows(raster, s.count);
   if (s.kind === 'grid') {
     if (entry.background === 'tile') return sliceTiles(raster, s.cols, s.rows);
-    return sliceGrid(raster, s.cols, s.rows, black ? 'black' : 'alpha');
+    return sliceGrid(raster, s.cols, s.rows, black ? 'black' : 'alpha', s.used);
   }
   throw new Error(`runSlice called for ${s.kind}`);
 }
@@ -138,8 +142,16 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
       sliced.push({ entry, pieces: [], ids: frameIds(entry, expected), result: results.at(-1) as EntryResult });
       continue;
     }
-    const raster = await loadRaster(entry.rawPath);
+    let raster = await loadRaster(entry.rawPath);
     base.rawSize = `${raster.width}x${raster.height}`;
+    let keyNote = '';
+    if (entry.background === 'magenta') {
+      const keyed = keyMagenta(raster);
+      raster = keyed.raster;
+      keyNote = keyMethod(keyed.stats);
+      if (keyed.stats.residue > 0) base.warnings.push(`${keyed.stats.residue} pixels still look magenta after the key — check the edges for a pink fringe`);
+      if (keyed.stats.dropped > 0) base.warnings.push(`${keyed.stats.dropped} pink edge pixels had no clean neighbour and were removed`);
+    }
     if (entry.background === 'alpha' && alphaStats(raster).transparent < 0.02) {
       base.warnings.push('manifest says alpha but the image is opaque — background was not removed');
     }
@@ -148,7 +160,7 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
       const single = await processSingle(entry, raster);
       if (single.image) images.push(single.image);
       if (single.frame) addFrame(entry.pack, single.frame);
-      results.push({ ...base, got: 1, method: single.method, scale: single.scale, warnings: [...base.warnings, ...single.warnings] });
+      results.push({ ...base, got: 1, method: single.method + keyNote, scale: single.scale, warnings: [...base.warnings, ...single.warnings] });
       continue;
     }
 
@@ -157,7 +169,7 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
       ...base,
       status: cut.failure ? 'failed' : 'ok',
       got: cut.pieces.length,
-      method: cut.method,
+      method: cut.method + keyNote,
       warnings: [...base.warnings, ...cut.warnings],
       failure: cut.failure,
     };
@@ -205,7 +217,7 @@ async function processSingle(
 ): Promise<{ image: StandaloneImage | null; frame: Frame | null; method: string; scale: number | null; warnings: string[] }> {
   const warnings: string[] = [];
   const target = entry.finalSize;
-  const alpha = entry.background === 'alpha';
+  const alpha = entry.background === 'alpha' || entry.background === 'magenta';
   const source = alpha ? trimAlpha(raster).raster : raster;
   let width = source.width;
   let height = source.height;

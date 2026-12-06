@@ -17,6 +17,14 @@
    "atlases/spire_extra-0.webp",
    "atlases/spire_extra-1.webp"
   ],
+  "gear_fx": [
+   "atlases/gear_fx-0.webp",
+   "atlases/gear_fx-1.webp",
+   "atlases/gear_fx-2.webp",
+   "atlases/gear_fx-3.webp",
+   "atlases/gear_fx-4.webp",
+   "atlases/gear_fx-5.webp"
+  ],
   "monsters": [
    "atlases/monsters-0.webp",
    "atlases/monsters-1.webp",
@@ -3347,6 +3355,2976 @@
    "y": 516,
    "w": 512,
    "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "tile_wind_vane": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 518,
+   "y": 1550,
+   "w": 237,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_sword": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 392,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_bow": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1172,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_staff": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 262,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_dagger": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1432,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_plate": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1822,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_robe": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 132,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_leather": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1692,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_ring": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 2,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_amulet": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1042,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_charm": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1302,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_base_hourglass": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1562,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_sword": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1822,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_bow": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 652,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_staff": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1692,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_dagger": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 912,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_plate": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1302,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_robe": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1562,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_leather": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1172,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_ring": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1432,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_amulet": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 522,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_charm": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 782,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_common_hourglass": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1042,
+   "y": 392,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_sword": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 912,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_bow": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1672,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_staff": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 782,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_dagger": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 2,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_plate": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 392,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_robe": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 652,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_leather": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 262,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_ring": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 522,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_amulet": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1542,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_charm": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1802,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_advanced_hourglass": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 132,
+   "y": 262,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_sword": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 262,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_bow": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1042,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_staff": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 132,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_dagger": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1302,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_plate": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1692,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_robe": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 2,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_leather": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1562,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_ring": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1822,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_amulet": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 912,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_charm": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1172,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_rare_hourglass": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1432,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_sword": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1302,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_bow": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 132,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_staff": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1172,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_dagger": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 392,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_plate": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 782,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_robe": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1042,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_leather": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 652,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_ring": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 912,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_amulet": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 2,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_charm": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 262,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_legendary_hourglass": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 522,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_sword": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 782,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_bow": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1562,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_staff": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 652,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_dagger": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1822,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_plate": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 262,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_robe": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 522,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_leather": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 132,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_ring": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 392,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_amulet": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1432,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_charm": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1692,
+   "y": 522,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_mythic_hourglass": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 2,
+   "y": 652,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_slot_icons_weapon": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 652,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_slot_icons_armor": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 522,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_slot_icons_accessory": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 392,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_common_closed": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1034,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_advanced_closed": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 518,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_rare_closed": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 776,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_legendary_closed": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1550,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_mythic_closed": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 260,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_common_open": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1292,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_advanced_open": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 776,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_rare_open": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1034,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_legendary_open": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 2,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "item_chests_mythic_open": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 518,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_item_aura_common_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 2,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_common_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 260,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_common_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 518,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_common_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 776,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_advanced_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 776,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_advanced_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1034,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_advanced_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1292,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_advanced_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1550,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_rare_0": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1292,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_rare_1": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1550,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_rare_2": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 2,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_rare_3": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 260,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_legendary_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1034,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_legendary_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1292,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_legendary_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1550,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_legendary_3": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_mythic_0": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_mythic_1": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 518,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_mythic_2": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 776,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_aura_mythic_3": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1034,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_drop_beam_0": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 260,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_drop_beam_1": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 518,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_drop_beam_2": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 776,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_drop_beam_3": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1034,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_drop_beam_4": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1292,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_drop_beam_5": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1550,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_burst_0": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 518,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_burst_1": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 776,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_burst_2": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1034,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_burst_3": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1292,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_burst_4": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1550,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_item_burst_5": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 2,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_weapon_glow_0": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1292,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_weapon_glow_1": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1550,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_weapon_glow_2": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 2,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_weapon_glow_3": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 260,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_weapon_glow_4": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 518,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_weapon_glow_5": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 776,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_equip_flash_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1550,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_equip_flash_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 2,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_equip_flash_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 260,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_equip_flash_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 518,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_equip_flash_4": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 776,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_mythic_reveal_0": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1550,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_mythic_reveal_1": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 2,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_mythic_reveal_2": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 260,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_mythic_reveal_3": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 518,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_mythic_reveal_4": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 776,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_mythic_reveal_5": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1034,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "dice_face_1": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 671,
+   "y": 1808,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_face_2": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 801,
+   "y": 1808,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_face_3": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 931,
+   "y": 1808,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_face_4": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1061,
+   "y": 1808,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_face_5": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1191,
+   "y": 1808,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_face_6": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1321,
+   "y": 1808,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_tumble_0": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 757,
+   "y": 1550,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_tumble_1": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 951,
+   "y": 1550,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_tumble_2": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1145,
+   "y": 1550,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_tumble_3": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1339,
+   "y": 1550,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_tumble_4": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1533,
+   "y": 1550,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_tumble_5": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1727,
+   "y": 1550,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_tumble_6": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 2,
+   "y": 1808,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "dice_tumble_7": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 196,
+   "y": 1808,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_dice_trail_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1550,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_trail_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 2,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_trail_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 260,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_trail_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 518,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_trail_4": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 776,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_trail_5": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1034,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_land_dust_0": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1034,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_land_dust_1": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1292,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_land_dust_2": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1550,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_land_dust_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_land_dust_4": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_land_dust_5": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 518,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_crit_six_0": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1550,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_crit_six_1": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 2,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_crit_six_2": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 260,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_crit_six_3": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 518,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_crit_six_4": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 776,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_crit_six_5": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1034,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_reroll_swirl_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 2,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_reroll_swirl_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 260,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_reroll_swirl_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 518,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_reroll_swirl_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 776,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_reroll_swirl_4": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1034,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_reroll_swirl_5": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1292,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_force_glow_0": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1292,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_force_glow_1": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1550,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_force_glow_2": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 2,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_force_glow_3": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 260,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_force_glow_4": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 518,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_force_glow_5": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 776,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_nudge_arrow_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 776,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_nudge_arrow_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1034,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_nudge_arrow_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1292,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_dice_nudge_arrow_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1550,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_pair_0": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1292,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_pair_1": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1550,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_pair_2": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 2,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_pair_3": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 260,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_pair_4": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 518,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_straight_0": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 776,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_straight_1": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1034,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_straight_2": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1292,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_straight_3": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1550,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_straight_4": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 2,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_triple_0": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 260,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_triple_1": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 518,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_triple_2": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 776,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_triple_3": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1034,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_triple_4": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1292,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_triple_5": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1550,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_roll_omen_glow_white": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 260,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_roll_omen_glow_green": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 2,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_roll_omen_glow_blue": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1034,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_roll_omen_glow_gold": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1550,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_roll_omen_glow_crimson": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1292,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_lightning_0": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 2,
+   "y": 2,
+   "w": 768,
+   "h": 128,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_lightning_1": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 772,
+   "y": 2,
+   "w": 768,
+   "h": 128,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_lightning_2": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 2,
+   "y": 132,
+   "w": 768,
+   "h": 128,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_lightning_3": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 772,
+   "y": 132,
+   "w": 768,
+   "h": 128,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_spark_0": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_spark_1": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 518,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_spark_2": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 776,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_spark_3": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1034,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_spark_4": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1292,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_chain_spark_5": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1550,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_light_0": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1292,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_light_1": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1550,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_light_2": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 2,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_light_3": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 260,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_light_4": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 518,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_light_5": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 776,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_upgrade_star_0": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1550,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_upgrade_star_1": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 2,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_upgrade_star_2": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 260,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_upgrade_star_3": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 518,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_upgrade_star_4": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 776,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_upgrade_star_5": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1034,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_tail_0": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 776,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_tail_1": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1034,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_tail_2": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1292,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_tail_3": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1550,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_tail_4": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 2,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_tail_5": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 260,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_head_0": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1034,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_head_1": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1292,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_head_2": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1550,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_head_3": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 2,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_head_4": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 260,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_wind_head_5": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 518,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_charm_trigger_0": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 2,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_charm_trigger_1": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 260,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_charm_trigger_2": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 518,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_charm_trigger_3": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 776,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_charm_trigger_4": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1034,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_skill_charge_full_0": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 518,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_skill_charge_full_1": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 776,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_skill_charge_full_2": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1034,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_skill_charge_full_3": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1292,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_skill_charge_full_4": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1550,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_elite_aura_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1292,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_elite_aura_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1550,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_elite_aura_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 2,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_elite_aura_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 260,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_enemy_shield_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 518,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_enemy_shield_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 776,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_enemy_shield_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1034,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_enemy_shield_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1292,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_boss_phase_shift_0": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 548,
+   "y": 1544,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_boss_phase_shift_1": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 806,
+   "y": 1544,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_boss_phase_shift_2": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 1064,
+   "y": 1544,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_boss_phase_shift_3": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 1322,
+   "y": 1544,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_boss_phase_shift_4": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 1580,
+   "y": 1544,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_boss_phase_shift_5": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_level_up_wings_0": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 2,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_level_up_wings_1": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 260,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_level_up_wings_2": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 518,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_level_up_wings_3": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 776,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_level_up_wings_4": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1034,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_level_up_wings_5": {
+   "atlas": "atlases/gear_fx-3.webp",
+   "x": 1292,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_heal_bloom_0": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1034,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_heal_bloom_1": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1292,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_heal_bloom_2": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 1550,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_heal_bloom_3": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 2,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_heal_bloom_4": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 260,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_heal_bloom_5": {
+   "atlas": "atlases/gear_fx-2.webp",
+   "x": 518,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_crit_slash_0": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 2,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_crit_slash_1": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 260,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_crit_slash_2": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 518,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_crit_slash_3": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 776,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_crit_slash_4": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1034,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_crit_slash_5": {
+   "atlas": "atlases/gear_fx-1.webp",
+   "x": 1292,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "ui_rarity_frames_common": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 912,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_rarity_frames_advanced": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 782,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_rarity_frames_rare": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1302,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_rarity_frames_legendary": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1042,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_rarity_frames_mythic": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1172,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_rarity_ribbons_common": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1346,
+   "y": 1042,
+   "w": 272,
+   "h": 100,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_rarity_ribbons_advanced": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1073,
+   "y": 1042,
+   "w": 271,
+   "h": 100,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_rarity_ribbons_rare": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 799,
+   "y": 1042,
+   "w": 272,
+   "h": 104,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_rarity_ribbons_legendary": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 522,
+   "y": 1042,
+   "w": 275,
+   "h": 125,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_rarity_ribbons_mythic": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 390,
+   "y": 1808,
+   "w": 279,
+   "h": 139,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_bag_button_normal": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 912,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_bag_button_pressed": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1042,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_bag_button_new_item": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 782,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_stat_icons_atk": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1432,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_stat_icons_hp": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1822,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_stat_icons_def": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1692,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_stat_icons_speed": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 132,
+   "y": 1042,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_stat_icons_magic": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 2,
+   "y": 1042,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_stat_icons_crit": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1562,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_charm_card_common": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 275,
+   "y": 1544,
+   "w": 271,
+   "h": 408,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_charm_card_advanced": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 2,
+   "y": 1544,
+   "w": 271,
+   "h": 408,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_charm_card_rare": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 1586,
+   "y": 1030,
+   "w": 271,
+   "h": 412,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_charm_card_legendary": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 1310,
+   "y": 1030,
+   "w": 274,
+   "h": 415,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_charm_card_mythic": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 1030,
+   "y": 1030,
+   "w": 278,
+   "h": 438,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_difficulty_emblems_bronze": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 392,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_difficulty_emblems_steel": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 652,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_difficulty_emblems_crimson": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 522,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_bone_chip_1": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1172,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_bone_chip_5": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1432,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_bone_chip_15": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1302,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_wind_indicator_right": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 392,
+   "y": 1042,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_wind_indicator_left": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 262,
+   "y": 1042,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_buttons_small_reroll": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 2,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_buttons_small_force": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1692,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_buttons_small_left": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1822,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_buttons_small_right": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 132,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_buttons_small_speed": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 262,
+   "y": 912,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_buttons_small_close": {
+   "atlas": "atlases/gear_fx-5.webp",
+   "x": 1562,
+   "y": 782,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_storm_tyrant_idle": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_storm_tyrant_attack": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_storm_tyrant_hurt": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_storm_tyrant_windup": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 516,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_storm_tyrant_cast": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_storm_tyrant_p2_idle": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_storm_tyrant_p2_attack": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_storm_tyrant_p2_ultimate": {
+   "atlas": "atlases/gear_fx-0.webp",
+   "x": 2,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "fx_storm_tyrant_special_0": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_storm_tyrant_special_1": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_storm_tyrant_special_2": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 518,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_storm_tyrant_special_3": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 776,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_storm_tyrant_special_4": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1034,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_storm_tyrant_special_5": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1292,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "monster_gale_minions_squall_idle": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 260,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "monster_gale_minions_squall_attack": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 2,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "monster_gale_minions_spark_idle": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1550,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "monster_gale_minions_spark_attack": {
+   "atlas": "atlases/gear_fx-4.webp",
+   "x": 1292,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
    "anchor": "bottom",
    "blend": "normal"
   },
@@ -7069,6 +10047,26 @@
    "w": 1536,
    "h": 1024
   },
+  "bg_gale_act1": {
+   "file": "images/bg_gale_act1.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  "bg_gale_act2": {
+   "file": "images/bg_gale_act2.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  "bg_gale_act3": {
+   "file": "images/bg_gale_act3.webp",
+   "w": 1920,
+   "h": 1080
+  },
+  "bg_gale_final": {
+   "file": "images/bg_gale_final.webp",
+   "w": 1920,
+   "h": 1080
+  },
   "bg_spire_parlour": {
    "file": "images/bg_spire_parlour.webp",
    "w": 1536,
@@ -7104,6 +10102,11 @@
    "w": 1024,
    "h": 1024
   },
+  "board_frame_gale": {
+   "file": "images/board_frame_gale.webp",
+   "w": 1024,
+   "h": 1024
+  },
   "boss_baron_snake_eyes_intro": {
    "file": "images/boss_baron_snake_eyes_intro.webp",
    "w": 1536,
@@ -7134,6 +10137,11 @@
    "w": 1536,
    "h": 1024
   },
+  "boss_storm_tyrant_portrait": {
+   "file": "images/boss_storm_tyrant_portrait.webp",
+   "w": 764,
+   "h": 768
+  },
   "boss_swamp_witch_intro": {
    "file": "images/boss_swamp_witch_intro.webp",
    "w": 1536,
@@ -7158,6 +10166,26 @@
    "file": "images/store_itch_cover.webp",
    "w": 1536,
    "h": 1024
+  },
+  "ui_banner_level_up_en": {
+   "file": "images/ui_banner_level_up_en.webp",
+   "w": 768,
+   "h": 250
+  },
+  "ui_banner_level_up_th": {
+   "file": "images/ui_banner_level_up_th.webp",
+   "w": 768,
+   "h": 209
+  },
+  "ui_character_sheet_panel": {
+   "file": "images/ui_character_sheet_panel.webp",
+   "w": 1024,
+   "h": 674
+  },
+  "ui_inventory_panel": {
+   "file": "images/ui_inventory_panel.webp",
+   "w": 1024,
+   "h": 671
   },
   "ui_menu_bg": {
    "file": "images/ui_menu_bg.webp",

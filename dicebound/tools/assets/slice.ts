@@ -216,7 +216,7 @@ export function sliceBlackRows(raster: Raster, count: number): SliceResult {
  * A cols x rows sheet. The uniform grid is used only to decide which cell a blob
  * belongs to; every piece is cropped to the blobs' real bounding box.
  */
-export function sliceGrid(raster: Raster, cols: number, rows: number, mode: 'alpha' | 'black'): SliceResult {
+export function sliceGrid(raster: Raster, cols: number, rows: number, mode: 'alpha' | 'black', used: number | null = null): SliceResult {
   const { width, height } = raster;
   const mask = buildMask(raster, mode);
   const { labels, components } = labelComponents(mask, width, height);
@@ -236,9 +236,12 @@ export function sliceGrid(raster: Raster, cols: number, rows: number, mode: 'alp
       warnings.push(`a blob near cell ${cell} spans more than one cell — neighbours may be touching`);
     }
   }
-  const empty = cells.flatMap((cell, i) => (cell.length === 0 ? [i] : []));
-  if (empty.length > 0) return fail(`expected ${cols}x${rows} = ${cols * rows} pieces but cell(s) ${empty.join(', ')} are empty`);
-  const pieces = cells.map((cell, index): Piece => {
+  const wanted = used ?? cols * rows;
+  const empty = cells.flatMap((cell, i) => (i < wanted && cell.length === 0 ? [i] : []));
+  if (empty.length > 0) return fail(`expected ${wanted} pieces in ${cols}x${rows} cells but cell(s) ${empty.join(', ')} are empty`);
+  const stray = cells.flatMap((cell, i) => (i >= wanted && cell.length > 0 ? [i] : []));
+  if (stray.length > 0) return fail(`only ${wanted} pieces expected but cell(s) ${stray.join(', ')} beyond them hold artwork`);
+  const pieces = cells.slice(0, wanted).map((cell, index): Piece => {
     const box = unionBox(cell);
     const keep = (i: number): boolean => cellOfComponent.get(labels[i] ?? 0) === index;
     return { index, box, raster: cropRaster(raster, box, mode === 'alpha' ? keep : null, true) };

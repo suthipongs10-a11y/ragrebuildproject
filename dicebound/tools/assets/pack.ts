@@ -55,20 +55,14 @@ export function packAtlas(items: PackItem[]): PackedAtlas {
     x += width + pad;
     shelf = Math.max(shelf, height);
   }
-  return { pages: pages.map(cropToContent), placements };
+  // Crop to the lowest placed frame, not the lowest opaque pixel: a frame with empty rows at its
+  // bottom (a squashed die centred on its canvas) would otherwise hang outside the page.
+  const bottoms = pages.map((_, index) => Math.max(0, ...placements.filter((p) => p.page === index).map((p) => p.y + p.h)));
+  return { pages: pages.map((page, index) => cropToContent(page, bottoms[index] ?? 0)), placements };
 }
 
 /** Drops the unused bottom of a page so the last atlas page is not mostly empty. */
-function cropToContent(page: Raster): Raster {
-  let lastRow = 0;
-  for (let y = page.height - 1; y >= 0 && lastRow === 0; y--) {
-    for (let x = 0; x < page.width; x++) {
-      if (page.data[(y * page.width + x) * 4 + 3]) {
-        lastRow = y + 1;
-        break;
-      }
-    }
-  }
+function cropToContent(page: Raster, lastRow: number): Raster {
   const height = Math.min(page.height, lastRow + CONFIG.atlasPadding);
   return { width: page.width, height, data: page.data.subarray(0, page.width * height * 4) };
 }

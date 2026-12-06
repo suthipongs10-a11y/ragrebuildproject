@@ -35,8 +35,9 @@ describe('manifest parsing', () => {
   it('understands every slice spec used by the packs', () => {
     expect(parseSlice('slice 4 cells left→right: idle, attack, hurt, victory')).toEqual({ kind: 'row', count: 4, names: ['idle', 'attack', 'hurt', 'victory'] });
     expect(parseSlice('slice 6 frames → additive blend')).toEqual({ kind: 'row', count: 6, names: null });
-    expect(parseSlice('slice 3x2 → die_1..die_6')).toEqual({ kind: 'grid', cols: 3, rows: 2, names: ['die_1', 'die_2', 'die_3', 'die_4', 'die_5', 'die_6'] });
-    expect(parseSlice('slice 3x3 → icon_<name>.png')).toEqual({ kind: 'grid', cols: 3, rows: 3, names: null });
+    expect(parseSlice('slice 3x2 → die_1..die_6')).toEqual({ kind: 'grid', cols: 3, rows: 2, names: ['die_1', 'die_2', 'die_3', 'die_4', 'die_5', 'die_6'], used: null });
+    expect(parseSlice('slice 4x3 used 3: a, b, c')).toEqual({ kind: 'grid', cols: 4, rows: 3, names: ['a', 'b', 'c'], used: 3 });
+    expect(parseSlice('slice 3x3 → icon_<name>.png')).toEqual({ kind: 'grid', cols: 3, rows: 3, names: null, used: null });
     expect(parseSlice('slice 5 rows, tile horizontally')).toEqual({ kind: 'rows', count: 5 });
     expect(parseSlice('single image (ตรวจตัวสะกดก่อนใช้)')).toEqual({ kind: 'single' });
     expect(parseSlice('reference only')).toEqual({ kind: 'reference' });
