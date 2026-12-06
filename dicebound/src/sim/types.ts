@@ -2,7 +2,10 @@ import type { Rarity } from '../data/gameSchema';
 import type { DustId, ItemSlot, ItemStat } from '../data/itemSchema';
 import type { DifficultyId } from '../data/difficultySchema';
 import type { GameEvent } from './events';
+import type { FrostcrustState, PoolState } from './frostTypes';
 import type { RngState } from './rng';
+
+export type { FrostcrustState, PoolState };
 
 export type { DifficultyId, DustId, ItemSlot, ItemStat };
 
@@ -41,6 +44,8 @@ export interface UnitState {
   charge: number;
   /** Single-target enemy attacks this unit still draws onto itself; cleared at the end of every turn. */
   taunt: number;
+  /** Chill: charge gains shrink by `pct`% while `rounds` > 0 (counted down at round ends); `carry` keeps the fraction. */
+  chill?: { pct: number; rounds: number; carry: number };
 }
 
 export interface EnemyState {
@@ -68,6 +73,14 @@ export interface EnemyState {
   chargeCut?: number;
   /** Set once a boss has entered its second phase. */
   phase2?: boolean;
+  /** Additive attack bonus (percent) from rally effects; absent = 0. */
+  atkBonusPct?: number;
+  /** Plates left (monsters.json mechanics.plates); each swallows one damaging hit. */
+  plates?: number;
+  /** A skill hit has broken its guard (mechanics.guard with breakOnSkill). */
+  guardBroken?: boolean;
+  /** Left the field alive (mechanics.flee): it counts as gone, not killed. */
+  fled?: boolean;
 }
 
 /** A helper the run owns (crafted at the altar). */
@@ -97,7 +110,10 @@ export interface TileState {
   stars: number;
   /** Hazard lying on the tile until someone lands on it, or null. */
   hazard: string | null;
+  /** Frostcrust (maps.json `frostcrust`): frozen until landed on, then molten until used or the lap ends. Absent = plain. */
+  frost?: 'frozen' | 'molten';
 }
+
 
 /** Modifiers that only last for the turn being played. */
 export interface TurnState {
@@ -152,6 +168,10 @@ export interface RunState {
   map: string;
   /** Null unless the map has wind (maps.json `wind`). */
   wind: WindState | null;
+  /** Only on a map with frostcrust (maps.json `frostcrust`). */
+  frostcrust?: FrostcrustState;
+  /** A burning pool left by a monster in the current fight; absent = none. */
+  pool?: PoolState;
   /** 0 = normal; each level stacks one more handicap. */
   ascension: number;
   /** Difficulty level picked at creation (difficulties.json); decides the lap list and the mechanics switched on. */

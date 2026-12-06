@@ -10,6 +10,7 @@ import { enemyAttack, hitEnemy, hitUnit, livingEnemies, poisonEnemy, summon, tea
 import { formation, maxHp, poisonUnit } from './team';
 import { enemyPick, hitHelper, isFieldHelper, livingHelpers, singleTargetPool, type Foe } from './helperField';
 import type { EnemyState, GameEvent, RunState, SkillTier, UnitState } from './types';
+import { applyMonsterEffect } from './monsterEffects';
 
 const PERCENT = 100;
 /** Foe targets that reach more than one actor: their hits are area hits. */
@@ -25,7 +26,12 @@ interface Pickers<A, F> {
   weakest: () => A | undefined;
   /** Foes a single most / least HP pick may choose from; omitted = all of them (flying helpers stay out of it). */
   single?: (() => F[]) | undefined;
+  /** The living boss on the caster's side (monster skills only). */
+  boss?: (() => A | undefined) | undefined;
 }
+
+/** A foe's skill gauge; helpers have none. */
+const chargeOf = (actor: Actor): number => ('charge' in actor && typeof actor.charge === 'number' ? actor.charge : 0);
 
 export const lowestBy = <T>(list: T[], key: (item: T) => number): T[] => list.reduce<T[]>((best, item) => (best[0] === undefined || key(item) < key(best[0]) ? [item] : best), []);
 
@@ -38,12 +44,14 @@ export function planTargets<A extends Actor, F extends Actor>(effects: SkillEffe
     if (effect.target === 'self') return [caster];
     if (effect.target === 'ally_all') return allies;
     if (effect.target === 'ally_weakest') return [pick.weakest()].filter((a): a is A => a !== undefined);
+    if (effect.target === 'ally_boss') return [pick.boss?.()].filter((a): a is A => a !== undefined);
     let reached: F[];
     if (effect.target === 'foe_front') reached = [pick.front()].filter((f): f is F => f !== undefined);
     else if (effect.target === 'foe_back') reached = [pick.back()].filter((f): f is F => f !== undefined);
     else if (effect.target === 'foe_all') reached = foes;
     else if (effect.target === 'foe_most_hp') reached = lowestBy(pick.single?.() ?? foes, (f) => -f.hp);
     else if (effect.target === 'foe_least_hp') reached = lowestBy(pick.single?.() ?? foes, (f) => f.hp);
+    else if (effect.target === 'foe_most_charge') reached = lowestBy(pick.single?.() ?? foes, (f) => -chargeOf(f));
     else reached = foes.filter((f) => !(primary ?? []).includes(f));
     if (effect.kind === 'damage' && effect.maxTargets !== undefined) reached = reached.slice(0, effect.maxTargets);
     if (effect.kind === 'damage' && primary === null) primary = reached;
@@ -107,7 +115,7 @@ function applyTeamEffect(content: Content, state: RunState, caster: UnitState, e
     case 'damage': {
       const raw = (teamAttack(content, state, caster) * effect.atkPct * power) / PERCENT;
       for (const target of targets) {
-        if ('monsterId' in target && target.hp > 0) hitEnemy(content, state, caster, target, raw, AREA_TARGETS.has(effect.target), events, rng);
+        if ('monsterId' in target && target.hp > 0) hitEnemy(content, state, caster, target, raw, AREA_TARGETS.has(effect.target), events, rng, true);
       }
       return;
     }
@@ -147,32 +155,56 @@ function applyTeamEffect(content: Content, state: RunState, caster: UnitState, e
   }
 }
 
-/** Casts the monster's skill if its gauge is full and the skill has something to do. Returns whether it cast. */
-export function tryEnemyCast(content: Content, state: RunState, caster: EnemyState, events: GameEvent[]): boolean {
-  const skill: MonsterSkillDef | undefined = enemySkill(content, caster);
-  if (!skill || caster.charge < skill.charge) return false;
+/** Whom each of a monster's effects reaches; null when no unit stands. */
+function enemyPlan(content: Content, state: RunState, caster: EnemyState, effects: SkillEffect[]): { plan: Array<Array<Foe | EnemyState>>; line: UnitState[] } | null {
   const line = formation(content, state);
-  if (line.length === 0) return false;
+  if (line.length === 0) return null;
   const allies = livingEnemies(state);
   // Helpers on the field can be reached too (area effects reach flying ones as well); without helpers `foes` is the line.
   const helpers = livingHelpers(state);
   const foes: Foe[] = helpers.length === 0 ? line : [...line, ...helpers];
-  const plan = planTargets<EnemyState, Foe>(skill.effects, caster, allies, foes, {
+  const plan = planTargets<EnemyState, Foe>(effects, caster, allies, foes, {
     front: () => enemyPick(content, state, line, false, false),
     back: () => enemyPick(content, state, line, true, false),
     weakest: () => lowestBy(allies, (e) => e.hp / e.maxHp)[0],
     single: helpers.length === 0 ? undefined : () => singleTargetPool(content, state, line),
+    boss: () => allies.find((e) => content.monsters[e.monsterId]?.traits.includes('boss')),
   });
+  return { plan, line };
+}
+
+/** Announces and lands a monster's effects (a skill, or a periodic move); a single-target cast spends one taunt draw. */
+function landEnemyEffects(content: Content, state: RunState, caster: EnemyState, skillId: string, effects: SkillEffect[], plan: Array<Array<Foe | EnemyState>>, line: UnitState[], events: GameEvent[], before: () => void = () => undefined): void {
+  events.push({ type: 'SkillCast', side: 'enemy', source: caster.uid, skillId, level: 1, tier: 'normal', targets: uniqueUids(plan) });
+  before();
+  const taunter = line.find((unit) => unit.taunt > 0);
+  if (taunter && effects.some((e) => 'target' in e && (e.target === 'foe_front' || e.target === 'foe_back'))) taunter.taunt--;
+  effects.forEach((effect, i) => applyEnemyEffect(content, state, caster, effect, plan[i] ?? [], events));
+}
+
+/** Casts the monster's skill if its gauge is full and the skill has something to do. Returns whether it cast. */
+export function tryEnemyCast(content: Content, state: RunState, caster: EnemyState, events: GameEvent[]): boolean {
+  const skill: MonsterSkillDef | undefined = enemySkill(content, caster);
+  if (!skill || caster.charge < skill.charge) return false;
+  const planned = enemyPlan(content, state, caster, skill.effects);
+  if (!planned) return false;
+  const { plan, line } = planned;
   const healing = skill.effects.some((effect, i) => effect.kind === 'heal' && (plan[i] as EnemyState[]).some((e) => e.hp < e.maxHp));
   // A skill that only heals or enrages waits until it has someone to heal or enrage.
   const useful = skill.effects.some((effect, i) => (effect.kind === 'enrage' ? (plan[i] as EnemyState[]).some((e) => !e.enraged) : effect.kind !== 'heal'));
   if (skill.castWhen === 'hurt' ? !healing : !healing && !useful) return false;
-  events.push({ type: 'SkillCast', side: 'enemy', source: caster.uid, skillId: skill.id, level: 1, tier: 'normal', targets: uniqueUids(plan) });
-  spendCharge('enemy', caster, skill.charge, events);
-  // A single-target cast spends one taunt draw, however many of its effects land on the taunter.
-  const taunter = line.find((unit) => unit.taunt > 0);
-  if (taunter && skill.effects.some((e) => 'target' in e && (e.target === 'foe_front' || e.target === 'foe_back'))) taunter.taunt--;
-  skill.effects.forEach((effect, i) => applyEnemyEffect(content, state, caster, effect, plan[i] ?? [], events));
+  landEnemyEffects(content, state, caster, skill.id, skill.effects, plan, line, events, () => spendCharge('enemy', caster, skill.charge, events));
+  return true;
+}
+
+/** A periodic move (monsters.json mechanics.periodic): no gauge; skipped when it would only heal and nobody is hurt. */
+export function castEnemyEffects(content: Content, state: RunState, caster: EnemyState, skillId: string, effects: SkillEffect[], events: GameEvent[]): boolean {
+  const planned = enemyPlan(content, state, caster, effects);
+  if (!planned) return false;
+  const { plan, line } = planned;
+  const onlyHeals = effects.every((effect) => effect.kind === 'heal');
+  if (onlyHeals && !effects.some((_, i) => (plan[i] as EnemyState[]).some((e) => 'monsterId' in e && e.hp < e.maxHp))) return false;
+  landEnemyEffects(content, state, caster, skillId, effects, plan, line, events);
   return true;
 }
 
@@ -233,7 +265,8 @@ function applyEnemyEffect(content: Content, state: RunState, caster: EnemyState,
       }
       return;
     default:
-      // The schema keeps team-only effects off monster skills.
+      // Chill, rally, burn and blast live in monsterEffects.ts; the schema keeps team-only effects off monster skills.
+      applyMonsterEffect(content, state, caster, effect, targets, events);
       return;
   }
 }

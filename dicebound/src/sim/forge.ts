@@ -1,5 +1,5 @@
 import type { Content } from '../data/content';
-import { ITEM_SLOTS, type DustId } from '../data/itemSchema';
+import { DUST_IDS, ITEM_SLOTS, type DustId } from '../data/itemSchema';
 import { RARITIES, type Rarity } from '../data/gameSchema';
 import { findItem, wear } from './inventory';
 import { raiseItem } from './items';
@@ -52,8 +52,30 @@ export function canUpgrade(content: Content, state: RunState, itemId: number): b
   return cost !== null && dustOf(state)[dustKind(content, item)] >= cost;
 }
 
-function addDust(state: RunState, kind: DustId, delta: number): void {
+export function addDust(state: RunState, kind: DustId, delta: number): void {
   state.dust = { ...dustOf(state), [kind]: dustOf(state)[kind] + delta };
+}
+
+/** The dust kind with the most in hand (ties go to the first in DUST_IDS order). */
+export function largestPile(state: RunState): DustId {
+  const dust = dustOf(state);
+  return DUST_IDS.reduce((best, kind) => (dust[kind] > dust[best] ? kind : best), DUST_IDS[0]);
+}
+
+/** Dust found outside the forge (a shattered tile, a slag vent, a kill). */
+export function gainDust(state: RunState, kind: DustId, amount: number, source: 'shatter' | 'slag_vent' | 'kill', events: GameEvent[]): void {
+  if (amount <= 0) return;
+  addDust(state, kind, amount);
+  events.push({ type: 'DustGained', dust: kind, amount, source });
+}
+
+/** A thief takes up to `amount` from the largest pile. */
+export function stealDust(state: RunState, uid: number, amount: number, events: GameEvent[]): void {
+  const kind = largestPile(state);
+  const taken = Math.min(amount, dustOf(state)[kind]);
+  if (taken <= 0) return;
+  addDust(state, kind, -taken);
+  events.push({ type: 'DustStolen', uid, dust: kind, amount: taken });
 }
 
 export function smeltItem(content: Content, state: RunState, itemId: number, events: GameEvent[]): void {

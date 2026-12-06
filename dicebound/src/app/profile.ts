@@ -2,7 +2,7 @@ import type { Content } from '../data/content';
 import type { DifficultyId } from '../data/difficultySchema';
 import type { UnlockDef } from '../data/gameSchema';
 import { difficultyDef, difficultyOrder, difficultyUnlocked, lapsFor, runShards } from '../sim/difficulty';
-import { defaultMapId, mapDef, mapOwnedBoards, mapUnlocked } from '../sim/maps';
+import { defaultMapId, listedMaps, mapDef, mapOwnedBoards, mapUnlocked } from '../sim/maps';
 import type { GameEvent } from '../sim/types';
 
 export const SAVE_VERSION = 3;
@@ -164,7 +164,7 @@ export function recordRun(content: Content, profile: Profile, outcome: RunOutcom
   const before = new Set(unlockedIds(content, profile));
   const difficulty = outcome.difficulty ?? 'normal';
   const closed = difficultyOrder(content).filter((id) => !difficultyUnlocked(content, profile, id));
-  const closedMaps = content.maps.order.filter((id) => !mapUnlocked(content, profile, id));
+  const closedMaps = listedMaps(content).filter((id) => !mapUnlocked(content, profile, id));
   const map = outcome.map ?? defaultMapId(content);
   profile.runs++;
   profile.bestLap = Math.max(profile.bestLap, outcome.won ? lapsFor(content, difficulty).length + 1 : outcome.lap);

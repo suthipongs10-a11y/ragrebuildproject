@@ -2,6 +2,7 @@ import type { Content } from '../data/content';
 import { chargeUnit } from './charge';
 import { enemyActs } from './enemyTurn';
 import { helpersTurn, resolveHelperDeaths } from './helperField';
+import { endOfRound, poolTick } from './mechanics';
 import { mod } from './mods';
 import type { Rng } from './rng';
 import { tryTeamCast } from './skills';
@@ -102,6 +103,7 @@ function tickPoison(content: Content, state: RunState, events: GameEvent[]): voi
 export function playRound(content: Content, state: RunState, round: number, events: GameEvent[], rng: Rng): RoundOutcome {
   events.push({ type: 'RoundStarted', round });
   if (round === 1) battleShields(content, state, events);
+  poolTick(content, state, events);
   for (const unit of formation(content, state)) {
     if (unit.hp <= 0) continue;
     unitActs(content, state, unit, events, rng);
@@ -116,6 +118,7 @@ export function playRound(content: Content, state: RunState, round: number, even
     resolveHelperDeaths(content, state, events, rng);
   }
   tickPoison(content, state, events);
+  endOfRound(content, state, events);
   if (formation(content, state).length === 0) return 'teamDead';
   if (livingEnemies(state).length === 0) return 'enemiesDead';
   return 'ongoing';

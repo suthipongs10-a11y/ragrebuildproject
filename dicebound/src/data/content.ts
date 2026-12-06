@@ -7,6 +7,7 @@ import chipTreeJson from './game/chip_tree.json';
 import lapsHardJson from './game/laps_hard.json';
 import lapsHellJson from './game/laps_hell.json';
 import lapsGaleJson from './game/laps_gale.json';
+import lapsCinderJson from './game/laps_cinder.json';
 import mapsJson from './game/maps.json';
 import facesJson from './game/faces.json';
 import fatesJson from './game/fates.json';
@@ -162,7 +163,9 @@ export function parseContent(raw: RawContent): Content {
   }
   for (const monster of Object.values(monsters)) {
     if (monster.traits.includes('thief') && monster.stealGold === undefined) problems.push(`monsters.json: thief ${monster.id} needs "stealGold"`);
-    const skillSummons = (monster.skill?.effects ?? []).flatMap((e) => (e.kind === 'summon' ? e.monsters : []));
+    const moves = [...(monster.skill?.effects ?? []), ...(monster.mechanics?.periodic ?? []).flatMap((p) => p.effects)];
+    const skillSummons = moves.flatMap((e) => (e.kind === 'summon' ? e.monsters : []));
+    if (monster.mechanics?.shelter) need('monsters.json', 'monster', monsters, monster.mechanics.shelter.monster);
     for (const ref of [...(monster.onDeath?.spawn ?? []), ...(monster.summon ? [monster.summon.monster] : []), ...skillSummons]) need('monsters.json', 'monster', monsters, ref);
   }
   for (const tile of Object.values(tiles)) {
@@ -229,7 +232,7 @@ export const RAW_CONTENT: RawContent = {
   boards: boardsJson, synergies: synergiesJson, waves: wavesJson, laps: lapsJson,
   leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson, items: itemsJson, charms: charmsJson,
   difficulties: difficultiesJson, extraLaps: { hard: lapsHardJson, hell: lapsHellJson },
-  maps: mapsJson, mapLaps: { gale: lapsGaleJson }, chipTree: chipTreeJson, helpers: helpersJson,
+  maps: mapsJson, mapLaps: { gale: lapsGaleJson, cinder: lapsCinderJson }, chipTree: chipTreeJson, helpers: helpersJson,
 };
 
 export function loadContent(): Content {

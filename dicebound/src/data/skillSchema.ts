@@ -8,7 +8,10 @@ const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
  * `ally_weakest`: the living ally with the lowest share of its max HP.
  */
 const allyTarget = z.enum(['self', 'ally_all', 'ally_weakest']);
-const foeTarget = z.enum(['foe_front', 'foe_back', 'foe_all', 'foe_most_hp', 'foe_least_hp', 'foe_rest']);
+/** `foe_most_charge`: the foe with the fullest skill gauge (helpers have none). */
+const foeTarget = z.enum(['foe_front', 'foe_back', 'foe_all', 'foe_most_hp', 'foe_least_hp', 'foe_rest', 'foe_most_charge']);
+/** Monsters may also reach `ally_boss`: the living boss on their side (healers that tend their master). */
+const monsterAllyTarget = z.enum(['self', 'ally_all', 'ally_weakest', 'ally_boss']);
 /** `maxTargets` keeps only the first N foes the target reaches (front to back), e.g. a chain that jumps three times. */
 export const damageFx = z.object({ kind: z.literal('damage'), target: foeTarget, atkPct: z.number().positive(), maxTargets: z.number().int().positive().optional() });
 export const healFx = z.object({ kind: z.literal('heal'), target: allyTarget, maxHpPct: z.number().positive() });
@@ -30,14 +33,28 @@ const unitSkillEffect = z.discriminatedUnion('kind', [
  * that kind are alive (the field cap still applies).
  */
 const monsterSkillEffect = z.discriminatedUnion('kind', [
-  damageFx, healFx, poisonFx,
+  damageFx, poisonFx,
+  z.object({ kind: z.literal('heal'), target: monsterAllyTarget, maxHpPct: z.number().positive() }),
   z.object({ kind: z.literal('enrage'), target: allyTarget, atkPct: z.number().positive() }),
+  /** Chill: the foes reached gain `pct`% less skill charge for the rest of this round and the next `rounds`. */
+  z.object({ kind: z.literal('chill'), target: foeTarget, pct: z.number().positive().max(100), rounds: z.number().int().positive() }),
+  /** Rally: an additive attack bonus on the allies reached, `atkPct` per cast, never above `maxPct` in all. */
+  z.object({ kind: z.literal('rally'), target: monsterAllyTarget, atkPct: z.number().positive(), maxPct: z.number().positive() }),
+  /** Burn: the foes reached lose `maxHpPct`% of their max HP, past armor and shields. */
+  z.object({ kind: z.literal('burn'), target: foeTarget, maxHpPct: z.number().positive() }),
+  /**
+   * Blast: a damage hit that grows `perMoltenPct`% for every unused molten tile counted as the gate fight began
+   * (never past `maxBonusPct`), and lands at `shieldedPct`% on a unit that has any shield up.
+   */
+  z.object({ kind: z.literal('blast'), target: foeTarget, atkPct: z.number().positive(), perMoltenPct: z.number().nonnegative(), maxBonusPct: z.number().nonnegative(), shieldedPct: z.number().positive().max(100) }),
   z.object({ kind: z.literal('empower'), target: allyTarget, atkPct: z.number().positive() }),
   z.object({ kind: z.literal('flip_wind') }),
   z.object({ kind: z.literal('drain_charge'), target: foeTarget }),
   z.object({ kind: z.literal('summon'), monsters: z.array(id).min(1), max: z.number().int().positive() }),
 ]);
 export type SkillEffect = z.infer<typeof unitSkillEffect> | z.infer<typeof monsterSkillEffect>;
+export type MonsterSkillEffect = z.infer<typeof monsterSkillEffect>;
+export { monsterSkillEffect };
 const skillBase = {
   /** Locale key stem: `skill.<id>.name` / `.desc`. Monsters may share an id (each keeps its own numbers). */
   id,

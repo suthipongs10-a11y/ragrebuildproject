@@ -1,4 +1,5 @@
 [
   {"id": "classic", "board": null, "laps": null, "difficulties": ["normal", "hard", "hell"], "unlockedBy": null, "wind": null},
-  {"id": "gale_road", "board": "gale_road", "laps": "gale", "difficulties": ["normal"], "unlockedBy": {"map": "classic", "difficulty": "normal"}, "wind": {"tailwindSteps": 1, "headwindSteps": -1, "minSteps": 1, "tailwindChance": 0.5}}
+  {"id": "gale_road", "board": "gale_road", "laps": "gale", "difficulties": ["normal"], "unlockedBy": {"map": "classic", "difficulty": "normal"}, "wind": {"tailwindSteps": 1, "headwindSteps": -1, "minSteps": 1, "tailwindChance": 0.5}},
+  {"id": "cinderfrost", "board": "cinderfrost", "laps": "cinder", "difficulties": ["normal"], "unlockedBy": {"map": "gale_road", "difficulty": "normal"}, "wind": null, "hidden": true, "frostcrust": {"frozenCount": 6, "shatterDust": 2, "moltenMultiplier": 2, "moltenBurnPct": 5, "boardBurnCapPct": 15}}
 ]

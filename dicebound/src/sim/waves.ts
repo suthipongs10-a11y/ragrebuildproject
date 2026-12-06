@@ -3,6 +3,7 @@ import type { LapDef } from '../data/gameSchema';
 import { resetTeamCharge } from './charge';
 import { runLaps } from './difficulty';
 import { announceShields, maybeElite, prepareEnemy } from './elites';
+import { freshField, initMechanics } from './mechanics';
 import { mod, scaled } from './mods';
 import type { Rng } from './rng';
 import type { EnemyState, GameEvent, RunState } from './types';
@@ -21,6 +22,7 @@ export function makeEnemy(content: Content, state: RunState, monsterId: string):
   const hp = Math.max(1, Math.round(scaled(def.hp * scale, mod(content, state, 'enemyHpPct'))));
   const enemy: EnemyState = { uid: state.nextUid++, monsterId, hp, maxHp: hp, atk: Math.max(1, Math.round(def.atk * scale)), armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0 };
   prepareEnemy(content, state, enemy);
+  initMechanics(content, enemy);
   return enemy;
 }
 
@@ -38,6 +40,7 @@ export function drawWave(content: Content, state: RunState, rng: Rng): string[] 
 
 /** Brings the announced wave onto the field and announces the one after it. */
 export function spawnNextWave(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  freshField(state);
   state.enemies = spawn(content, state, state.nextWave);
   state.nextWave = drawWave(content, state, rng);
   events.push({ type: 'WaveSpawned', enemies: state.enemies.map((e) => ({ uid: e.uid, monsterId: e.monsterId, hp: e.hp })), nextWave: [...state.nextWave] });
@@ -49,6 +52,7 @@ export function spawnNextWave(content: Content, state: RunState, rng: Rng, event
 
 export function spawnGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   const gate = lapDef(content, state).gate;
+  freshField(state);
   state.enemies = spawn(content, state, gate.monsters);
   events.push({ type: 'GateFightStarted', kind: gate.kind, enemies: state.enemies.map((e) => ({ uid: e.uid, monsterId: e.monsterId, hp: e.hp })) });
   announceShields(state.enemies, events);

@@ -3,6 +3,7 @@ import { chargeEnemy } from './charge';
 import { bossRegen, extraPoison } from './elites';
 import { changeGold } from './instant';
 import { tryEnemyCast } from './skills';
+import { mechanicsTurn } from './mechanics';
 import { enemyPick, hitHelper, isFieldHelper, livingHelpers } from './helperField';
 import { enemyAttack, hitUnit, livingEnemies, monsterDef, summon } from './strike';
 import { formation, poisonUnit } from './team';
@@ -54,6 +55,9 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
   bossRegen(content, state, enemy, events);
   const atk = enemyAttack(content, state, enemy);
   enemy.age++;
+  // Periodic moves (monster mechanics) keep their own beat; a boss busy with its special only makes the free ones.
+  const specialDue = def.special !== undefined && (enemy.windingUp || enemy.age % def.special.period === def.special.period - 1);
+  const turnUsed = mechanicsTurn(content, state, enemy, events, specialDue);
 
   if (def.special) {
     if (enemy.windingUp) {
@@ -79,6 +83,7 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
       return;
     }
   }
+  if (turnUsed || enemy.hp <= 0) return;
   // A summon keeps its beat; the skill waits for the next turn.
   if (!trySummon(content, state, enemy, events)) {
     if (tryEnemyCast(content, state, enemy, events)) return;

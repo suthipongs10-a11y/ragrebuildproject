@@ -122,6 +122,32 @@ export type GameEvent =
   | { type: 'EnemyShielded'; amounts: Array<{ uid: number; amount: number }> }
   /** A boss dropped below its phase threshold: from now on it casts `skillId` with a smaller gauge. */
   | { type: 'BossPhaseShift'; uid: number; skillId: string; charge: number }
+  /** Frostcrust: these tiles froze as the lap began (`faded`: molten tiles left unused from the lap before, now gone). */
+  | { type: 'TilesFrozen'; indices: number[]; faded: number[] }
+  /** A frozen tile was landed on: its effect and drop were skipped, it shattered for dust and turned molten. */
+  | { type: 'TileShattered'; index: number; dust: DustId; amount: number }
+  /** A molten tile was landed on: its gifts and drops came `multiplier` times; it is plain again. */
+  | { type: 'TileMoltenUsed'; index: number; multiplier: number }
+  /** Board burn (molten landing or a slag vent); never lethal, capped per lap. */
+  | { type: 'BoardBurn'; source: 'molten' | 'slag_vent'; amounts: Array<{ uid: number; amount: number }> }
+  | { type: 'SlagVentResolved'; won: boolean }
+  /** Dust found off the forge: a shattered tile, a slag vent, or a monster that drops it when killed. */
+  | { type: 'DustGained'; dust: DustId; amount: number; source: 'shatter' | 'slag_vent' | 'kill' }
+  /** A monster made off with dust (`uid`: the thief). */
+  | { type: 'DustStolen'; uid: number; dust: DustId; amount: number }
+  /** A monster left the field alive (no bounty, no death). */
+  | { type: 'MonsterFled'; uid: number }
+  | { type: 'UnitChilled'; uid: number; pct: number; rounds: number }
+  /** A rally raised a monster's attack bonus to `atkBonusPct`. */
+  | { type: 'EnemyRallied'; uid: number; atkBonusPct: number }
+  /** Burn damage past armor and shields: a monster's burn skill or a burning pool. */
+  | { type: 'UnitBurned'; uid: number; damage: number; source: 'skill' | 'pool' }
+  /** A burning pool now lies on the field (laid or refreshed by the dead monster `uid`). */
+  | { type: 'PoolLaid'; uid: number; maxHpPct: number; rounds: number }
+  /** A monster's plates changed: one swallowed a hit, one grew back, or all broke in its phase change. */
+  | { type: 'PlatesChanged'; uid: number; plates: number; reason: 'block' | 'regen' | 'break' }
+  /** A boss (mechanics.phase2BelowPct) entered phase 2: the view's awakening moment. */
+  | { type: 'BossPhaseChanged'; uid: number; monsterId: string; phase: 2 }
   /** After RunEnded, for every finished run: the currency it banks (the app layer adds it to the profile). */
   | { type: 'RunReward'; shards: number; breakdown: RunRewardBreakdown };
 

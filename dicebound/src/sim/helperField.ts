@@ -7,6 +7,7 @@ import type { Rng } from './rng';
 import { lowestBy, planTargets } from './skills';
 import { enemyTarget, livingEnemies, poisonEnemy, teamAttack, woundEnemy } from './strike';
 import { formation, maxHp } from './team';
+import { mitigatedHit } from './mechanics';
 import type { EnemyState, FieldHelper, GameEvent, OwnedHelper, RunState, UnitState } from './types';
 
 const PERCENT = 100;
@@ -107,7 +108,7 @@ function strikeEnemy(content: Content, state: RunState, helper: FieldHelper, def
   const full = Math.max(content.rules.minDamage, Math.round(crit ? raw * content.items.critMultiplier : raw) - target.armor);
   const absorbed = Math.min(target.shield ?? 0, full);
   if (absorbed > 0) target.shield = (target.shield ?? 0) - absorbed;
-  const damage = full - absorbed;
+  const damage = mitigatedHit(content, state, target, full - absorbed, false, events);
   events.push(crit ? { type: 'UnitAttacked', side: 'team', source: helper.uid, target: target.uid, damage, absorbed, area, crit } : { type: 'UnitAttacked', side: 'team', source: helper.uid, target: target.uid, damage, absorbed, area });
   const dealt = Math.min(target.hp, damage);
   woundEnemy(content, state, target, damage, events);

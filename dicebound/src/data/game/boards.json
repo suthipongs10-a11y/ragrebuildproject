@@ -61,5 +61,26 @@
    "bazaar",
    "wind_vane"
   ]
+ },
+ {
+  "id": "cinderfrost",
+  "tiles": [
+   "gate",
+   "recruit_warrior",
+   "gold_mine",
+   "slag_vent",
+   "recruit_knight",
+   "buff_attack",
+   "heal_campfire",
+   "recruit_archer",
+   "risk_ambush",
+   "anvil",
+   "recruit_mage",
+   "buff_shield",
+   "slag_vent",
+   "recruit_cleric",
+   "bazaar",
+   "risk_trap"
+  ]
  }
 ]

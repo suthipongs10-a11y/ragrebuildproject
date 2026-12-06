@@ -172,7 +172,8 @@ export class AltarPanel extends Container {
       art.tint = 0x9a9a9a;
     }
     view.addChild(art, this.stars(owned?.stars ?? 0, card.starsLeft, card.starsY));
-    const kind = txt(t(def?.flying ? 'altar.flying' : 'altar.ground'), card.kind, UI_COLOR.dim, { bold: true });
+    // An owned helper says so in green where its kind was: the card must show at a glance that the craft worked.
+    const kind = txt(t(owned ? 'altar.in_team' : def?.flying ? 'altar.flying' : 'altar.ground'), card.kind, owned ? UI_COLOR.heal : UI_COLOR.dim, { bold: true });
     kind.anchor.set(1, 0.5);
     kind.position.set(card.w - card.kindRight, card.starsY);
     let y = card.textY;

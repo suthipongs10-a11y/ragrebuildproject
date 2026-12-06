@@ -18,6 +18,7 @@ import { fireCharms, startLapCharms } from './charms';
 import type { GameEvent, Phase, RunState } from './types';
 import { drawWave, lapDef, spawnGate, spawnNextWave } from './waves';
 import { moveSteps, startLapWind } from './wind';
+import { countMoltenAtGate, startLapFrost } from './frostcrust';
 
 const PERCENT = 100;
 
@@ -72,6 +73,7 @@ function loseHeart(content: Content, state: RunState, events: GameEvent[]): void
 
 /** The fight at the gate runs to a result: this is the lap's exam. */
 function fightGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  countMoltenAtGate(content, state);
   spawnGate(content, state, rng, events);
   fieldHelpers(content, state, events);
   const kind = lapDef(content, state).gate.kind;
@@ -105,6 +107,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   startLapWind(content, state, rng, events);
   startLapCharms(content, state, rng, events);
   placeHazards(content, state, rng, events);
+  startLapFrost(content, state, rng, events);
   const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
   changeGold(content, state, interest, 'interest', events, false);
   state.nextWave = drawWave(content, state, rng);

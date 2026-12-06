@@ -23,8 +23,20 @@ export function enemySkill(content: Content, enemy: EnemyState): MonsterSkillDef
 export function chargeUnit(content: Content, unit: UnitState, amount: number, events: GameEvent[]): void {
   const max = unitSkill(content, unit)?.charge;
   if (max === undefined || unit.hp <= 0 || amount <= 0 || unit.charge >= max) return;
-  unit.charge = Math.min(max, unit.charge + amount);
+  const gain = chilledGain(unit, amount);
+  if (gain <= 0) return;
+  unit.charge = Math.min(max, unit.charge + gain);
   events.push({ type: 'UnitCharge', side: 'team', uid: unit.uid, charge: unit.charge, max });
+}
+
+/** What a gain of `amount` is worth to a chilled unit; the fraction carries over to its next gain. */
+function chilledGain(unit: UnitState, amount: number): number {
+  const chill = unit.chill;
+  if (!chill) return amount;
+  const total = (amount * (PERCENT - chill.pct)) / PERCENT + chill.carry;
+  const whole = Math.floor(total);
+  chill.carry = total - whole;
+  return whole;
 }
 
 export function chargeEnemy(content: Content, enemy: EnemyState, amount: number, events: GameEvent[]): void {

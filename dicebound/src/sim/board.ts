@@ -15,6 +15,8 @@ import { gainUnitXp, keepHpShare } from './team';
 import { runRule } from './difficulty';
 import { lapDef } from './waves';
 import { flipWind } from './wind';
+import { moltenMultiplier, shatterTile, spendMolten } from './frostcrust';
+import { strikeAnvil, ventSlag } from './forgeTiles';
 import type { Combo, GameEvent, RunState, TileState } from './types';
 
 const PERCENT = 100;
@@ -45,16 +47,25 @@ export function upgradeCost(content: Content, state: RunState): number | null {
  * and never what a link gives.
  */
 export function applyTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null = null): void {
-  // Read before anything springs or changes: the arc and the drop are the ones the player was shown.
-  const hops = chainHops(content, state, state.position);
-  const drop = landingDrop(content, state, state.position, combo);
   const index = state.position;
   const revisit = visitedThisLap(state, index);
-  const type = tileDef(content, currentTile(state)).type;
-  landTile(content, state, rng, events, combo, revisit);
+  const tile = currentTile(state);
+  const type = tileDef(content, tile).type;
+  // Frostcrust: a frozen tile gives nothing but its dust (no effect, arc or drop) and turns molten.
+  if (tile.frost === 'frozen') {
+    events.push({ type: 'TileLanded', index, tileId: tile.tileId, stars: tile.stars });
+    shatterTile(content, state, index, events);
+  } else {
+    // Read before anything springs or changes: the arc and the drop are the ones the player was shown.
+    const hops = chainHops(content, state, index);
+    const drop = landingDrop(content, state, index, combo);
+    const times = moltenMultiplier(content, state, index);
+    landTile(content, state, rng, events, combo, revisit, times);
+    applyChain(content, state, hops, events);
+    for (let i = 0; drop && i < times; i++) grantLandingDrop(content, state, rng, drop, index, events);
+    if (times > 1) spendMolten(content, state, index, events);
+  }
   markVisit(state, index);
-  applyChain(content, state, hops, events);
-  if (drop) grantLandingDrop(content, state, rng, drop, index, events);
   fireCharms(content, state, rng, 'land', { tileType: type, revisit }, events);
 }
 
@@ -80,7 +91,8 @@ function wardedHarm(content: Content, state: RunState, type: TileDef['type'], ba
   return value * (1 - ward / PERCENT);
 }
 
-function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null, revisit: boolean): void {
+/** `molten`: how many times over a molten tile pays its gifts (1 = not molten); harm is never multiplied. */
+function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null, revisit: boolean, molten: number): void {
   const tile = currentTile(state);
   const def = tileDef(content, tile);
   const effect = def.effect;
@@ -94,7 +106,7 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
     if (hazard.blocksTile) return;
   }
   if (effect.kind === 'none') return;
-  const boost = state.turnState.tileBoost * comboTileBoost(content, combo) * charmTileBoost(content, state, revisit, events);
+  const boost = state.turnState.tileBoost * comboTileBoost(content, combo) * charmTileBoost(content, state, revisit, events) * molten;
   const value = effect.values[tile.stars - 1] ?? 0;
 
   switch (effect.kind) {
@@ -131,6 +143,13 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
       break;
     case 'shop':
       openShop(content, state, rng, tile.stars, events);
+      break;
+    case 'anvil':
+      // A molten anvil is cheaper instead of striking twice.
+      strikeAnvil(content, state, rng, molten > 1 ? effect.moltenCost : value, events);
+      break;
+    case 'slag_vent':
+      ventSlag(content, state, rng, effect.winChance, value * boost, wardedHarm(content, state, def.type, effect.burnPct, events), events);
       break;
     case 'fate':
       drawFate(content, state, rng, tile.stars, events);

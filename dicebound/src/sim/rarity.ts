@@ -36,9 +36,10 @@ export function dropChanceFactor(content: Content, state: RunState): number {
   return Math.max(0, 1 + mod(content, state, 'dropChancePct') / PERCENT);
 }
 
-/** True while a hazard covers the tile and swallows what it would drop. */
+/** True while a hazard covers the tile (or frost seals it) and swallows what it would drop. */
 function tileBlocked(content: Content, tile: TileState): boolean {
-  return !!tile.hazard && !!content.hazards[tile.hazard]?.blocksTile;
+  // A frozen tile shatters instead of dropping (frostcrust).
+  return tile.frost === 'frozen' || (!!tile.hazard && !!content.hazards[tile.hazard]?.blocksTile);
 }
 
 /** The tile's own drop chance at its stars; a hazard that blocks the tile swallows it. */

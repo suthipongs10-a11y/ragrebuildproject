@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import { deathDustSchema, deathPoolSchema, mechanicsSchema } from './mechanicSchema';
 import { monsterSkillSchema, unitSkillSchema } from './skillSchema';
 
 export { monsterSkillSchema, unitSkillSchema } from './skillSchema';
-export type { MonsterSkillDef, SkillDef, SkillEffect, UnitSkillDef } from './skillSchema';
+export type { MonsterSkillDef, MonsterSkillEffect, SkillDef, SkillEffect, UnitSkillDef } from './skillSchema';
+export type { MechanicsDef, PeriodicDef } from './mechanicSchema';
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
 
@@ -155,11 +157,12 @@ export const monsterSchema = z.object({
   healAllies: z.number().positive().optional(),
   /** Calls a helper every `every` rounds while fewer than `max` of them are alive. */
   summon: z.object({ monster: id, every: z.number().int().positive(), max: z.number().int().positive() }).optional(),
-  onDeath: z.object({ spawn: z.array(id).optional(), explode: z.number().positive().optional() }).optional(),
+  onDeath: z.object({ spawn: z.array(id).optional(), explode: z.number().positive().optional(), dust: deathDustSchema.optional(), pool: deathPoolSchema.optional() }).optional(),
   /** Hits harder once its HP drops below a share. */
   enrage: z.object({ belowPct: z.number().min(1).max(99), atkPct: z.number().positive() }).optional(),
   /** Cast when its gauge is full; a boss's special still runs on its own cycle. */
   skill: monsterSkillSchema.optional(),
+  mechanics: mechanicsSchema.optional(),
 });
 
 const values = z.array(z.number().nonnegative());
@@ -179,6 +182,10 @@ export const tileEffectSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('gamble'), winChance: z.number().min(0).max(1), values, loseGold: z.number().int().nonnegative() }),
   /** Flips the wind (maps.json `wind`); `values` = rerolls and `nudges` = nudges granted, by stars. */
   z.object({ kind: z.literal('wind_vane'), values, nudges: values }),
+  /** Spends `values` dust of the largest pile (`moltenCost` on a molten tile) to raise the lowest-rarity worn item one rarity. */
+  z.object({ kind: z.literal('anvil'), values, moltenCost: z.number().int().positive() }),
+  /** Risk: at `winChance` gain `values` dust of one random kind, else every unit burns `burnPct`% of its max HP (never lethal). */
+  z.object({ kind: z.literal('slag_vent'), winChance: z.number().min(0).max(1), values, burnPct: z.number().positive() }),
 ]);
 export const tileSchema = z.object({
   id,

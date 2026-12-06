@@ -19,5 +19,7 @@
   {"id": "supply_cache", "icon": "tile_supply", "type": "economy", "upgradable": true, "reward": true, "effect": {"kind": "force_die", "values": [1, 1, 2]}},
   {"id": "bazaar", "icon": "tile_market", "type": "economy", "upgradable": true, "reward": true, "effect": {"kind": "shop", "values": [0, 0, 0]}},
   {"id": "fate_deck", "icon": "tile_fate_card", "type": "risk", "upgradable": true, "reward": true, "effect": {"kind": "fate", "values": [0, 0, 0]}},
-  {"id": "wind_vane", "icon": "tile_storm", "type": "buff", "upgradable": true, "reward": false, "effect": {"kind": "wind_vane", "values": [0, 1, 1], "nudges": [0, 0, 1]}}
+  {"id": "wind_vane", "icon": "tile_storm", "type": "buff", "upgradable": true, "reward": false, "effect": {"kind": "wind_vane", "values": [0, 1, 1], "nudges": [0, 0, 1]}},
+  {"id": "anvil", "icon": "tile_forge", "type": "economy", "upgradable": false, "reward": false, "effect": {"kind": "anvil", "values": [6, 6, 6], "moltenCost": 3}},
+  {"id": "slag_vent", "icon": "tile_volcano", "type": "risk", "upgradable": false, "reward": false, "effect": {"kind": "slag_vent", "winChance": 0.5, "values": [3, 3, 3], "burnPct": 8}}
 ]

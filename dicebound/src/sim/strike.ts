@@ -10,6 +10,7 @@ import { formation, maxHp, unitAtk } from './team';
 import type { EnemyState, GameEvent, RunState, UnitState } from './types';
 import { makeEnemy } from './waves';
 import { hitHelper, livingHelpers } from './helperField';
+import { checkPhaseTwo, deathMechanics, mitigatedHit } from './mechanics';
 
 const PERCENT = 100;
 
@@ -31,7 +32,7 @@ export function teamAttack(content: Content, state: RunState, unit: UnitState): 
 
 /** An enemy's attack with this turn's enemy buffs. */
 export function enemyAttack(content: Content, state: RunState, enemy: EnemyState): number {
-  return enemy.atk * (1 + (state.turnState.enemyAtkPct + mod(content, state, 'enemyAtkPct')) / PERCENT);
+  return enemy.atk * (1 + (state.turnState.enemyAtkPct + mod(content, state, 'enemyAtkPct') + (enemy.atkBonusPct ?? 0)) / PERCENT);
 }
 
 /** Puts a new enemy on the field mid-fight, if there is room; `hpPct` starts it wounded (a split). */
@@ -57,6 +58,7 @@ export function woundEnemy(content: Content, state: RunState, target: EnemyState
       events.push({ type: 'EnemyEnraged', uid: target.uid });
     }
     checkBossPhase(content, state, target, events);
+    checkPhaseTwo(content, target, events);
     return;
   }
   events.push({ type: 'UnitDied', side: 'enemy', uid: target.uid });
@@ -67,6 +69,7 @@ export function woundEnemy(content: Content, state: RunState, target: EnemyState
     for (const helper of livingHelpers(state)) hitHelper(content, target, helper, def.onDeath.explode, true, events);
   }
   for (const monsterId of def.onDeath?.spawn ?? []) summon(content, state, target, monsterId, events);
+  deathMechanics(content, state, target, events);
   if (trait?.split) for (let i = 0; i < trait.split.count; i++) summon(content, state, target, target.monsterId, events, trait.split.hpPct);
 }
 
@@ -81,14 +84,15 @@ export function poisonEnemy(content: Content, enemy: EnemyState, stacks: number,
  * A unit's hit on an enemy. The unit's crit stat may make it critical (one rng draw, only for units that
  * have crit); its gear may heal it for a share of the damage (lifesteal) and poison the target (venom).
  */
-export function hitEnemy(content: Content, state: RunState, source: UnitState, target: EnemyState, raw: number, area: boolean, events: GameEvent[], rng: Rng): void {
+export function hitEnemy(content: Content, state: RunState, source: UnitState, target: EnemyState, raw: number, area: boolean, events: GameEvent[], rng: Rng, skill = false): void {
   const critChance = unitStats(content, state, source).crit;
   const crit = critChance > 0 && rng.next() * PERCENT < critChance;
   const full = Math.max(content.rules.minDamage, Math.round(crit ? raw * content.items.critMultiplier : raw) - target.armor);
   // An enemy shield (elite trait, run modifier) soaks the hit first.
   const absorbed = Math.min(target.shield ?? 0, full);
   if (absorbed > 0) target.shield = (target.shield ?? 0) - absorbed;
-  const damage = full - absorbed;
+  // Guards, shelters and plates (monster mechanics) come after armor and shields.
+  const damage = mitigatedHit(content, state, target, full - absorbed, skill, events);
   events.push(crit ? { type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed, area, crit } : { type: 'UnitAttacked', side: 'team', source: source.uid, target: target.uid, damage, absorbed, area });
   const dealt = Math.min(target.hp, damage);
   woundEnemy(content, state, target, damage, events);

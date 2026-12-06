@@ -20,6 +20,24 @@ export const windRuleSchema = z
 export type WindRuleDef = z.infer<typeof windRuleSchema>;
 
 /**
+ * Frostcrust (a board rule): as every lap begins, `frozenCount` random tiles freeze (never the gate, a bazaar,
+ * or the tile under the pawn). Landing on a frozen tile skips it and shatters it for `shatterDust` dust of its
+ * drop slot's kind; it turns molten until the lap ends. A molten landing gives `moltenMultiplier` times the gifts
+ * and drops, then burns the front unit `moltenBurnPct`% of its max HP (never lethal). Board burns a unit takes in
+ * one lap never add up past `boardBurnCapPct`%.
+ */
+export const frostcrustRuleSchema = z
+  .object({
+    frozenCount: z.number().int().positive(),
+    shatterDust: z.number().int().positive(),
+    moltenMultiplier: z.number().int().min(2),
+    moltenBurnPct: z.number().positive(),
+    boardBurnCapPct: z.number().positive(),
+  })
+  .strict();
+export type FrostcrustRuleDef = z.infer<typeof frostcrustRuleSchema>;
+
+/**
  * A map: the road a board-mode run is played on. The first map in maps.json is the original one, whose
  * board comes from the run setup and whose laps come from the difficulty level. Other maps may fix their
  * own board, supply their own lap list (with their own wave pools and backdrops) and switch on board rules.
@@ -36,6 +54,10 @@ export const mapSchema = z
     /** Opened by winning a run on `map` at `difficulty`; null = always open. */
     unlockedBy: z.object({ map: id, difficulty: difficultyIdSchema }).strict().nullable(),
     wind: windRuleSchema.nullable(),
+    /** Absent = no frostcrust. */
+    frostcrust: frostcrustRuleSchema.optional(),
+    /** Kept off the map picker (its art is not made yet); runs can still be started on it by id. */
+    hidden: z.boolean().optional(),
   })
   .strict();
 export type MapDef = z.infer<typeof mapSchema>;
@@ -72,7 +94,7 @@ export function validateMaps(maps: MapDef[], lapSets: Record<string, MapLapDef[]
   }
   const first = maps[0];
   if (!first) problems.push(`${where}: at least one map is required`);
-  else if (first.board !== null || first.laps !== null || first.wind !== null || first.unlockedBy !== null) problems.push(`${where}: the first map is the original one: no fixed board, laps, wind or unlock`);
+  else if (first.board !== null || first.laps !== null || first.wind !== null || first.unlockedBy !== null || first.frostcrust !== undefined || first.hidden === true) problems.push(`${where}: the first map is the original one: no fixed board, laps, wind, frost, unlock or hiding`);
   for (const map of maps) {
     if (map.board !== null && !(map.board in refs.boards)) problems.push(`${where}: ${map.id} unknown board "${map.board}"`);
     if (map.laps !== null && !(map.laps in lapSets)) problems.push(`${where}: ${map.id} unknown lap set "${map.laps}"`);

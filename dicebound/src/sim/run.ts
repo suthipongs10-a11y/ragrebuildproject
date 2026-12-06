@@ -11,6 +11,7 @@ import { gainUnitXp } from './team';
 import type { GameEvent, RunState, StepResult, TurnState } from './types';
 import { drawWave, spawnNextWave } from './waves';
 import { startLapWind } from './wind';
+import { startLapFrost } from './frostcrust';
 
 export function freshTurn(): TurnState {
   return { roll: null, crit: false, face: null, tileBoost: 1, warp: false, teamAtkPct: 0, enemyAtkPct: 0, passedGate: false };
@@ -122,6 +123,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   events.push({ type: 'LapStarted', lap: 1 });
   startLapWind(content, state, rng, events);
   placeHazards(content, state, rng, events);
+  startLapFrost(content, state, rng, events);
   if (content.charmOffer.offerAtStart && opts.startCharmOffer !== false) offerCharm(content, state, rng, events);
   state.rng = rng.getState();
   return { state, events };

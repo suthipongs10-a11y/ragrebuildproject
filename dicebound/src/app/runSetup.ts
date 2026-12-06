@@ -3,7 +3,7 @@ import type { DifficultyId } from '../data/difficultySchema';
 import { difficultyEmblem } from '../game/ui/emblems';
 import type { MenuRow } from '../game/ui/MenuView';
 import { difficultyOrder, difficultyUnlocked } from '../sim/difficulty';
-import { defaultMapId, mapAllows, mapDef, mapUnlocked } from '../sim/maps';
+import { defaultMapId, listedMaps, mapAllows, mapDef, mapUnlocked } from '../sim/maps';
 import { t } from './i18n';
 import { ascensionText } from './menus';
 import { available, type Profile } from './profile';
@@ -26,7 +26,7 @@ function blocked(content: Content, profile: Profile, pick: RunSetupChoice): stri
 /** The rows of the new-run screen: map, difficulty, ascension, board, then Start and Back. */
 export function runSetupRows(content: Content, profile: Profile, start: (pick: RunSetupChoice) => void, back: () => void): MenuRow[] {
   const boards = available(content, profile, 'board');
-  const maps = content.maps.order;
+  const maps = listedMaps(content);
   const levels = difficultyOrder(content);
   const pick: RunSetupChoice = { mapId: defaultMapId(content), ascension: 0, boardId: boards[0] ?? content.rules.startingBoard, difficulty: levels[0] ?? 'normal' };
   const cycle = <T>(list: readonly T[], at: T, direction: number): T => list[(list.indexOf(at) + direction + list.length) % list.length] ?? at;

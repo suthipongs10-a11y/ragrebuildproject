@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dustIdSchema } from './dustIds';
 import { raritySchema } from './gameSchema';
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
@@ -17,10 +18,8 @@ export const ITEM_STATS = ['atk', 'def', 'hp', 'speed', 'magic', 'crit'] as cons
 export const itemStatSchema = z.enum(ITEM_STATS);
 export type ItemStat = z.infer<typeof itemStatSchema>;
 
-/** The three forge dusts: smelting an item gives the dust of its slot, upgrading spends it. */
-export const DUST_IDS = ['iron', 'hide', 'gem'] as const;
-export const dustIdSchema = z.enum(DUST_IDS);
-export type DustId = z.infer<typeof dustIdSchema>;
+// The dust ids live in their own file so the monster schema can use them without an import cycle.
+export { DUST_IDS, dustIdSchema, type DustId } from './dustIds';
 
 /** Special powers of legendary and mythic items, each one an existing battle mechanic. */
 export const AFFIX_KINDS = ['lifesteal', 'battle_shield', 'poison_on_hit', 'charge_on_act', 'thorns', 'skill_level'] as const;

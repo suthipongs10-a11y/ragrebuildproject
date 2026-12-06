@@ -342,6 +342,16 @@
         0.15,
         0.2,
         0.25
+      ],
+      "anvil": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "slag_vent": [
+        0.15,
+        0.2,
+        0.25
       ]
     },
     "pairBonus": 0.15,
@@ -391,7 +401,9 @@
       "supply_cache": "accessory",
       "fate_deck": "accessory",
       "risk_gamble": "accessory",
-      "wind_vane": "accessory"
+      "wind_vane": "accessory",
+      "anvil": "weapon",
+      "slag_vent": "accessory"
     }
   },
   "forge": {
