@@ -148,7 +148,10 @@ export class SkillCues {
   }
 
   private nameOf(event: SkillCastEvent): string {
-    if (event.side === 'team') return '';
+    if (event.side === 'team') {
+      const unitId = this.battle.unitIdOf(event.source);
+      return unitId ? t(`unit.${unitId}.name`) : '';
+    }
     const id = this.battle.monsterIdOf(event.source);
     return id ? t(`monster.${id}.name`) : '';
   }

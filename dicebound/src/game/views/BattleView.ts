@@ -81,6 +81,11 @@ export class BattleView extends Container {
     return this.enemyIds.get(uid);
   }
 
+  /** Class id of a team member, from the last state the view was synced with. */
+  unitIdOf(uid: number): string | undefined {
+    return this.lastState?.team.find((unit) => unit.uid === uid)?.unitId;
+  }
+
   /** Every frame. */
   update(deltaMs: number): void {
     this.elapsed += deltaMs;
