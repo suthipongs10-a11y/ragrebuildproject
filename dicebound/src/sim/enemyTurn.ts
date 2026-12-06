@@ -3,7 +3,8 @@ import { chargeEnemy } from './charge';
 import { bossRegen, extraPoison } from './elites';
 import { changeGold } from './instant';
 import { tryEnemyCast } from './skills';
-import { enemyAttack, enemyTarget, hitUnit, livingEnemies, monsterDef, summon } from './strike';
+import { enemyPick, hitHelper, isFieldHelper, livingHelpers } from './helperField';
+import { enemyAttack, hitUnit, livingEnemies, monsterDef, summon } from './strike';
 import { formation, poisonUnit } from './team';
 import type { EnemyState, GameEvent, RunState } from './types';
 
@@ -34,10 +35,14 @@ function normalAction(content: Content, state: RunState, enemy: EnemyState, atk:
       return;
     }
   }
-  const target = enemyTarget(line, def.traits.includes('flying'), true);
+  const target = enemyPick(content, state, line, def.traits.includes('flying'), true);
   if (!target) return;
-  hitUnit(content, state, enemy, target, atk, false, events);
-  poisonUnit(content, target, (def.poison ?? 0) + extraPoison(content, state, enemy), events);
+  // Helpers take the blow but no poison.
+  if (isFieldHelper(target)) hitHelper(content, enemy, target, atk, false, events);
+  else {
+    hitUnit(content, state, enemy, target, atk, false, events);
+    poisonUnit(content, target, (def.poison ?? 0) + extraPoison(content, state, enemy), events);
+  }
   if (def.stealGold !== undefined) changeGold(content, state, -def.stealGold, 'stolen', events);
 }
 
@@ -55,9 +60,14 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
       enemy.windingUp = false;
       events.push({ type: 'BossSpecial', uid: enemy.uid });
       // A front special lands where a plain attack would (a taunt still pulls it).
-      const front = def.special.target === 'front' ? enemyTarget(line, false, true) : undefined;
-      for (const target of front ? [front] : line) {
-        hitUnit(content, state, enemy, target, atk * def.special.damageMultiplier, true, events);
+      const front = def.special.target === 'front' ? enemyPick(content, state, line, false, true) : undefined;
+      const raw = atk * def.special.damageMultiplier;
+      for (const target of front ? [front] : [...line, ...livingHelpers(state)]) {
+        if (isFieldHelper(target)) {
+          hitHelper(content, enemy, target, raw, true, events);
+          continue;
+        }
+        hitUnit(content, state, enemy, target, raw, true, events);
         poisonUnit(content, target, def.special.poison ?? 0, events);
       }
       return;

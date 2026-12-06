@@ -86,6 +86,13 @@ export type GameEvent =
   | { type: 'ItemSmelted'; item: ItemInstance; dust: DustId; amount: number }
   /** `uid`: the unit wearing the item, null when it was in the bag; `spent`: dust paid (of the item's slot kind). */
   | { type: 'ItemUpgraded'; before: ItemInstance; after: ItemInstance; uid: number | null; dust: DustId; spent: number }
+  /** A helper was crafted (`stars` 1) or starred up; `spent`: the dust paid. */
+  | { type: 'HelperCrafted'; helperId: string; stars: number; spent: Partial<Record<DustId, number>> }
+  | { type: 'HelperDismissed'; helperId: string }
+  /** Helpers take the field at a fight's start, at full HP; their hits, heals and deaths use the unit events. */
+  | { type: 'HelpersSummoned'; helpers: Array<{ uid: number; helperId: string; hp: number; stars: number }> }
+  /** The fight was lost: the helpers still standing leave the field. */
+  | { type: 'HelpersLeft'; uids: number[] }
   | { type: 'SkillChosen'; uid: number; skillId: string }
   | { type: 'UnitHealed'; source: number; target: number; amount: number }
   | { type: 'UnitDied'; side: Side; uid: number }

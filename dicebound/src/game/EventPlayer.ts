@@ -9,6 +9,7 @@ import type { WindCues } from './WindCues';
 import type { LandingCues } from './LandingCues';
 import { CharmCues, type CharmParts } from './CharmCues';
 import { GainCues } from './GainCues';
+import { HelperCues } from './HelperCues';
 import { DiceCues } from './DiceCues';
 import { CombatFx } from './CombatFx';
 import { SkillCues } from './SkillCues';
@@ -21,7 +22,6 @@ import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
 import type { HudView } from './views/HudView';
 
-
 /** Turns the sim's event list into what the player sees, in order, one beat at a time. */
 export class EventPlayer {
   private readonly extras: ExtraEvents;
@@ -33,6 +33,7 @@ export class EventPlayer {
   private readonly charmCues: CharmCues;
   private readonly dice: DiceCues;
   private readonly gains: GainCues;
+  private readonly helpers: HelperCues;
 
   constructor(
     private readonly content: Content,
@@ -52,6 +53,7 @@ export class EventPlayer {
     this.skills = new SkillCues(content, tweener, board, battle, hud, cue);
     this.items = new ItemCues(content, tweener, board, battle, hud, cue);
     this.strikes = new StrikeCues(battle, tweener, hud);
+    this.helpers = new HelperCues(battle, hud);
   }
 
   get wind(): WindCues {
@@ -91,6 +93,7 @@ export class EventPlayer {
   private async playOne(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
     this.landing.react(event);
+    if (await this.helpers.play(event)) return;
     if (await this.skills.play(event, after)) return;
     if (await this.items.play(event, after)) return;
     if (await this.charmCues.play(event)) return;

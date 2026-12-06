@@ -37,6 +37,17 @@ export const INV = {
   },
   /** The two forge buttons under Equip / Sell on the item card, and the dust badge drawn in them. */
   forge: { gap: 22, equipW: 420, gemSize: 22, gemInset: 44, captionShift: 30, reasonGap: 8 },
+  /**
+   * Summoning Altar: the entry button in the sheet's top row (right of the unit tabs, above the dust counters) and the
+   * full-screen panel of helper cards. Cards and buttons keep phone sizes: buttons 110+ tall, text 32+.
+   */
+  altar: {
+    entry: { x: 1290, y: 30, w: 440, h: 120 },
+    title: { x: 64, y: 40, size: 50 },
+    hint: { x: 64, y: 108, w: 1180, size: 32 },
+    dust: { x: 1290, y: 52 },
+    card: { y: 200, w: 352, h: 840, gap: 14, pad: 18, radius: 20, line: 5, ownedLine: 8, back: 0x2e1a3c, art: 208, name: 40, body: 32, stars: 40, gem: 22, costStep: 120, craftH: 124, dismissH: 112, buttonGap: 14 },
+  },
   /** The BAG button on the main screen. */
   bagButton: { x: 1758, y: 44, size: 124, badge: 31, pulse: 1100, pulseScale: 0.14, radius: 22 },
   button: { radius: 20, line: 4, disabledAlpha: 0.4 },

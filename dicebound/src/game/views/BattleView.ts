@@ -12,6 +12,7 @@ import { unitPrefix } from '../unitLook';
 import { fighterInfo, unitSkillOf } from '../skillText';
 import { Actor } from './Actor';
 import { FxLayer } from './FxLayer';
+import { HelperSquad } from './HelperSquad';
 import { UnitInfoPanel } from './UnitInfoPanel';
 
 const FRAME_LINE = 4;
@@ -38,6 +39,8 @@ export class BattleView extends Container {
   onTeamTap: ((uid: number) => void) | null = null;
   private lastState: RunState | null = null;
   private bossFight = false;
+  /** Summoned helpers: ground ones join the team line, flyers hover above it. */
+  readonly squad: HelperSquad;
 
   constructor(
     private readonly content: Content,
@@ -61,6 +64,20 @@ export class BattleView extends Container {
     this.world.mask = mask;
     const frame = new Graphics().rect(0, 0, width, height).stroke({ width: FRAME_LINE, color: UI_COLOR.panelLine });
     this.addChild(this.world, mask, frame);
+    this.squad = new HelperSquad(content, assets, tweener, this.fx, {
+      addActor: (uid, actor) => {
+        this.actors.set(uid, actor);
+        this.actorLayer.addChild(actor);
+      },
+      removeActor: (uid) => {
+        const actor = this.actors.get(uid);
+        if (actor) this.actorLayer.removeChild(actor);
+        this.actors.delete(uid);
+      },
+      relayout: () => {
+        if (this.lastState) this.placeTeam(this.lastState);
+      },
+    });
   }
 
   /** Each act has its own painting. */
@@ -91,6 +108,21 @@ export class BattleView extends Container {
   update(deltaMs: number): void {
     this.elapsed += deltaMs;
     for (const actor of this.actors.values()) actor.breathe(this.elapsed);
+    this.squad.update(this.elapsed);
+  }
+
+  /**
+   * The team line, front to back: frontline helpers, the living units, the other ground helpers; each closes ranks
+   * through teamSpot. Flying helpers hover over the front of it.
+   */
+  private placeTeam(state: RunState): void {
+    const units = formation(this.content, state).map((unit) => unit.uid);
+    const line = [...this.squad.groundUids(true), ...units, ...this.squad.groundUids(false)];
+    line.forEach((uid, slot) => {
+      const actor = this.actors.get(uid);
+      if (actor) this.place(actor, this.teamSpot(slot, line.length));
+    });
+    this.squad.placeFlyers(this.teamSpot(0, 1).x);
   }
 
   /** A big team closes ranks so the rear unit stays inside the left edge of the battle panel. */
@@ -116,6 +148,7 @@ export class BattleView extends Container {
 
   /** Removes every fighter: a new run starts from an empty field. */
   clear(): void {
+    this.squad.clear();
     for (const actor of this.actors.values()) this.actorLayer.removeChild(actor);
     this.actors.clear();
     this.enemyIds.clear();
@@ -136,15 +169,11 @@ export class BattleView extends Container {
     if (skill) actor.setCharge(0, skill.charge, false);
     this.actors.set(uid, actor);
     this.actorLayer.addChild(actor);
-    formation(this.content, state).forEach((member, slot, line) => {
-      const existing = this.actors.get(member.uid);
-      if (existing) this.place(existing, this.teamSpot(slot, line.length));
-    });
+    this.placeTeam(state);
   }
 
   /** Rebuilds the team from the authoritative state (called after every action has played out). */
   syncTeam(state: RunState): void {
-    const line = formation(this.content, state);
     for (const unit of state.team) {
       const def = this.content.units[unit.unitId];
       if (!def) continue;
@@ -156,8 +185,6 @@ export class BattleView extends Container {
         this.actorLayer.addChild(actor);
       }
       if (unit.hp > 0 && actor.dead) actor.revive();
-      const slot = line.findIndex((u) => u.uid === unit.uid);
-      if (slot >= 0) this.place(actor, this.teamSpot(slot, line.length));
       actor.setHp(unit.hp, maxHp(this.content, state, unit), unit.shield, false);
       actor.setLook(def.sprite, unit.tier);
       actor.setWeaponGlow(unit.equipment.weapon?.rarity ?? null);
@@ -165,6 +192,7 @@ export class BattleView extends Container {
       if (skill) actor.setCharge(unit.charge, skill.charge, false);
       actor.setTaunt(unit.taunt);
     }
+    this.placeTeam(state);
     this.lastState = state;
     this.refreshInfo();
   }

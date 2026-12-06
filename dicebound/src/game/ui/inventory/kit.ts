@@ -1,4 +1,4 @@
-import { Container, Graphics, Text } from 'pixi.js';
+import { Container, Graphics, Rectangle, Text } from 'pixi.js';
 import { FONT_FAMILY, UI_COLOR } from '../../theme';
 import { INV } from './tuning';
 
@@ -67,6 +67,8 @@ export class Btn extends Container {
     this.addChild(this.face, this.caption, this.gem);
     this.eventMode = 'static';
     this.cursor = 'pointer';
+    // The whole face is the touch target, whatever the caption's size.
+    this.hitArea = new Rectangle(0, 0, w, h);
     this.on('pointertap', () => {
       if (this.enabled) this.onPress();
     });

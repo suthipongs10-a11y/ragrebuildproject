@@ -1,16 +1,19 @@
 import type { Content } from '../data/content';
 import { ITEM_SLOTS } from '../data/itemSchema';
 import { canSmelt, canUpgrade, smeltItem, upgradeItem } from './forge';
+import { canCraft, canDismiss, craftHelper, dismissHelper, helpersOf } from './helpers';
 import { canEquip, canUnequip, equipItem, findItem, findUnit, sellItem, unequipItem } from './inventory';
 import { canUse } from './items';
 import type { Rng } from './rng';
 import type { Action, GameEvent, RunState } from './types';
 
-/** Out-of-battle management: equipment and skill choices. Fights resolve inside one action, so these never land mid-battle. */
-export type ManageAction = Extract<Action, { type: 'equipItem' | 'unequipItem' | 'sellItem' | 'smeltItem' | 'upgradeItem' | 'chooseSkill' }>;
+/** Out-of-battle management: equipment, skill choices and the Summoning Altar. Fights resolve inside one action, so these never land mid-battle. */
+export type ManageAction = Extract<Action, { type: 'equipItem' | 'unequipItem' | 'sellItem' | 'smeltItem' | 'upgradeItem' | 'chooseSkill' | 'craftHelper' | 'dismissHelper' }>;
+
+const MANAGE_TYPES = new Set<Action['type']>(['equipItem', 'unequipItem', 'sellItem', 'smeltItem', 'upgradeItem', 'chooseSkill', 'craftHelper', 'dismissHelper']);
 
 export function isManageAction(action: Action): action is ManageAction {
-  return action.type === 'equipItem' || action.type === 'unequipItem' || action.type === 'sellItem' || action.type === 'smeltItem' || action.type === 'upgradeItem' || action.type === 'chooseSkill';
+  return MANAGE_TYPES.has(action.type);
 }
 
 /** Skill ids a unit may switch to (every class skill but the one it has). */
@@ -36,6 +39,8 @@ export function manageActions(content: Content, state: RunState): ManageAction[]
   const owned = [...state.inventory, ...state.team.flatMap((unit) => ITEM_SLOTS.flatMap((slot) => unit.equipment[slot] ?? []))];
   for (const item of owned) if (canUpgrade(content, state, item.id)) out.push({ type: 'upgradeItem', itemId: item.id });
   for (const unit of state.team) for (const skillId of otherSkills(content, state, unit.uid)) out.push({ type: 'chooseSkill', uid: unit.uid, skillId });
+  for (const helperId of content.helpers.order) if (canCraft(content, state, helperId)) out.push({ type: 'craftHelper', helperId });
+  for (const owned of helpersOf(state)) out.push({ type: 'dismissHelper', helperId: owned.helperId });
   return out;
 }
 
@@ -54,6 +59,10 @@ export function canManage(content: Content, state: RunState, action: ManageActio
       return canUpgrade(content, state, action.itemId);
     case 'chooseSkill':
       return otherSkills(content, state, action.uid).includes(action.skillId);
+    case 'craftHelper':
+      return canCraft(content, state, action.helperId);
+    case 'dismissHelper':
+      return canDismiss(state, action.helperId);
   }
 }
 
@@ -73,6 +82,12 @@ export function applyManage(content: Content, state: RunState, rng: Rng, action:
       return;
     case 'upgradeItem':
       upgradeItem(content, state, rng, action.itemId, events);
+      return;
+    case 'craftHelper':
+      craftHelper(content, state, action.helperId, events);
+      return;
+    case 'dismissHelper':
+      dismissHelper(state, action.helperId, events);
       return;
     case 'chooseSkill': {
       const unit = findUnit(state, action.uid);

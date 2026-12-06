@@ -1,0 +1,58 @@
+{
+  "maxActive": 2,
+  "maxStars": 3,
+  "starBonusPct": 25,
+  "helpers": [
+    {
+      "id": "ember_wisp",
+      "tier": "small",
+      "cost": { "iron": 6 },
+      "hpPct": 35,
+      "atkPct": 60,
+      "flying": true,
+      "effects": [
+        { "kind": "damage", "target": "foe_least_hp", "atkPct": 100 },
+        { "kind": "poison", "target": "foe_least_hp", "stacks": 1 }
+      ]
+    },
+    {
+      "id": "stone_pup",
+      "tier": "small",
+      "cost": { "hide": 6 },
+      "hpPct": 90,
+      "atkPct": 30,
+      "flying": false,
+      "frontline": true,
+      "effects": [{ "kind": "damage", "target": "foe_front", "atkPct": 100 }]
+    },
+    {
+      "id": "dew_sprite",
+      "tier": "small",
+      "cost": { "gem": 6 },
+      "hpPct": 30,
+      "atkPct": 0,
+      "flying": true,
+      "effects": [{ "kind": "heal", "target": "ally_weakest", "maxHpPct": 6 }]
+    },
+    {
+      "id": "gale_hawk",
+      "tier": "small",
+      "cost": { "iron": 3, "gem": 3 },
+      "hpPct": 30,
+      "atkPct": 90,
+      "flying": true,
+      "firstHitCrit": true,
+      "effects": [{ "kind": "damage", "target": "foe_back", "atkPct": 100 }]
+    },
+    {
+      "id": "grave_imp",
+      "tier": "small",
+      "cost": { "hide": 3, "gem": 3 },
+      "hpPct": 50,
+      "atkPct": 70,
+      "flying": false,
+      "effects": [{ "kind": "damage", "target": "foe_front", "atkPct": 100 }],
+      "onDeath": { "atkPct": 80 }
+    }
+  ]
+}

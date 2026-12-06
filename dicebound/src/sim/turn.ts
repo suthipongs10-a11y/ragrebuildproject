@@ -10,6 +10,7 @@ import type { Rng } from './rng';
 import { freshTurn } from './run';
 import { drawOmen } from './rarity';
 import { reviveTeam } from './team';
+import { clearField, fieldHelpers, helpersLeave } from './helperField';
 import { offerCharm, offersAfterGate } from './charmOffer';
 import { charmLaps, runLaps, runReward } from './difficulty';
 import { flashRule, ruleValue } from './charmRules';
@@ -72,6 +73,7 @@ function loseHeart(content: Content, state: RunState, events: GameEvent[]): void
 /** The fight at the gate runs to a result: this is the lap's exam. */
 function fightGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   spawnGate(content, state, rng, events);
+  fieldHelpers(content, state, events);
   const kind = lapDef(content, state).gate.kind;
   let won = false;
   for (let round = 1; round <= content.rules.gateMaxRounds; round++) {
@@ -81,6 +83,8 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
     break;
   }
   events.push({ type: 'GateFightEnded', won });
+  if (!won) helpersLeave(state, events);
+  clearField(state);
   if (won) fireCharms(content, state, rng, 'gateWon', {}, events);
   if (won) applyInstant(content, state, { kind: 'force_die', value: content.rules.forceDicePerGateWon + mod(content, state, 'forceDicePerGate') }, 'effect', events);
   else {
@@ -112,6 +116,12 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
 
 /** The auto-battle that closes every turn. */
 function fightWave(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  fieldHelpers(content, state, events);
+  waveRounds(content, state, rng, events);
+  clearField(state);
+}
+
+function waveRounds(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   for (let round = 1; round <= content.rules.battleRoundsPerTurn; round++) {
     const outcome = playRound(content, state, round, events, rng);
     if (outcome === 'enemiesDead') {
@@ -121,6 +131,7 @@ function fightWave(content: Content, state: RunState, rng: Rng, events: GameEven
       return;
     }
     if (outcome === 'teamDead') {
+      helpersLeave(state, events);
       loseHeart(content, state, events);
       return;
     }

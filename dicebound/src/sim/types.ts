@@ -70,6 +70,27 @@ export interface EnemyState {
   phase2?: boolean;
 }
 
+/** A helper the run owns (crafted at the altar). */
+export interface OwnedHelper {
+  helperId: string;
+  /** 1-based; each star above the first adds helpers.json starBonusPct to HP and ATK. */
+  stars: number;
+}
+
+/** A helper standing on the field during one fight; built at the fight's start and dropped at its end. */
+export interface FieldHelper {
+  /** Negative, fixed per helper kind (see helperUid), so it never meets a unit's or a monster's uid. */
+  uid: number;
+  helperId: string;
+  hp: number;
+  maxHp: number;
+  atk: number;
+  /** Damage hits it has landed this fight (firstHitCrit reads it). */
+  hits: number;
+  /** Fell this fight and its on-death effect still has to go off. */
+  burstDue: boolean;
+}
+
 export interface TileState {
   tileId: string;
   /** 1-based star level. */
@@ -197,6 +218,10 @@ export interface RunState {
   nextItemId: number;
   /** Forge dust by kind (smelted items); a run saved before the forge existed lacks the field, so read it with `dustOf`. */
   dust: Record<DustId, number>;
+  /** Helpers owned, in craft order; a run saved before helpers existed lacks the field, so read it with `helpersOf`. */
+  helpers: OwnedHelper[];
+  /** Only present while a fight resolves inside one action (never between actions, never in a save). */
+  helperField?: FieldHelper[];
   /**
    * The last die values the pawn actually moved with, oldest first (a force die counts with its
    * face, a warp neither counts nor breaks it). Patterns in it are roll combos.
@@ -246,6 +271,10 @@ export type Action =
   | { type: 'smeltItem'; itemId: number }
   /** Bag or worn: spend dust to raise the item one rarity. */
   | { type: 'upgradeItem'; itemId: number }
+  /** Summoning Altar: pay the helper's dust cost to gain it, or one more star if already owned. */
+  | { type: 'craftHelper'; helperId: string }
+  /** Lets an owned helper go (no refund), freeing its place. */
+  | { type: 'dismissHelper'; helperId: string }
   | { type: 'chooseSkill'; uid: number; skillId: string };
 
 export type { DropSource, GameEvent, Side, SkillLevelSource, SkillTier, SpawnedEnemy, RunRewardBreakdown } from './events';

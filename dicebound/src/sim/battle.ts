@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import { chargeUnit } from './charge';
 import { enemyActs } from './enemyTurn';
+import { helpersTurn, resolveHelperDeaths } from './helperField';
 import { mod } from './mods';
 import type { Rng } from './rng';
 import { tryTeamCast } from './skills';
@@ -94,7 +95,10 @@ function tickPoison(content: Content, state: RunState, events: GameEvent[]): voi
   }
 }
 
-/** One combat round: the whole team acts front to back, then every surviving enemy, then poison. */
+/**
+ * One combat round: the whole team acts front to back, then the helpers (in the order the run gained them),
+ * then every surviving enemy, then poison. A fallen helper's on-death effect goes off after the action that felled it.
+ */
 export function playRound(content: Content, state: RunState, round: number, events: GameEvent[], rng: Rng): RoundOutcome {
   events.push({ type: 'RoundStarted', round });
   if (round === 1) battleShields(content, state, events);
@@ -102,11 +106,14 @@ export function playRound(content: Content, state: RunState, round: number, even
     if (unit.hp <= 0) continue;
     unitActs(content, state, unit, events, rng);
     maybeExtraAction(content, state, unit, events, rng);
+    resolveHelperDeaths(content, state, events, rng);
   }
+  helpersTurn(content, state, events, rng);
   if (livingEnemies(state).length === 0) return 'enemiesDead';
   for (const enemy of livingEnemies(state)) {
     // Thorns or an ally's explosion can drop an enemy that was alive when the round's list was made.
     if (enemy.hp > 0) enemyActs(content, state, enemy, events);
+    resolveHelperDeaths(content, state, events, rng);
   }
   tickPoison(content, state, events);
   if (formation(content, state).length === 0) return 'teamDead';

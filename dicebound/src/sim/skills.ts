@@ -6,8 +6,9 @@ import { mod } from './mods';
 import type { Rng } from './rng';
 import { skillLevel } from './skillLevels';
 import { affixTotal, unitStats } from './stats';
-import { enemyAttack, enemyTarget, hitEnemy, hitUnit, livingEnemies, poisonEnemy, summon, teamAttack } from './strike';
+import { enemyAttack, hitEnemy, hitUnit, livingEnemies, poisonEnemy, summon, teamAttack } from './strike';
 import { formation, maxHp, poisonUnit } from './team';
+import { enemyPick, hitHelper, isFieldHelper, livingHelpers, singleTargetPool, type Foe } from './helperField';
 import type { EnemyState, GameEvent, RunState, SkillTier, UnitState } from './types';
 
 const PERCENT = 100;
@@ -22,12 +23,14 @@ interface Pickers<A, F> {
   back: () => F | undefined;
   /** Lowest share of max HP among the allies. */
   weakest: () => A | undefined;
+  /** Foes a single most / least HP pick may choose from; omitted = all of them (flying helpers stay out of it). */
+  single?: (() => F[]) | undefined;
 }
 
-const lowestBy = <T>(list: T[], key: (item: T) => number): T[] => list.reduce<T[]>((best, item) => (best[0] === undefined || key(item) < key(best[0]) ? [item] : best), []);
+export const lowestBy = <T>(list: T[], key: (item: T) => number): T[] => list.reduce<T[]>((best, item) => (best[0] === undefined || key(item) < key(best[0]) ? [item] : best), []);
 
 /** Whom each effect reaches, worked out before anything lands (so SkillCast can name them first). */
-function planTargets<A extends Actor, F extends Actor>(effects: SkillEffect[], caster: A, allies: A[], foes: F[], pick: Pickers<A, F>): Array<Array<A | F>> {
+export function planTargets<A extends Actor, F extends Actor>(effects: SkillEffect[], caster: A, allies: A[], foes: F[], pick: Pickers<A, F>): Array<Array<A | F>> {
   let primary: F[] | null = null;
   return effects.map((effect): Array<A | F> => {
     if (effect.kind === 'cleanse') return allies;
@@ -39,8 +42,8 @@ function planTargets<A extends Actor, F extends Actor>(effects: SkillEffect[], c
     if (effect.target === 'foe_front') reached = [pick.front()].filter((f): f is F => f !== undefined);
     else if (effect.target === 'foe_back') reached = [pick.back()].filter((f): f is F => f !== undefined);
     else if (effect.target === 'foe_all') reached = foes;
-    else if (effect.target === 'foe_most_hp') reached = lowestBy(foes, (f) => -f.hp);
-    else if (effect.target === 'foe_least_hp') reached = lowestBy(foes, (f) => f.hp);
+    else if (effect.target === 'foe_most_hp') reached = lowestBy(pick.single?.() ?? foes, (f) => -f.hp);
+    else if (effect.target === 'foe_least_hp') reached = lowestBy(pick.single?.() ?? foes, (f) => f.hp);
     else reached = foes.filter((f) => !(primary ?? []).includes(f));
     if (effect.kind === 'damage' && effect.maxTargets !== undefined) reached = reached.slice(0, effect.maxTargets);
     if (effect.kind === 'damage' && primary === null) primary = reached;
@@ -151,10 +154,14 @@ export function tryEnemyCast(content: Content, state: RunState, caster: EnemySta
   const line = formation(content, state);
   if (line.length === 0) return false;
   const allies = livingEnemies(state);
-  const plan = planTargets<EnemyState, UnitState>(skill.effects, caster, allies, line, {
-    front: () => enemyTarget(line, false, false),
-    back: () => enemyTarget(line, true, false),
+  // Helpers on the field can be reached too (area effects reach flying ones as well); without helpers `foes` is the line.
+  const helpers = livingHelpers(state);
+  const foes: Foe[] = helpers.length === 0 ? line : [...line, ...helpers];
+  const plan = planTargets<EnemyState, Foe>(skill.effects, caster, allies, foes, {
+    front: () => enemyPick(content, state, line, false, false),
+    back: () => enemyPick(content, state, line, true, false),
     weakest: () => lowestBy(allies, (e) => e.hp / e.maxHp)[0],
+    single: helpers.length === 0 ? undefined : () => singleTargetPool(content, state, line),
   });
   const healing = skill.effects.some((effect, i) => effect.kind === 'heal' && (plan[i] as EnemyState[]).some((e) => e.hp < e.maxHp));
   // A skill that only heals or enrages waits until it has someone to heal or enrage.
@@ -169,13 +176,19 @@ export function tryEnemyCast(content: Content, state: RunState, caster: EnemySta
   return true;
 }
 
-function applyEnemyEffect(content: Content, state: RunState, caster: EnemyState, effect: SkillEffect, targets: Array<UnitState | EnemyState>, events: GameEvent[]): void {
+function applyEnemyEffect(content: Content, state: RunState, caster: EnemyState, effect: SkillEffect, targets: Array<Foe | EnemyState>, events: GameEvent[]): void {
   const units = targets.filter((t): t is UnitState => 'unitId' in t && t.hp > 0);
   const monsters = targets.filter((t): t is EnemyState => 'monsterId' in t && t.hp > 0);
   switch (effect.kind) {
     case 'damage': {
       const raw = (enemyAttack(content, state, caster) * effect.atkPct) / PERCENT;
-      for (const unit of units) if (unit.hp > 0 && caster.hp > 0) hitUnit(content, state, caster, unit, raw, AREA_TARGETS.has(effect.target), events);
+      const area = AREA_TARGETS.has(effect.target);
+      const struck = targets.filter((t): t is Foe => ('unitId' in t || isFieldHelper(t)) && t.hp > 0);
+      for (const foe of struck) {
+        if (foe.hp <= 0 || caster.hp <= 0) continue;
+        if (isFieldHelper(foe)) hitHelper(content, caster, foe, raw, area, events);
+        else hitUnit(content, state, caster, foe, raw, area, events);
+      }
       return;
     }
     case 'poison':

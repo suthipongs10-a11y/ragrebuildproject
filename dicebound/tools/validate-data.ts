@@ -114,6 +114,11 @@ try {
       if (!assetIds.has(`${monster.sprite}_${pose}`)) errors.push(`${monster.id}: missing frame ${monster.sprite}_${pose}`);
     }
   }
+  // Helpers: name, description, and the idle / attack art the altar and the battle draw.
+  for (const helper of Object.values(content.helpers.byId)) {
+    for (const part of ['name', 'desc']) if (reference && !(`helper.${helper.id}.${part}` in reference)) errors.push(`locales: missing "helper.${helper.id}.${part}"`);
+    for (const pose of ['idle', 'attack']) if (!assetIds.has(`summon_${helper.tier}_${helper.id}_${pose}`)) errors.push(`helper ${helper.id}: missing frame summon_${helper.tier}_${helper.id}_${pose}`);
+  }
   gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers, ${content.chipTree.order.length} chip perks`;
   const spire = loadSpireContent();
   for (const item of Object.values(spire.items)) {

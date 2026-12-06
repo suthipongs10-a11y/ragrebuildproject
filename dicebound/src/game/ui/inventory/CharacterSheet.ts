@@ -13,6 +13,7 @@ import type { Tweener } from '../../anim/tween';
 import type { GameAssets } from '../../assets';
 import { RARITY_COLOR, UI_COLOR } from '../../theme';
 import { unitPrefix } from '../../unitLook';
+import { AltarPanel } from './AltarPanel';
 import { BagGrid } from './BagGrid';
 import { DustRow } from './DustRow';
 import { ForgeFx } from './ForgeFx';
@@ -46,6 +47,7 @@ export class CharacterSheet extends Container {
   /** An upgraded item's tile bursts once the redraw has put it on screen. */
   private upgraded: ItemInstance | null = null;
   private readonly detail: ItemDetail;
+  private readonly altar: AltarPanel;
   private state: RunState | null = null;
   private editable = false;
   private unitUid = -1;
@@ -60,6 +62,7 @@ export class CharacterSheet extends Container {
     this.statsPanel = new StatsPanel(tweener);
     this.tabLayer = new TeamTabs(content, assets);
     this.detail = new ItemDetail(tweener);
+    this.altar = new AltarPanel(content, assets, tweener, send);
     this.dust = new DustRow(tweener);
     this.dust.position.set(INV.dust.x, INV.dust.y);
     this.forgeFx = new ForgeFx(tweener);
@@ -110,8 +113,8 @@ export class CharacterSheet extends Container {
     this.bagHead.position.set(b.x, b.y);
     this.skills.position.set(b.x, b.y);
     const body = new Container();
-    body.addChild(frame, this.tabLayer, close, this.note, left, this.bagHead, this.dust, this.bag, this.skills);
-    this.addChild(dim, body, this.detail, this.forgeFx);
+    body.addChild(frame, this.tabLayer, close, this.note, left, this.bagHead, this.dust, this.bag, this.skills, this.altar.entry);
+    this.addChild(dim, body, this.detail, this.forgeFx, this.altar);
   }
 
   get isOpen(): boolean {
@@ -137,12 +140,14 @@ export class CharacterSheet extends Container {
     this.visible = false;
     this.selected = null;
     this.detail.hide();
+    this.altar.close();
     return true;
   }
 
   handle(action: InputAction): void {
     if (action === 'left' || action === 'right') this.step(action === 'right' ? 1 : -1);
     else if (action === 'cancel' || action === 'pause') {
+      if (this.altar.close()) return;
       if (this.selected) this.select(null);
       else this.close();
     }
@@ -217,6 +222,7 @@ export class CharacterSheet extends Container {
       tile.set(item, { locked: item ? !canUse(content, unit, item) : false, selected: item !== null && this.selected?.kind === 'bag' && this.selected.id === item.id, better: item ? betterFor(content, unit, item) : false });
     });
     this.dust.set(dustOf(state));
+    this.altar.refresh(state, editable);
     this.skills.show(content, state, unit, editable ? (skillId) => this.send({ type: 'chooseSkill', uid: unit.uid, skillId }) : null);
     this.drawDetail(state, unit);
     this.flashUpgraded(unit);

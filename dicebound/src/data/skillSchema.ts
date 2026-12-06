@@ -10,10 +10,10 @@ const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
 const allyTarget = z.enum(['self', 'ally_all', 'ally_weakest']);
 const foeTarget = z.enum(['foe_front', 'foe_back', 'foe_all', 'foe_most_hp', 'foe_least_hp', 'foe_rest']);
 /** `maxTargets` keeps only the first N foes the target reaches (front to back), e.g. a chain that jumps three times. */
-const damageFx = z.object({ kind: z.literal('damage'), target: foeTarget, atkPct: z.number().positive(), maxTargets: z.number().int().positive().optional() });
-const healFx = z.object({ kind: z.literal('heal'), target: allyTarget, maxHpPct: z.number().positive() });
+export const damageFx = z.object({ kind: z.literal('damage'), target: foeTarget, atkPct: z.number().positive(), maxTargets: z.number().int().positive().optional() });
+export const healFx = z.object({ kind: z.literal('heal'), target: allyTarget, maxHpPct: z.number().positive() });
 /** Poison stacks on the foes reached (units poison monsters too: a stack deals 1 damage a round, then fades by one). */
-const poisonFx = z.object({ kind: z.literal('poison'), target: foeTarget, stacks: z.number().int().positive() });
+export const poisonFx = z.object({ kind: z.literal('poison'), target: foeTarget, stacks: z.number().int().positive() });
 /** Skill building blocks, each one an existing battle mechanic; percentages scale with the skill level. Units and monsters own different ones. */
 const unitSkillEffect = z.discriminatedUnion('kind', [
   damageFx, healFx, poisonFx,

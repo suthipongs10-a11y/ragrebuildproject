@@ -9,6 +9,7 @@ import { affixTotal, unitStats } from './stats';
 import { formation, maxHp, unitAtk } from './team';
 import type { EnemyState, GameEvent, RunState, UnitState } from './types';
 import { makeEnemy } from './waves';
+import { hitHelper, livingHelpers } from './helperField';
 
 const PERCENT = 100;
 
@@ -63,6 +64,7 @@ export function woundEnemy(content: Content, state: RunState, target: EnemyState
   if (def.onDeath?.explode !== undefined) {
     events.push({ type: 'MonsterExploded', uid: target.uid });
     for (const unit of formation(content, state)) hitUnit(content, state, target, unit, def.onDeath.explode, true, events);
+    for (const helper of livingHelpers(state)) hitHelper(content, target, helper, def.onDeath.explode, true, events);
   }
   for (const monsterId of def.onDeath?.spawn ?? []) summon(content, state, target, monsterId, events);
   if (trait?.split) for (let i = 0; i < trait.split.count; i++) summon(content, state, target, target.monsterId, events, trait.split.hpPct);

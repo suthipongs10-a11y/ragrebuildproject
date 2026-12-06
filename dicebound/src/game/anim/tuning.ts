@@ -1,4 +1,5 @@
 import { DROP_TUNING } from './dropTuning';
+import { HELPER_TUNING } from './helperTuning';
 import { DIFFICULTY_TUNING } from './difficultyTuning';
 import { SKILL_TUNING } from './skillTuning';
 import { WIND_TUNING } from './windTuning';
@@ -192,6 +193,8 @@ export const TUNING = {
   difficulty: DIFFICULTY_TUNING,
   /** Wind indicator and banner on wind maps (see windTuning.ts). */
   wind: WIND_TUNING,
+  /** Summoned helpers in battle (see helperTuning.ts). */
+  helpers: HELPER_TUNING,
 } as const;
 
 let reduceMotionSetting = false;
