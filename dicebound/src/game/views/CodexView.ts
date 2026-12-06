@@ -7,7 +7,7 @@ import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
 import type { Content } from '../../data/content';
 import type { GameAssets } from '../assets';
 import { Tweener } from '../anim/tween';
-import { relicText, tileEffectText } from '../describe';
+import { relicText, tileDropLine, tileEffectText } from '../describe';
 import { TEXT } from '../layout';
 import { RARITY_COLOR, UI_COLOR } from '../theme';
 import { ItemTile } from '../ui/inventory/ItemTile';
@@ -111,7 +111,7 @@ export class CodexView extends Container {
     if (kind === 'monsters') return Object.values(c.monsters).map((m) => ({ id: m.id, icon: `${m.sprite}_idle`, name: t(`monster.${m.id}.name`), detail: this.monsterDetail(m.id) }));
     if (kind === 'relics') return Object.values(c.relics).map((r) => ({ id: r.id, icon: r.icon, name: t(`relic.${r.id}.name`), detail: relicText(c, r.id) }));
     if (kind === 'faces') return Object.values(c.faces).map((f) => ({ id: f.id, icon: f.icon, name: t(`face.${f.id}.name`), detail: t(`face.${f.id}.desc`) }));
-    return Object.values(c.tiles).map((tile) => ({ id: tile.id, icon: tileFrameId(tile.id, tile.icon, this.assets), name: t(`tile.${tile.id}.name`), detail: tileEffectText(c, { tileId: tile.id, stars: 1, hazard: null }) }));
+    return Object.values(c.tiles).map((tile) => ({ id: tile.id, icon: tileFrameId(tile.id, tile.icon, this.assets), name: t(`tile.${tile.id}.name`), detail: [tileEffectText(c, { tileId: tile.id, stars: 1, hazard: null }), tileDropLine(c, tile.id)].filter(Boolean).join('\n') }));
   }
 
   private get pageSize(): number {

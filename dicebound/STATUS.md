@@ -268,3 +268,5 @@ M7 ต้องการจากเจ้าของโปรเจกต์: 
 - Bone Chip tree: 24 permanent perks in 4 branches (`chip_tree.json`), bought from the main menu, applied to new runs through `RunState.perks`. Smart bot, 300 runs: Normal 58% -> 83% with every perk, Hard 37% -> 75%, Hell 12% -> 42%. Not tested: gamepad, phone, reduced motion.
 
 - Collection book: Items tab (every base x rarity, fed by `ItemDropped`), and all tabs now page (4 rows of 10). Not tested: pager buttons by tap, live drops filling the book in a real run, phone.
+
+- Drops by tile family: every tile except gate/bazaar drops one slot (weapon / armor / accessory, `drops.tileSlots`), 11 more tiles can drop, a missed drop can still be a common "plain find" (8%). The die glows when a rare+ drop is in reach this turn (`rollPromise`). Normal, 1000 runs: smart bot 64.7% (was ~58%). Not tested on screen: rare/legendary glow, reduced motion, Thai, tooltip lines, phone.

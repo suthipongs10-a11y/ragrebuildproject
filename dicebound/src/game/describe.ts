@@ -2,6 +2,7 @@ import { t } from '../app/i18n';
 import type { Content } from '../data/content';
 import type { Instant, Mods } from '../data/gameSchema';
 import { upgradeCost } from '../sim/board';
+import { tileDropSlot } from '../sim/rarity';
 import type { RunState, TileState } from '../sim/types';
 import { classSkillOf, skillDescription, skillName } from './skillText';
 
@@ -28,6 +29,12 @@ export function tileEffectText(content: Content, tile: TileState, starLevel: num
   return t(`effect.${effect.kind}`, { value });
 }
 
+/** "Drops: ● Weapon": the item family a tile drops, or '' for a tile that drops none (gate, bazaar). */
+export function tileDropLine(content: Content, tileId: string): string {
+  const slot = tileDropSlot(content, tileId);
+  return slot ? t('tile.drops', { slot: t(`slot.${slot}`) }) : '';
+}
+
 /** Tooltip for any tile on the board: what it does now and what an upgrade would buy. */
 export function tileHoverText(content: Content, state: RunState, index: number): string {
   const tile = state.board[index];
@@ -35,7 +42,8 @@ export function tileHoverText(content: Content, state: RunState, index: number):
   const def = content.tiles[tile.tileId];
   const cost = upgradeCost(content, { ...state, position: index });
   const upgrade = def?.upgradable && cost !== null ? t('info.hover_upgrade', { cost, after: tileEffectText(content, tile, tile.stars + 1) }) : '';
-  const text = t('info.hover', { tile: tileName(tile), stars: stars(tile.stars), effect: tileEffectText(content, tile), upgrade });
+  const drops = tileDropLine(content, tile.tileId);
+  const text = t('info.hover', { tile: tileName(tile), stars: stars(tile.stars), effect: tileEffectText(content, tile) + (drops ? `\n${drops}` : ''), upgrade });
   const pot = def?.effect.kind === 'gamble' ? t('info.jackpot', { n: state.jackpot }) : '';
   return (tile.hazard ? `${t(`hazard.${tile.hazard}.desc`)}\n${text}` : text) + pot;
 }

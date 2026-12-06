@@ -17,6 +17,10 @@ export function validateItems(items: ItemsDef, rules: Rules, units: Record<strin
     if (!(tileId in tiles)) problems.push(`items.json: unknown tile "${tileId}"`);
     if (chances.length !== rules.maxStars) problems.push(`items.json: drops.tiles.${tileId} needs maxStars entries`);
   }
+  for (const [tileId, slot] of Object.entries(drops.tileSlots)) {
+    if (!(tileId in tiles)) problems.push(`items.json: drops.tileSlots names unknown tile "${tileId}"`);
+    if (!items.bases.some((base) => base.slot === slot)) problems.push(`items.json: drops.tileSlots.${tileId} names slot "${slot}" with no base item`);
+  }
   if (drops.bazaarCountByStars.length !== rules.maxStars) problems.push('items.json: drops.bazaarCountByStars needs maxStars entries');
   for (const stars of [drops.wave.stars, drops.gate.elite.stars, drops.gate.boss.stars]) {
     if (stars > rules.maxStars) problems.push(`items.json: star row ${stars} is past maxStars`);

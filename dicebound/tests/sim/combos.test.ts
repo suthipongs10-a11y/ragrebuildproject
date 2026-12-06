@@ -160,10 +160,10 @@ describe('a triple lifts the drop', () => {
     expect(omenRarity(content, top, KNIGHT, KNIGHT)).toBe('mythic');
   });
 
-  it('a pair adds its bonus chance on any tile', () => {
+  it('a pair adds its bonus chance on any tile (past the plain-find band)', () => {
     const base = start(7);
     const chance = content.items.drops.tiles.recruit_knight?.[0] ?? 0;
-    const justOver = { ...base, omen: 0, dropOmen: chance + content.items.drops.pairBonus / 2, rollHistory: [KNIGHT] };
+    const justOver = { ...base, omen: 0, dropOmen: chance + (content.items.drops.pairBonus + content.items.drops.plainFindChance) / 2, rollHistory: [KNIGHT] };
     expect(omenRarity(content, justOver, KNIGHT, KNIGHT - 1)).toBeNull();
     expect(omenRarity(content, justOver, KNIGHT, KNIGHT)).toBe('common');
   });

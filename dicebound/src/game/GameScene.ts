@@ -115,6 +115,7 @@ export class GameScene extends Container {
     this.tweener.tick(deltaMs);
     this.battle.update(deltaMs * this.tweener.speed);
     this.board.update(deltaMs);
+    this.hud.update(deltaMs);
     this.player.combos.update(deltaMs);
   }
 

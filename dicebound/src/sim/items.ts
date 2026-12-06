@@ -1,6 +1,6 @@
 import type { Content } from '../data/content';
 import { RARITIES, type Rarity } from '../data/gameSchema';
-import { ITEM_STATS, type ItemBaseDef, type ItemStat } from '../data/itemSchema';
+import { ITEM_STATS, type ItemBaseDef, type ItemSlot, type ItemStat } from '../data/itemSchema';
 import type { Rng } from './rng';
 import type { ItemInstance, RunState, UnitState } from './types';
 
@@ -47,10 +47,12 @@ export function rarityForRoll(content: Content, stars: number, roll: number, tab
  * Rolls one item of `rarity`: a random base, a budget from the rarity (growing each lap, give or take the
  * spread), the main stat taking its share and the rest split over random extra stats, plus an affix
  * for the rarities that carry one. Every draw goes through `rng`, so the same state rolls the same item.
+ * `slot` limits the base to one item family (a tile's drop); the draw count is the same either way.
  */
-export function rollItem(content: Content, state: RunState, rng: Rng, rarity: Rarity): ItemInstance {
+export function rollItem(content: Content, state: RunState, rng: Rng, rarity: Rarity, slot: ItemSlot | null = null): ItemInstance {
   const rules = content.items;
-  const base = content.items.bases[rng.int(0, rules.bases.length - 1)];
+  const pool = slot ? rules.bases.filter((candidate) => candidate.slot === slot) : rules.bases;
+  const base = pool[rng.int(0, pool.length - 1)];
   if (!base) throw new Error('no item bases');
   const spread = rng.next() * 2 - 1;
   const budget = itemBudget(content, rarity, state.lap, spread);

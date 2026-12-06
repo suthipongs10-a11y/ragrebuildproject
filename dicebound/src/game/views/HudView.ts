@@ -13,6 +13,8 @@ import { UI_COLOR } from '../theme';
 import { modsText, relicText } from '../describe';
 import { NUDGE } from '../ui/charms/tuning';
 import { label, panel } from '../ui/widgets';
+import { DiePromise } from './DiePromise';
+import type { Rarity } from '../../data/gameSchema';
 
 const BANNER_SCALE = 1.4;
 const DIM_ALPHA = 0.6;
@@ -29,6 +31,7 @@ export class HudView extends Container {
   private readonly logText: Text;
   private readonly logLines: string[] = [];
   private readonly die = new Sprite();
+  private readonly promise = new DiePromise();
   private readonly dim = new Graphics();
   private readonly bannerSprite = new Sprite();
   private shownGold = 0;
@@ -78,13 +81,14 @@ export class HudView extends Container {
     this.die.anchor.set(0.5);
     this.die.position.set(LAYOUT.board.x + LAYOUT.board.size / 2, LAYOUT.board.y + LAYOUT.board.size / 2);
     this.die.visible = false;
+    this.promise.position.copyFrom(this.die.position);
 
     this.dim.rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: DIM_ALPHA });
     this.dim.visible = false;
     this.bannerSprite.anchor.set(0.5);
     this.bannerSprite.position.set(DESIGN_WIDTH / 2, LAYOUT.banner.y);
     this.bannerSprite.visible = false;
-    this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.die, this.dim, this.bannerSprite);
+    this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.promise, this.die, this.dim, this.bannerSprite);
   }
 
   /** One heart per place the run can hold (charms and ascension change it); they squeeze to stay clear of the gold. */
@@ -235,6 +239,16 @@ export class HudView extends Container {
 
   hideDie(): void {
     this.die.visible = false;
+    this.promise.clear();
+  }
+
+  /** The die announces a rare or better drop in reach (null / lower clears it); stays until the die is hidden or rolled again. */
+  announceRoll(rarity: Rarity | null): void {
+    this.promise.show(rarity);
+  }
+
+  update(deltaMs: number): void {
+    this.promise.update(deltaMs);
   }
 
   /** A big word across the screen: slams in, holds, fades. */

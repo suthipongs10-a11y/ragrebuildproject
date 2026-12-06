@@ -40,6 +40,10 @@ const dropsSchema = z.object({
   weightsByStars: z.array(byRarity(z.number().nonnegative())).min(1),
   /** Landing on one of these tiles drops an item with this chance, by the tile's stars. */
   tiles: z.record(id, z.array(chance)),
+  /** The item family each tile drops (tile and combo drops only; waves, gates and the bazaar drop any slot). */
+  tileSlots: z.record(id, itemSlotSchema),
+  /** A landing where the normal drop missed still finds a common item of the tile's slot with this chance (a band of the drop omen just above the tile's chance). */
+  plainFindChance: chance,
   /** A pair adds this much to the landing's drop chance (on any tile). A triple always drops (see rules.rollCombos.tripleOmenSteps). */
   pairBonus: chance,
   /** Winning a normal wave: chance of a drop, rolled on this star row. */

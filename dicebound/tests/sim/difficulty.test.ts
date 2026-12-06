@@ -12,14 +12,15 @@ const MAX_ACTIONS = 8000;
 const LONG_TEST_MS = 120_000;
 
 /** Event streams recorded before difficulties existed (RunReward is new and left out of the hash). */
-// Re-pinned when the charm pool grew to 55 (charm offers changed the runs; rules did not).
+// Re-pinned when the charm pool grew to 55 (charm offers changed the runs; rules did not),
+// and again when every tile got an item slot, more drop chances and plain finds (drops now roll differently).
 const GOLDEN: Array<[string, number, number, string]> = [
-  ['random', 7, 2782, 'dbd4ac14fc90ff89'],
-  ['random', 42, 927, '318096187a70675b'],
-  ['random', 20261206, 1274, '3018f98e8e18824a'],
-  ['smart', 7, 2948, '1081acd33f0af130'],
-  ['smart', 42, 2260, 'd30880cf98b86010'],
-  ['smart', 20261206, 3224, '0ca047d2fa1df6e1'],
+  ['random', 7, 3236, '8e8f26840ac8e60b'],
+  ['random', 42, 1611, '59f24831a727829e'],
+  ['random', 20261206, 1160, '431277b8f7fdc8f8'],
+  ['smart', 7, 4248, '27f7fb58d521b53f'],
+  ['smart', 42, 3162, '9d898cd68db837bd'],
+  ['smart', 20261206, 3205, '5cd69cec865814e4'],
 ];
 
 function record(seed: number, bot: typeof randomBot, options?: Parameters<typeof playRun>[5]): { log: GameEvent[]; json: string } {

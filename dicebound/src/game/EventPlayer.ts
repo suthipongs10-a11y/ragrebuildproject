@@ -104,6 +104,7 @@ export class EventPlayer {
         // A reroll or a forced die: the old light goes out before the new one runs.
         board.setTarget(null);
         board.path.clear();
+        hud.announceRoll(null);
         this.dice.begin(event);
         await hud.rollDie(event.value);
         this.dice.settled(event);

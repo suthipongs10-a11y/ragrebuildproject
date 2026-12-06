@@ -66,7 +66,8 @@ describe('the omen now previews item drops', () => {
 
   it('is null on a tile with no drop chance, and when the drop omen misses', () => {
     const state = { ...start(2), dropOmen: 0 };
-    expect(omenRarity(content, state, tileIndex(state, 'risk_trap'))).toBeNull();
+    // The bazaar is one of the two tiles with no drop chance and no slot (so no plain find either).
+    expect(omenRarity(content, state, tileIndex(state, 'bazaar'))).toBeNull();
     const knight = tileIndex(state, 'recruit_knight');
     expect(omenRarity(content, state, knight)).toBe('common');
     expect(omenRarity(content, { ...state, dropOmen: 0.9999 }, knight)).toBeNull();

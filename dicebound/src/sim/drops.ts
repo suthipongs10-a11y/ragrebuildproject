@@ -9,7 +9,7 @@ import type { GameEvent, RunState, ShopOffer } from './types';
 
 /** Gives what a landing promised (see landingDrop); its stats are rolled now. */
 export function grantLandingDrop(content: Content, state: RunState, rng: Rng, drop: LandingDrop, index: number, events: GameEvent[]): void {
-  gainItem(content, state, rollItem(content, state, rng, drop.rarity), drop.source, events, index);
+  gainItem(content, state, rollItem(content, state, rng, drop.rarity, drop.slot), drop.source, events, index);
 }
 
 /** A won wave may leave something behind. */
