@@ -2,34 +2,35 @@
   "inventoryMax": 10,
   "stats": {
     "atk": {
-      "perPoint": 1
+      "perPoint": 3
     },
     "hp": {
-      "perPoint": 6
+      "perPoint": 4
     },
     "def": {
-      "perPoint": 0.5
+      "perPoint": 1.5,
+      "max": 30
     },
     "speed": {
-      "perPoint": 2,
-      "max": 60
+      "perPoint": 1.5,
+      "max": 40
     },
     "magic": {
-      "perPoint": 5
+      "perPoint": 4
     },
     "crit": {
-      "perPoint": 2,
-      "max": 60
+      "perPoint": 1.5,
+      "max": 40
     }
   },
   "budget": {
-    "common": 2,
-    "advanced": 3,
-    "rare": 4.5,
-    "legendary": 6.5,
-    "mythic": 9
+    "common": 0.3,
+    "advanced": 0.7,
+    "rare": 1.8,
+    "legendary": 5.5,
+    "mythic": 11
   },
-  "budgetPerLapPct": 15,
+  "budgetPerLapPct": 5,
   "budgetSpreadPct": 20,
   "mainShare": 0.6,
   "extraStats": {
@@ -47,15 +48,15 @@
     "common": 0,
     "advanced": 0,
     "rare": 0,
-    "legendary": 4,
-    "mythic": 6
+    "legendary": 3,
+    "mythic": 5
   },
   "sellGold": {
-    "common": 3,
-    "advanced": 6,
-    "rare": 12,
-    "legendary": 25,
-    "mythic": 45
+    "common": 1,
+    "advanced": 2,
+    "rare": 4,
+    "legendary": 8,
+    "mythic": 15
   },
   "critMultiplier": 1.75,
   "roleWeights": {
@@ -225,25 +226,25 @@
   "drops": {
     "weightsByStars": [
       {
-        "common": 55,
-        "advanced": 28,
+        "common": 62,
+        "advanced": 26,
+        "rare": 9,
+        "legendary": 2.7,
+        "mythic": 0.3
+      },
+      {
+        "common": 52,
+        "advanced": 30,
         "rare": 12.5,
-        "legendary": 4,
-        "mythic": 0.5
+        "legendary": 4.7,
+        "mythic": 0.8
       },
       {
-        "common": 45,
-        "advanced": 30,
+        "common": 42,
+        "advanced": 32,
         "rare": 17,
-        "legendary": 7,
-        "mythic": 1
-      },
-      {
-        "common": 35,
-        "advanced": 30,
-        "rare": 22,
-        "legendary": 11,
-        "mythic": 2
+        "legendary": 7.8,
+        "mythic": 1.2
       }
     ],
     "tiles": {

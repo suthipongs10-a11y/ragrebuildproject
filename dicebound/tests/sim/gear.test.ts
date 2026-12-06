@@ -42,24 +42,27 @@ const unitAt = (state: RunState, uid: number): UnitState => state.team.find((u) 
 const tier1 = (unitId: string): { hp: number; atk: number; armor: number } => content.units[unitId]?.tiers[0] ?? { hp: 0, atk: 0, armor: 0 };
 
 describe('effective stats in battle', () => {
-  it('atk: gear attack is added to every plain hit', () => {
+  it('atk: raises every plain hit by its percent', () => {
     const plain = hitsBy(rounds(arena([['warrior', NO_GEAR]], [dummy(10)]), 1), 1)[0]?.damage;
-    const armed = hitsBy(rounds(arena([['warrior', wearing(gear('sword', { atk: 5 }))]], [dummy(10)]), 1), 1)[0]?.damage;
+    const armed = hitsBy(rounds(arena([['warrior', wearing(gear('sword', { atk: 50 }))]], [dummy(10)]), 1), 1)[0]?.damage;
     expect(plain).toBe(tier1('warrior').atk);
-    expect(armed).toBe(tier1('warrior').atk + 5);
+    expect(armed).toBe(Math.round(tier1('warrior').atk * 1.5));
   });
 
-  it('hp: raises max HP', () => {
-    const state = arena([['knight', wearing(gear('robe', { hp: 40 }))]], [dummy(10)]);
-    expect(maxHp(content, state, unitAt(state, 1))).toBe(tier1('knight').hp + 40);
+  it('hp: raises max HP by its percent', () => {
+    const state = arena([['knight', wearing(gear('robe', { hp: 25 }))]], [dummy(10)]);
+    expect(maxHp(content, state, unitAt(state, 1))).toBe(Math.round(tier1('knight').hp * 1.25));
   });
 
-  it('def: adds to armor against every enemy hit', () => {
-    const atk = 20;
-    const bare = eventsOf(rounds(arena([['knight', NO_GEAR]], [dummy(10, { atk })]), 1), 'UnitAttacked').find((e) => e.side === 'enemy');
-    const plated = eventsOf(rounds(arena([['knight', wearing(gear('plate', { def: 4 }))]], [dummy(10, { atk })]), 1), 'UnitAttacked').find((e) => e.side === 'enemy');
-    expect((bare?.damage ?? 0) + (bare?.absorbed ?? 0)).toBe(atk - tier1('knight').armor);
-    expect((plated?.damage ?? 0) + (plated?.absorbed ?? 0)).toBe(atk - tier1('knight').armor - 4);
+  it('def: shrugs off its percent of each enemy hit, after armor', () => {
+    const atk = 21;
+    const taken = (equipment: Equipment): number => {
+      const hit = eventsOf(rounds(arena([['knight', equipment]], [dummy(10, { atk })]), 1), 'UnitAttacked').find((e) => e.side === 'enemy');
+      return (hit?.damage ?? 0) + (hit?.absorbed ?? 0);
+    };
+    expect(taken(NO_GEAR)).toBe(atk - tier1('knight').armor);
+    expect(taken(wearing(gear('plate', { def: 20 })))).toBe(Math.round((atk - tier1('knight').armor) * 0.8));
+    expect(taken(wearing(gear('plate', { def: 500 })))).toBe(Math.round((atk - tier1('knight').armor) * (1 - (content.items.stats.def.max ?? 0) / 100)));
   });
 
   it('speed: a chance of a second plain action, capped; no speed never draws from the rng', () => {

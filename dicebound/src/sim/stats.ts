@@ -2,6 +2,8 @@ import type { Content } from '../data/content';
 import type { UnitDef } from '../data/gameSchema';
 import { ITEM_SLOTS, type ItemStat } from '../data/itemSchema';
 import { mod, scaled } from './mods';
+
+const PERCENT = 100;
 import type { RunState, UnitState } from './types';
 
 type AffixKind = Content['items']['affixes'][number]['kind'];
@@ -37,9 +39,14 @@ export function affixTotal(content: Content, unit: UnitState, kind: AffixKind): 
   return total;
 }
 
-/** A percent stat from gear, held to its cap. */
+/** One stat summed over the unit's gear, held to its cap (items.json stats.<stat>.max). */
 function capped(content: Content, unit: UnitState, stat: ItemStat): number {
   return Math.min(content.items.stats[stat].max ?? Infinity, gearStat(unit, stat));
+}
+
+/** The tier's attack raised by the gear's attack percent. */
+export function gearAtk(content: Content, unit: UnitState): number {
+  return tierStats(content, unit).atk * (1 + capped(content, unit, 'atk') / PERCENT);
 }
 
 /** Everything battle reads about a unit, before this turn's buffs: tier stats + passive mods + equipment. */
@@ -47,8 +54,10 @@ export interface UnitStats {
   maxHp: number;
   /** Before team buffs and crits. */
   atk: number;
-  /** Flat damage taken off every hit. */
+  /** Flat damage taken off every hit (tier armor and passive mods). */
   armor: number;
+  /** Percent of the damage left after armor that gear shrugs off. */
+  def: number;
   /** Percent chance of a second plain action each round. */
   speed: number;
   /** Percent added to skill power and to plain heals. */
@@ -60,11 +69,12 @@ export interface UnitStats {
 export function unitStats(content: Content, state: RunState, unit: UnitState): UnitStats {
   const tier = tierStats(content, unit);
   return {
-    maxHp: Math.round(scaled(tier.hp + gearStat(unit, 'hp'), mod(content, state, 'teamHpPct'))),
-    atk: tier.atk + gearStat(unit, 'atk'),
-    armor: tier.armor + gearStat(unit, 'def') + mod(content, state, 'teamArmor'),
+    maxHp: Math.round(scaled(tier.hp * (1 + capped(content, unit, 'hp') / PERCENT), mod(content, state, 'teamHpPct'))),
+    atk: gearAtk(content, unit),
+    armor: tier.armor + mod(content, state, 'teamArmor'),
+    def: capped(content, unit, 'def'),
     speed: capped(content, unit, 'speed'),
-    magic: gearStat(unit, 'magic'),
+    magic: capped(content, unit, 'magic'),
     crit: capped(content, unit, 'crit'),
   };
 }

@@ -90,8 +90,8 @@ export function hitEnemy(content: Content, state: RunState, source: UnitState, t
 }
 
 export function hitUnit(content: Content, state: RunState, source: EnemyState, target: UnitState, raw: number, area: boolean, events: GameEvent[]): void {
-  const armor = unitStats(content, state, target).armor;
-  const damage = Math.max(content.rules.minDamage, Math.round(raw) - armor);
+  const { armor, def } = unitStats(content, state, target);
+  const damage = Math.max(content.rules.minDamage, Math.round((Math.round(raw) - armor) * (1 - def / PERCENT)));
   const absorbed = Math.min(target.shield, damage);
   target.shield -= absorbed;
   target.hp = Math.max(0, target.hp - (damage - absorbed));

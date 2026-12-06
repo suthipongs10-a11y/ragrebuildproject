@@ -1,6 +1,6 @@
 import type { Content } from '../data/content';
 import { RARITIES } from '../data/gameSchema';
-import { gearStat, tierStats, unitDef, unitStats } from './stats';
+import { gearAtk, unitDef, unitStats } from './stats';
 import type { Equipment, GameEvent, RunState, UnitState } from './types';
 
 export { tierStats, unitDef } from './stats';
@@ -9,9 +9,9 @@ export function maxHp(content: Content, state: RunState, unit: UnitState): numbe
   return unitStats(content, state, unit).maxHp;
 }
 
-/** Attack before team buffs and crits: the tier's attack plus what the unit wears. */
+/** Attack before team buffs and crits: the tier's attack raised by what the unit wears. */
 export function unitAtk(content: Content, unit: UnitState): number {
-  return tierStats(content, unit).atk + gearStat(unit, 'atk');
+  return gearAtk(content, unit);
 }
 
 /** A unit with nothing worn. */

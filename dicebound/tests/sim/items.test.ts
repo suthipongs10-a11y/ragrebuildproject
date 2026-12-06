@@ -150,7 +150,7 @@ describe('equip, swap, unequip and sell', () => {
     const before = maxHp(content, state, warrior);
     const worn = applyAction(content, state, { type: 'equipItem', itemId: charm.id, uid: 1 }).state;
     const after = worn.team[0] as UnitState;
-    expect(maxHp(content, worn, after)).toBe(before + Math.round(30));
+    expect(maxHp(content, worn, after)).toBe(Math.round((content.units.warrior?.tiers[0]?.hp ?? 0) * 1.3));
     expect(after.hp).toBe(maxHp(content, worn, after) - 5);
     const off = applyAction(content, worn, { type: 'unequipItem', uid: 1, slot: 'accessory' });
     expect(off.events).toEqual([{ type: 'ItemUnequipped', uid: 1, slot: 'accessory', item: charm }]);
@@ -183,7 +183,7 @@ describe('equip, swap, unequip and sell', () => {
 
 describe('gear and the team', () => {
   it('stays on a fallen unit and counts again once it is revived', () => {
-    const charm = item('charm', 'legendary', { hp: 60 });
+    const charm = item('charm', 'legendary', { hp: 40 });
     const state = camp([unitOf(1, 'knight', { equipment: { ...NO_GEAR, accessory: charm } })]);
     const knight = state.team[0] as UnitState;
     knight.hp = 0;
@@ -191,7 +191,7 @@ describe('gear and the team', () => {
     gainUnitXp(content, state, 'knight', 1, events);
     expect(knight.equipment.accessory).toEqual(charm);
     expect(knight.hp).toBe(Math.round(maxHp(content, state, knight) * content.rules.tileReviveShare));
-    expect(maxHp(content, state, knight)).toBe((content.units.knight?.tiers[0]?.hp ?? 0) + 60);
+    expect(maxHp(content, state, knight)).toBe(Math.round((content.units.knight?.tiers[0]?.hp ?? 0) * 1.4));
   });
 
   it('a unit leaving the team hands its gear back to the bag', () => {

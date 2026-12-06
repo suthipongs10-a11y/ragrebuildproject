@@ -9,9 +9,9 @@ export const itemSlotSchema = z.enum(ITEM_SLOTS);
 export type ItemSlot = z.infer<typeof itemSlotSchema>;
 
 /**
- * What equipment can raise. atk / hp / def are flat (def adds to armor); speed, magic and crit are
- * percentages: speed = chance of a second plain action each round, magic = skill power (and plain heals),
- * crit = chance of a critical hit.
+ * What equipment can raise, every one a percentage: atk / hp raise the tier's attack / max HP,
+ * def = share of each hit (after armor) shrugged off, speed = chance of a second plain action each round,
+ * magic = skill power (and plain heals), crit = chance of a critical hit.
  */
 export const ITEM_STATS = ['atk', 'def', 'hp', 'speed', 'magic', 'crit'] as const;
 export const itemStatSchema = z.enum(ITEM_STATS);
@@ -54,7 +54,7 @@ const dropsSchema = z.object({
 export const itemsSchema = z.object({
   /** Items kept unworn; past this the least valuable one is sold on the spot. */
   inventoryMax: z.number().int().positive(),
-  /** Stat gained per budget point, and the cap a unit's total may reach (percent stats). */
+  /** Stat gained per budget point, and the cap a unit's total from gear may reach. */
   stats: z.record(itemStatSchema, z.object({ perPoint: z.number().positive(), max: z.number().positive().optional() })),
   /** Stat budget (points) of an item of each rarity on lap 1. */
   budget: byRarity(z.number().positive()),
