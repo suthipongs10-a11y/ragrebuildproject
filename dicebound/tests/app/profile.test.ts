@@ -104,3 +104,15 @@ describe('save files', () => {
     expect(() => migrateProfile({ saveVersion: SAVE_VERSION + 1 })).toThrow(/newer build/);
   });
 });
+
+describe('chip tree perks', () => {
+  it('a save from before the tree gets an empty perk list, and the array is copied', () => {
+    const old = { ...defaultProfile(), saveVersion: SAVE_VERSION } as Record<string, unknown>;
+    delete old['perks'];
+    expect(migrateProfile(old).perks).toEqual([]);
+    const source = { ...defaultProfile(), perks: ['dice_1'] };
+    const copy = migrateProfile(source);
+    expect(copy.perks).toEqual(['dice_1']);
+    expect(copy.perks).not.toBe(source.perks);
+  });
+});

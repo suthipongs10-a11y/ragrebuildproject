@@ -264,3 +264,5 @@ M7 ต้องการจากเจ้าของโปรเจกต์: 
 - แผน: ต้นไม้เศษกระดูก → ภารกิจรอบ → หลอมไอเท็ม → ผู้ช่วย/มังกร/ท่าไม้ตาย → ด่านท้าทาย (ตัดสายย่อยคลาสออกตามเจ้าของโปรเจกต์)
 
 - Pack 10 art replaced with the regenerated set (flying dragons). Asset tool can now key out a painted pink glow per sheet (`magentaHaloFiles`). Nothing in the game uses pack 10 yet.
+
+- Bone Chip tree: 24 permanent perks in 4 branches (`chip_tree.json`), bought from the main menu, applied to new runs through `RunState.perks`. Smart bot, 300 runs: Normal 58% -> 83% with every perk, Hard 37% -> 75%, Hell 12% -> 42%. Not tested: gamepad, phone, reduced motion.

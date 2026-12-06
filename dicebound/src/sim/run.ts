@@ -32,6 +32,8 @@ export interface RunOptions {
   difficulty?: DifficultyId;
   /** Run modifiers to use instead of rolling them (tests, dev tools); omitted = rolled by the level's modifierCount. */
   modifiers?: string[];
+  /** Bone Chip tree perks to start with (chip_tree.json); omitted = none, which plays exactly as before the tree existed. */
+  perks?: string[];
 }
 
 /** Starts a run. Everything random about it follows from `seed`. */
@@ -49,6 +51,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   if (!leader) throw new Error(`unknown leader "${leaderId}"`);
   if (!(difficulty in content.difficulty.levels)) throw new Error(`unknown difficulty "${difficulty}"`);
   for (const id of opts.modifiers ?? []) if (!(id in content.difficulty.modifiers)) throw new Error(`unknown run modifier "${id}"`);
+  for (const id of opts.perks ?? []) if (!(id in content.chipTree.byId)) throw new Error(`unknown chip perk "${id}"`);
   const events: GameEvent[] = [{ type: 'RunStarted', seed }];
   const state: RunState = {
     seed,
@@ -59,6 +62,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     ascension: opts.ascension ?? 0,
     difficulty,
     modifiers: [],
+    perks: [...(opts.perks ?? [])],
     rewardTiles: opts.rewardTiles ?? Object.values(content.tiles).filter((t) => t.reward).map((t) => t.id),
     rewardFaces: opts.rewardFaces ?? Object.keys(content.faces),
     relics: [],

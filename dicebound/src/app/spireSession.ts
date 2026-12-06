@@ -15,6 +15,8 @@ const SEED_RANGE = 0x7fffffff;
 
 export interface Screen extends Container {
   handle(action: InputAction): void;
+  /** Optional per-frame hook for screens that animate (the Bone Chip tree). */
+  update?(deltaMs: number): void;
 }
 
 /** What the session needs from App: the screen stack and the way back to the main menu. */

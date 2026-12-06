@@ -6,6 +6,8 @@ import { GameScene } from '../game/GameScene';
 import { MenuView, type MenuRow } from '../game/ui/MenuView';
 import { ChoiceOverlay, type ChoiceCard } from '../game/views/ChoiceOverlay';
 import { CodexView } from '../game/views/CodexView';
+import { ChipTreeView } from '../game/ui/chiptree/ChipTreeView';
+import { buyNode } from '../sim/chipTree';
 import type { PlatformService } from '../platform';
 import { desktopBridge } from '../platform/storage';
 import { runLaps, runShards } from '../sim/difficulty';
@@ -60,6 +62,7 @@ export class App {
       this.input.poll(performance.now());
       this.game.update(ticker.deltaMS);
       this.spire.scene?.update(ticker.deltaMS);
+      this.screens[this.screens.length - 1]?.update?.(ticker.deltaMS);
     });
     window.addEventListener('blur', () => this.audio.setFocused(false));
     window.addEventListener('focus', () => this.audio.setFocused(true));
@@ -152,6 +155,7 @@ export class App {
     }
     rows.push(
       { label: t('menu.new_run'), activate: () => this.openRunSetup() },
+      { label: t('menu.chip_tree'), activate: () => this.openChipTree() },
       { label: t('menu.codex'), activate: () => this.openCodex() },
       { label: t('menu.settings'), activate: () => this.openSettings() },
       { label: t('menu.credits'), activate: () => this.menu(t('credits.title'), [{ label: t('menu.back'), activate: () => this.pop() }], () => this.pop(), t('credits.body')) },
@@ -167,6 +171,18 @@ export class App {
   private openCodex(): void {
     const glyphs = GLYPHS[this.input.device];
     this.push(new CodexView(this.content, this.assets, this.profile, t('codex.switch', { alt: glyphs.alt, cancel: glyphs.cancel }), () => this.pop()));
+  }
+
+  private openChipTree(): void {
+    const view = new ChipTreeView(this.content, this.assets, this.profile.perks, this.profile.shards, (id) => {
+      const bought = buyNode(this.content, this.profile.perks, this.profile.shards, id);
+      if (!bought) return null;
+      this.profile.perks = bought.owned;
+      this.profile.shards = bought.shards;
+      void this.save.saveProfile(this.profile);
+      return { perks: this.profile.perks, shards: this.profile.shards };
+    }, () => this.pop());
+    this.push(view);
   }
 
   private openSettings(): void {
@@ -274,6 +290,7 @@ export class App {
             boardId: options.boardId,
             difficulty: options.difficulty,
             mapId: options.mapId,
+            perks: [...this.profile.perks],
             rewardTiles: available(this.content, this.profile, 'tile'),
             rewardFaces: available(this.content, this.profile, 'face'),
           });

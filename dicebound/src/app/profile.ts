@@ -37,8 +37,10 @@ export interface Profile {
   difficultyWins: Partial<Record<DifficultyId, number>>;
   /** Runs won on each map, per difficulty: a win can open a new map (mapUnlocked). */
   mapWins: Record<string, Partial<Record<DifficultyId, number>>>;
-  /** Cross-run currency banked by every finished run (difficulties.json shards); nothing spends it yet. */
+  /** Cross-run currency banked by every finished run (difficulties.json shards); spent in the Bone Chip tree. */
   shards: number;
+  /** Bone Chip tree perks bought so far (chip_tree.json ids); every new run starts with them. */
+  perks: string[];
   seen: Record<CodexKind, string[]>;
   /** Tutorial tips already shown. */
   tips: string[];
@@ -50,7 +52,7 @@ export function defaultSettings(): Settings {
 }
 
 export function defaultProfile(): Profile {
-  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, difficultyWins: {}, mapWins: {}, shards: 0, seen: { monsters: [], relics: [], tiles: [], faces: [] }, tips: [], settings: defaultSettings() };
+  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, difficultyWins: {}, mapWins: {}, shards: 0, perks: [], seen: { monsters: [], relics: [], tiles: [], faces: [] }, tips: [], settings: defaultSettings() };
 }
 
 /** One step per version: migrations[n] turns a version-n save into version n+1. */
@@ -82,6 +84,7 @@ export function migrateProfile(raw: unknown): Profile {
     ...loaded,
     saveVersion: SAVE_VERSION,
     seen: { ...base.seen, ...(loaded.seen ?? {}) },
+    perks: [...(loaded.perks ?? [])],
     difficultyWins: { ...(loaded.difficultyWins ?? {}) },
     mapWins: Object.fromEntries(Object.entries(loaded.mapWins ?? {}).map(([id, wins]) => [id, { ...wins }])),
     settings: { ...base.settings, ...(loaded.settings ?? {}) },

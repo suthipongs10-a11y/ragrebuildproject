@@ -45,6 +45,7 @@ export function requiredImages(content: Content): string[] {
     if (lap.gate.kind === 'boss' && lead) for (const id of bossIntroImages(content, lead)) ids.add(id);
   }
   for (const id of LEVEL_UP_BANNERS) ids.add(id);
+  ids.add('bg_chip_tree');
   return [...ids];
 }
 

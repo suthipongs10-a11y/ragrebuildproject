@@ -88,6 +88,8 @@ try {
     ...Object.keys(content.difficulty.eliteTraits).flatMap((id) => [`elite.${id}.name`, `elite.${id}.desc`]),
     ...Object.keys(content.difficulty.modifiers).flatMap((id) => [`modifier.${id}.name`, `modifier.${id}.desc`]),
     'currency.shards.name',
+    ...content.chipTree.branches.map((b) => `chip.branch.${b}`),
+    ...content.chipTree.order.flatMap((id) => [`chip.${id}.name`, `chip.${id}.desc`]),
     ...content.maps.order.flatMap((id) => [`map.${id}.name`, `map.${id}.desc`, `map.${id}.unlock`]),
     ...Object.keys(content.boards).map((id) => `board.${id}.name`),
   ];
@@ -112,7 +114,7 @@ try {
       if (!assetIds.has(`${monster.sprite}_${pose}`)) errors.push(`${monster.id}: missing frame ${monster.sprite}_${pose}`);
     }
   }
-  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers`;
+  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers, ${content.chipTree.order.length} chip perks`;
   const spire = loadSpireContent();
   for (const item of Object.values(spire.items)) {
     if (!assetIds.has(item.icon)) errors.push(`spire item ${item.id}: icon "${item.icon}" is not in assets/manifest.json`);

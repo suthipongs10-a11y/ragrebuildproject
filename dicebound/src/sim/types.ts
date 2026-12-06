@@ -137,6 +137,8 @@ export interface RunState {
   difficulty: DifficultyId;
   /** Run modifier ids rolled at creation (Hell), in roll order; empty otherwise. */
   modifiers: string[];
+  /** Bone Chip tree perk ids the run started with (chip_tree.json); a run saved before perks existed lacks the field. */
+  perks: string[];
   /** What gate rewards may offer in this run (fixed at the start from what the profile has unlocked). */
   rewardTiles: string[];
   rewardFaces: string[];
