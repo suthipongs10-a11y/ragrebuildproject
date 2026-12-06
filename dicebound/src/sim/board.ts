@@ -9,6 +9,8 @@ import type { Rng } from './rng';
 import { grantLandingDrop } from './drops';
 import { landingDrop } from './rarity';
 import { raiseSkill } from './skillLevels';
+import { flashRule, hasRule, ruleValue } from './charmRules';
+import { fireCharms, markVisit, visitedThisLap } from './charms';
 import { gainUnitXp, keepHpShare } from './team';
 import type { Combo, GameEvent, RunState, TileState } from './types';
 
@@ -44,14 +46,34 @@ export function applyTile(content: Content, state: RunState, rng: Rng, events: G
   const hops = chainHops(content, state, state.position);
   const drop = landingDrop(content, state, state.position, combo);
   const index = state.position;
-  landTile(content, state, rng, events, combo);
+  const revisit = visitedThisLap(state, index);
+  const type = tileDef(content, currentTile(state)).type;
+  landTile(content, state, rng, events, combo, revisit);
+  markVisit(state, index);
   applyChain(content, state, hops, events);
   if (drop) grantLandingDrop(content, state, rng, drop, index, events);
+  fireCharms(content, state, rng, 'land', { tileType: type, revisit }, events);
 }
 
-function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null): void {
+/** What a charm multiplies a landing's gifts by: revisit_boost on a tile already landed on this lap. */
+function charmTileBoost(content: Content, state: RunState, revisit: boolean, events: GameEvent[]): number {
+  if (!revisit || !hasRule(content, state, 'revisit_boost')) return 1;
+  flashRule(content, state, 'revisit_boost', events);
+  return ruleValue(content, state, 'revisit_boost');
+}
+
+/** A risk tile's harm after risk_ward (percent off, never past all of it). */
+function wardedHarm(content: Content, state: RunState, type: TileDef['type'], value: number, events: GameEvent[]): number {
+  const ward = type === 'risk' ? Math.min(PERCENT, ruleValue(content, state, 'risk_ward')) : 0;
+  if (ward <= 0) return value;
+  flashRule(content, state, 'risk_ward', events);
+  return value * (1 - ward / PERCENT);
+}
+
+function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null, revisit: boolean): void {
   const tile = currentTile(state);
-  const effect = tileDef(content, tile).effect;
+  const def = tileDef(content, tile);
+  const effect = def.effect;
   events.push({ type: 'TileLanded', index: state.position, tileId: tile.tileId, stars: tile.stars });
   // Hazards are sprung by whoever lands on them, then they are gone.
   const hazard = tile.hazard ? content.hazards[tile.hazard] : undefined;
@@ -62,7 +84,7 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
     if (hazard.blocksTile) return;
   }
   if (effect.kind === 'none') return;
-  const boost = state.turnState.tileBoost * comboTileBoost(content, combo);
+  const boost = state.turnState.tileBoost * comboTileBoost(content, combo) * charmTileBoost(content, state, revisit, events);
   const value = effect.values[tile.stars - 1] ?? 0;
 
   switch (effect.kind) {
@@ -77,7 +99,7 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
       break;
     case 'damage_pct':
     case 'enemy_atk_pct':
-      applyInstant(content, state, { kind: effect.kind, value }, 'tile', events);
+      applyInstant(content, state, { kind: effect.kind, value: wardedHarm(content, state, def.type, value, events) }, 'tile', events);
       break;
     case 'heal_pct':
     case 'team_atk_pct':

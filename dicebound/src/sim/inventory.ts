@@ -3,6 +3,7 @@ import type { ItemSlot } from '../data/itemSchema';
 import { ITEM_SLOTS } from '../data/itemSchema';
 import { changeGold } from './instant';
 import { canUse, itemValueFor, leastValuable } from './items';
+import { mod } from './mods';
 import { keepUnitHp, unitDef } from './stats';
 import type { DropSource, GameEvent, ItemInstance, RunState, UnitState } from './types';
 
@@ -15,17 +16,29 @@ function wear(content: Content, state: RunState, unit: UnitState, item: ItemInst
   return old;
 }
 
+const PERCENT = 100;
+
+/** Bag places: items.json inventoryMax plus charm / relic slots. */
+export function inventoryMax(content: Content, state: RunState): number {
+  return Math.max(0, content.items.inventoryMax + mod(content, state, 'inventorySlots'));
+}
+
+/** Gold an item sells for (items.json sellGold, raised by sellPct). */
+export function sellValue(content: Content, state: RunState, item: ItemInstance): number {
+  return Math.round(content.items.sellGold[item.rarity] * (1 + mod(content, state, 'sellPct') / PERCENT));
+}
+
 /** Adds an item to the inventory; past the cap the least valuable one is sold on the spot. */
 function stash(content: Content, state: RunState, item: ItemInstance, events: GameEvent[]): void {
   state.inventory.push(item);
-  if (state.inventory.length <= content.items.inventoryMax) return;
+  if (state.inventory.length <= inventoryMax(content, state)) return;
   const cheapest = leastValuable(content, state.inventory);
   if (cheapest) sell(content, state, cheapest, true, events);
 }
 
 function sell(content: Content, state: RunState, item: ItemInstance, auto: boolean, events: GameEvent[]): void {
   state.inventory = state.inventory.filter((other) => other.id !== item.id);
-  const gold = content.items.sellGold[item.rarity];
+  const gold = sellValue(content, state, item);
   events.push({ type: 'ItemSold', item, gold, auto });
   changeGold(content, state, gold, 'sell', events, false);
 }
@@ -79,7 +92,7 @@ export function equipItem(content: Content, state: RunState, itemId: number, uid
 
 /** Unequipping needs a free inventory place. */
 export function canUnequip(content: Content, state: RunState, uid: number, slot: ItemSlot): boolean {
-  return findUnit(state, uid)?.equipment[slot] != null && state.inventory.length < content.items.inventoryMax;
+  return findUnit(state, uid)?.equipment[slot] != null && state.inventory.length < inventoryMax(content, state);
 }
 
 export function unequipItem(content: Content, state: RunState, uid: number, slot: ItemSlot, events: GameEvent[]): void {

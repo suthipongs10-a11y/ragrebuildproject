@@ -2,7 +2,10 @@ import type { Content } from '../data/content';
 import type { Rarity } from '../data/gameSchema';
 import { comboPreview } from './combos';
 import { liftRarity, rarityForRoll } from './items';
+import { mod } from './mods';
 import type { Rng } from './rng';
+
+const PERCENT = 100;
 import type { Combo, RunState, TileState } from './types';
 
 /** Rarity an omen in [0, 1) stands for on a tile of the given stars (items.json drops.weightsByStars). */
@@ -10,14 +13,20 @@ export function rarityForOmen(content: Content, stars: number, omen: number): Ra
   return rarityForRoll(content, stars, omen);
 }
 
-/** An omen level as a combo leaves it: a triple lifts it (up to the top level, mythic included). */
-export function comboOmen(content: Content, omen: Rarity, combo: Combo | null): Rarity {
-  return combo === 'triple' ? liftRarity(omen, content.rules.rollCombos.tripleOmenSteps) : omen;
+/** An omen level as a combo leaves it: a triple lifts it (up to the top level, mythic included; charms may lift it more). */
+export function comboOmen(content: Content, state: RunState, omen: Rarity, combo: Combo | null): Rarity {
+  return combo === 'triple' ? liftRarity(omen, content.rules.rollCombos.tripleOmenSteps + mod(content, state, 'tripleOmenSteps')) : omen;
 }
 
-/** The omen level for a tile's stars as `combo` leaves it. */
+/** The omen level for a tile's stars as `combo` leaves it; a tile at the top star level may be lifted by charms. */
 export function omenLevel(content: Content, state: RunState, stars: number, combo: Combo | null = null): Rarity {
-  return comboOmen(content, rarityForOmen(content, stars, state.omen), combo);
+  const level = comboOmen(content, state, rarityForOmen(content, stars, state.omen), combo);
+  return stars >= content.rules.maxStars ? liftRarity(level, mod(content, state, 'topStarRarity')) : level;
+}
+
+/** Multiplier on every item drop chance from charms and relics (dropChancePct). */
+export function dropChanceFactor(content: Content, state: RunState): number {
+  return Math.max(0, 1 + mod(content, state, 'dropChancePct') / PERCENT);
 }
 
 /** The tile's own drop chance at its stars; a hazard that blocks the tile swallows it. */
@@ -40,9 +49,10 @@ export interface LandingDrop {
 export function landingDrop(content: Content, state: RunState, index: number, combo: Combo | null): LandingDrop | null {
   const tile = state.board[index];
   if (!tile) return null;
-  const base = tileDropChance(content, tile);
+  const factor = dropChanceFactor(content, state);
+  const base = tileDropChance(content, tile) * factor;
   const triple = combo === 'triple';
-  const chance = base + (combo === 'pair' ? content.items.drops.pairBonus : 0);
+  const chance = base + (combo === 'pair' ? content.items.drops.pairBonus * factor : 0);
   if (!triple && state.dropOmen >= chance) return null;
   return { rarity: omenLevel(content, state, tile.stars, combo), source: triple || state.dropOmen >= base ? 'combo' : 'tile' };
 }

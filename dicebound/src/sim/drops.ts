@@ -2,7 +2,7 @@ import type { Content } from '../data/content';
 import { gainItem } from './inventory';
 import { liftRarity, rarityForRoll, rollItem } from './items';
 import { discounted } from './mods';
-import type { LandingDrop } from './rarity';
+import { dropChanceFactor, type LandingDrop } from './rarity';
 import type { Rng } from './rng';
 import type { GameEvent, RunState, ShopOffer } from './types';
 
@@ -14,7 +14,7 @@ export function grantLandingDrop(content: Content, state: RunState, rng: Rng, dr
 /** A won wave may leave something behind. */
 export function waveDrop(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   const { chance, stars } = content.items.drops.wave;
-  if (rng.next() >= chance) return;
+  if (rng.next() >= chance * dropChanceFactor(content, state)) return;
   gainItem(content, state, rollItem(content, state, rng, rarityForRoll(content, stars, rng.next())), 'wave', events);
 }
 

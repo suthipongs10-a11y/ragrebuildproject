@@ -12,7 +12,7 @@ export function contentWith(overrides: Partial<typeof RAW_CONTENT>): Content {
 }
 
 export function start(seed = 1, using: Content = content): RunState {
-  return createRun(using, seed).state;
+  return createRun(using, seed, { startCharmOffer: false }).state;
 }
 
 /** Applies actions in order and returns the final state plus every event. */

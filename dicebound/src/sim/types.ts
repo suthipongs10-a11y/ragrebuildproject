@@ -1,3 +1,4 @@
+import type { CharmHook, CharmRule } from '../data/charmSchema';
 import type { Rarity } from '../data/gameSchema';
 import type { ItemSlot, ItemStat } from '../data/itemSchema';
 import type { RngState } from './rng';
@@ -84,7 +85,8 @@ export interface TurnState {
 /** A pattern in the last die values the pawn moved with, weakest first. */
 export type Combo = 'pair' | 'straight' | 'triple';
 
-export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'ended';
+/** 'charm': a charm offer (state.charmOffer) waits for a pick or a skip; a camp drawn at the same gate follows it. */
+export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'charm' | 'ended';
 
 export type RewardOption = { kind: 'tile'; tileId: string } | { kind: 'relic'; relicId: string } | { kind: 'face'; faceId: string };
 
@@ -170,6 +172,18 @@ export interface RunState {
   rollHistory: number[];
   /** Skill level (1-based) of each class, by unit id: every unit of the class casts at it. */
   skillLevels: Record<string, number>;
+  /** Nudges left this lap: each shifts a pending roll by one before moving. */
+  nudges: number;
+  /** Charm ids held, in pick order (a stackable charm may appear more than once). */
+  charms: string[];
+  /** Charm ids on offer while the phase is 'charm' (empty otherwise). */
+  charmOffer: string[];
+  /**
+   * Every counter the charms keep, one flat map: `<charmId>.<effect>.n` counts towards an `every` trigger,
+   * `<charmId>.<effect>.lap` / `<charmId>.rule.<rule>.lap` count uses this lap, `visit.<tileIndex>` marks tiles landed on this lap.
+   * Per-lap keys are cleared when a lap begins.
+   */
+  charmCounters: Record<string, number>;
 }
 
 export type Action =
@@ -178,6 +192,10 @@ export type Action =
   | { type: 'reroll' }
   | { type: 'forceDie'; face: number }
   | { type: 'warp'; face: number }
+  /** Shift the pending roll by one (see nudgeOptions) and move with it. */
+  | { type: 'nudge'; dir: 1 | -1 }
+  /** Pass on a charm offer for rules.charms skip gold (a pick reuses chooseReward). */
+  | { type: 'skipCharm' }
   | { type: 'buy'; index: number }
   | { type: 'leaveShop' }
   | { type: 'chooseReward'; index: number }
@@ -195,13 +213,13 @@ export type Action =
   | { type: 'chooseSkill'; uid: number; skillId: string };
 
 /** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, or the bazaar. */
-export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop';
+export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm';
 
 export type Side = 'team' | 'enemy';
 
 /** Which version of a skill went off: a caster with a legendary weapon adds an extra effect, a mythic weapon casts the ultimate. */
 export type SkillTier = 'normal' | 'legendary' | 'mythic';
-export type SkillLevelSource = 'recruit_tile' | 'triple' | 'shop';
+export type SkillLevelSource = 'recruit_tile' | 'triple' | 'shop' | 'charm';
 
 /** Enough for a view to put the enemy on screen without reading the state. */
 export interface SpawnedEnemy {
@@ -215,6 +233,14 @@ export type GameEvent =
   | { type: 'DiceRolled'; value: number; crit: boolean; source: 'roll' | 'reroll' | 'forced' | 'warp'; face: string | null }
   | { type: 'ForceDiceChanged'; delta: number; total: number }
   | { type: 'RerollsChanged'; delta: number; total: number }
+  | { type: 'NudgesChanged'; delta: number; total: number }
+  /** The pending roll was shifted by a nudge; `left`: nudges still in hand. The move follows. */
+  | { type: 'RollNudged'; from: number; to: number; left: number }
+  | { type: 'CharmOffered'; options: string[] }
+  | { type: 'CharmGained'; charmId: string }
+  | { type: 'CharmSkipped'; gold: number }
+  /** A charm visibly did something: `hook` is the hook or rule that fired it; `count`/`every` for counting charms. */
+  | { type: 'CharmTriggered'; charmId: string; hook: CharmHook | CharmRule; count?: number; every?: number }
   | { type: 'FateDrawn'; fateId: string; good: boolean }
   | { type: 'ShopOpened'; offers: ShopOffer[] }
   | { type: 'ItemBought'; index: number; itemId: string }

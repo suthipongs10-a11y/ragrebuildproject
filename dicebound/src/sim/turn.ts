@@ -10,6 +10,9 @@ import type { Rng } from './rng';
 import { freshTurn } from './run';
 import { drawOmen } from './rarity';
 import { reviveTeam } from './team';
+import { offerCharm, offersAfterGate } from './charmOffer';
+import { flashRule, ruleValue } from './charmRules';
+import { fireCharms, startLapCharms } from './charms';
 import type { GameEvent, Phase, RunState } from './types';
 import { drawWave, lapDef, spawnGate, spawnNextWave } from './waves';
 
@@ -34,7 +37,11 @@ export function setRoll(content: Content, state: RunState, value: number, source
 export function rollDie(content: Content, state: RunState, rng: Rng, source: 'roll' | 'reroll', events: GameEvent[]): void {
   // A reroll starts the turn's modifiers over, so a discarded face leaves no buff behind.
   state.turnState = freshTurn();
-  setRoll(content, state, rng.int(content.rules.die.min, content.rules.die.max), source, events);
+  const { min, max } = content.rules.die;
+  const natural = rng.int(min, max);
+  const value = Math.min(max, natural + ruleValue(content, state, 'roll_shift'));
+  if (value !== natural) flashRule(content, state, 'roll_shift', events);
+  setRoll(content, state, value, source, events);
   drawOmen(state, rng);
 }
 
@@ -70,6 +77,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
     break;
   }
   events.push({ type: 'GateFightEnded', won });
+  if (won) fireCharms(content, state, rng, 'gateWon', {}, events);
   if (won) applyInstant(content, state, { kind: 'force_die', value: content.rules.forceDicePerGateWon + mod(content, state, 'forceDicePerGate') }, 'effect', events);
   else {
     loseHeart(content, state, events);
@@ -86,12 +94,15 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   state.rerollsLeft = rerollsPerLap(content, state);
   state.paidRerolls = 0;
   events.push({ type: 'LapStarted', lap: state.lap });
+  startLapCharms(content, state, rng, events);
   placeHazards(content, state, rng, events);
   const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
   changeGold(content, state, interest, 'interest', events, false);
   state.nextWave = drawWave(content, state, rng);
   spawnNextWave(content, state, rng, events);
   if (won) offerReward(content, state, rng, events);
+  // The charm is picked first; the camp drawn above waits for it (see charmOffer.closeOffer).
+  if (won && offersAfterGate(content, state.lap - 1)) offerCharm(content, state, rng, events);
 }
 
 /** The auto-battle that closes every turn. */
@@ -134,7 +145,7 @@ export function afterTile(content: Content, state: RunState, rng: Rng, events: G
   else finishTurn(content, state, rng, events);
 }
 
-/** Moves by the roll in effect. `counts` is false for a warp, which neither makes nor breaks a roll combo. */
+/** Moves by the roll in effect (a nudge has already shifted it). `counts` is false for a warp, which neither makes nor breaks a roll combo. */
 export function movePawn(content: Content, state: RunState, rng: Rng, events: GameEvent[], counts = true): void {
   const steps = state.turnState.roll;
   if (steps === null) throw new Error('no roll to move with');
@@ -143,6 +154,7 @@ export function movePawn(content: Content, state: RunState, rng: Rng, events: Ga
   state.turnState.passedGate = from + steps >= size;
   state.position = (from + steps) % size;
   events.push({ type: 'PawnMoved', from, to: state.position, steps, passedGate: state.turnState.passedGate });
+  fireCharms(content, state, rng, 'move', { value: counts ? steps : null }, events);
   const combo = resolveCombo(content, state, counts ? steps : null, events, rng);
   applyTile(content, state, rng, events, combo);
   if (state.shop.length > 0) state.phase = 'shop';

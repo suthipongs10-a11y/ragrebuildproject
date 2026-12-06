@@ -7,6 +7,7 @@ import { DEFAULT_LOCALE, LOCALES } from '../src/data/locales';
 import { localeSchema, type LocaleTable } from '../src/data/schema';
 import { RARITIES } from '../src/data/gameSchema';
 import { ITEM_SLOTS, ITEM_STATS } from '../src/data/itemSchema';
+import { charmParams } from '../src/data/charmSchema';
 
 const errors: string[] = [];
 
@@ -72,6 +73,15 @@ try {
   for (const item of [...Object.values(content.tiles), ...content.synergies, ...Object.values(content.relics), ...Object.values(content.faces), ...Object.values(content.shopItems), ...Object.values(content.itemBases)]) {
     if (!assetIds.has(item.icon)) errors.push(`${item.id}: icon "${item.icon}" is not in assets/manifest.json`);
   }
+  // Charms: name + description, every {placeholder} filled from the charm's own numbers, and a real icon.
+  for (const charm of Object.values(content.charms)) {
+    for (const part of ['name', 'desc']) if (reference && !(`charm.${charm.id}.${part}` in reference)) errors.push(`locales: missing "charm.${charm.id}.${part}"`);
+    const params = charmParams(charm);
+    for (const [, name] of (reference?.[`charm.${charm.id}.desc`] ?? '').matchAll(/\{(\w+)\}/g)) {
+      if (name !== undefined && !(name in params)) errors.push(`locales: "charm.${charm.id}.desc" uses {${name}} but the charm has no such number`);
+    }
+    if (!assetIds.has(charm.icon)) errors.push(`charm ${charm.id}: icon "${charm.icon}" is not in assets/manifest.json`);
+  }
   const tierCount = content.rules.unitXpForTier.length;
   for (const unit of Object.values(content.units)) {
     for (let tier = 1; tier <= tierCount; tier++) {
@@ -86,7 +96,7 @@ try {
       if (!assetIds.has(`${monster.sprite}_${pose}`)) errors.push(`${monster.id}: missing frame ${monster.sprite}_${pose}`);
     }
   }
-  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps`;
+  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps, ${Object.keys(content.charms).length} charms`;
   const spire = loadSpireContent();
   for (const item of Object.values(spire.items)) {
     if (!assetIds.has(item.icon)) errors.push(`spire item ${item.id}: icon "${item.icon}" is not in assets/manifest.json`);

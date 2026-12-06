@@ -13,6 +13,9 @@ export const modsSchema = z
     rerollsPerLap: z.number(), forceDicePerGate: z.number(), upgradeDiscountPct: z.number(), shopDiscountPct: z.number(),
     critMultiplierBonus: z.number(), luckPct: z.number(), enemyHpPct: z.number(), xpBonus: z.number(), tileGoldFlat: z.number(), lapInterestPct: z.number(),
     enemyAtkPct: z.number(), hazardCount: z.number(), startGold: z.number(), hearts: z.number(),
+    // Charm numbers (charms.json), open to relics and leaders too.
+    nudgesPerLap: z.number(), chainReach: z.number(), chainSharePct: z.number(), inventorySlots: z.number(), sellPct: z.number(),
+    dropChancePct: z.number(), battleChargePct: z.number(), tripleOmenSteps: z.number(), topStarRarity: z.number(),
   })
   .partial()
   .strict();
@@ -100,6 +103,8 @@ export const rulesSchema = z.object({
     forcedDieCanCrit: z.boolean(),
   }),
   rerollsPerLap: z.number().int().nonnegative(),
+  /** Nudges (shift a roll by one before moving) granted each lap; unused ones lapse unless a charm keeps them. */
+  nudge: z.object({ perLap: z.number().int().nonnegative() }),
   startForceDice: z.number().int().nonnegative(),
   forceDicePerGateWon: z.number().int().nonnegative(),
   startGold: z.number().int().nonnegative(),

@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import { placeHazards } from './board';
-import { mod, rerollsPerLap } from './mods';
+import { offerCharm } from './charmOffer';
+import { mod, nudgesPerLap, rerollsPerLap } from './mods';
 import { createRng, createRngState } from './rng';
 import { startingSkillLevels } from './skillLevels';
 import { gainUnitXp } from './team';
@@ -18,6 +19,8 @@ export interface RunOptions {
   /** Reward pools; omitted = everything in the data. */
   rewardTiles?: string[];
   rewardFaces?: string[];
+  /** false skips the run-start charm offer (charms.json offer.offerAtStart); tests use it to start on 'roll'. */
+  startCharmOffer?: boolean;
 }
 
 /** Starts a run. Everything random about it follows from `seed`. */
@@ -72,17 +75,23 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     nextItemId: 1,
     rollHistory: [],
     skillLevels: startingSkillLevels(content),
+    nudges: 0,
+    charms: [],
+    charmOffer: [],
+    charmCounters: {},
   };
   // Ascension can shave the starting purse and hearts.
   state.gold = Math.max(0, state.gold + mod(content, state, 'startGold'));
   state.hearts = Math.max(1, state.hearts + mod(content, state, 'hearts'));
   state.rerollsLeft = rerollsPerLap(content, state);
+  state.nudges = nudgesPerLap(content, state);
   const rng = createRng(state.rng);
   for (const unitId of [...rules.startingUnits, ...leader.startingUnits]) gainUnitXp(content, state, unitId, 1, events);
   state.nextWave = drawWave(content, state, rng);
   spawnNextWave(content, state, rng, events);
   events.push({ type: 'LapStarted', lap: 1 });
   placeHazards(content, state, rng, events);
+  if (content.charmOffer.offerAtStart && opts.startCharmOffer !== false) offerCharm(content, state, rng, events);
   state.rng = rng.getState();
   return { state, events };
 }

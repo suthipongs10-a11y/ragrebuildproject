@@ -10,6 +10,9 @@
     "forcedDieCanCrit": false
   },
   "rerollsPerLap": 2,
+  "nudge": {
+    "perLap": 1
+  },
   "startForceDice": 1,
   "forceDicePerGateWon": 1,
   "startGold": 30,

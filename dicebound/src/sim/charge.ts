@@ -1,6 +1,9 @@
 import type { Content } from '../data/content';
 import type { MonsterSkillDef, UnitSkillDef } from '../data/gameSchema';
+import { mod } from './mods';
 import type { EnemyState, GameEvent, RunState, UnitState } from './types';
+
+const PERCENT = 100;
 
 /** The skill the unit casts: the one the player picked, else its class's first. */
 export function unitSkill(content: Content, unit: UnitState): UnitSkillDef | undefined {
@@ -33,12 +36,14 @@ export function spendCharge(side: 'team' | 'enemy', caster: UnitState | EnemySta
   events.push({ type: 'UnitCharge', side, uid: caster.uid, charge: 0, max });
 }
 
-/** A new fight starts every team gauge from empty. */
+/** A new fight starts every team gauge from empty, or from battleChargePct of full when charms say so. */
 export function resetTeamCharge(content: Content, state: RunState, events: GameEvent[]): void {
+  const startPct = Math.max(0, Math.min(PERCENT, mod(content, state, 'battleChargePct')));
   for (const unit of state.team) {
     const max = unitSkill(content, unit)?.charge;
-    if (unit.charge === 0) continue;
-    unit.charge = 0;
-    if (max !== undefined) events.push({ type: 'UnitCharge', side: 'team', uid: unit.uid, charge: 0, max });
+    const start = max === undefined || unit.hp <= 0 ? 0 : Math.floor((max * startPct) / PERCENT);
+    if (unit.charge === start) continue;
+    unit.charge = start;
+    if (max !== undefined) events.push({ type: 'UnitCharge', side: 'team', uid: unit.uid, charge: start, max });
   }
 }

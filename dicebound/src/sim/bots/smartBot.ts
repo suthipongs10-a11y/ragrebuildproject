@@ -17,6 +17,9 @@ const RESERVE = { paidReroll: 60, secondReward: 60 };
 const PAID_REROLL_BELOW = -1;
 /** Tie-break between equally good faces: the bot does not aim for combos, but takes one when it is free. */
 const COMBO_ORDER: Array<Combo | null> = [null, 'pair', 'straight', 'triple'];
+/** A combo is worth this much landing score when the bot weighs a nudge; it nudges for a gain of at least NUDGE_GAIN. */
+const COMBO_WORTH = 2;
+const NUDGE_GAIN = 1;
 const SHOP_PRIORITY = ['relic_crate', 'war_tome', 'skill_scroll', 'force_die', 'potion', 'reroll_charm'];
 /** Rotated by how many rewards were already taken, so a run builds relics, the board and the die. */
 const REWARD_ORDERS = [
@@ -80,6 +83,15 @@ function landingScore(content: Content, state: RunState, steps: number): number 
   return score;
 }
 
+/** The nudge that beats moving as rolled by NUDGE_GAIN or more (a better tile, or a combo it completes), else null. */
+function bestNudge(content: Content, state: RunState, nudges: Array<Extract<Action, { type: 'nudge' }>>, moveScore: number): Action | null {
+  const roll = state.turnState.roll ?? 0;
+  const worth = (value: number, score: number): number => score + COMBO_WORTH * COMBO_ORDER.indexOf(comboPreview(content, state, value));
+  const base = worth(roll, moveScore);
+  const best = nudges.map((a) => ({ a, gain: worth(roll + a.dir, landingScore(content, state, roll + a.dir)) - base })).sort((x, y) => y.gain - x.gain)[0];
+  return best && best.gain >= NUDGE_GAIN ? best.a : null;
+}
+
 /** Wears every upgrade (higher role-weighted value than what is in the slot), then sells what nobody wants. Null = nothing to do. */
 function manageGear(content: Content, state: RunState, actions: Action[]): Action | null {
   let best: { action: Action; gain: number } | null = null;
@@ -119,6 +131,8 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
         .map((a) => ({ a, score: landingScore(content, state, a.face), combo: comboRank(a) }))
         .sort((x, y) => y.score - x.score || y.combo - x.combo)[0];
       if (best && best.a.type === 'warp' && best.score > moveScore) return best.a;
+      const nudge = bestNudge(content, state, of('nudge'), moveScore);
+      if (nudge) return nudge;
       const free = state.rerollsLeft > 0;
       const worthPaying = moveScore <= PAID_REROLL_BELOW && state.gold - paidRerollCost(content, state) >= RESERVE.paidReroll;
       if (of('reroll').length > 0 && ((free && moveScore < REROLL_BELOW) || (!free && worthPaying))) return { type: 'reroll' };
@@ -149,6 +163,12 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
         if (choice) return choice;
       }
       return first;
+    }
+    case 'charm': {
+      // Highest botValue (charms.json) first; the skip gold only when nothing on offer is worth having.
+      const picks = of('chooseReward').map((a) => ({ a, value: content.charms[state.charmOffer[a.index] ?? '']?.botValue ?? 0 })).sort((x, y) => y.value - x.value);
+      const top = picks[0];
+      return top && top.value > 0 ? top.a : { type: 'skipCharm' };
     }
     case 'placeTile': {
       // Build over the worst tile: a trap first, then any other risk, then the least developed slot.

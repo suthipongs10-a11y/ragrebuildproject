@@ -1,7 +1,11 @@
 import type { Content } from '../data/content';
 import type { TileDef } from '../data/gameSchema';
 import { applyInstant, changeGold } from './instant';
+import { hasRule } from './charmRules';
+import { mod } from './mods';
 import { addXp } from './team';
+
+const PERCENT = 100;
 import type { GameEvent, RunState, TileState } from './types';
 
 export interface ChainLink {
@@ -40,10 +44,17 @@ function linkAmount(def: TileDef, tile: TileState, share: number): number {
  */
 function nextTarget(content: Content, state: RunState, type: TileDef['type'], from: number, direction: number, share: number, linked: ReadonlySet<number>): number | null {
   const size = state.board.length;
-  for (let step = 1; step <= content.rules.chain.reach; step++) {
+  const reach = content.rules.chain.reach + mod(content, state, 'chainReach');
+  const crossGate = hasRule(content, state, 'cross_gate');
+  for (let step = 1; step <= reach; step++) {
     const at = (((from + direction * step) % size) + size) % size;
     const tile = state.board[at];
-    if (!tile || content.tiles[tile.tileId]?.type === 'gate') return null;
+    if (!tile) return null;
+    if (content.tiles[tile.tileId]?.type === 'gate') {
+      // A charm can let the lightning jump the gate; it still never links it.
+      if (crossGate) continue;
+      return null;
+    }
     // A small ring can bring the two arcs together: a tile is only ever linked once.
     if (linked.has(at)) continue;
     const def = chainableDef(content, tile);
@@ -65,8 +76,9 @@ export function chainHops(content: Content, state: RunState, index: number): Cha
   const linked = new Set([index]);
   const heads = new Map<number, number | null>(DIRECTIONS.map((direction) => [direction, index]));
   const hops: ChainHop[] = [];
+  const sharePct = mod(content, state, 'chainSharePct');
   for (let hop = 0; hop < maxLinksPerSide; hop++) {
-    const share = shares[hop] ?? 0;
+    const share = Math.min(1, (shares[hop] ?? 0) * (1 + sharePct / PERCENT));
     for (const direction of DIRECTIONS) {
       const from = heads.get(direction) ?? null;
       if (from === null) continue;

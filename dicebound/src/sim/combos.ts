@@ -1,4 +1,6 @@
 import type { Content } from '../data/content';
+import { hasRule, useRule } from './charmRules';
+import { fireCharms } from './charms';
 import { changeGold } from './instant';
 import type { Rng } from './rng';
 import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
@@ -27,6 +29,13 @@ function comboValues(content: Content, history: number[], combo: Combo): number[
  * The move itself uses this, so a preview never lies.
  */
 export function comboPreview(content: Content, state: RunState, value: number | null): Combo | null {
+  const natural = naturalCombo(content, state, value);
+  // A charm may ring a pair as a triple (while it has a use left this lap).
+  return natural === 'pair' && hasRule(content, state, 'pair_as_triple') ? 'triple' : natural;
+}
+
+/** The combo the dice themselves make, before any charm bends it. */
+function naturalCombo(content: Content, state: RunState, value: number | null): Combo | null {
   if (value === null) return null;
   const history = withMove(content, state, value);
   if (history.length >= content.rules.rollCombos.history) {
@@ -44,12 +53,15 @@ export function comboPreview(content: Content, state: RunState, value: number | 
  */
 export function resolveCombo(content: Content, state: RunState, value: number | null, events: GameEvent[], rng: Rng): Combo | null {
   if (value === null) return null;
+  const natural = naturalCombo(content, state, value);
   const combo = comboPreview(content, state, value);
+  if (combo !== natural) useRule(content, state, 'pair_as_triple', events);
   const history = withMove(content, state, value);
   // A pair stays in the history so it can still grow into a triple; the bigger combos spend it.
   state.rollHistory = combo === 'triple' || combo === 'straight' ? [] : history;
   if (!combo) return null;
-  events.push({ type: 'RollCombo', kind: combo, values: comboValues(content, history, combo) });
+  // The values shown are the ones the dice made (a charmed pair shows its two).
+  events.push({ type: 'RollCombo', kind: combo, values: comboValues(content, history, natural ?? combo) });
   const rules = content.rules.rollCombos;
   if (combo === 'triple') {
     changeGold(content, state, rules.tripleGold, 'tile', events);
@@ -66,6 +78,7 @@ export function resolveCombo(content: Content, state: RunState, value: number | 
     }
     events.push({ type: 'TeamShielded', amounts });
   }
+  fireCharms(content, state, rng, 'combo', { combo, value }, events);
   return combo;
 }
 

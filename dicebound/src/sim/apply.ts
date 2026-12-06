@@ -1,7 +1,10 @@
 import type { Content } from '../data/content';
 import { refreshSynergies, tileDef, upgradeTile } from './board';
 import { buy, buyHeart, campPrices, canBuy, gainRelic, paidRerollCost, rerollReward } from './extras';
+import { chooseCharm, skipCharm } from './charmOffer';
+import { hasRule } from './charmRules';
 import { changeGold } from './instant';
+import { applyNudge, nudgeOptions } from './nudge';
 import { applyManage, canManage, isManageAction, manageActions } from './manage';
 import { createRng } from './rng';
 import type { Action, GameEvent, RunState, StepResult } from './types';
@@ -23,7 +26,9 @@ function phaseActions(content: Content, state: RunState): Action[] {
     case 'decide': {
       const actions: Action[] = [{ type: 'move' }];
       // Free rerolls first; after that each one is bought, dearer every time.
-      if (state.rerollsLeft > 0 || state.gold >= paidRerollCost(content, state)) actions.push({ type: 'reroll' });
+      const canReroll = !hasRule(content, state, 'no_rerolls') && (state.rerollsLeft > 0 || state.gold >= paidRerollCost(content, state));
+      if (canReroll) actions.push({ type: 'reroll' });
+      for (const option of nudgeOptions(content, state)) actions.push({ type: 'nudge', dir: option.dir });
       if (state.turnState.warp) for (const face of faces) actions.push({ type: 'warp', face });
       else if (state.forceDice > 0) for (const face of faces) actions.push({ type: 'forceDie', face });
       return actions;
@@ -46,6 +51,8 @@ function phaseActions(content: Content, state: RunState): Action[] {
       return state.board.flatMap((tile, index): Action[] => (tileDef(content, tile).type === 'gate' ? [] : [{ type: 'placeTile', index }]));
     case 'placeFace':
       return faces.map((face): Action => ({ type: 'placeFace', face }));
+    case 'charm':
+      return [...state.charmOffer.map((_, index): Action => ({ type: 'chooseReward', index })), { type: 'skipCharm' }];
     case 'ended':
       return [];
   }
@@ -118,6 +125,13 @@ export function applyAction(content: Content, state: RunState, action: Action): 
     case 'move':
       movePawn(content, next, rng, events);
       break;
+    case 'nudge':
+      applyNudge(content, next, action.dir, events);
+      movePawn(content, next, rng, events);
+      break;
+    case 'skipCharm':
+      skipCharm(content, next, events);
+      break;
     case 'buy':
       buy(content, next, action.index, events);
       break;
@@ -133,7 +147,9 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       finishTurn(content, next, rng, events);
       break;
     case 'chooseReward':
-      chooseReward(content, next, action.index, events);
+      // The same pick action answers a charm offer and a camp.
+      if (next.phase === 'charm') chooseCharm(content, next, action.index, events);
+      else chooseReward(content, next, action.index, events);
       break;
     case 'rerollReward':
       rerollReward(content, next, rng, events);

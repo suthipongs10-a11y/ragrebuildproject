@@ -2,7 +2,7 @@ import type { Content } from '../data/content';
 import { gearOffers } from './drops';
 import { applyInstant, changeGold } from './instant';
 import { gainItem } from './inventory';
-import { discounted, mod } from './mods';
+import { discounted, maxHearts, mod } from './mods';
 import type { Rng } from './rng';
 import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { keepHpShare } from './team';
@@ -103,13 +103,13 @@ export function offerReward(content: Content, state: RunState, rng: Rng, events:
 
 /** What the camp charges right now: null means "not on offer". */
 export function campPrices(content: Content, state: RunState): { reward: number; reroll: number | null; heart: number | null } {
-  const { camp, hearts } = content.rules;
+  const { camp } = content.rules;
   const costs = camp.rewardRerollCosts;
   return {
     reward: state.rewardsTaken === 0 ? 0 : camp.secondRewardCost,
     // Redrawing is only for the free pick; after it, what is left is what there is.
     reroll: state.rewardsTaken === 0 ? (costs[Math.min(state.rewardRerolls, costs.length - 1)] ?? null) : null,
-    heart: !state.heartBought && state.hearts < Math.max(1, hearts + mod(content, state, 'hearts')) ? camp.heartCost : null,
+    heart: !state.heartBought && state.hearts < maxHearts(content, state) ? camp.heartCost : null,
   };
 }
 

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import ascensionsJson from './game/ascensions.json';
 import boardsJson from './game/boards.json';
+import charmsJson from './game/charms.json';
 import facesJson from './game/faces.json';
 import fatesJson from './game/fates.json';
 import hazardsJson from './game/hazards.json';
@@ -20,6 +21,7 @@ import {
   ascensionSchema, boardSchema, faceSchema, fateSchema, hazardSchema, lapSchema, leaderSchema, relicSchema, shopItemSchema, unlockSchema, monsterSchema, rulesSchema, synergySchema, tileSchema, unitSchema, wavePoolSchema,
   type AscensionDef, type BoardDef, type FaceDef, type FateDef, type HazardDef, type LapDef, type LeaderDef, type RelicDef, type ShopItemDef, type UnlockDef, type MonsterDef, type Rules, type SynergyDef, type TileDef, type UnitDef, type WavePoolDef,
 } from './gameSchema';
+import { charmsFileSchema, validateCharms, type CharmDef, type CharmOfferDef, type CharmsFile } from './charmSchema';
 import { validateItems } from './itemRefs';
 import { itemsSchema, type AffixDef, type ItemBaseDef, type ItemsDef } from './itemSchema';
 
@@ -47,12 +49,16 @@ export interface Content {
   items: ItemsDef;
   itemBases: Record<string, ItemBaseDef>;
   affixes: Record<string, AffixDef>;
+  /** Run-long rule-bending relics (charms.json), by id. */
+  charms: Record<string, CharmDef>;
+  /** When and how charms are offered. */
+  charmOffer: CharmOfferDef;
 }
 
 export interface RawContent {
   rules: unknown; units: unknown; monsters: unknown; tiles: unknown;
   boards: unknown; synergies: unknown; waves: unknown; laps: unknown;
-  leaders: unknown; relics: unknown; faces: unknown; shop: unknown; fates: unknown; hazards: unknown; ascensions: unknown; unlocks: unknown; items: unknown;
+  leaders: unknown; relics: unknown; faces: unknown; shop: unknown; fates: unknown; hazards: unknown; ascensions: unknown; unlocks: unknown; items: unknown; charms: unknown;
 }
 
 export class ContentError extends Error {
@@ -96,7 +102,8 @@ export function parseContent(raw: RawContent): Content {
   const unlocks = parse('unlocks.json', z.array(unlockSchema), raw.unlocks, []);
   const hazards = index('hazards.json', parse('hazards.json', z.array(hazardSchema), raw.hazards, []));
   const items = parse('items.json', itemsSchema, raw.items, null as unknown as ItemsDef);
-  if (problems.length > 0 || !rules || !items) throw new ContentError(problems);
+  const charmsFile = parse('charms.json', charmsFileSchema, raw.charms, null as unknown as CharmsFile);
+  if (problems.length > 0 || !rules || !items || !charmsFile) throw new ContentError(problems);
   const itemBases = index('items.json', items.bases);
   const affixes = index('items.json', items.affixes);
 
@@ -154,14 +161,16 @@ export function parseContent(raw: RawContent): Content {
   const unlockTables: Record<string, Record<string, unknown>> = { leader: leaders, tile: tiles, face: faces, board: boards };
   for (const unlock of unlocks) need('unlocks.json', unlock.kind, unlockTables[unlock.kind] ?? {}, unlock.target);
   problems.push(...validateItems(items, rules, units, tiles));
+  problems.push(...validateCharms(charmsFile, rules, laps.length));
   if (problems.length > 0) throw new ContentError(problems);
-  return { rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes };
+  const charms = Object.fromEntries(charmsFile.charms.map((charm) => [charm.id, charm]));
+  return { rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes, charms, charmOffer: charmsFile.offer };
 }
 
 export const RAW_CONTENT: RawContent = {
   rules: rulesJson, units: unitsJson, monsters: monstersJson, tiles: tilesJson,
   boards: boardsJson, synergies: synergiesJson, waves: wavesJson, laps: lapsJson,
-  leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson, items: itemsJson,
+  leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson, items: itemsJson, charms: charmsJson,
 };
 
 export function loadContent(): Content {
