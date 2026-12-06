@@ -81,7 +81,7 @@ if (normal) {
 }
 // A partial run (BALANCE_ONLY / fewer runs) is for tuning: it prints but leaves the report alone.
 if (levels.length === DIFFICULTY_IDS.length && RUNS >= 1000) writeFileSync(fileURLToPath(new URL('../../docs/BALANCE_REPORT.md', import.meta.url)), `${out.join('\n')}\n`);
-console.log(out.slice(4, 4 + 3 + levels.length).join('\n'));
+console.log(out.slice(4, 4 + 4 + levels.length).join('\n'));
 for (const [difficulty, rs] of results) {
   console.log(`\n${difficulty}:`);
   for (const r of rs) console.log(`  ${r.id}: win ${pct(r.wins, RUNS)} losses early/mid/late ${lossThirds(r.lostOnLap).map((v) => v.toFixed(0)).join('/')}% lostOnLap ${r.lostOnLap.join(',')} longestGate ${r.longestGate}`);

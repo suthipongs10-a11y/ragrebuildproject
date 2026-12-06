@@ -34,7 +34,9 @@ describe('Hell run modifiers', () => {
     boss.hp = Math.round(boss.maxHp * 0.8);
     const events = round(state);
     const heal = eventsOf(events, 'EnemyHealed').find((e) => e.source === boss.uid && e.target === boss.uid);
-    expect(heal?.amount).toBe(Math.round((boss.maxHp * 4) / 100));
+    // Hell's own boss regen and the modifier's add up.
+    expect(runRule(content, state, 'bossHealPct')).toBe(runRule(content, hell([]), 'bossHealPct') + 4);
+    expect(heal?.amount).toBe(Math.round((boss.maxHp * runRule(content, state, 'bossHealPct')) / 100));
   });
 
   it('greedy_merchants: the bazaar charges 30% more', () => {
@@ -85,7 +87,8 @@ describe('Hell run modifiers', () => {
     // An elite drawn for the wave grows and may add its own shield afterwards; the rest keep the entry shield.
     const plain = state.enemies.filter((enemy) => enemy.elite === undefined);
     expect(plain.length).toBeGreaterThan(0);
-    for (const enemy of plain) expect(enemy.shield).toBe(Math.round((enemy.maxHp * 12) / 100));
+    expect(runRule(content, state, 'enemyShieldPct')).toBe(runRule(content, hell([]), 'enemyShieldPct') + 12);
+    for (const enemy of plain) expect(enemy.shield).toBe(Math.round((enemy.maxHp * runRule(content, state, 'enemyShieldPct')) / 100));
   });
 
   it('withered_healing: heals are a quarter weaker', () => {

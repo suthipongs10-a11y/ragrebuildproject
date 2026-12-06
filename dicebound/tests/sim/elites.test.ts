@@ -5,6 +5,7 @@ import { enemySkill } from '../../src/sim/charge';
 import { makeElite } from '../../src/sim/elites';
 import { hitEnemy, woundEnemy } from '../../src/sim/strike';
 import { createRng } from '../../src/sim/rng';
+import { spawnGate } from '../../src/sim/waves';
 import type { GameEvent } from '../../src/sim/types';
 import { arena, enemyOf, round } from './arena';
 import { content, eventsOf } from './helpers';
@@ -89,6 +90,19 @@ describe('elite traits', () => {
     const thorns = eventsOf(events, 'ThornsDamage')[0];
     expect(thorns).toEqual({ type: 'ThornsDamage', source: enemyOf(state).uid, target: unit.uid, damage: Math.max(1, Math.round((dealt * (traits['thorned']?.reflectPct ?? 0)) / 100)) });
     expect(unit.hp).toBe(hp - (thorns?.damage ?? 0));
+  });
+
+  it('gives an elite gate\'s lead a trait on Hard (gateEliteChancePct), never on Normal', () => {
+    const gate = (difficulty: 'normal' | 'hard'): GameEvent[] => {
+      const state = arena(difficulty, ['warrior'], []);
+      const events: GameEvent[] = [];
+      spawnGate(content, state, createRng(5), events);
+      return events;
+    };
+    expect(eventsOf(gate('normal'), 'EliteAppeared')).toEqual([]);
+    const shown = eventsOf(gate('hard'), 'EliteAppeared');
+    expect(shown).toHaveLength(1);
+    expect(shown[0]?.uid).toBe(eventsOf(gate('hard'), 'GateFightStarted')[0]?.enemies[0]?.uid);
   });
 
   it('shows up in Hard waves and never on Normal', () => {
