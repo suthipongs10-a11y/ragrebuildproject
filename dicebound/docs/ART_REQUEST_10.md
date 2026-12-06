@@ -6,6 +6,7 @@
 **บันทึกไฟล์ที่:** `raw/10_summons_arts/<ชื่อไฟล์>` — ชื่อไฟล์ต้องตรงตามตารางเป๊ะ
 **พื้นหลัง:** magenta = พื้นชมพู #FF00FF ล้วน (สคริปต์ตัดออกให้) · black = พื้นดำล้วน (เอฟเฟกต์แสง ใช้ผสมแบบ additive) · scene = ภาพฉากเต็ม
 **ทิศที่หัน:** ผู้ช่วยและมังกรฝั่งเราหัน **ขวา** · บอสหัน **ซ้าย**
+**มังกรเป็นมังกรบิน:** ข้อ 3–4 ต้องบินอยู่ทุกท่า ไม่ยืนพื้น (ในเกมจะลอยอยู่ครึ่งบนของฉาก เหนือหัวทีม)
 **ลำดับที่แนะนำ:** A (ผู้ช่วย/มังกร) → C ข้อ 11–18 (เอฟเฟกต์ท่าไม้ตาย) → B → D → C ข้อ 19–21 → E
 **เคล็ดลับ:** มังกรข้อ 5–6 (ภาพเปิดตัว) ให้แนบชีตข้อ 3–4 ที่ได้แล้วเป็นภาพอ้างอิงเพิ่ม หน้าตาจะตรงกัน · บอสข้อ 33 ให้แนบชีตข้อ 32
 
@@ -65,18 +66,18 @@ Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark ou
 **ตรวจหลังได้ภาพ:** แต่ละแถวต้องเป็นตัวละครเดียวกันครบ 3 ท่า (นิ่ง โจมตี โดนตี) และดีไซน์ต้องไม่เพี้ยนข้ามช่อง ถ้าหัวโคมหิ่งห้อยของ Moss Sentinel หาย หรือสลับแถว ให้สร้างใหม่
 
 ### 3. มังกร Ashmaw Drake (ชีต)
-**ไฟล์:** `summon_dragon_ashmaw.png` · **ใช้ทำอะไร:** สไปรต์มังกรอัญเชิญฝ่ายเรา 4 ท่า
+**ไฟล์:** `summon_dragon_ashmaw.png` · **ใช้ทำอะไร:** สไปรต์มังกรบินฝ่ายเรา 4 ท่า (ลอยอยู่ด้านบนของฉากต่อสู้)
 ```
-Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark outline, soft top-left light, matching the attached style reference. On flat #FF00FF magenta, no pink or magenta in the subject. 4 sprites in 1 row by 4 columns, evenly spaced, each fully inside its own cell, not touching, same scale, same baseline, facing right, filling most of the cell height. The Ashmaw Drake, cart-sized charcoal-scaled dragon, ash drifting from its jaws, lava glow between its teeth. Left to right: landing with wings spread, idle, breathing fire forward, hurt. No text, no letters, no numbers, no watermark, no border, no UI frame.
+Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark outline, soft top-left light, matching the attached style reference. On flat #FF00FF magenta, no pink or magenta in the subject. 4 sprites in 1 row by 4 columns, evenly spaced, each fully inside its own cell, not touching, same scale, facing right, each centered in its cell. The Ashmaw Drake, cart-sized charcoal-scaled dragon, ash drifting from its jaws, lava glow between its teeth. ALWAYS FLYING: airborne in every sprite, large wings beating, legs tucked under the body, tail trailing behind, never standing, no ground, no shadow. Seen from the side, body wider than tall. Left to right: swooping in with wings fully spread, hovering idle with wings up, breathing fire forward and slightly downward, recoiling hurt in mid-air. No text, no letters, no numbers, no watermark, no border, no UI frame.
 ```
-**ตรวจหลังได้ภาพ:** ต้องเป็นมังกรตัวเดียวกันขนาดเท่ากันทั้ง 4 ท่า หันขวา และปีกหรือไฟไม่ล้ำช่อง ถ้าสีเกล็ดหรือสัดส่วนเปลี่ยนระหว่างช่อง ให้สร้างใหม่
+**ตรวจหลังได้ภาพ:** ต้องเป็นมังกรตัวเดียวกันขนาดเท่ากันทั้ง 4 ท่า หันขวา **บินอยู่ทุกท่า ไม่ยืนบนพื้น ไม่มีเงาพื้น** และปีกหรือไฟไม่ล้ำช่อง ถ้าสีเกล็ดหรือสัดส่วนเปลี่ยนระหว่างช่อง ให้สร้างใหม่
 
 ### 4. มังกร Moonscale Wyrm (ชีต)
-**ไฟล์:** `summon_dragon_moonscale.png` · **ใช้ทำอะไร:** สไปรต์มังกรอัญเชิญสายเวทฝ่ายเรา 4 ท่า
+**ไฟล์:** `summon_dragon_moonscale.png` · **ใช้ทำอะไร:** สไปรต์มังกรบินสายเวทฝ่ายเรา 4 ท่า (ลอยอยู่ด้านบนของฉากต่อสู้)
 ```
-Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark outline, soft top-left light, matching the attached style reference. On flat #FF00FF magenta, no pink or magenta in the subject. 4 sprites in 1 row by 4 columns, evenly spaced, each fully inside its own cell, not touching, same scale, same baseline, facing right. The Moonscale Wyrm, long serpentine silver dragon, crescent-moon glinting scales, pale blue eyes. Left to right: descending coiled, idle hovering, casting a shield with a glowing crescent, hurt. No text, no letters, no numbers, no watermark, no border, no UI frame.
+Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark outline, soft top-left light, matching the attached style reference. On flat #FF00FF magenta, no pink or magenta in the subject. 4 sprites in 1 row by 4 columns, evenly spaced, each fully inside its own cell, not touching, same scale, facing right, each centered in its cell. The Moonscale Wyrm, long serpentine silver dragon with feathered wing-fins, crescent-moon glinting scales, pale blue eyes. ALWAYS FLYING: airborne in every sprite, body undulating through the air in an S-curve, never touching the ground, no ground, no shadow. Seen from the side, body wider than tall. Left to right: descending in a coil, hovering idle, casting a shield with a glowing crescent held below it, recoiling hurt in mid-air. No text, no letters, no numbers, no watermark, no border, no UI frame.
 ```
-**ตรวจหลังได้ภาพ:** ตัวต้องยาวแบบงู มีลายเกล็ดพระจันทร์เสี้ยว ตาสีฟ้าอ่อน และไม่ตกขอบช่อง ถ้าเกราะเสี้ยวจันทร์เรืองแสงออกสีชมพูหรือตัวเปลี่ยนหน้าตาข้ามช่อง ให้สร้างใหม่
+**ตรวจหลังได้ภาพ:** ตัวต้องยาวแบบงู **ลอยกลางอากาศทุกท่า ไม่มีพื้นหรือเงา** มีลายเกล็ดพระจันทร์เสี้ยว ตาสีฟ้าอ่อน และไม่ตกขอบช่อง ถ้าเกราะเสี้ยวจันทร์เรืองแสงออกสีชมพูหรือตัวเปลี่ยนหน้าตาข้ามช่อง ให้สร้างใหม่
 
 ### 5. ภาพบัสต์ Ashmaw Drake
 **ไฟล์:** `summon_dragon_ashmaw_portrait.png` · **ใช้ทำอะไร:** ภาพโปรไฟล์มังกร Ashmaw Drake บนหน้าจออัญเชิญหรือคอลเลกชัน
