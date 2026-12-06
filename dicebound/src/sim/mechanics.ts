@@ -16,16 +16,21 @@ const PERCENT = 100;
 
 export const mechanicsOf = (content: Content, enemy: EnemyState): MechanicsDef | undefined => content.monsters[enemy.monsterId]?.mechanics;
 
-/** A freshly made enemy gets its starting plates. */
+/** A freshly made enemy gets its starting plates (and an empty toll). */
 export function initMechanics(content: Content, enemy: EnemyState): void {
-  const plates = mechanicsOf(content, enemy)?.plates;
-  if (plates) enemy.plates = plates.count;
+  const m = mechanicsOf(content, enemy);
+  if (m?.plates) enemy.plates = m.plates.count;
+  if (m?.toll) enemy.toll = 0;
 }
 
-/** A new fight: chills and burning pools from the last one are gone. */
+/** A new fight: chills, marks, burning pools and a reordered line from the last one are gone. */
 export function freshField(state: RunState): void {
   delete state.pool;
-  for (const unit of state.team) delete unit.chill;
+  delete state.lineOrder;
+  for (const unit of state.team) {
+    delete unit.chill;
+    delete unit.mark;
+  }
 }
 
 /**
@@ -40,7 +45,14 @@ export function mitigatedHit(content: Content, state: RunState, target: EnemySta
   if (m.guard && !target.guardBroken && target.age < m.guard.untilRound) pct += m.guard.pct;
   const shelter = m.shelter;
   if (shelter && state.enemies.some((e) => e.hp > 0 && e.uid !== target.uid && e.monsterId === shelter.monster)) pct += shelter.pct;
-  const dealt = pct > 0 ? Math.round((damage * (PERCENT - Math.min(PERCENT, pct))) / PERCENT) : damage;
+  // A shell softens the round's first plain hit; skills go straight through it and leave it be.
+  if (m.shell && !skill && !target.shellSpent) {
+    target.shellSpent = true;
+    pct += m.shell.pct;
+  }
+  // An exposed monster (a resurfaced diver) takes more.
+  if (target.exposed) pct -= target.exposed.pct;
+  const dealt = pct !== 0 ? Math.round((damage * (PERCENT - Math.min(PERCENT, pct))) / PERCENT) : damage;
   if ((target.plates ?? 0) > 0 && dealt > 0) {
     target.plates = (target.plates ?? 0) - 1;
     events.push({ type: 'PlatesChanged', uid: target.uid, plates: target.plates, reason: 'block' });
@@ -50,11 +62,13 @@ export function mitigatedHit(content: Content, state: RunState, target: EnemySta
 }
 
 /** Below its threshold a boss enters phase 2 once: plates break, phase-2 moves take over. */
-export function checkPhaseTwo(content: Content, enemy: EnemyState, events: GameEvent[]): void {
-  const below = mechanicsOf(content, enemy)?.phase2BelowPct;
+export function checkPhaseTwo(content: Content, state: RunState, enemy: EnemyState, events: GameEvent[]): void {
+  const m = mechanicsOf(content, enemy);
+  const below = m?.phase2BelowPct;
   if (below === undefined || enemy.phase2 || enemy.hp <= 0 || enemy.hp > (enemy.maxHp * below) / PERCENT) return;
   enemy.phase2 = true;
   events.push({ type: 'BossPhaseChanged', uid: enemy.uid, monsterId: enemy.monsterId, phase: 2 });
+  if (m?.onPhase2) castEnemyEffects(content, state, enemy, m.onPhase2.id, m.onPhase2.effects, events);
   if ((enemy.plates ?? 0) > 0) {
     enemy.plates = 0;
     events.push({ type: 'PlatesChanged', uid: enemy.uid, plates: 0, reason: 'break' });
@@ -107,9 +121,16 @@ export function poolTick(content: Content, state: RunState, events: GameEvent[])
 /** End of a round: chills wear down by one round, and thieves whose time is up leave with the dust. */
 export function endOfRound(content: Content, state: RunState, events: GameEvent[]): void {
   for (const unit of state.team) {
+    delete unit.ccThisRound;
+    if (unit.mark && --unit.mark.rounds <= 0) delete unit.mark;
     if (!unit.chill) continue;
     unit.chill.rounds--;
     if (unit.chill.rounds <= 0) delete unit.chill;
+  }
+  for (const enemy of state.enemies) {
+    delete enemy.shellSpent;
+    if (enemy.surge && --enemy.surge.rounds <= 0) delete enemy.surge;
+    if (enemy.exposed && --enemy.exposed.rounds <= 0) delete enemy.exposed;
   }
   for (const enemy of state.enemies) {
     const flee = mechanicsOf(content, enemy)?.flee;

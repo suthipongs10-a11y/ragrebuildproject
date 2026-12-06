@@ -6,9 +6,10 @@ import { liftRarity, rarityForRoll } from './items';
 import { dropWeights, runRule } from './difficulty';
 import { mod } from './mods';
 import type { Rng } from './rng';
+import { shoalBonus } from './tide';
+import type { Combo, RunState, TileState } from './types';
 
 const PERCENT = 100;
-import type { Combo, RunState, TileState } from './types';
 
 /** Rarity an omen in [0, 1) stands for on a tile of the given stars (items.json drops.weightsByStars). */
 export function rarityForOmen(content: Content, stars: number, omen: number, table = content.items.drops.weightsByStars): Rarity {
@@ -78,11 +79,14 @@ export function landingDrop(content: Content, state: RunState, index: number, co
   const triple = combo === 'triple';
   const chance = base + (combo === 'pair' ? content.items.drops.pairBonus * factor : 0);
   const slot = tileDropSlot(content, tile.tileId);
-  if (!triple && state.dropOmen >= chance) {
+  // A shoal at ebb (tide maps): the drop may be lifted, and the pity makes it sure.
+  const shoal = shoalBonus(content, state, index);
+  if (!triple && state.dropOmen >= chance && !shoal.sure) {
     const found = slot !== null && !tileBlocked(content, tile) && state.dropOmen < chance + content.items.drops.plainFindChance * factor;
     return found ? { rarity: 'common', source: 'tile', slot, plain: true } : null;
   }
-  return { rarity: omenLevel(content, state, tile.stars, combo), source: triple || state.dropOmen >= base ? 'combo' : 'tile', slot, plain: false };
+  const rarity = liftRarity(omenLevel(content, state, tile.stars, combo), shoal.lift);
+  return { rarity, source: triple || (state.dropOmen >= base && !shoal.sure) ? 'combo' : 'tile', slot, plain: false };
 }
 
 /**

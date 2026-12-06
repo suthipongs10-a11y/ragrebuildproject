@@ -19,6 +19,8 @@ import type { GameEvent, Phase, RunState } from './types';
 import { drawWave, lapDef, spawnGate, spawnNextWave } from './waves';
 import { moveSteps, startLapWind } from './wind';
 import { countMoltenAtGate, startLapFrost } from './frostcrust';
+import { drawTideOmen, walk } from './tide';
+import { startLapTide, sweepTarget, tideAfterTurn } from './tideBoard';
 
 const PERCENT = 100;
 
@@ -47,6 +49,7 @@ export function rollDie(content: Content, state: RunState, rng: Rng, source: 'ro
   if (value !== natural) flashRule(content, state, 'roll_shift', events);
   setRoll(content, state, value, source, events);
   drawOmen(state, rng);
+  drawTideOmen(content, state, rng);
 }
 
 /** Ends the run and books its currency (RunReward follows RunEnded for every finished run). */
@@ -108,6 +111,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   startLapCharms(content, state, rng, events);
   placeHazards(content, state, rng, events);
   startLapFrost(content, state, rng, events);
+  startLapTide(content, state, events);
   const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
   changeGold(content, state, interest, 'interest', events, false);
   state.nextWave = drawWave(content, state, rng);
@@ -155,6 +159,16 @@ export function finishTurn(content: Content, state: RunState, rng: Rng, events: 
   if ((state.phase as Phase) === 'ended') return;
   state.turnState = freshTurn();
   state.turn++;
+  if (tideAfterTurn(content, state, events)) sweepPawn(content, state, rng, events);
+}
+
+/** The flood came in under the pawn: it is carried ahead (see sweepTarget) and that tile resolves, with no fight after. */
+function sweepPawn(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  const to = sweepTarget(content, state);
+  if (to === null) return;
+  events.push({ type: 'PawnSwept', from: state.position, to });
+  state.position = to;
+  applyTile(content, state, rng, events, null, 'swept');
 }
 
 /** After the tile (and any shopping): offer the upgrade if it is affordable, otherwise fight. */
@@ -173,9 +187,10 @@ export function movePawn(content: Content, state: RunState, rng: Rng, events: Ga
   if (roll === null) throw new Error('no roll to move with');
   const steps = moveSteps(content, state, roll);
   const from = state.position;
-  const size = state.board.length;
-  state.turnState.passedGate = from + steps >= size;
-  state.position = (from + steps) % size;
+  // Over the tiles above water (a tide map's flood skips its shoals); elsewhere plain steps.
+  const route = walk(content, state, from, steps);
+  state.turnState.passedGate = route.passedGate;
+  state.position = route.to;
   events.push({ type: 'PawnMoved', from, to: state.position, steps, passedGate: state.turnState.passedGate });
   fireCharms(content, state, rng, 'move', { value: counts ? roll : null }, events);
   const combo = resolveCombo(content, state, counts ? roll : null, events, rng);

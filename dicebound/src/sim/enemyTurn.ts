@@ -4,6 +4,7 @@ import { bossRegen, extraPoison } from './elites';
 import { changeGold } from './instant';
 import { tryEnemyCast } from './skills';
 import { mechanicsTurn } from './mechanics';
+import { reachTurn } from './reachMechanics';
 import { enemyPick, hitHelper, isFieldHelper, livingHelpers } from './helperField';
 import { enemyAttack, hitUnit, livingEnemies, monsterDef, summon } from './strike';
 import { formation, poisonUnit } from './team';
@@ -55,9 +56,13 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
   bossRegen(content, state, enemy, events);
   const atk = enemyAttack(content, state, enemy);
   enemy.age++;
+  // Stuns, the toll and the dive come first (reachMechanics.ts); a stunned or surfacing monster does nothing else.
+  const reach = reachTurn(content, state, enemy, events);
+  if (reach === 'lost') return;
   // Periodic moves (monster mechanics) keep their own beat; a boss busy with its special only makes the free ones.
   const specialDue = def.special !== undefined && (enemy.windingUp || enemy.age % def.special.period === def.special.period - 1);
-  const turnUsed = mechanicsTurn(content, state, enemy, events, specialDue);
+  const turnUsed = mechanicsTurn(content, state, enemy, events, specialDue || reach === 'dived');
+  if (reach === 'dived') return;
 
   if (def.special) {
     if (enemy.windingUp) {

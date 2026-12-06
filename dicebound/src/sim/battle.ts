@@ -7,7 +7,7 @@ import { mod } from './mods';
 import type { Rng } from './rng';
 import { tryTeamCast } from './skills';
 import { affixTotal, unitStats } from './stats';
-import { hitEnemy, livingEnemies, teamAttack, woundEnemy } from './strike';
+import { hitEnemy, livingEnemies, targetableEnemies, teamAttack, woundEnemy } from './strike';
 import { formation, maxHp, tierStats, unitDef } from './team';
 import type { GameEvent, RunState, UnitState } from './types';
 
@@ -20,7 +20,7 @@ function normalAction(content: Content, state: RunState, unit: UnitState, events
   const def = unitDef(content, unit);
   const stats = tierStats(content, unit);
   const atk = teamAttack(content, state, unit);
-  const targets = livingEnemies(state);
+  const targets = targetableEnemies(state);
 
   if (def.role === 'healer' && stats.heal !== undefined) {
     const hurt = formation(content, state)
@@ -46,7 +46,8 @@ function normalAction(content: Content, state: RunState, unit: UnitState, events
 
 /** A full gauge fires the skill in place of the plain action; a plain action fills the gauge (more with focus gear). */
 function unitActs(content: Content, state: RunState, unit: UnitState, events: GameEvent[], rng: Rng): void {
-  if (livingEnemies(state).length === 0) return;
+  // Nothing in reach (the last foe dived): the unit holds.
+  if (targetableEnemies(state).length === 0) return;
   if (tryTeamCast(content, state, unit, events, rng)) return;
   normalAction(content, state, unit, events, rng);
   chargeUnit(content, unit, content.rules.skills.chargeOnAct + affixTotal(content, unit, 'charge_on_act'), events);
@@ -55,7 +56,7 @@ function unitActs(content: Content, state: RunState, unit: UnitState, events: Ga
 /** Speed gives a chance of one more plain action (one rng draw, only for units with speed). */
 function maybeExtraAction(content: Content, state: RunState, unit: UnitState, events: GameEvent[], rng: Rng): void {
   const speed = unitStats(content, state, unit).speed;
-  if (speed <= 0 || unit.hp <= 0 || livingEnemies(state).length === 0) return;
+  if (speed <= 0 || unit.hp <= 0 || targetableEnemies(state).length === 0) return;
   if (rng.next() * PERCENT >= speed) return;
   events.push({ type: 'ExtraAction', uid: unit.uid });
   normalAction(content, state, unit, events, rng);

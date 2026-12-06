@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import type { SkillEffect } from '../data/gameSchema';
 import { moltenAtGate } from './frostcrust';
+import { reachEffect, takesCrowdControl } from './reachEffects';
 import { hitHelper, isFieldHelper, type Foe } from './helperField';
 import { enemyAttack, hitUnit } from './strike';
 import { maxHp } from './team';
@@ -22,11 +23,12 @@ export function burnUnit(content: Content, state: RunState, unit: UnitState, pct
   if (unit.hp === 0) events.push({ type: 'UnitDied', side: 'team', uid: unit.uid });
 }
 
-/** The monster effects beyond the original vocabulary: chill, rally, burn and blast (skillSchema.ts). */
+/** The monster effects beyond the original vocabulary: chill, rally, burn and blast here; mark, surge and reorder in reachEffects.ts. */
 export function applyMonsterEffect(content: Content, state: RunState, caster: EnemyState, effect: SkillEffect, targets: Array<Foe | EnemyState>, events: GameEvent[]): void {
   switch (effect.kind) {
     case 'chill':
       for (const unit of targets.filter(isUnit)) {
+        if (!takesCrowdControl(content, state, unit, 'chill', events)) continue;
         unit.chill = { pct: effect.pct, rounds: effect.rounds + CHILL_LANDING_ROUND, carry: unit.chill?.carry ?? 0 };
         events.push({ type: 'UnitChilled', uid: unit.uid, pct: effect.pct, rounds: effect.rounds });
       }
@@ -54,6 +56,7 @@ export function applyMonsterEffect(content: Content, state: RunState, caster: En
       return;
     }
     default:
+      reachEffect(content, state, caster, effect, targets, events);
       return;
   }
 }

@@ -4,8 +4,9 @@ import type { DifficultyId } from '../data/difficultySchema';
 import type { GameEvent } from './events';
 import type { FrostcrustState, PoolState } from './frostTypes';
 import type { RngState } from './rng';
+import type { EnemyStatus, Tide, TideState, UnitStatus } from './statusTypes';
 
-export type { FrostcrustState, PoolState };
+export type { EnemyStatus, FrostcrustState, PoolState, Tide, TideState, UnitStatus };
 
 export type { DifficultyId, DustId, ItemSlot, ItemStat };
 
@@ -23,7 +24,7 @@ export interface ItemInstance {
 /** What a unit wears, one item (or nothing) per slot. */
 export type Equipment = Record<ItemSlot, ItemInstance | null>;
 
-export interface UnitState {
+export interface UnitState extends UnitStatus {
   uid: number;
   unitId: string;
   xp: number;
@@ -44,11 +45,9 @@ export interface UnitState {
   charge: number;
   /** Single-target enemy attacks this unit still draws onto itself; cleared at the end of every turn. */
   taunt: number;
-  /** Chill: charge gains shrink by `pct`% while `rounds` > 0 (counted down at round ends); `carry` keeps the fraction. */
-  chill?: { pct: number; rounds: number; carry: number };
 }
 
-export interface EnemyState {
+export interface EnemyState extends EnemyStatus {
   uid: number;
   monsterId: string;
   hp: number;
@@ -71,16 +70,6 @@ export interface EnemyState {
   skillRef?: string;
   /** Its skill gauge is this much smaller (Hell, boss second phase); absent = 0. */
   chargeCut?: number;
-  /** Set once a boss has entered its second phase. */
-  phase2?: boolean;
-  /** Additive attack bonus (percent) from rally effects; absent = 0. */
-  atkBonusPct?: number;
-  /** Plates left (monsters.json mechanics.plates); each swallows one damaging hit. */
-  plates?: number;
-  /** A skill hit has broken its guard (mechanics.guard with breakOnSkill). */
-  guardBroken?: boolean;
-  /** Left the field alive (mechanics.flee): it counts as gone, not killed. */
-  fled?: boolean;
 }
 
 /** A helper the run owns (crafted at the altar). */
@@ -172,6 +161,10 @@ export interface RunState {
   frostcrust?: FrostcrustState;
   /** A burning pool left by a monster in the current fight; absent = none. */
   pool?: PoolState;
+  /** Only on a map with a tide (maps.json `tide`). */
+  tide?: TideState;
+  /** The team's line as a monster reordered it this fight (uids, front first); absent = the usual row order. */
+  lineOrder?: number[];
   /** 0 = normal; each level stacks one more handicap. */
   ascension: number;
   /** Difficulty level picked at creation (difficulties.json); decides the lap list and the mechanics switched on. */

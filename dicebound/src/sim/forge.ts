@@ -4,6 +4,7 @@ import { RARITIES, type Rarity } from '../data/gameSchema';
 import { findItem, wear } from './inventory';
 import { raiseItem } from './items';
 import type { Rng } from './rng';
+import type { DustGainSource } from './events';
 import type { GameEvent, ItemInstance, RunState } from './types';
 
 /** Dust in hand; a run saved before the forge existed has no `dust` field and counts as empty. */
@@ -63,7 +64,7 @@ export function largestPile(state: RunState): DustId {
 }
 
 /** Dust found outside the forge (a shattered tile, a slag vent, a kill). */
-export function gainDust(state: RunState, kind: DustId, amount: number, source: 'shatter' | 'slag_vent' | 'kill', events: GameEvent[]): void {
+export function gainDust(state: RunState, kind: DustId, amount: number, source: DustGainSource, events: GameEvent[]): void {
   if (amount <= 0) return;
   addDust(state, kind, amount);
   events.push({ type: 'DustGained', dust: kind, amount, source });

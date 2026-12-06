@@ -17,7 +17,11 @@ import { lapDef } from './waves';
 import { flipWind } from './wind';
 import { moltenMultiplier, shatterTile, spendMolten } from './frostcrust';
 import { strikeAnvil, ventSlag } from './forgeTiles';
+import { landTideTile, noteLanding } from './tideBoard';
 import type { Combo, GameEvent, RunState, TileState } from './types';
+
+/** How the pawn came to a tile: a move, swept by the flood after the turn (no bazaar opens), or dragged by an undertow. */
+export type Landing = 'move' | 'swept' | 'dragged';
 
 const PERCENT = 100;
 
@@ -46,8 +50,9 @@ export function upgradeCost(content: Content, state: RunState): number | null {
  * landing drops. A crit roll (and a pair) multiplies what the landed tile gives, never what it takes,
  * and never what a link gives.
  */
-export function applyTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null = null): void {
+export function applyTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null = null, landing: Landing = 'move'): void {
   const index = state.position;
+  let dragTo: number | null = null;
   const revisit = visitedThisLap(state, index);
   const tile = currentTile(state);
   const type = tileDef(content, tile).type;
@@ -60,13 +65,20 @@ export function applyTile(content: Content, state: RunState, rng: Rng, events: G
     const hops = chainHops(content, state, index);
     const drop = landingDrop(content, state, index, combo);
     const times = moltenMultiplier(content, state, index);
-    landTile(content, state, rng, events, combo, revisit, times);
+    dragTo = landTile(content, state, rng, events, combo, revisit, times, landing);
     applyChain(content, state, hops, events);
     for (let i = 0; drop && i < times; i++) grantLandingDrop(content, state, rng, drop, index, events);
     if (times > 1) spendMolten(content, state, index, events);
   }
+  noteLanding(content, state, index);
   markVisit(state, index);
   fireCharms(content, state, rng, 'land', { tileType: type, revisit }, events);
+  // An Undertow Drain at flood: the pawn is dragged back and that tile resolves too.
+  if (dragTo !== null && dragTo !== index) {
+    state.position = dragTo;
+    events.push({ type: 'PawnDragged', from: index, to: dragTo });
+    applyTile(content, state, rng, events, null, 'dragged');
+  }
 }
 
 /** What a charm multiplies a landing's gifts by: revisit_boost on a tile already landed on this lap. */
@@ -91,8 +103,11 @@ function wardedHarm(content: Content, state: RunState, type: TileDef['type'], ba
   return value * (1 - ward / PERCENT);
 }
 
-/** `molten`: how many times over a molten tile pays its gifts (1 = not molten); harm is never multiplied. */
-function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null, revisit: boolean, molten: number): void {
+/**
+ * `molten`: how many times over a molten tile pays its gifts (1 = not molten); harm is never multiplied.
+ * Returns where an Undertow Drain drags the pawn, else null.
+ */
+function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent[], combo: Combo | null, revisit: boolean, molten: number, landing: Landing): number | null {
   const tile = currentTile(state);
   const def = tileDef(content, tile);
   const effect = def.effect;
@@ -103,9 +118,9 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
     tile.hazard = null;
     events.push({ type: 'HazardTriggered', index: state.position, kind: hazard.id });
     for (const instant of hazard.instants) applyInstant(content, state, instant.kind === 'damage_pct' ? { ...instant, value: harsher(content, state, instant.value) } : instant, 'effect', events);
-    if (hazard.blocksTile) return;
+    if (hazard.blocksTile) return null;
   }
-  if (effect.kind === 'none') return;
+  if (effect.kind === 'none') return null;
   const boost = state.turnState.tileBoost * comboTileBoost(content, combo) * charmTileBoost(content, state, revisit, events) * molten;
   const value = effect.values[tile.stars - 1] ?? 0;
 
@@ -142,8 +157,17 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
       applyInstant(content, state, { kind: effect.kind, value: value * boost }, 'tile', events);
       break;
     case 'shop':
-      openShop(content, state, rng, tile.stars, events);
+      // A swept pawn washes up after the turn's fight: the stalls stay shut.
+      if (landing !== 'swept') openShop(content, state, rng, tile.stars, events);
       break;
+    case 'pearl_bed':
+    case 'lantern_buoy':
+      return landTideTile(content, state, rng, effect, tile.stars, boost, events);
+    case 'undertow_drain': {
+      const to = landTideTile(content, state, rng, effect, tile.stars, boost, events);
+      // A drag never drags again.
+      return landing === 'dragged' ? null : to;
+    }
     case 'anvil':
       // A molten anvil is cheaper instead of striking twice.
       strikeAnvil(content, state, rng, molten > 1 ? effect.moltenCost : value, events);
@@ -174,6 +198,7 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
       break;
     }
   }
+  return null;
 }
 
 /** Star level a tile id has reached anywhere on the board (best copy counts). */

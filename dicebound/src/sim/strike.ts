@@ -17,6 +17,8 @@ const PERCENT = 100;
 /** The hit primitives every attack and skill goes through: damage, death, and the gauge a hit fills. */
 
 export const livingEnemies = (state: RunState): EnemyState[] => state.enemies.filter((e) => e.hp > 0);
+/** Living enemies the team can aim at: a diver under the water is alive but out of reach. */
+export const targetableEnemies = (state: RunState): EnemyState[] => state.enemies.filter((e) => e.hp > 0 && e.submerged !== true);
 
 export function monsterDef(content: Content, enemy: EnemyState): MonsterDef {
   const def = content.monsters[enemy.monsterId];
@@ -32,7 +34,7 @@ export function teamAttack(content: Content, state: RunState, unit: UnitState): 
 
 /** An enemy's attack with this turn's enemy buffs. */
 export function enemyAttack(content: Content, state: RunState, enemy: EnemyState): number {
-  return enemy.atk * (1 + (state.turnState.enemyAtkPct + mod(content, state, 'enemyAtkPct') + (enemy.atkBonusPct ?? 0)) / PERCENT);
+  return enemy.atk * (1 + (state.turnState.enemyAtkPct + mod(content, state, 'enemyAtkPct') + (enemy.atkBonusPct ?? 0) + (enemy.surge?.pct ?? 0)) / PERCENT);
 }
 
 /** Puts a new enemy on the field mid-fight, if there is room; `hpPct` starts it wounded (a split). */
@@ -58,7 +60,7 @@ export function woundEnemy(content: Content, state: RunState, target: EnemyState
       events.push({ type: 'EnemyEnraged', uid: target.uid });
     }
     checkBossPhase(content, state, target, events);
-    checkPhaseTwo(content, target, events);
+    checkPhaseTwo(content, state, target, events);
     return;
   }
   events.push({ type: 'UnitDied', side: 'enemy', uid: target.uid });
@@ -108,7 +110,9 @@ export function hitEnemy(content: Content, state: RunState, source: UnitState, t
 
 export function hitUnit(content: Content, state: RunState, source: EnemyState, target: UnitState, raw: number, area: boolean, events: GameEvent[]): void {
   const { armor, def } = unitStats(content, state, target);
-  const damage = Math.max(content.rules.minDamage, Math.round((Math.round(raw) - armor) * (1 - def / PERCENT)));
+  // A marked unit (monster mark effect) takes more from every hit.
+  const marked = target.mark ? 1 + target.mark.pct / PERCENT : 1;
+  const damage = Math.max(content.rules.minDamage, Math.round((Math.round(raw) - armor) * (1 - def / PERCENT) * marked));
   const absorbed = Math.min(target.shield, damage);
   target.shield -= absorbed;
   target.hp = Math.max(0, target.hp - (damage - absorbed));

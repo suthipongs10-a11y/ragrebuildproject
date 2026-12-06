@@ -1,11 +1,15 @@
 import type { CharmHook, CharmRule } from '../data/charmSchema';
 import type { Rarity } from '../data/gameSchema';
 import type { Combo, DustId, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
+import type { TideEvent } from './tideEvents';
 
 /** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, or the bazaar. */
 export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm';
 
 export type Side = 'team' | 'enemy';
+
+/** Where dust found off the forge came from. */
+export type DustGainSource = 'shatter' | 'slag_vent' | 'kill' | 'pearl_bed';
 
 /** Which version of a skill went off: a caster with a legendary weapon adds an extra effect, a mythic weapon casts the ultimate. */
 export type SkillTier = 'normal' | 'legendary' | 'mythic';
@@ -19,6 +23,7 @@ export interface SpawnedEnemy {
 }
 
 export type GameEvent =
+  | TideEvent
   | { type: 'RunStarted'; seed: number }
   | { type: 'DiceRolled'; value: number; crit: boolean; source: 'roll' | 'reroll' | 'forced' | 'warp'; face: string | null }
   | { type: 'ForceDiceChanged'; delta: number; total: number }
@@ -132,7 +137,7 @@ export type GameEvent =
   | { type: 'BoardBurn'; source: 'molten' | 'slag_vent'; amounts: Array<{ uid: number; amount: number }> }
   | { type: 'SlagVentResolved'; won: boolean }
   /** Dust found off the forge: a shattered tile, a slag vent, or a monster that drops it when killed. */
-  | { type: 'DustGained'; dust: DustId; amount: number; source: 'shatter' | 'slag_vent' | 'kill' }
+  | { type: 'DustGained'; dust: DustId; amount: number; source: DustGainSource }
   /** A monster made off with dust (`uid`: the thief). */
   | { type: 'DustStolen'; uid: number; dust: DustId; amount: number }
   /** A monster left the field alive (no bounty, no death). */

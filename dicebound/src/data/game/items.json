@@ -352,6 +352,16 @@
         0.15,
         0.2,
         0.25
+      ],
+      "lantern_buoy": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "undertow_drain": [
+        0.15,
+        0.2,
+        0.25
       ]
     },
     "pairBonus": 0.15,
@@ -403,7 +413,10 @@
       "risk_gamble": "accessory",
       "wind_vane": "accessory",
       "anvil": "weapon",
-      "slag_vent": "accessory"
+      "slag_vent": "accessory",
+      "pearl_bed": "accessory",
+      "lantern_buoy": "accessory",
+      "undertow_drain": "accessory"
     }
   },
   "forge": {

@@ -5,7 +5,7 @@ import { reflectedDamage } from './elites';
 import { helperDef, helpersOf, helperUid, starMultiplier } from './helpers';
 import type { Rng } from './rng';
 import { lowestBy, planTargets } from './skills';
-import { enemyTarget, livingEnemies, poisonEnemy, teamAttack, woundEnemy } from './strike';
+import { enemyTarget, poisonEnemy, targetableEnemies, teamAttack, woundEnemy } from './strike';
 import { formation, maxHp } from './team';
 import { mitigatedHit } from './mechanics';
 import type { EnemyState, FieldHelper, GameEvent, OwnedHelper, RunState, UnitState } from './types';
@@ -129,7 +129,7 @@ export function helperEffectsFor(def: HelperDef, round: number): { effects: Help
 
 /** One helper's round: its effects planned like a skill (targets first), then each one landing. */
 function helperActs(content: Content, state: RunState, helper: FieldHelper, round: number, events: GameEvent[]): void {
-  const foes = livingEnemies(state);
+  const foes = targetableEnemies(state);
   if (foes.length === 0 || helper.hp <= 0) return;
   const def = helperDef(content, helper.helperId);
   const { effects, special } = helperEffectsFor(def, round);
@@ -185,7 +185,7 @@ export function resolveHelperDeaths(content: Content, state: RunState, events: G
     if (!helper.burstDue) continue;
     helper.burstDue = false;
     const burst = helperDef(content, helper.helperId).onDeath;
-    const foes = livingEnemies(state);
+    const foes = targetableEnemies(state);
     const target = foes[rng.int(0, foes.length - 1)];
     if (!burst || !target) continue;
     const def = helperDef(content, helper.helperId);

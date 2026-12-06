@@ -82,5 +82,33 @@
    "bazaar",
    "risk_trap"
   ]
+ },
+ {
+  "id": "ebbing_reach",
+  "tiles": [
+   "gate",
+   "recruit_warrior",
+   "gold_mine",
+   "pearl_bed",
+   "recruit_knight",
+   "heal_campfire",
+   "risk_trap",
+   "recruit_archer",
+   "undertow_drain",
+   "pearl_bed",
+   "recruit_mage",
+   "lantern_buoy",
+   "buff_shield",
+   "recruit_cleric",
+   "bazaar",
+   "buff_attack"
+  ],
+  "shoals": [
+   3,
+   6,
+   9,
+   12,
+   15
+  ]
  }
 ]

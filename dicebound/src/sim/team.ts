@@ -27,11 +27,19 @@ export function tierForXp(content: Content, xp: number): number {
   return tier;
 }
 
-/** Living units, front row first. */
+/** Living units, front row first; a line a monster reordered this fight (state.lineOrder) keeps that order. */
 export function formation(content: Content, state: RunState): UnitState[] {
-  return state.team
+  const line = state.team
     .filter((unit) => unit.hp > 0)
     .sort((a, b) => unitDef(content, a).row - unitDef(content, b).row || a.uid - b.uid);
+  const order = state.lineOrder;
+  if (!order) return line;
+  // Units the reorder never saw (revived since) stand behind, in their usual order.
+  const place = (unit: UnitState): number => {
+    const at = order.indexOf(unit.uid);
+    return at < 0 ? order.length : at;
+  };
+  return line.map((unit, i) => ({ unit, i })).sort((a, b) => place(a.unit) - place(b.unit) || a.i - b.i).map((entry) => entry.unit);
 }
 
 /** Adds XP to one unit and promotes it when it crosses a tier threshold. */

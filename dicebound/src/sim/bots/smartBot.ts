@@ -4,7 +4,8 @@ import { campPrices, paidRerollCost } from '../extras';
 import { itemValueFor } from '../items';
 import { maxHp } from '../team';
 import type { Action, Combo, RunState } from '../types';
-import { moveSteps } from '../wind';
+import { landingIndex, passesGate } from '../wind';
+import { currentTide } from '../tide';
 import type { Bot } from './randomBot';
 
 /** How much the bot wants to land on a tile right now. Hand-tuned, only meant to be sensible. */
@@ -37,12 +38,11 @@ function teamHealth(content: Content, state: RunState): number {
 
 /** `roll` is the die value; the wind (if any) decides how far it actually carries. */
 function landingScore(content: Content, state: RunState, roll: number): number {
-  const landing = state.position + moveSteps(content, state, roll);
-  const tile = state.board[landing % state.board.length];
+  const tile = state.board[landingIndex(content, state, roll)];
   const effect = tile ? content.tiles[tile.tileId]?.effect : undefined;
   if (!tile || !effect) return 0;
   const health = teamHealth(content, state);
-  let score = landing >= state.board.length && health < HURT_SHARE ? WANT.gateWhenHurt : 0;
+  let score = passesGate(content, state, roll) && health < HURT_SHARE ? WANT.gateWhenHurt : 0;
   switch (effect.kind) {
     case 'recruit': {
       const owned = state.team.some((u) => u.unitId === effect.unit);
@@ -79,6 +79,15 @@ function landingScore(content: Content, state: RunState, roll: number): number {
       break;
     case 'enemy_atk_pct':
       score += WANT.ambush;
+      break;
+    case 'pearl_bed':
+      score += currentTide(content, state) === 'ebb' ? WANT.gold : 0;
+      break;
+    case 'lantern_buoy':
+      score += WANT.fate;
+      break;
+    case 'undertow_drain':
+      score += currentTide(content, state) === 'ebb' ? WANT.gold : WANT.ambush;
       break;
     case 'none':
       break;

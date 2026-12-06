@@ -8,8 +8,11 @@ const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
  * `ally_weakest`: the living ally with the lowest share of its max HP.
  */
 const allyTarget = z.enum(['self', 'ally_all', 'ally_weakest']);
-/** `foe_most_charge`: the foe with the fullest skill gauge (helpers have none). */
-const foeTarget = z.enum(['foe_front', 'foe_back', 'foe_all', 'foe_most_hp', 'foe_least_hp', 'foe_rest', 'foe_most_charge']);
+/**
+ * `foe_most_charge`: the foe with the fullest skill gauge (helpers have none). `foe_last`: the rearmost foe (a taunt
+ * does not pull it); `foe_rear`: every foe, back to front (pair it with `maxTargets`); `foe_most_atk`: the hardest hitter.
+ */
+const foeTarget = z.enum(['foe_front', 'foe_back', 'foe_all', 'foe_most_hp', 'foe_least_hp', 'foe_rest', 'foe_most_charge', 'foe_last', 'foe_rear', 'foe_most_atk']);
 /** Monsters may also reach `ally_boss`: the living boss on their side (healers that tend their master). */
 const monsterAllyTarget = z.enum(['self', 'ally_all', 'ally_weakest', 'ally_boss']);
 /** `maxTargets` keeps only the first N foes the target reaches (front to back), e.g. a chain that jumps three times. */
@@ -48,6 +51,15 @@ const monsterSkillEffect = z.discriminatedUnion('kind', [
    */
   z.object({ kind: z.literal('blast'), target: foeTarget, atkPct: z.number().positive(), perMoltenPct: z.number().nonnegative(), maxBonusPct: z.number().nonnegative(), shieldedPct: z.number().positive().max(100) }),
   z.object({ kind: z.literal('empower'), target: allyTarget, atkPct: z.number().positive() }),
+  /** Mark: the foes reached take `pct`% more damage from hits for the rest of this round and the next `rounds`. */
+  z.object({ kind: z.literal('mark'), target: foeTarget, pct: z.number().positive(), rounds: z.number().int().positive() }),
+  /**
+   * Surge: the allies reached hit `atkPct`% harder for the rest of this round and the next `rounds` (refreshed, never
+   * stacked); `floodAtkPct` instead when the fight is fought at flood (tide maps).
+   */
+  z.object({ kind: z.literal('surge'), target: monsterAllyTarget, atkPct: z.number().positive(), floodAtkPct: z.number().positive().optional(), rounds: z.number().int().positive() }),
+  /** Reorder the foes' line for the rest of the fight: swap the first and the last, or pull the last to the front. */
+  z.object({ kind: z.literal('reorder'), mode: z.enum(['swap_ends', 'last_to_front']) }),
   z.object({ kind: z.literal('flip_wind') }),
   z.object({ kind: z.literal('drain_charge'), target: foeTarget }),
   z.object({ kind: z.literal('summon'), monsters: z.array(id).min(1), max: z.number().int().positive() }),

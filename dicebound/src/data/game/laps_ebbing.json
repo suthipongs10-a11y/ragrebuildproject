@@ -1,0 +1,12 @@
+[
+  {"lap": 1, "act": 1, "theme": "act1_desert", "wavePool": "reach_act1", "enemyScale": 0.75, "gate": {"kind": "elite", "monsters": ["alpha_wolf"]}},
+  {"lap": 2, "act": 1, "theme": "act1_desert", "wavePool": "reach_act1", "enemyScale": 0.9, "gate": {"kind": "elite", "monsters": ["alpha_wolf", "brine_crab", "brine_crab"]}},
+  {"lap": 3, "act": 1, "theme": "act1_desert", "wavePool": "reach_act1", "enemyScale": 1.1, "gate": {"kind": "elite", "monsters": ["alpha_wolf", "lantern_eel", "riptide_ray", "brine_crab"]}},
+  {"lap": 4, "act": 2, "theme": "act2_swamp", "wavePool": "reach_act2", "enemyScale": 0.85, "gate": {"kind": "elite", "monsters": ["giant_spider", "siphon_mussel"]}},
+  {"lap": 5, "act": 2, "theme": "act2_swamp", "wavePool": "reach_act2", "enemyScale": 1.1, "gate": {"kind": "boss", "monsters": ["brinegrave", "conch_priest"]}},
+  {"lap": 6, "act": 2, "theme": "act2_swamp", "wavePool": "reach_act2", "enemyScale": 1.15, "gate": {"kind": "elite", "monsters": ["giant_spider", "kelp_strangler", "conch_priest", "siphon_mussel"]}},
+  {"lap": 7, "act": 3, "theme": "act3_castle", "wavePool": "reach_act3", "enemyScale": 0.85, "gate": {"kind": "elite", "monsters": ["dark_captain"]}},
+  {"lap": 8, "act": 3, "theme": "act3_castle", "wavePool": "reach_act3", "enemyScale": 1.0, "gate": {"kind": "elite", "monsters": ["dark_captain", "siphon_mussel", "siphon_mussel"]}},
+  {"lap": 9, "act": 3, "theme": "act3_castle", "wavePool": "reach_act3", "enemyScale": 1.1, "gate": {"kind": "elite", "monsters": ["dark_captain", "kelp_strangler", "conch_priest"]}},
+  {"lap": 10, "act": 4, "theme": "final_void", "wavePool": "reach_final", "enemyScale": 1.2, "gate": {"kind": "boss", "monsters": ["hollow_bell"]}}
+]

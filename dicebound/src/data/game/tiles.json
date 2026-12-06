@@ -21,5 +21,8 @@
   {"id": "fate_deck", "icon": "tile_fate_card", "type": "risk", "upgradable": true, "reward": true, "effect": {"kind": "fate", "values": [0, 0, 0]}},
   {"id": "wind_vane", "icon": "tile_storm", "type": "buff", "upgradable": true, "reward": false, "effect": {"kind": "wind_vane", "values": [0, 1, 1], "nudges": [0, 0, 1]}},
   {"id": "anvil", "icon": "tile_forge", "type": "economy", "upgradable": false, "reward": false, "effect": {"kind": "anvil", "values": [6, 6, 6], "moltenCost": 3}},
-  {"id": "slag_vent", "icon": "tile_volcano", "type": "risk", "upgradable": false, "reward": false, "effect": {"kind": "slag_vent", "winChance": 0.5, "values": [3, 3, 3], "burnPct": 8}}
+  {"id": "slag_vent", "icon": "tile_volcano", "type": "risk", "upgradable": false, "reward": false, "effect": {"kind": "slag_vent", "winChance": 0.5, "values": [3, 3, 3], "burnPct": 8}},
+  {"id": "pearl_bed", "icon": "tile_treasure", "type": "economy", "upgradable": false, "reward": false, "effect": {"kind": "pearl_bed", "values": [3, 3, 3], "dust": "gem", "dustChance": 0.6, "itemChance": 0.25, "itemSlot": "accessory", "itemLift": 1, "clamPct": 10}},
+  {"id": "lantern_buoy", "icon": "tile_crystal", "type": "buff", "upgradable": false, "reward": false, "effect": {"kind": "lantern_buoy", "values": [2, 2, 2]}},
+  {"id": "undertow_drain", "icon": "tile_storm", "type": "risk", "upgradable": false, "reward": false, "effect": {"kind": "undertow_drain", "values": [30, 30, 30], "dragMin": 1, "dragMax": 3}}
 ]

@@ -17,6 +17,7 @@ import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
 import { FrostCues } from './FrostCues';
+import { TideCues } from './TideCues';
 import type { HudView } from './views/HudView';
 
 /** Standalone UI pictures: the forge dust plate and the altar and codex backdrops. */
@@ -66,6 +67,7 @@ export class ExtraEvents {
   readonly landing: LandingCues;
   private readonly difficulty: DifficultyCues;
   private readonly frost: FrostCues;
+  private readonly tide: TideCues;
 
   constructor(
     private readonly content: Content,
@@ -78,6 +80,7 @@ export class ExtraEvents {
     this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
     this.difficulty = new DifficultyCues(content, tweener, battle, hud);
     this.frost = new FrostCues(battle, hud);
+    this.tide = new TideCues(board, battle, hud);
     this.landing = new LandingCues(content, board);
     this.wind = new WindCues(content, tweener, hud);
     this.combos = new ComboCues(content, tweener, board, battle, hud, cue, this.landing);
@@ -111,6 +114,7 @@ export class ExtraEvents {
     if (await this.difficulty.play(event)) return;
     if (await this.wind.play(event, after)) return;
     if (await this.frost.play(event)) return;
+    if (await this.tide.play(event)) return;
     switch (event.type) {
       case 'RollCombo':
         return this.combos.combo(event);

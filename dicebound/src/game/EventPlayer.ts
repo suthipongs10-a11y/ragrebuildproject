@@ -131,7 +131,8 @@ export class EventPlayer {
         board.setTarget(null);
         board.path.clear();
         this.landing.clearDie();
-        await board.movePawn(event.from, event.steps, after.board.length);
+        // Hop the tiles actually crossed: a flood (tide maps) skips shoals that the step count leaves out.
+        await board.movePawn(event.from, (event.to - event.from + after.board.length) % after.board.length, after.board.length);
         void board.playAt(event.to, 'fx_dice_land');
         hud.hideDie();
         return;

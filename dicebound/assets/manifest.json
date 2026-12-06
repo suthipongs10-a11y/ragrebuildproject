@@ -32,6 +32,19 @@
    "atlases/summons_arts-3.webp",
    "atlases/summons_arts-4.webp"
   ],
+  "cinderfrost": [
+   "atlases/cinderfrost-0.webp",
+   "atlases/cinderfrost-1.webp",
+   "atlases/cinderfrost-2.webp",
+   "atlases/cinderfrost-3.webp",
+   "atlases/cinderfrost-4.webp"
+  ],
+  "ebbing_reach": [
+   "atlases/ebbing_reach-0.webp",
+   "atlases/ebbing_reach-1.webp",
+   "atlases/ebbing_reach-2.webp",
+   "atlases/ebbing_reach-3.webp"
+  ],
   "monsters": [
    "atlases/monsters-0.webp",
    "atlases/monsters-1.webp",
@@ -7617,6 +7630,1644 @@
    "anchor": "bottom",
    "blend": "normal"
   },
+  "ui_cinderfrost_emblem": {
+   "atlas": "atlases/cinderfrost-4.webp",
+   "x": 518,
+   "y": 2,
+   "w": 256,
+   "h": 244,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_kaldrith_frozen_idle": {
+   "atlas": "atlases/cinderfrost-1.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_frozen_windup": {
+   "atlas": "atlases/cinderfrost-1.webp",
+   "x": 516,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_frozen_attack": {
+   "atlas": "atlases/cinderfrost-1.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_frozen_hurt": {
+   "atlas": "atlases/cinderfrost-1.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_frozen_crack": {
+   "atlas": "atlases/cinderfrost-1.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_frozen_intro": {
+   "atlas": "atlases/cinderfrost-1.webp",
+   "x": 2,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_idle": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_windup": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_special": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_attack": {
+   "atlas": "atlases/cinderfrost-1.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_hurt": {
+   "atlas": "atlases/cinderfrost-1.webp",
+   "x": 1030,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_kaldrith_defeated": {
+   "atlas": "atlases/cinderfrost-1.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_rime_pillar_intact": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1034,
+   "y": 1420,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_rime_pillar_cracked": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 776,
+   "y": 1420,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_rime_pillar_stump": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1292,
+   "y": 1420,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "fx_kaldrith_frost_breath_0": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 388,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_frost_breath_1": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 774,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_frost_breath_2": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 1160,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_frost_breath_3": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 1546,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_frost_breath_4": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 2,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_frost_breath_5": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 388,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_awaken_0": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 1544,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_awaken_1": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 2,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_awaken_2": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 388,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_awaken_3": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 774,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_awaken_4": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 1160,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_awaken_5": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 1546,
+   "y": 516,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_eruption_0": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 2,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_eruption_1": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 388,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_eruption_2": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 774,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_eruption_3": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 1160,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_eruption_4": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 1546,
+   "y": 902,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_kaldrith_eruption_5": {
+   "atlas": "atlases/cinderfrost-2.webp",
+   "x": 2,
+   "y": 1288,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brannoch_plate_0": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 774,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brannoch_plate_1": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1032,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brannoch_plate_2": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1290,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brannoch_plate_3": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1548,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brannoch_plate_4": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 2,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brannoch_plate_5": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 260,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_burn_tick_0": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 518,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_burn_tick_1": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 776,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_burn_tick_2": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1034,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_burn_tick_3": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1292,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_burn_tick_4": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1550,
+   "y": 388,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_burn_tick_5": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 2,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "boss_brannoch_idle": {
+   "atlas": "atlases/cinderfrost-0.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brannoch_windup": {
+   "atlas": "atlases/cinderfrost-0.webp",
+   "x": 1030,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brannoch_attack": {
+   "atlas": "atlases/cinderfrost-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brannoch_special": {
+   "atlas": "atlases/cinderfrost-0.webp",
+   "x": 516,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brannoch_hurt": {
+   "atlas": "atlases/cinderfrost-0.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brannoch_defeated": {
+   "atlas": "atlases/cinderfrost-0.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brannoch_molten_idle": {
+   "atlas": "atlases/cinderfrost-0.webp",
+   "x": 2,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brannoch_molten_attack": {
+   "atlas": "atlases/cinderfrost-0.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brannoch_molten_hurt": {
+   "atlas": "atlases/cinderfrost-0.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_frostrivet_imp_idle": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 518,
+   "y": 1162,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_frostrivet_imp_attack": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 2,
+   "y": 1162,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_frostrivet_imp_hurt": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 260,
+   "y": 1162,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_slagback_crawler_idle": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 518,
+   "y": 1678,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_slagback_crawler_attack": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1550,
+   "y": 1420,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_slagback_crawler_hurt": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 260,
+   "y": 1678,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_bellowsmith_golem_idle": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 776,
+   "y": 904,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_bellowsmith_golem_attack": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 260,
+   "y": 904,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_bellowsmith_golem_hurt": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 518,
+   "y": 904,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_rime_hound_idle": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 518,
+   "y": 1420,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_rime_hound_attack": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 2,
+   "y": 1420,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_rime_hound_hurt": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 260,
+   "y": 1420,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_frostmote_magpie_idle": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1550,
+   "y": 904,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_frostmote_magpie_attack": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1034,
+   "y": 904,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_frostmote_magpie_hurt": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1292,
+   "y": 904,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_magma_cask_walker_idle": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1550,
+   "y": 1162,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_magma_cask_walker_attack": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 776,
+   "y": 1162,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_magma_cask_walker_hurt": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1292,
+   "y": 1162,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_slagback_crawler_cooled": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 2,
+   "y": 1678,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_magma_cask_walker_burst": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1034,
+   "y": 1162,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "fx_molten_pool": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 260,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "tile_anvil": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 776,
+   "y": 1678,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_bellows": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1034,
+   "y": 1678,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_slag_vent": {
+   "atlas": "atlases/cinderfrost-4.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_overlay_frost_crust": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1550,
+   "y": 1678,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_overlay_cracked_frost": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1292,
+   "y": 1678,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_overlay_molten": {
+   "atlas": "atlases/cinderfrost-4.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_tile_shatter_0": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 518,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_shatter_1": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 776,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_shatter_2": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1034,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_shatter_3": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1292,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_shatter_4": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 1550,
+   "y": 646,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tile_shatter_5": {
+   "atlas": "atlases/cinderfrost-3.webp",
+   "x": 2,
+   "y": 904,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "ui_ebbing_emblem": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 260,
+   "y": 260,
+   "w": 212,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_idle": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_windup": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 1030,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_special": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_attack": {
+   "atlas": "atlases/ebbing_reach-0.webp",
+   "x": 2,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_hurt": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_defeated": {
+   "atlas": "atlases/ebbing_reach-0.webp",
+   "x": 516,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_intro": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_dive": {
+   "atlas": "atlases/ebbing_reach-0.webp",
+   "x": 1030,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_submerged": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 516,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_resurface": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_stunned": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 2,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hollow_bell_pull": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "ui_toll_pip_unlit": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1904,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_toll_pip_dim": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1774,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_toll_pip_bright": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1514,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_toll_pip_cracked": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1644,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_bell_toll_0": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1550,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_toll_1": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 2,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_toll_2": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 260,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_toll_3": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 518,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_toll_4": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 776,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_toll_5": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1034,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_great_toll_0": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 1544,
+   "y": 1030,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_great_toll_1": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 2,
+   "y": 1544,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_great_toll_2": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 388,
+   "y": 1544,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_great_toll_3": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 774,
+   "y": 1544,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_great_toll_4": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 1160,
+   "y": 1544,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_great_toll_5": {
+   "atlas": "atlases/ebbing_reach-1.webp",
+   "x": 1546,
+   "y": 1544,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_dive_splash_0": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_dive_splash_1": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_dive_splash_2": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 518,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_dive_splash_3": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 776,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_dive_splash_4": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1034,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_dive_splash_5": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1292,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_undertow_0": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1292,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_undertow_1": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1550,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_undertow_2": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 2,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_undertow_3": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 260,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_undertow_4": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 518,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_bell_undertow_5": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 776,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brinegrave_broadside_0": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1034,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brinegrave_broadside_1": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1292,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brinegrave_broadside_2": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1550,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brinegrave_broadside_3": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 2,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brinegrave_broadside_4": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 260,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brinegrave_broadside_5": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 518,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "boss_brinegrave_idle": {
+   "atlas": "atlases/ebbing_reach-0.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brinegrave_windup": {
+   "atlas": "atlases/ebbing_reach-0.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brinegrave_attack": {
+   "atlas": "atlases/ebbing_reach-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brinegrave_special": {
+   "atlas": "atlases/ebbing_reach-0.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brinegrave_hurt": {
+   "atlas": "atlases/ebbing_reach-0.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_brinegrave_defeated": {
+   "atlas": "atlases/ebbing_reach-0.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_barnacle_gunner_idle": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1034,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_barnacle_gunner_attack": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 518,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_barnacle_gunner_hurt": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 776,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_brine_crab_idle": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 2,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_brine_crab_attack": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1292,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_brine_crab_hurt": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1550,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_lantern_eel_idle": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 518,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_lantern_eel_attack": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 2,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_lantern_eel_hurt": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 260,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_kelp_strangler_idle": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1550,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_kelp_strangler_attack": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1034,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_kelp_strangler_hurt": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1292,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_siphon_mussel_idle": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_siphon_mussel_attack": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1550,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_siphon_mussel_hurt": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_conch_priest_idle": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 776,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_conch_priest_attack": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 260,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_conch_priest_hurt": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 518,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_riptide_ray_idle": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1292,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_riptide_ray_attack": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 776,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_riptide_ray_hurt": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1034,
+   "y": 1550,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "icon_status_mark": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 604,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_status_entangle": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 474,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_status_surge": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 864,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_status_shell_guard": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 734,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_pearl_bed": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1550,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_lantern_buoy": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 518,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_undertow_drain": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 2,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_overlay_shoal_glow": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1034,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_overlay_submerged": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1292,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_overlay_receding": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 776,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_tide_ebb": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 994,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_tide_flood": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1124,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_tide_frozen": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1254,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_tide_socket": {
+   "atlas": "atlases/ebbing_reach-3.webp",
+   "x": 1384,
+   "y": 260,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_tide_turn_0": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 776,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tide_turn_1": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1034,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tide_turn_2": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1292,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tide_turn_3": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 1550,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tide_turn_4": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 2,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_tide_turn_5": {
+   "atlas": "atlases/ebbing_reach-2.webp",
+   "x": 260,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
   "mon_sand_wolf_idle": {
    "atlas": "atlases/monsters-3.webp",
    "x": 2,
@@ -12088,9 +13739,59 @@
    "w": 1920,
    "h": 1080
   },
+  "bg_cinder_act1": {
+   "file": "images/bg_cinder_act1.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_cinder_act2": {
+   "file": "images/bg_cinder_act2.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_cinder_act3": {
+   "file": "images/bg_cinder_act3.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_cinder_final": {
+   "file": "images/bg_cinder_final.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_cinder_map_card": {
+   "file": "images/bg_cinder_map_card.webp",
+   "w": 1024,
+   "h": 1024
+  },
   "bg_codex": {
    "file": "images/bg_codex.webp",
    "w": 1536,
+   "h": 1024
+  },
+  "bg_ebbing_act1": {
+   "file": "images/bg_ebbing_act1.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_ebbing_act2": {
+   "file": "images/bg_ebbing_act2.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_ebbing_act3": {
+   "file": "images/bg_ebbing_act3.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_ebbing_final": {
+   "file": "images/bg_ebbing_final.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_ebbing_map_card": {
+   "file": "images/bg_ebbing_map_card.webp",
+   "w": 1024,
    "h": 1024
   },
   "bg_final_void": {
@@ -12173,6 +13874,16 @@
    "w": 1024,
    "h": 1024
   },
+  "board_frame_cinderfrost": {
+   "file": "images/board_frame_cinderfrost.webp",
+   "w": 1002,
+   "h": 1024
+  },
+  "board_frame_ebbing": {
+   "file": "images/board_frame_ebbing.webp",
+   "w": 1024,
+   "h": 1019
+  },
   "board_frame_gale": {
    "file": "images/board_frame_gale.webp",
    "w": 1024,
@@ -12182,6 +13893,16 @@
    "file": "images/boss_baron_snake_eyes_intro.webp",
    "w": 1536,
    "h": 1024
+  },
+  "boss_brannoch_portrait": {
+   "file": "images/boss_brannoch_portrait.webp",
+   "w": 768,
+   "h": 692
+  },
+  "boss_brinegrave_portrait": {
+   "file": "images/boss_brinegrave_portrait.webp",
+   "w": 738,
+   "h": 768
   },
   "boss_cinder_confessor_portrait": {
    "file": "images/boss_cinder_confessor_portrait.webp",
@@ -12207,6 +13928,16 @@
    "file": "images/boss_grand_mechanism_intro.webp",
    "w": 1536,
    "h": 1024
+  },
+  "boss_hollow_bell_portrait": {
+   "file": "images/boss_hollow_bell_portrait.webp",
+   "w": 691,
+   "h": 768
+  },
+  "boss_kaldrith_portrait": {
+   "file": "images/boss_kaldrith_portrait.webp",
+   "w": 731,
+   "h": 768
   },
   "boss_stone_golem_intro": {
    "file": "images/boss_stone_golem_intro.webp",

@@ -188,7 +188,7 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
       const { entry, pieces, ids, result } = item;
       const target = entry.finalSize;
       const black = entry.background === 'black';
-      const anchor: Anchor = entry.slice.kind === 'row' && !black ? 'bottom' : 'center';
+      const anchor: Anchor = !black && (entry.slice.kind === 'row' || CONFIG.bottomAnchorGridFiles.includes(entry.file)) ? 'bottom' : 'center';
       const blend = black ? 'add' : 'normal';
       if (pieces.length === 0) {
         const w = target?.width ?? 64;

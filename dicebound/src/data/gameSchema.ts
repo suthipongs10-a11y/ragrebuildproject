@@ -165,40 +165,8 @@ export const monsterSchema = z.object({
   mechanics: mechanicsSchema.optional(),
 });
 
-const values = z.array(z.number().nonnegative());
-export const tileEffectSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('none') }),
-  z.object({ kind: z.literal('recruit'), unit: id, values }),
-  z.object({ kind: z.literal('team_atk_pct'), values }),
-  z.object({ kind: z.literal('team_shield'), values }),
-  z.object({ kind: z.literal('gold'), values }),
-  z.object({ kind: z.literal('heal_pct'), values }),
-  z.object({ kind: z.literal('damage_pct'), values }),
-  z.object({ kind: z.literal('enemy_atk_pct'), values }),
-  z.object({ kind: z.literal('xp_all'), values }),
-  z.object({ kind: z.literal('force_die'), values }),
-  z.object({ kind: z.literal('shop'), values }),
-  z.object({ kind: z.literal('fate'), values }),
-  z.object({ kind: z.literal('gamble'), winChance: z.number().min(0).max(1), values, loseGold: z.number().int().nonnegative() }),
-  /** Flips the wind (maps.json `wind`); `values` = rerolls and `nudges` = nudges granted, by stars. */
-  z.object({ kind: z.literal('wind_vane'), values, nudges: values }),
-  /** Spends `values` dust of the largest pile (`moltenCost` on a molten tile) to raise the lowest-rarity worn item one rarity. */
-  z.object({ kind: z.literal('anvil'), values, moltenCost: z.number().int().positive() }),
-  /** Risk: at `winChance` gain `values` dust of one random kind, else every unit burns `burnPct`% of its max HP (never lethal). */
-  z.object({ kind: z.literal('slag_vent'), winChance: z.number().min(0).max(1), values, burnPct: z.number().positive() }),
-]);
-export const tileSchema = z.object({
-  id,
-  /** Asset id of the tile picture (assets/manifest.json). */
-  icon: id,
-  type: z.enum(['gate', 'recruit', 'buff', 'economy', 'heal', 'risk']),
-  upgradable: z.boolean(),
-  /** Can be offered as a gate reward. */
-  reward: z.boolean(),
-  effect: tileEffectSchema,
-});
-
-export const boardSchema = z.object({ id, tiles: z.array(id).min(2) });
+export { boardSchema, tileEffectSchema, tileSchema } from './tileSchema';
+export type { BoardDef, TileDef, TileEffect } from './tileSchema';
 
 export const synergySchema = z.object({
   id,
@@ -294,9 +262,6 @@ export type FateDef = z.infer<typeof fateSchema>;
 export type Rules = z.infer<typeof rulesSchema>;
 export type UnitDef = z.infer<typeof unitSchema>;
 export type MonsterDef = z.infer<typeof monsterSchema>;
-export type TileDef = z.infer<typeof tileSchema>;
-export type TileEffect = z.infer<typeof tileEffectSchema>;
-export type BoardDef = z.infer<typeof boardSchema>;
 export type SynergyDef = z.infer<typeof synergySchema>;
 export type WavePoolDef = z.infer<typeof wavePoolSchema>;
 export type LapDef = z.infer<typeof lapSchema>;

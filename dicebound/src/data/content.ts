@@ -8,6 +8,7 @@ import lapsHardJson from './game/laps_hard.json';
 import lapsHellJson from './game/laps_hell.json';
 import lapsGaleJson from './game/laps_gale.json';
 import lapsCinderJson from './game/laps_cinder.json';
+import lapsEbbingJson from './game/laps_ebbing.json';
 import mapsJson from './game/maps.json';
 import facesJson from './game/faces.json';
 import fatesJson from './game/fates.json';
@@ -201,7 +202,7 @@ export function parseContent(raw: RawContent): Content {
   problems.push(...validateItems(items, rules, units, tiles));
   problems.push(...validateCharms(charmsFile, rules, laps.length));
   problems.push(...validateDifficulties(difficultyFile, extraLaps, { monsters, wavePools, hazards, normalLaps: laps, weightRows: items.drops.weightsByStars.length }));
-  problems.push(...validateMaps(maps, mapLaps, { boards, monsters, wavePools, hazards, normalLaps: laps }));
+  problems.push(...validateMaps(maps, mapLaps, { boards, tiles, monsters, wavePools, hazards, normalLaps: laps }));
   problems.push(...validateChipTree(chipTreeFile));
   problems.push(...validateHelpers(helpersFile));
   if (problems.length > 0) throw new ContentError(problems);
@@ -232,7 +233,7 @@ export const RAW_CONTENT: RawContent = {
   boards: boardsJson, synergies: synergiesJson, waves: wavesJson, laps: lapsJson,
   leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson, items: itemsJson, charms: charmsJson,
   difficulties: difficultiesJson, extraLaps: { hard: lapsHardJson, hell: lapsHellJson },
-  maps: mapsJson, mapLaps: { gale: lapsGaleJson, cinder: lapsCinderJson }, chipTree: chipTreeJson, helpers: helpersJson,
+  maps: mapsJson, mapLaps: { gale: lapsGaleJson, cinder: lapsCinderJson, ebbing: lapsEbbingJson }, chipTree: chipTreeJson, helpers: helpersJson,
 };
 
 export function loadContent(): Content {

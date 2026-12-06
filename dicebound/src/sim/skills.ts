@@ -6,8 +6,8 @@ import { mod } from './mods';
 import type { Rng } from './rng';
 import { skillLevel } from './skillLevels';
 import { affixTotal, unitStats } from './stats';
-import { enemyAttack, hitEnemy, hitUnit, livingEnemies, poisonEnemy, summon, teamAttack } from './strike';
-import { formation, maxHp, poisonUnit } from './team';
+import { enemyAttack, hitEnemy, hitUnit, livingEnemies, poisonEnemy, summon, targetableEnemies, teamAttack } from './strike';
+import { formation, maxHp, poisonUnit, unitAtk } from './team';
 import { enemyPick, hitHelper, isFieldHelper, livingHelpers, singleTargetPool, type Foe } from './helperField';
 import type { EnemyState, GameEvent, RunState, SkillTier, UnitState } from './types';
 import { applyMonsterEffect } from './monsterEffects';
@@ -28,6 +28,10 @@ interface Pickers<A, F> {
   single?: (() => F[]) | undefined;
   /** The living boss on the caster's side (monster skills only). */
   boss?: (() => A | undefined) | undefined;
+  /** The foes in line, back to front (foe_rear / foe_last); omitted = the foes reversed. */
+  rear?: (() => F[]) | undefined;
+  /** A foe's attack, for foe_most_atk; omitted = 0 for everyone (the first foe is picked). */
+  atk?: ((foe: F) => number) | undefined;
 }
 
 /** A foe's skill gauge; helpers have none. */
@@ -40,7 +44,7 @@ export function planTargets<A extends Actor, F extends Actor>(effects: SkillEffe
   let primary: F[] | null = null;
   return effects.map((effect): Array<A | F> => {
     if (effect.kind === 'cleanse') return allies;
-    if (effect.kind === 'taunt' || effect.kind === 'summon' || effect.kind === 'flip_wind') return [caster];
+    if (effect.kind === 'taunt' || effect.kind === 'summon' || effect.kind === 'flip_wind' || effect.kind === 'reorder') return [caster];
     if (effect.target === 'self') return [caster];
     if (effect.target === 'ally_all') return allies;
     if (effect.target === 'ally_weakest') return [pick.weakest()].filter((a): a is A => a !== undefined);
@@ -52,6 +56,9 @@ export function planTargets<A extends Actor, F extends Actor>(effects: SkillEffe
     else if (effect.target === 'foe_most_hp') reached = lowestBy(pick.single?.() ?? foes, (f) => -f.hp);
     else if (effect.target === 'foe_least_hp') reached = lowestBy(pick.single?.() ?? foes, (f) => f.hp);
     else if (effect.target === 'foe_most_charge') reached = lowestBy(pick.single?.() ?? foes, (f) => -chargeOf(f));
+    else if (effect.target === 'foe_rear') reached = pick.rear?.() ?? [...foes].reverse();
+    else if (effect.target === 'foe_last') reached = (pick.rear?.() ?? [...foes].reverse()).slice(0, 1);
+    else if (effect.target === 'foe_most_atk') reached = lowestBy(pick.single?.() ?? foes, (f) => -(pick.atk?.(f) ?? 0));
     else reached = foes.filter((f) => !(primary ?? []).includes(f));
     if (effect.kind === 'damage' && effect.maxTargets !== undefined) reached = reached.slice(0, effect.maxTargets);
     if (effect.kind === 'damage' && primary === null) primary = reached;
@@ -88,13 +95,13 @@ export function levelPower(skill: UnitSkillDef, level: number): number {
 export function tryTeamCast(content: Content, state: RunState, caster: UnitState, events: GameEvent[], rng: Rng): boolean {
   const skill = unitSkill(content, caster);
   if (!skill || caster.charge < skill.charge) return false;
-  const foes = livingEnemies(state);
+  const foes = targetableEnemies(state);
   if (foes.length === 0) return false;
   const allies = formation(content, state);
   const tier = skillTier(caster);
   const effects = unitEffects(skill, tier);
   const weakest = (): UnitState | undefined => lowestBy(allies, (u) => u.hp / maxHp(content, state, u))[0];
-  const plan = planTargets<UnitState, EnemyState>(effects, caster, allies, foes, { front: () => foes[0], back: () => foes[foes.length - 1], weakest });
+  const plan = planTargets<UnitState, EnemyState>(effects, caster, allies, foes, { front: () => foes[0], back: () => foes[foes.length - 1], weakest, atk: (foe) => foe.atk });
   if (skill.castWhen === 'hurt') {
     const needed = effects.some((effect, i) =>
       (effect.kind === 'heal' && (plan[i] as UnitState[]).some((u) => u.hp < maxHp(content, state, u))) || (effect.kind === 'cleanse' && allies.some((u) => u.poison > 0)));
@@ -169,6 +176,9 @@ function enemyPlan(content: Content, state: RunState, caster: EnemyState, effect
     weakest: () => lowestBy(allies, (e) => e.hp / e.maxHp)[0],
     single: helpers.length === 0 ? undefined : () => singleTargetPool(content, state, line),
     boss: () => allies.find((e) => content.monsters[e.monsterId]?.traits.includes('boss')),
+    // Rear picks and attack picks look at the team's own line only (helpers are not part of it).
+    rear: () => [...line].reverse(),
+    atk: (foe) => ('unitId' in foe ? unitAtk(content, foe) : 0),
   });
   return { plan, line };
 }
