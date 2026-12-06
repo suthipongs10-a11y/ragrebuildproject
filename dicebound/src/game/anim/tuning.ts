@@ -69,30 +69,32 @@ export const TUNING = {
     /** Tier shown as stars under the HP bar. */
     stars: { size: 7, inner: 3, gap: 3, offsetY: 3, color: 0xffd34a, edge: 0x3a1f10, edgeWidth: 1.5 },
   },
+  /** The curved bond drawn between two tiles of an active synergy. */
+  synergyLink: { width: 5, glow: 16, glowAlpha: 0.25, alpha: 0.8, dot: 9, bulge: 0.3, bulgeMax: 90, inset: 30 },
   wings: {
     shoulderX: 10,
     shoulderY: 100,
     /** The wing's "arm": feathers are rooted along it, from the shoulder up and out to the wrist (length px, degrees). */
-    arm: { length: 78, angle: -58 },
+    arm: { length: 40, angle: -50 },
     /** Feather rows, back to front: count, length at the wrist end, width share, and the angles once spread (degrees, 0 = outward, negative = up) from the wrist end to the shoulder end. */
     rows: [
-      { count: 7, length: 172, from: -82, to: 30, width: 0.14, fill: 0xd2dbff },
-      { count: 7, length: 134, from: -76, to: 38, width: 0.17, fill: 0xeef1ff },
-      { count: 6, length: 88, from: -66, to: 48, width: 0.22, fill: 0xffffff },
+      { count: 9, length: 250, from: -88, to: 20, width: 0.15, fill: 0xffe9a0 },
+      { count: 8, length: 196, from: -80, to: 32, width: 0.18, fill: 0xfff6d6 },
+      { count: 6, length: 130, from: -68, to: 44, width: 0.24, fill: 0xffffff },
     ],
     /** Feather length at the shoulder end as a share of its wrist-end length. */
-    shortEnd: 0.42,
+    shortEnd: 0.5,
     foldAngle: 78,
     foldScale: 0.28,
-    edge: 0xf5c44a,
-    edgeWidth: 2.5,
-    /** A dark rim under the gold edge keeps white feathers readable on bright sand. */
-    outline: 0x5a3716,
-    outlineWidth: 6,
-    glowColor: 0xffd86b,
-    glowAlpha: 0.32,
-    unfold: 380,
-    hold: 420,
+    edge: 0xffb81c,
+    edgeWidth: 4,
+    /** Soft golden halo stroke under each feather (0 = none); no dark rim, it read as a brown blob. */
+    outline: 0xfff2b0,
+    outlineWidth: 9,
+    glowColor: 0xfff0a0,
+    glowAlpha: 0.55,
+    unfold: 300,
+    hold: 520,
     fade: 560,
     calmUnfold: 160,
     calmHold: 260,

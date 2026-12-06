@@ -3,7 +3,7 @@ import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { backOut, easeIn, type Tweener } from '../anim/tween';
 import { FONT_FAMILY, SKILL_COLOR } from '../theme';
 
-const POOL = 4;
+const POOL = 8;
 
 export interface CalloutStyle {
   size: number;
@@ -16,6 +16,8 @@ export interface CalloutStyle {
 /** The skill's name popping above its caster: pooled text, one tween per use. */
 export class SkillCallout {
   private readonly free: Container[] = [];
+  /** Callouts on screen: a new one near the same x takes the lowest slot nobody close to it holds. */
+  private readonly live: { x: number; slot: number }[] = [];
 
   constructor(
     private readonly layer: Container,
@@ -34,7 +36,11 @@ export class SkillCallout {
   async show(label: string, x: number, y: number, style: CalloutStyle): Promise<void> {
     const holder = this.free.pop();
     if (!holder) return;
-    const { in: pop, hold, out, rise, startScale } = TUNING.skill.cast.callout;
+    const { in: pop, hold, out, rise, startScale, stack, overlapX } = TUNING.skill.cast.callout;
+    const entry = { x, slot: 0 };
+    while (this.live.some((o) => o.slot === entry.slot && Math.abs(o.x - x) < overlapX)) entry.slot++;
+    this.live.push(entry);
+    y -= entry.slot * stack;
     const [bar, text] = holder.children as [Graphics, Text];
     text.text = label;
     text.style.fontSize = style.size;
@@ -61,6 +67,7 @@ export class SkillCallout {
       holder.y = y - rise * t;
     }, easeIn);
     this.layer.removeChild(holder);
+    this.live.splice(this.live.indexOf(entry), 1);
     this.free.push(holder);
   }
 }

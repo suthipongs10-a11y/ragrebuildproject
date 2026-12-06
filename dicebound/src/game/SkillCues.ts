@@ -41,7 +41,6 @@ export class SkillCues {
   private readonly banner: SkillBanner;
   private cur: Active | null = null;
   private dimToken = 0;
-  private shownCallouts = 0;
 
   constructor(
     private readonly content: Content,
@@ -193,17 +192,15 @@ export class SkillCues {
     const size = event.tier !== 'normal' ? callout[event.tier] : team ? callout.team : callout.enemy;
     const color = event.tier === 'normal' ? c.color : event.tier === 'mythic' ? 0xff5566 : SKILL_COLOR.legendary;
     const x = Math.max(callout.margin, Math.min(LAYOUT.battle.width - callout.margin, caster.x));
-    // Casts come close together: each callout still on screen lifts the next one so none hides another.
-    const y = caster.y - this.headOffset(event.source) - callout.lift - this.shownCallouts * callout.stack;
+    // SkillCallout stacks it into the first free vertical slot when casts come close together.
+    const y = caster.y - this.headOffset(event.source) - callout.lift;
     if (event.tier !== 'normal' && !prefersReducedMotion()) {
       for (let i = 0; i < tierSparks[event.tier]; i++) {
         const angle = (i / tierSparks[event.tier]) * Math.PI * 2;
         this.kit.parts.emit({ x, y, vx: Math.cos(angle) * tierSparks.radius * 2, vy: Math.sin(angle) * tierSparks.radius * 1.2, life: 520, size: 30, endSize: 8, color, shape: 'spark' });
       }
     }
-    this.shownCallouts++;
     await this.callouts.show(skillName(event.skillId), x, y, { size, color, accent: event.tier === 'normal' ? null : color, stroke: callout.stroke });
-    this.shownCallouts--;
   }
 
   /** The effect events that follow a cast: its own visuals in place of the plain hit. */

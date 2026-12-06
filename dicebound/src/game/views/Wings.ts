@@ -80,7 +80,7 @@ export class Wings extends Container {
       context.moveTo(0, 0).bezierCurveTo(length * BELLY, -half * 1.2, length * TIP, -half, length, 0).bezierCurveTo(length * TIP, half, length * BELLY, half * 1.2, 0, 0);
     };
     outlinePath();
-    context.stroke({ width: outlineWidth, color: outline, alpha: 0.55, join: 'round' });
+    context.stroke({ width: outlineWidth, color: outline, alpha: 0.35, join: 'round' });
     outlinePath();
     context.fill(fill).stroke({ width: edgeWidth, color: edge, join: 'round' });
     return context.moveTo(length * 0.08, 0).lineTo(length * 0.86, 0).stroke({ width: 1, color: edge, alpha: 0.6 });

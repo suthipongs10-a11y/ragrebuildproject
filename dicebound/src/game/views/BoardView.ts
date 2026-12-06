@@ -13,12 +13,12 @@ import { BoardShake } from './BoardShake';
 import { BoardShimmer } from './BoardShimmer';
 import { LandingFx } from './LandingFx';
 import type { ShakeWeight } from './landingStyles';
+import { arcBetween } from './arcMath';
 import { PathLight } from './PathLight';
 import { RarityGlow } from './RarityGlow';
 
 const HIGHLIGHT_LINE = 6;
 const HIGHLIGHT_PAD = 6;
-const SYNERGY_LINE = 5;
 const TILE_FX_SCALE = 0.9;
 const HAZARD_ALPHA = 0.8;
 
@@ -154,15 +154,27 @@ export class BoardView extends Container {
   }
 
   private drawLinks(state: RunState): void {
+    const { width, glow, glowAlpha, alpha, dot, bulge, bulgeMax, inset } = TUNING.synergyLink;
+    const middle = { x: LAYOUT.board.size / 2, y: LAYOUT.board.size / 2 };
     this.links.clear();
     for (const synergy of this.content.synergies) {
       if (!state.synergies[synergy.id]) continue;
-      const ends = synergy.tiles.map((tileId) => state.board.findIndex((t) => t.tileId === tileId));
+      // Link the copies that carry the stars, not whichever copy comes first on the ring.
+      const ends = synergy.tiles.map((tileId) => {
+        let best = -1;
+        state.board.forEach((t, i) => {
+          if (t.tileId === tileId && (best < 0 || t.stars > (state.board[best]?.stars ?? 0))) best = i;
+        });
+        return best;
+      });
       const [a, b] = ends;
       if (a === undefined || b === undefined || a < 0 || b < 0) continue;
-      const from = this.center(a);
-      const to = this.center(b);
-      this.links.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ width: SYNERGY_LINE, color: UI_COLOR.gold, alpha: 0.75 });
+      // An arc bowed through the open middle with a dot on each tile: it reads as a bond, not as a stray line.
+      const curve = arcBetween(this.center(a), this.center(b), middle, bulge, bulgeMax, inset);
+      for (const [w, al] of [[glow, glowAlpha], [width, alpha]] as const) {
+        this.links.moveTo(curve.a.x, curve.a.y).quadraticCurveTo(curve.c.x, curve.c.y, curve.b.x, curve.b.y).stroke({ width: w, color: UI_COLOR.gold, alpha: al, cap: 'round' });
+      }
+      for (const end of [curve.a, curve.b]) this.links.circle(end.x, end.y, dot).fill({ color: UI_COLOR.gold });
     }
   }
 

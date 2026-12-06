@@ -304,3 +304,5 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 - `raw/00_style_anchor.png` (จาก zip มอน) และ `raw/00_style_anchor_characters.png` (จาก zip ตัวละคร ชื่อเดิมซ้ำกัน) ไม่อยู่ใน manifest ไม่ได้ใช้ในเกม
 - manifest ทุกชุดอ้าง `prompts/*.md` แต่ไม่มีโฟลเดอร์ `prompts/` ส่งมา
 
+
+- `banner_level_up` (ui atlas): มีรูปสี่เหลี่ยมคางหมูสีน้ำตาลทึบอยู่หลังตัวอักษร (ลำแสงในต้นฉบับถูกตัดพื้นผิด) — เกมเลิกใช้ภาพนี้ตอนเลเวลอัปแล้ว ถ้าจะกลับมาใช้ต้องสร้างภาพใหม่ไม่มีลำแสง

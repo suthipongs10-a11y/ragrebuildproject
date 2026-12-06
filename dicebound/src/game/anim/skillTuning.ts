@@ -14,7 +14,7 @@ export const SKILL_TUNING = {
     tierScale: { normal: 1, legendary: 1.15, mythic: 1.3 },
     dim: { alpha: 0.4, in: 120, hold: 520, out: 280 },
     /** Callout text above the caster. */
-    callout: { team: 64, enemy: 48, legendary: 74, mythic: 88, in: 150, hold: 640, out: 280, rise: 46, stroke: 10, lift: 46, stack: 84, startScale: 0.55, overshoot: 1.18, margin: 190, underline: 6 },
+    callout: { team: 64, enemy: 48, legendary: 74, mythic: 88, in: 150, hold: 640, out: 280, rise: 46, stroke: 10, lift: 46, stack: 100, overlapX: 340, startScale: 0.55, overshoot: 1.18, margin: 190, underline: 6 },
     /** Sparks around a legendary or mythic callout. */
     tierSparks: { legendary: 6, mythic: 10, radius: 120 },
     hitGap: 130,

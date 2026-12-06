@@ -68,7 +68,8 @@ export class RarityCues {
       this.battle.fx.float(t('float.tier'), actor.x, actor.y - HEAD_OFFSET - TIER_TEXT_LIFT, UI_COLOR.gold, TEXT.title);
     }
     this.hud.log(t('log.tier_up', { unit: unit ? t(`unit.${unit.unitId}.name`) : '', tier: event.tier }));
-    await Promise.all([this.hud.banner('banner_level_up'), wings]);
+    // The banner art has a brown wedge baked in (see ASSET_REPORT); the float text and wings carry the moment instead.
+    await Promise.all([this.tweener.wait(TUNING.banner.hold), wings]);
     actor?.setPose('idle');
   }
 }
