@@ -4,36 +4,32 @@ import { t } from '../../../app/i18n';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../../app/viewport';
 import type { Content } from '../../../data/content';
 import { ITEM_SLOTS } from '../../../data/itemSchema';
+import { dustOf } from '../../../sim/forge';
 import { inventoryMax, sellValue } from '../../../sim/inventory';
 import { canUse } from '../../../sim/items';
-import type { Action, ItemInstance, ItemSlot, RunState, UnitState } from '../../../sim/types';
+import type { Action, GameEvent, ItemInstance, ItemSlot, RunState, UnitState } from '../../../sim/types';
 import { prefersReducedMotion } from '../../anim/tuning';
 import type { Tweener } from '../../anim/tween';
 import type { GameAssets } from '../../assets';
 import { RARITY_COLOR, UI_COLOR } from '../../theme';
 import { unitPrefix } from '../../unitLook';
 import { BagGrid } from './BagGrid';
+import { DustRow } from './DustRow';
+import { ForgeFx } from './ForgeFx';
 import { ItemDetail } from './ItemDetail';
 import { ItemTile } from './ItemTile';
-import { betterFor, itemName, statValues } from './itemModel';
+import { betterFor, forgeInfo, itemName, statValues } from './itemModel';
 import { Btn, roundBox, txt } from './kit';
 import { SkillCards } from './SkillCards';
 import { StatsPanel } from './StatsPanel';
+import { TeamTabs } from './TeamTabs';
 import { INV } from './tuning';
 
 type Selection = { kind: 'bag'; id: number } | { kind: 'worn'; slot: ItemSlot } | null;
 
-interface Tab {
-  view: Container;
-  back: Graphics;
-  face: Sprite;
-  stars: Text;
-}
-
 /** The full-screen character & equipment screen: team tabs, worn gear, stats, the bag, skill choice, and the item card. */
 export class CharacterSheet extends Container {
-  private readonly tabs: Tab[] = [];
-  private readonly tabLayer = new Container();
+  private readonly tabLayer: TeamTabs;
   private readonly portrait = new Sprite();
   private readonly nameText = txt('', INV.text.title, UI_COLOR.text, { bold: true, wrap: INV.portrait.w });
   private readonly stars = txt('', INV.text.title, UI_COLOR.gold, { bold: true });
@@ -45,6 +41,10 @@ export class CharacterSheet extends Container {
   private readonly bag: BagGrid;
   private readonly statsPanel: StatsPanel;
   private readonly skills = new SkillCards();
+  private readonly dust: DustRow;
+  private readonly forgeFx: ForgeFx;
+  /** An upgraded item's tile bursts once the redraw has put it on screen. */
+  private upgraded: ItemInstance | null = null;
   private readonly detail: ItemDetail;
   private state: RunState | null = null;
   private editable = false;
@@ -58,7 +58,11 @@ export class CharacterSheet extends Container {
     super();
     this.visible = false;
     this.statsPanel = new StatsPanel(tweener);
+    this.tabLayer = new TeamTabs(content, assets);
     this.detail = new ItemDetail(tweener);
+    this.dust = new DustRow(tweener);
+    this.dust.position.set(INV.dust.x, INV.dust.y);
+    this.forgeFx = new ForgeFx(tweener);
     this.bag = new BagGrid(tweener, (i) => this.pickBag(i));
     const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: INV.dimAlpha });
     dim.eventMode = 'static';
@@ -105,10 +109,9 @@ export class CharacterSheet extends Container {
     const b = INV.bag;
     this.bagHead.position.set(b.x, b.y);
     this.skills.position.set(b.x, b.y);
-    this.tabLayer.position.set(INV.tabs.x, INV.tabs.y);
     const body = new Container();
-    body.addChild(frame, this.tabLayer, close, this.note, left, this.bagHead, this.bag, this.skills);
-    this.addChild(dim, body, this.detail);
+    body.addChild(frame, this.tabLayer, close, this.note, left, this.bagHead, this.dust, this.bag, this.skills);
+    this.addChild(dim, body, this.detail, this.forgeFx);
   }
 
   get isOpen(): boolean {
@@ -194,7 +197,7 @@ export class CharacterSheet extends Container {
     this.unitUid = unit.uid;
     const { content } = this;
     this.note.text = editable ? '' : t('inv.readonly');
-    this.drawTabs(state);
+    this.tabLayer.set(state, this.unitUid, (uid) => this.show(uid));
     const def = content.units[unit.unitId];
     this.portrait.texture = this.assets.frame(`${unitPrefix(def?.sprite ?? '', unit.tier)}_idle`);
     const box = INV.portrait.spriteBox;
@@ -213,43 +216,29 @@ export class CharacterSheet extends Container {
       const item = state.inventory[i] ?? null;
       tile.set(item, { locked: item ? !canUse(content, unit, item) : false, selected: item !== null && this.selected?.kind === 'bag' && this.selected.id === item.id, better: item ? betterFor(content, unit, item) : false });
     });
+    this.dust.set(dustOf(state));
     this.skills.show(content, state, unit, editable ? (skillId) => this.send({ type: 'chooseSkill', uid: unit.uid, skillId }) : null);
     this.drawDetail(state, unit);
+    this.flashUpgraded(unit);
   }
 
-  private drawTabs(state: RunState): void {
-    const { w, h, gap, portrait, radius, fallenAlpha } = INV.tabs;
-    while (this.tabs.length < state.team.length) this.tabs.push(this.makeTab());
-    this.tabs.forEach((tab, i) => {
-      const unit = state.team[i];
-      tab.view.visible = unit !== undefined;
-      if (!unit) return;
-      const on = unit.uid === this.unitUid;
-      tab.view.position.set(i * (w + gap), 0);
-      tab.back.clear().roundRect(0, 0, w, h, radius).fill(on ? 0x4a2f63 : 0x2f1d3c).stroke({ width: on ? 6 : 3, color: on ? UI_COLOR.gold : UI_COLOR.panelLine });
-      tab.face.texture = this.assets.frame(`${unitPrefix(this.content.units[unit.unitId]?.sprite ?? '', unit.tier)}_idle`);
-      tab.face.scale.set(Math.min(portrait / tab.face.texture.width, portrait / tab.face.texture.height));
-      tab.face.position.set(w / 2, portrait + 8);
-      tab.stars.text = '★'.repeat(unit.tier);
-      tab.stars.position.set(w / 2, portrait + 12);
-      tab.view.alpha = unit.hp > 0 ? 1 : fallenAlpha + 0.2;
-      tab.view.removeAllListeners('pointertap');
-      tab.view.on('pointertap', () => this.show(unit.uid));
-    });
+  /** Item events the sheet plays itself: a smelted bag tile dissolves into dust, an upgraded tile bursts in its new rarity. */
+  onEvents(events: GameEvent[]): void {
+    for (const event of events) {
+      if (event.type === 'ItemUpgraded') this.upgraded = event.after;
+      if (event.type !== 'ItemSmelted' || !this.visible || !this.state) continue;
+      const tile = this.bag.tiles[this.state.inventory.findIndex((item) => item.id === event.item.id)];
+      if (tile) this.forgeFx.smelt({ x: tile.x, y: tile.y }, INV.bag.tile * tile.scale.x, RARITY_COLOR[event.item.rarity], event.dust, event.amount, this.dust.anchor(event.dust));
+    }
   }
 
-  private makeTab(): Tab {
-    const view = new Container();
-    view.eventMode = 'static';
-    view.cursor = 'pointer';
-    const back = new Graphics();
-    const face = new Sprite();
-    face.anchor.set(0.5, 1);
-    const stars = txt('', INV.text.small, UI_COLOR.gold, { bold: true });
-    stars.anchor.set(0.5, 0);
-    view.addChild(back, face, stars);
-    this.tabLayer.addChild(view);
-    return { view, back, face, stars };
+  private flashUpgraded(unit: UnitState): void {
+    const item = this.upgraded;
+    this.upgraded = null;
+    if (!item || !this.visible || !this.state) return;
+    const slotTile = unit.equipment[item.slot]?.id === item.id ? this.slotTiles[item.slot] : undefined;
+    const bagTile = this.bag.tiles[this.state.inventory.findIndex((other) => other.id === item.id)];
+    (slotTile ?? bagTile)?.flash(RARITY_COLOR[item.rarity]);
   }
 
   private drawSlot(unit: UnitState, slot: ItemSlot): void {
@@ -274,7 +263,7 @@ export class CharacterSheet extends Container {
     }
     const high = item.rarity === 'legendary' || item.rarity === 'mythic';
     this.detail.show(
-      { content: this.content, unit, item, where: sel.kind, worn: unit.equipment[item.slot], bagFull: state.inventory.length >= inventoryMax(this.content, state), sellGold: sellValue(this.content, state, item), editable: this.editable, usable: canUse(this.content, unit, item), sellArmed: this.armed === item.id },
+      { content: this.content, unit, item, where: sel.kind, worn: unit.equipment[item.slot], bagFull: state.inventory.length >= inventoryMax(this.content, state), sellGold: sellValue(this.content, state, item), editable: this.editable, usable: canUse(this.content, unit, item), sellArmed: this.armed === item.id, forge: forgeInfo(this.content, state, item) },
       {
         equip: () => this.act({ type: 'equipItem', itemId: item.id, uid: unit.uid }),
         unequip: () => this.act({ type: 'unequipItem', uid: unit.uid, slot: item.slot }),
@@ -284,9 +273,17 @@ export class CharacterSheet extends Container {
             this.refresh(state, this.editable);
           } else this.act({ type: 'sellItem', itemId: item.id });
         },
+        smelt: () => this.act({ type: 'smeltItem', itemId: item.id }),
+        upgrade: () => this.upgradeAct(item),
         close: () => this.select(null),
       },
     );
+  }
+
+  /** The card stays open after an upgrade (the same item, one rarity up) so a second step is one tap away. */
+  private upgradeAct(item: ItemInstance): void {
+    this.armed = null;
+    this.send({ type: 'upgradeItem', itemId: item.id });
   }
 
   private act(action: Action): void {

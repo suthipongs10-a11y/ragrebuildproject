@@ -17,6 +17,11 @@ export const ITEM_STATS = ['atk', 'def', 'hp', 'speed', 'magic', 'crit'] as cons
 export const itemStatSchema = z.enum(ITEM_STATS);
 export type ItemStat = z.infer<typeof itemStatSchema>;
 
+/** The three forge dusts: smelting an item gives the dust of its slot, upgrading spends it. */
+export const DUST_IDS = ['iron', 'hide', 'gem'] as const;
+export const dustIdSchema = z.enum(DUST_IDS);
+export type DustId = z.infer<typeof dustIdSchema>;
+
 /** Special powers of legendary and mythic items, each one an existing battle mechanic. */
 export const AFFIX_KINDS = ['lifesteal', 'battle_shield', 'poison_on_hit', 'charge_on_act', 'thorns', 'skill_level'] as const;
 
@@ -55,6 +60,15 @@ const dropsSchema = z.object({
   bazaarPrice: byRarity(z.number().int().positive()),
 });
 
+/** Smelting and upgrading: which dust each slot makes, what a smelt yields, and what a rarity step costs. */
+const forgeSchema = z.object({
+  dustBySlot: z.record(itemSlotSchema, dustIdSchema),
+  /** Dust an item of each rarity gives when smelted. */
+  smeltYield: byRarity(z.number().int().positive()),
+  /** Dust (of the item's own slot) to raise an item one rarity, by its CURRENT rarity; the top rarity has no entry. */
+  upgradeCost: z.partialRecord(raritySchema, z.number().int().positive()),
+});
+
 export const itemsSchema = z.object({
   /** Items kept unworn; past this the least valuable one is sold on the spot. */
   inventoryMax: z.number().int().positive(),
@@ -82,6 +96,7 @@ export const itemsSchema = z.object({
   bases: z.array(itemBaseSchema).min(1),
   affixes: z.array(affixSchema),
   drops: dropsSchema,
+  forge: forgeSchema,
 });
 
 export type ItemBaseDef = z.infer<typeof itemBaseSchema>;

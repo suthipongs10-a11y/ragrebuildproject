@@ -1,6 +1,6 @@
 import type { CharmHook, CharmRule } from '../data/charmSchema';
 import type { Rarity } from '../data/gameSchema';
-import type { Combo, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
+import type { Combo, DustId, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
 
 /** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, or the bazaar. */
 export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm';
@@ -82,6 +82,10 @@ export type GameEvent =
   | { type: 'ItemUnequipped'; uid: number; slot: ItemSlot; item: ItemInstance }
   /** `auto`: sold because the inventory overflowed. */
   | { type: 'ItemSold'; item: ItemInstance; gold: number; auto: boolean }
+  /** An item was melted down into `amount` dust of kind `dust`. */
+  | { type: 'ItemSmelted'; item: ItemInstance; dust: DustId; amount: number }
+  /** `uid`: the unit wearing the item, null when it was in the bag; `spent`: dust paid (of the item's slot kind). */
+  | { type: 'ItemUpgraded'; before: ItemInstance; after: ItemInstance; uid: number | null; dust: DustId; spent: number }
   | { type: 'SkillChosen'; uid: number; skillId: string }
   | { type: 'UnitHealed'; source: number; target: number; amount: number }
   | { type: 'UnitDied'; side: Side; uid: number }

@@ -44,7 +44,13 @@ export function roundBox(width: number, height: number, radius: number, fill: nu
   return new Graphics().roundRect(0, 0, width, height, radius).fill({ color: fill, alpha }).stroke({ width: lineWidth, color: line });
 }
 
-export type Tone = 'equip' | 'sell' | 'danger' | 'neutral';
+export type Tone = 'equip' | 'sell' | 'danger' | 'neutral' | 'forge';
+
+/** A diamond of `size` (half-width) centred on the origin: the shape of every dust mark. */
+export function drawDiamond(g: Graphics, size: number, color: number): Graphics {
+  const edge = lighten(color, 0.45);
+  return g.poly([0, -size, size * 0.8, 0, 0, size, -size * 0.8, 0]).fill(color).stroke({ width: Math.max(2, size / 7), color: edge });
+}
 
 /** A big flat button: drawn, not 9-sliced, so its text size and tone are free. */
 export class Btn extends Container {
@@ -52,12 +58,13 @@ export class Btn extends Container {
   private readonly caption: Text;
   private enabled = true;
   private tone: Tone = 'neutral';
+  private readonly gem = new Graphics();
 
   constructor(private readonly w: number, private readonly h: number, text: string, private readonly onPress: () => void) {
     super();
     this.caption = txt(text, INV.text.body, UI_COLOR.text, { bold: true, wrap: w - 24, align: 'center' });
     this.caption.anchor.set(0.5);
-    this.addChild(this.face, this.caption);
+    this.addChild(this.face, this.caption, this.gem);
     this.eventMode = 'static';
     this.cursor = 'pointer';
     this.on('pointertap', () => {
@@ -68,10 +75,23 @@ export class Btn extends Container {
 
   private draw(): void {
     const { color } = INV;
-    const fill = { equip: color.equip, sell: color.sell, danger: color.danger, neutral: color.neutral }[this.tone];
-    const edge = { equip: color.equipEdge, sell: color.sellEdge, danger: color.dangerEdge, neutral: color.neutralEdge }[this.tone];
+    const fill = { equip: color.equip, sell: color.sell, danger: color.danger, neutral: color.neutral, forge: color.forge }[this.tone];
+    const edge = { equip: color.equipEdge, sell: color.sellEdge, danger: color.dangerEdge, neutral: color.neutralEdge, forge: color.forgeEdge }[this.tone];
     this.face.clear().roundRect(0, 0, this.w, this.h, INV.button.radius).fill(fill).stroke({ width: INV.button.line, color: edge });
-    this.caption.position.set(this.w / 2, this.h / 2);
+    this.caption.position.set(this.w / 2 + (this.hasGem ? INV.forge.captionShift : 0), this.h / 2);
+  }
+
+  private hasGem = false;
+
+  /** Marks the button with a dust diamond at its left edge (null removes it). */
+  setGem(color: number | null): void {
+    this.hasGem = color !== null;
+    this.gem.clear();
+    if (color !== null) {
+      drawDiamond(this.gem, INV.forge.gemSize, color);
+      this.gem.position.set(INV.forge.gemInset, this.h / 2);
+    }
+    this.draw();
   }
 
   setText(text: string): void {

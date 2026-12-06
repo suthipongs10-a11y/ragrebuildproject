@@ -57,12 +57,44 @@ export function rollItem(content: Content, state: RunState, rng: Rng, rarity: Ra
   const spread = rng.next() * 2 - 1;
   const budget = itemBudget(content, rarity, state.lap, spread);
   const extras = drawSome(rng, ITEM_STATS.filter((stat) => stat !== base.main), rules.extraStats[rarity]);
-  const mainPoints = extras.length === 0 ? budget : budget * rules.mainShare;
+  const stats = splitBudget(content, base, budget, extras);
+  const affix = rollAffix(content, rng, rarity);
+  return { id: state.nextItemId++, baseId: base.id, slot: base.slot, rarity, stats, affix };
+}
+
+/** The main stat takes its share of `budget` and the rest is split over `extras` (the whole budget if there are none). */
+function splitBudget(content: Content, base: ItemBaseDef, budget: number, extras: readonly ItemStat[]): Partial<Record<ItemStat, number>> {
+  const mainPoints = extras.length === 0 ? budget : budget * content.items.mainShare;
   const stats: Partial<Record<ItemStat, number>> = { [base.main]: statValue(content, base.main, mainPoints) };
   for (const stat of extras) stats[stat] = statValue(content, stat, (budget - mainPoints) / extras.length);
+  return stats;
+}
+
+/** A random affix id for rarities that carry one, else null. */
+function rollAffix(content: Content, rng: Rng, rarity: Rarity): string | null {
   const affixes = Object.keys(content.affixes);
-  const affix = rules.affixRarities.includes(rarity) && affixes.length > 0 ? (affixes[rng.int(0, affixes.length - 1)] ?? null) : null;
-  return { id: state.nextItemId++, baseId: base.id, slot: base.slot, rarity, stats, affix };
+  return content.items.affixRarities.includes(rarity) && affixes.length > 0 ? (affixes[rng.int(0, affixes.length - 1)] ?? null) : null;
+}
+
+/**
+ * `item` as the game would have rolled it at the higher `rarity`: same base, the stat kinds it has kept
+ * (the higher rarity always has room for them), the extra stats and affix that rarity adds drawn from `rng`,
+ * and every value from a fresh budget, but never below what the item already had.
+ */
+export function raiseItem(content: Content, state: RunState, rng: Rng, item: ItemInstance, rarity: Rarity): ItemInstance {
+  const base = itemBase(content, item);
+  const room = content.items.extraStats[rarity];
+  const kept = ITEM_STATS.filter((stat) => stat !== base.main && item.stats[stat] !== undefined).slice(0, room);
+  const budget = itemBudget(content, rarity, state.lap, rng.next() * 2 - 1);
+  const added = drawSome(rng, ITEM_STATS.filter((stat) => stat !== base.main && !kept.includes(stat)), room - kept.length);
+  const stats = splitBudget(content, base, budget, [...kept, ...added]);
+  for (const stat of ITEM_STATS) {
+    const old = item.stats[stat];
+    const next = stats[stat];
+    if (old !== undefined && next !== undefined) stats[stat] = Math.max(old, next);
+  }
+  const affix = item.affix ?? rollAffix(content, rng, rarity);
+  return { ...item, rarity, stats, affix };
 }
 
 /** Stat budget (points) of an item of `rarity` found on `lap`; `spread` in [-1, 1] is the roll's share of the +- spread. */

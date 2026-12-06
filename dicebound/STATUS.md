@@ -270,3 +270,5 @@ M7 ต้องการจากเจ้าของโปรเจกต์: 
 - Collection book: Items tab (every base x rarity, fed by `ItemDropped`), and all tabs now page (4 rows of 10). Not tested: pager buttons by tap, live drops filling the book in a real run, phone.
 
 - Drops by tile family: every tile except gate/bazaar drops one slot (weapon / armor / accessory, `drops.tileSlots`), 11 more tiles can drop, a missed drop can still be a common "plain find" (8%). The die glows when a rare+ drop is in reach this turn (`rollPromise`). Normal, 1000 runs: smart bot 64.7% (was ~58%). Not tested on screen: rare/legendary glow, reduced motion, Thai, tooltip lines, phone.
+
+- Forge step 1: smelt a bag item into dust (iron / hide / gem by slot; 1-16 by rarity) and spend dust to raise an item one rarity (3/6/12/24; values never drop). Dust lives in the run (`RunState.dust`). Bots do not smelt. Not tested on screen: Thai strings, upgrading a worn item, reduced motion, phone; the card buttons are touch/mouse only (as before).

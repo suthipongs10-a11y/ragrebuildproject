@@ -132,6 +132,8 @@ export function recordSeen(profile: Profile, events: GameEvent[], boardTiles: st
     if (event.type === 'TilePlaced') note(profile.seen.tiles, event.tileId);
     // ItemDropped is raised for every item the player receives (drops and bazaar purchases alike), never for stock merely shown.
     if (event.type === 'ItemDropped') note(profile.seen.items, itemEntryId(event.item.baseId, event.item.rarity));
+    // An upgraded item becomes a new codex entry (base:rarity) without ever being dropped.
+    if (event.type === 'ItemUpgraded') note(profile.seen.items, itemEntryId(event.after.baseId, event.after.rarity));
   }
   return JSON.stringify(profile.seen) !== before;
 }

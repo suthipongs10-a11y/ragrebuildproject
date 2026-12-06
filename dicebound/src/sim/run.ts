@@ -98,6 +98,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     dropOmen: 1,
     inventory: [],
     nextItemId: 1,
+    dust: { iron: 0, hide: 0, gem: 0 },
     rollHistory: [],
     skillLevels: startingSkillLevels(content),
     nudges: 0,

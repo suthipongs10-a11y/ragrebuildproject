@@ -32,6 +32,13 @@ export function validateItems(items: ItemsDef, rules: Rules, units: Record<strin
     if (!items.bases.some((base) => base.slot === 'weapon' && (base.classes.length === 0 || base.classes.includes(unitId)))) problems.push(`items.json: no weapon fits ${unitId}`);
   }
   if (items.affixRarities.length > 0 && items.affixes.length === 0) problems.push('items.json: affixRarities is set but there are no affixes');
+  for (const slot of ITEM_SLOTS) if (!(slot in items.forge.dustBySlot)) problems.push(`items.json: forge.dustBySlot has no dust for slot "${slot}"`);
+  // Every rarity but the top can be raised; the top one must not name a cost (nothing above it).
+  RARITIES.forEach((rarity, i) => {
+    const top = i === RARITIES.length - 1;
+    if (!top && items.forge.upgradeCost[rarity] === undefined) problems.push(`items.json: forge.upgradeCost has no price for "${rarity}"`);
+    if (top && items.forge.upgradeCost[rarity] !== undefined) problems.push(`items.json: forge.upgradeCost must not price the top rarity "${rarity}"`);
+  });
   for (const unit of Object.values(units)) {
     const ids = unit.skills.map((skill) => skill.id);
     if (new Set(ids).size !== ids.length) problems.push(`units.json: ${unit.id} lists a skill twice`);

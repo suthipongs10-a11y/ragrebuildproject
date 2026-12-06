@@ -96,7 +96,8 @@ export function applyAction(content: Content, state: RunState, action: Action): 
   const rng = createRng(next.rng);
   const events: GameEvent[] = [];
   if (isManageAction(action)) {
-    applyManage(content, next, action, events);
+    applyManage(content, next, rng, action, events);
+    next.rng = rng.getState();
     return { state: next, events };
   }
   switch (action.type) {

@@ -27,10 +27,18 @@ export const INV = {
   /** Card over the portrait listing what an equip or unequip changed; position is relative to the stats panel. */
   statToast: { x: 0, y: -560, w: 340, pad: 18, size: 44, lineH: 56, radius: 18, hold: 1500, fade: 480, back: 0x1b1024, backAlpha: 0.92, fx: { stagger: 110, slide: 260, from: 150, flash: 520, flashAlpha: 0.75, pool: 36, perLine: 7, spark: 16, travel: 130, sway: 26, life: 620, drift: 34, gold: 0xffd75e } },
   statAnim: { duration: 520, deltaHold: 1500, up: 0x7dff92, down: 0xff6b5e },
-  /** Item detail card. */
-  card: { w: 1120, pad: 34, radius: 22, line: 5, iconSize: 190, rowH: 56, buttonH: 124, buttonGap: 22, maxH: 1000, closeSize: 110, dimAlpha: 0.7 },
+  /** Item detail card; `x` keeps it clear of the dust counters at the right of the bag header. */
+  card: { x: 280, w: 1120, pad: 34, radius: 22, line: 5, iconSize: 190, rowH: 56, buttonH: 124, buttonGap: 22, maxH: 1000, closeSize: 110, dimAlpha: 0.7 },
+  /** Forge dust counters (right end of the bag header) and the smelt / upgrade effects. */
+  dust: {
+    x: 1426, y: 182, step: 150, gem: 26, count: 44, flashMs: 520, flashScale: 0.35,
+    color: { iron: 0x8fa6c4, hide: 0xc9a06a, gem: 0xa66bff },
+    fx: { dissolveMs: 380, flyMs: 640, stagger: 70, perDust: 1, maxParticles: 8, size: 15, arc: 90 },
+  },
+  /** The two forge buttons under Equip / Sell on the item card, and the dust badge drawn in them. */
+  forge: { gap: 22, equipW: 420, gemSize: 22, gemInset: 44, captionShift: 30, reasonGap: 8 },
   /** The BAG button on the main screen. */
   bagButton: { x: 1758, y: 44, size: 124, badge: 31, pulse: 1100, pulseScale: 0.14, radius: 22 },
   button: { radius: 20, line: 4, disabledAlpha: 0.4 },
-  color: { equip: 0x2f8f4f, equipEdge: 0x8cf0a0, sell: 0x8a5a1c, sellEdge: 0xffd36a, danger: 0xa8322c, dangerEdge: 0xff9a90, neutral: 0x4a2f63, neutralEdge: 0x9a78bb, edge: 0x1a0e22 },
+  color: { equip: 0x2f8f4f, equipEdge: 0x8cf0a0, sell: 0x8a5a1c, sellEdge: 0xffd36a, danger: 0xa8322c, dangerEdge: 0xff9a90, neutral: 0x4a2f63, neutralEdge: 0x9a78bb, forge: 0x6a3fa8, forgeEdge: 0xcaa6ff, edge: 0x1a0e22 },
 } as const;

@@ -6,7 +6,7 @@ import type { ItemInstance, UnitState } from '../../../sim/types';
 import type { Tweener } from '../../anim/tween';
 import { RARITY_COLOR, UI_COLOR } from '../../theme';
 import { ItemTile } from './ItemTile';
-import { affixLines, classText, compareRows, itemName, num } from './itemModel';
+import { affixLines, classText, compareRows, itemName, num, type ForgeInfo } from './itemModel';
 import { Btn, roundBox, txt } from './kit';
 import { INV } from './tuning';
 
@@ -24,12 +24,15 @@ export interface DetailModel {
   usable: boolean;
   /** The sell button was tapped once: a high-rarity item waits for the second tap. */
   sellArmed: boolean;
+  forge: ForgeInfo;
 }
 
 export interface DetailHandlers {
   equip(): void;
   unequip(): void;
   sell(): void;
+  smelt(): void;
+  upgrade(): void;
   close(): void;
 }
 
@@ -134,36 +137,59 @@ export class ItemDetail extends Container {
       body.addChild(full);
       y += full.height + 14;
     }
+    const reason = m.forge.next === null ? t('inv.upgrade_top') : m.forge.canUpgrade ? null : t('inv.upgrade_need', { n: m.forge.cost ?? 0, dust: t(`dust.${m.forge.dust}`), have: m.forge.have });
+    if (reason && m.editable) {
+      const why = txt(reason, INV.text.label, UI_COLOR.dim, { bold: true, wrap: inner });
+      why.position.set(card.pad, y + INV.forge.reasonGap);
+      body.addChild(why);
+      y += why.height + INV.forge.reasonGap * 2;
+    }
     y += 14;
 
     const buttons = new Container();
     buttons.position.set(card.pad, y);
     if (m.where === 'bag') {
       const hasWorn = m.worn !== null;
-      const equip = new Btn(600, card.buttonH, t(hasWorn ? 'inv.swap' : 'ui.equip'), on.equip);
+      const gap = INV.forge.gap;
+      const equipW = INV.forge.equipW;
+      const sellW = (inner - equipW - gap * 2) / 2;
+      const equip = new Btn(equipW, card.buttonH, t(hasWorn ? 'inv.swap' : 'ui.equip'), on.equip);
       equip.setTone('equip');
       equip.setEnabled(m.editable && m.usable);
       const high = m.item.rarity === 'legendary' || m.item.rarity === 'mythic';
-      const sellW = inner - 600 - card.buttonGap;
       const sell = new Btn(sellW, card.buttonH, t(m.sellArmed ? 'inv.sell_confirm' : 'ui.sell', { n: gold }), on.sell);
       sell.setTone(m.sellArmed && high ? 'danger' : 'sell');
       sell.setEnabled(m.editable);
-      sell.position.set(600 + card.buttonGap, 0);
-      buttons.addChild(equip, sell);
+      sell.position.set(equipW + gap, 0);
+      const smelt = new Btn(sellW, card.buttonH, t('ui.smelt', { n: m.forge.yield }), on.smelt);
+      smelt.setTone('neutral');
+      smelt.setGem(INV.dust.color[m.forge.dust]);
+      smelt.setEnabled(m.editable);
+      smelt.position.set(equipW + gap * 2 + sellW, 0);
+      buttons.addChild(equip, sell, smelt);
     } else {
       const off = new Btn(inner, card.buttonH, t('ui.unequip'), on.unequip);
       off.setTone('neutral');
       off.setEnabled(m.editable && !m.bagFull);
       buttons.addChild(off);
     }
+    // Second row: upgrade (bag or worn), full width; smelting sits beside Sell above and is for bag items only.
+    const rowY = card.buttonH + INV.forge.gap;
+    const upgradeLabel = m.forge.next ? t('ui.upgrade_item', { rarity: t(`rarity.${m.forge.next}`), n: m.forge.cost ?? 0 }) : t('inv.upgrade_top');
+    const upgrade = new Btn(inner, card.buttonH, upgradeLabel, on.upgrade);
+    upgrade.setTone('forge');
+    upgrade.setGem(m.forge.next ? INV.dust.color[m.forge.dust] : null);
+    upgrade.setEnabled(m.editable && m.forge.canUpgrade);
+    upgrade.position.set(0, rowY);
+    buttons.addChild(upgrade);
     body.addChild(buttons);
-    y += card.buttonH + card.pad;
+    y += rowY + card.buttonH + card.pad;
 
     view.addChild(roundBox(card.w, y, card.radius, INV.panel.back, color, card.line), body);
     const close = new Btn(card.closeSize, card.closeSize, '✕', on.close);
     close.position.set(card.w - card.closeSize - 18, 18);
     view.addChild(close);
-    view.position.set((DESIGN_WIDTH - card.w) / 2, Math.max(16, (DESIGN_HEIGHT - y) / 2));
+    view.position.set(card.x, Math.max(16, (DESIGN_HEIGHT - y) / 2));
     this.addChild(dim, view);
   }
 }

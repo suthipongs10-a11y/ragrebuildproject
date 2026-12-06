@@ -1,10 +1,10 @@
 import type { Rarity } from '../data/gameSchema';
-import type { ItemSlot, ItemStat } from '../data/itemSchema';
+import type { DustId, ItemSlot, ItemStat } from '../data/itemSchema';
 import type { DifficultyId } from '../data/difficultySchema';
 import type { GameEvent } from './events';
 import type { RngState } from './rng';
 
-export type { DifficultyId, ItemSlot, ItemStat };
+export type { DifficultyId, DustId, ItemSlot, ItemStat };
 
 /** One rolled piece of equipment. `id` is unique within the run; numbers come from items.json via the run's rng. */
 export interface ItemInstance {
@@ -195,6 +195,8 @@ export interface RunState {
   inventory: ItemInstance[];
   /** Id for the next item rolled. */
   nextItemId: number;
+  /** Forge dust by kind (smelted items); a run saved before the forge existed lacks the field, so read it with `dustOf`. */
+  dust: Record<DustId, number>;
   /**
    * The last die values the pawn actually moved with, oldest first (a force die counts with its
    * face, a warp neither counts nor breaks it). Patterns in it are roll combos.
@@ -240,6 +242,10 @@ export type Action =
   | { type: 'equipItem'; itemId: number; uid: number }
   | { type: 'unequipItem'; uid: number; slot: ItemSlot }
   | { type: 'sellItem'; itemId: number }
+  /** Bag items only (like selling): turn the item into dust of its slot's kind. */
+  | { type: 'smeltItem'; itemId: number }
+  /** Bag or worn: spend dust to raise the item one rarity. */
+  | { type: 'upgradeItem'; itemId: number }
   | { type: 'chooseSkill'; uid: number; skillId: string };
 
 export type { DropSource, GameEvent, Side, SkillLevelSource, SkillTier, SpawnedEnemy, RunRewardBreakdown } from './events';

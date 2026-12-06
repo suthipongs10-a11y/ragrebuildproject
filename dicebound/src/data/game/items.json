@@ -393,5 +393,10 @@
       "risk_gamble": "accessory",
       "wind_vane": "accessory"
     }
+  },
+  "forge": {
+    "dustBySlot": { "weapon": "iron", "armor": "hide", "accessory": "gem" },
+    "smeltYield": { "common": 1, "advanced": 2, "rare": 4, "legendary": 8, "mythic": 16 },
+    "upgradeCost": { "common": 3, "advanced": 6, "rare": 12, "legendary": 24 }
   }
 }

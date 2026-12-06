@@ -218,6 +218,7 @@ export class GameScene extends Container {
       this.battle.clear();
       this.hud.clearLog();
     }
+    this.inventory.onEvents(events);
     this.refreshControls();
     await this.player.play(events, state);
     // The state is the truth: whatever the animations showed, end on exactly what the sim says.

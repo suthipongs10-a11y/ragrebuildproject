@@ -1,14 +1,16 @@
 import type { Content } from '../data/content';
 import { ITEM_SLOTS } from '../data/itemSchema';
+import { canSmelt, canUpgrade, smeltItem, upgradeItem } from './forge';
 import { canEquip, canUnequip, equipItem, findItem, findUnit, sellItem, unequipItem } from './inventory';
 import { canUse } from './items';
+import type { Rng } from './rng';
 import type { Action, GameEvent, RunState } from './types';
 
 /** Out-of-battle management: equipment and skill choices. Fights resolve inside one action, so these never land mid-battle. */
-export type ManageAction = Extract<Action, { type: 'equipItem' | 'unequipItem' | 'sellItem' | 'chooseSkill' }>;
+export type ManageAction = Extract<Action, { type: 'equipItem' | 'unequipItem' | 'sellItem' | 'smeltItem' | 'upgradeItem' | 'chooseSkill' }>;
 
 export function isManageAction(action: Action): action is ManageAction {
-  return action.type === 'equipItem' || action.type === 'unequipItem' || action.type === 'sellItem' || action.type === 'chooseSkill';
+  return action.type === 'equipItem' || action.type === 'unequipItem' || action.type === 'sellItem' || action.type === 'smeltItem' || action.type === 'upgradeItem' || action.type === 'chooseSkill';
 }
 
 /** Skill ids a unit may switch to (every class skill but the one it has). */
@@ -29,7 +31,10 @@ export function manageActions(content: Content, state: RunState): ManageAction[]
   for (const unit of state.team) {
     for (const slot of ITEM_SLOTS) if (canUnequip(content, state, unit.uid, slot)) out.push({ type: 'unequipItem', uid: unit.uid, slot });
   }
-  for (const item of state.inventory) out.push({ type: 'sellItem', itemId: item.id });
+  for (const item of state.inventory) out.push({ type: 'sellItem', itemId: item.id }, { type: 'smeltItem', itemId: item.id });
+  // Worn items can be upgraded too; the ones in the bag were listed above only for sell / smelt.
+  const owned = [...state.inventory, ...state.team.flatMap((unit) => ITEM_SLOTS.flatMap((slot) => unit.equipment[slot] ?? []))];
+  for (const item of owned) if (canUpgrade(content, state, item.id)) out.push({ type: 'upgradeItem', itemId: item.id });
   for (const unit of state.team) for (const skillId of otherSkills(content, state, unit.uid)) out.push({ type: 'chooseSkill', uid: unit.uid, skillId });
   return out;
 }
@@ -43,12 +48,16 @@ export function canManage(content: Content, state: RunState, action: ManageActio
       return canUnequip(content, state, action.uid, action.slot);
     case 'sellItem':
       return findItem(state, action.itemId) !== undefined;
+    case 'smeltItem':
+      return canSmelt(state, action.itemId);
+    case 'upgradeItem':
+      return canUpgrade(content, state, action.itemId);
     case 'chooseSkill':
       return otherSkills(content, state, action.uid).includes(action.skillId);
   }
 }
 
-export function applyManage(content: Content, state: RunState, action: ManageAction, events: GameEvent[]): void {
+export function applyManage(content: Content, state: RunState, rng: Rng, action: ManageAction, events: GameEvent[]): void {
   switch (action.type) {
     case 'equipItem':
       equipItem(content, state, action.itemId, action.uid, events);
@@ -58,6 +67,12 @@ export function applyManage(content: Content, state: RunState, action: ManageAct
       return;
     case 'sellItem':
       sellItem(content, state, action.itemId, events);
+      return;
+    case 'smeltItem':
+      smeltItem(content, state, action.itemId, events);
+      return;
+    case 'upgradeItem':
+      upgradeItem(content, state, rng, action.itemId, events);
       return;
     case 'chooseSkill': {
       const unit = findUnit(state, action.uid);

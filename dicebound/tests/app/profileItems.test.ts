@@ -26,6 +26,16 @@ describe('item collection', () => {
     expect(profile.seen.items).toEqual(['sword:rare', 'sword:mythic']);
   });
 
+  it('records the new base:rarity of an upgraded item', () => {
+    const profile = defaultProfile();
+    const before = dropped('sword', 'rare');
+    if (before.type !== 'ItemDropped') throw new Error('not a drop');
+    const after: ItemInstance = { ...before.item, rarity: 'legendary' };
+    const upgraded: GameEvent = { type: 'ItemUpgraded', before: before.item, after, uid: null, dust: 'iron', spent: 12 };
+    expect(recordSeen(profile, [upgraded], [])).toBe(true);
+    expect(profile.seen.items).toEqual(['sword:legendary']);
+  });
+
   it('does not count shop stock that was only shown', () => {
     const profile = defaultProfile();
     const item = dropped('bow', 'common');

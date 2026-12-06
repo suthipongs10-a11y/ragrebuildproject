@@ -2,7 +2,7 @@ import { Container } from 'pixi.js';
 import type { InputAction } from '../../../app/input';
 import type { Content } from '../../../data/content';
 import { manageActions } from '../../../sim/manage';
-import type { Action, RunState } from '../../../sim/types';
+import type { Action, GameEvent, RunState } from '../../../sim/types';
 import type { Tweener } from '../../anim/tween';
 import type { GameAssets } from '../../assets';
 import { BagButton } from './BagButton';
@@ -47,6 +47,11 @@ export class InventoryUi extends Container {
 
   private editable(state: RunState): boolean {
     return !this.busy && manageActions(this.content, state).length > 0;
+  }
+
+  /** Item events of an action, before the state is synced (the sheet still shows the old bag). */
+  onEvents(events: GameEvent[]): void {
+    this.sheet.onEvents(events);
   }
 
   sync(state: RunState | null, busy: boolean): void {
