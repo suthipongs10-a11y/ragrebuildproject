@@ -27,21 +27,20 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 - `item_set_common.png`: 1 pixels still look magenta after the key — check the edges for a pink fringe
 - `item_set_advanced.png`: 6 pixels still look magenta after the key — check the edges for a pink fringe
 - `item_set_rare.png`: 29 pixels still look magenta after the key — check the edges for a pink fringe
-- `item_set_legendary.png`: 5110 pixels still look magenta after the key — check the edges for a pink fringe
-- `item_set_legendary.png`: 134 pink edge pixels had no clean neighbour and were removed
+- `item_set_legendary.png`: 19 pixels still look magenta after the key — check the edges for a pink fringe
+- `item_set_legendary.png`: 50 pink edge pixels had no clean neighbour and were removed
 - `item_set_mythic.png`: 15 pixels still look magenta after the key — check the edges for a pink fringe
 - `item_chests.png`: 124 pixels still look magenta after the key — check the edges for a pink fringe
 - `item_chests.png`: 8 pink edge pixels had no clean neighbour and were removed
 - `ui_banner_level_up_th.png`: 1 pixels still look magenta after the key — check the edges for a pink fringe
-- `ui_bag_button.png`: 6540 pixels still look magenta after the key — check the edges for a pink fringe
-- `ui_bag_button.png`: 3 pink edge pixels had no clean neighbour and were removed
+- `ui_bag_button.png`: 2 pixels still look magenta after the key — check the edges for a pink fringe
 - `ui_stat_icons.png`: 5751 pixels still look magenta after the key — check the edges for a pink fringe
 - `ui_difficulty_emblems.png`: 42 pixels still look magenta after the key — check the edges for a pink fringe
 - `ui_difficulty_emblems.png`: 14 pink edge pixels had no clean neighbour and were removed
 - `ui_bone_chip.png`: 2 pink edge pixels had no clean neighbour and were removed
 - `ui_wind_indicator.png`: 5470 pixels still look magenta after the key — check the edges for a pink fringe
-- `boss_storm_tyrant_a.png`: 560 pixels still look magenta after the key — check the edges for a pink fringe
-- `boss_storm_tyrant_a.png`: 483 pink edge pixels had no clean neighbour and were removed
+- `boss_storm_tyrant_a.png`: 63 pixels still look magenta after the key — check the edges for a pink fringe
+- `boss_storm_tyrant_a.png`: 17 pink edge pixels had no clean neighbour and were removed
 - `boss_storm_tyrant_b.png`: 1160 pixels still look magenta after the key — check the edges for a pink fringe
 - `boss_storm_tyrant_b.png`: 866 pink edge pixels had no clean neighbour and were removed
 - `boss_storm_tyrant_portrait.png`: 10 pixels still look magenta after the key — check the edges for a pink fringe
@@ -315,7 +314,7 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 | item_set_common.png | 11/11 ok | blobs grouped by grid cell + magenta key (15090 edge px recoloured) | 0.41 | 128x128 each |
 | item_set_advanced.png | 11/11 ok | blobs grouped by grid cell + magenta key (15749 edge px recoloured) | 0.40 | 128x128 each |
 | item_set_rare.png | 11/11 ok | blobs grouped by grid cell + magenta key (12249 edge px recoloured) | 0.39 | 128x128 each |
-| item_set_legendary.png | 11/11 ok | blobs grouped by grid cell + magenta key (23279 edge px recoloured) | 0.40 | 128x128 each |
+| item_set_legendary.png | 11/11 ok | blobs grouped by grid cell + magenta key (14676 edge px recoloured) | 0.40 | 128x128 each |
 | item_set_mythic.png | 11/11 ok | blobs grouped by grid cell + magenta key (15848 edge px recoloured) | 0.40 | 128x128 each |
 | item_slot_icons.png | 3/3 ok | blobs grouped by grid cell + magenta key (3749 edge px recoloured) | 0.32 | 128x128 each |
 | item_chests.png | 10/10 ok | blobs grouped by grid cell + magenta key (12609 edge px recoloured) | 0.63 | 256x256 per cell |
@@ -359,7 +358,7 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 | ui_banner_level_up_th.png | 1/1 ok | trimmed to artwork + magenta key (4001 edge px recoloured) | 0.59 | 768 wide |
 | ui_rarity_frames.png | 5/5 ok | blobs grouped by grid cell + magenta key (4249 edge px recoloured) | 0.39 | 128x128 per cell |
 | ui_rarity_ribbons.png | 5/5 ok | blobs grouped by grid cell + magenta key (5100 edge px recoloured) | 1.00 | ~300x100 each (native size) |
-| ui_bag_button.png | 3/3 ok | blobs grouped by grid cell + magenta key (6725 edge px recoloured) | 0.30 | 128x128 each |
+| ui_bag_button.png | 3/3 ok | blobs grouped by grid cell + magenta key (2719 edge px recoloured) | 0.31 | 128x128 each |
 | ui_inventory_panel.png | 1/1 ok | trimmed to artwork + magenta key (3462 edge px recoloured) | 0.71 | 1024 wide |
 | ui_character_sheet_panel.png | 1/1 ok | trimmed to artwork + magenta key (4631 edge px recoloured) | 0.71 | 1024 wide |
 | ui_stat_icons.png | 6/6 ok | blobs grouped by grid cell + magenta key (11294 edge px recoloured) | 0.55 | 128x128 each |
@@ -369,8 +368,8 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 | ui_wind_indicator.png | 2/2 ok | blobs grouped by grid cell + magenta key (4156 edge px recoloured) | 0.21 | 128x128 each |
 | ui_buttons_small.png | 6/6 ok | blobs grouped by grid cell + magenta key (2630 edge px recoloured) | 0.53 | 128x128 each |
 | tile_wind_vane.png | 1/1 ok | trimmed to artwork + magenta key (3750 edge px recoloured) | 0.28 | 256x256 |
-| boss_storm_tyrant_a.png | 4/4 ok | connected blobs + magenta key (22105 edge px recoloured) | 1.00 | 512x512 per cell |
-| boss_storm_tyrant_b.png | 4/4 ok | connected blobs + magenta key (27248 edge px recoloured) | 1.00 | 512x512 per cell |
+| boss_storm_tyrant_a.png | 4/4 ok | connected blobs + magenta key (10411 edge px recoloured) | 0.96 | 512x512 per cell |
+| boss_storm_tyrant_b.png | 4/4 ok | connected blobs + magenta key (27248 edge px recoloured) | 0.96 | 512x512 per cell |
 | boss_storm_tyrant_portrait.png | 1/1 ok | trimmed to artwork + magenta key (10095 edge px recoloured) | 0.76 | 768x768 |
 | fx_storm_tyrant_special.png | 6/6 ok | blobs grouped by grid cell | 0.57 | 256x256 per frame |
 | monster_gale_minions.png | 4/4 ok | connected blobs + magenta key (7498 edge px recoloured) | 0.70 | 256x256 per cell |
@@ -408,13 +407,13 @@ Nothing: every sheet was cut into the number of pieces its manifest expects.
 - **พื้นหลังชมพู (magenta) 29 ไฟล์:** pipeline ตัดพื้น #FF00FF ออกแล้ว (รวมรูกลางแหวน/สร้อย) และคืนสีขอบที่เปื้อนชมพูจากพิกเซลข้างเคียง — ดูขอบขยาย 3 เท่าแล้วไม่มีขอบชมพูเหลือ ยกเว้นข้อที่ระบุข้างล่าง (ที่เป็นสีชมพูที่ภาพวาดมาเอง ไม่ใช่ขอบ)
 - **ผ่าน (OK):** ข้อ 1-4, 6-8 (ไอเทม 11 ชิ้น ×5 ชีต + ช่องสวมใส่ 3 + หีบ 10 ตรงลำดับ ดาบ ธนู คทา มีดสั้น / เกราะเหล็ก เสื้อคลุม เกราะหนัง แหวน / สร้อย เครื่องราง นาฬิกาทราย, ช่องที่ 12 ว่าง) · ข้อ 9-44 (เอฟเฟกต์ดำทั้งหมด: 4/5/6 เฟรมครบ ไม่มีเฟรมซ้อน พื้นดำสนิท) · ข้อ 19 (เต๋า 1-6 แต้มถูกต้องตามลำดับ) · ข้อ 20 (หมุน 8 ท่า สองท่าท้ายแบน) · ข้อ 45-46 (แบนเนอร์ `LEVEL UP!` / `เลเวลอัป!` อ่านออก สะกดถูก) · ข้อ 47-48, 50-58 · ข้อ 61 (พอร์เทรตบอส) · ข้อ 62-63 (พายุ 6 เฟรม, มินเนียน 2 ตัว×2 ท่า หันซ้าย เท้าอยู่เส้นเดียวกัน) · ข้อ 64-68 (ฉาก 4 + กรอบกระดาน)
 - **ใช้ได้แต่ควรดู:**
-  - **ข้อ 5 `item_set_legendary.png`:** ของทุกชิ้นมีแสงชมพูสด (hot pink) หลังดาบ/ธนู/สร้อย/เครื่องราง ทั้งที่ prompt สั่งห้ามชมพู — ไม่ใช่ขอบพื้นหลัง (ขอบสะอาด) แต่เป็นสีที่วาดมา และใกล้เคียงสี chroma key มาก ถ้าไม่ต้องการแสงชมพู → สร้างข้อ 5 ใหม่ ระบุ "gold-white glow only, no pink"
-  - **ข้อ 49 `ui_bag_button.png`:** ปุ่มที่ 3 (มีของใหม่) มีวงขอบเรืองสีชมพูสด แทนที่จะเป็นทองอุ่นตาม prompt — ใช้งานได้แต่สีผิดจากที่สั่ง → สร้างข้อ 49 ใหม่ถ้าต้องการขอบทอง
+  - **ข้อ 5 `item_set_legendary.png`:** ✅ สร้างใหม่แล้ว (2026-12-06) แสงเป็นทอง/ขาว ไม่มีชมพู
+  - **ข้อ 49 `ui_bag_button.png`:** ✅ สร้างใหม่แล้ว (2026-12-06) ปุ่มที่ 3 ขอบทอง
   - **ข้อ 52 `ui_stat_icons`, ข้อ 56 `ui_wind_indicator`, ข้อ 54 `ui_difficulty_emblems`:** ตัวนับ "พิกเซลคล้าย magenta" ขึ้นสูง (หลักพัน) แต่เป็นสีม่วงของลูกแก้วเวท/ลูกศรไวโอเล็ต/ลูกเต๋าแดงที่ถูกต้อง ไม่ใช่ขอบ — ไม่ต้องแก้ (เตือนนี้ใน section 3 เป็น false alarm)
   - **ข้อ 68 `board_frame_gale.png`:** ขอบหนาประมาณ 170 px (คาดว่า 120 px ตามที่สั่ง) ตรงกลางเรียบสีน้ำเงินเข้ม — ตรวจช่องว่างให้ตรงกริด 5x5 ก่อนใช้
   - **ข้อ 30 / 31:** กรอบเรืองบอกใบ้ 5 สี ครบ · สายฟ้าลูกโซ่ 4 เฟรมถูกย่อเป็น 768x128 (ต้นฉบับกว้างเต็ม 1536) เส้นจึงบางมาก
 - **ต้องสร้างใหม่:**
-  - **ข้อ 59 `boss_storm_tyrant_a.png`:** ผ้าคลุมและขนที่ไหล่ของร่าง 1 เป็นสีม่วง-ชมพู (ไม่ใช่สีเกราะน้ำเงินกรมท่า "no pink/purple" ตามที่สั่ง) หน้าตาไม่ตรงกับพอร์เทรต (ข้อ 61 ผ้าคลุมน้ำเงินเทา) และไม่ตรงกับท่า cast ของข้อ 60 (ผ้าคลุมม่วงซีด) · มีพิกเซลชมพูที่ขอบถูกลบ 483 px จึงอาจมีขอบแหว่งเล็กน้อย → สร้างข้อ 59 ใหม่ให้เป็นเกราะ/ผ้าคลุมน้ำเงินเทาไม่มีสีชมพู แล้วตรวจให้ตรงกับข้อ 60 ช่อง 1 (ข้อ 60 เองใช้ได้: ร่าง 2 แยกชัด ใหญ่กว่า ขนาดสเกลเดียวกับ A)
+  - **ข้อ 59 `boss_storm_tyrant_a.png`:** ✅ สร้างใหม่แล้ว (2026-12-06) ร่าง 1 เป็นน้ำเงินเทาตรงกับภาพหน้าบอส · ข้อสังเกตใหม่: ท่า cast ร่าง 1 และร่าง 2 ในชีต B (ข้อ 60) ยังเป็นโทนม่วง ตัวเล็กกว่าและมีผ้าคลุมขน ไม่เข้ากับชีต A ใหม่ — ถ้าจะให้เข้าชุดต้องสร้างข้อ 60 ใหม่โดยแนบชีต A
 - **ขนาดที่เลือก:** ไอเทม/ไอคอน 128 · หีบ 256 · เต๋า 128 (หน้า) / 192 (หมุน) · เอฟเฟกต์ 256 (สายฟ้าลูกโซ่ 768x128) · กรอบ/ริบบิ้น/การ์ด ขนาดเดิม · บอสและมินเนียนใช้ 512 / 256 สเกลเดียวกันทั้งตัวละคร (บอสทั้ง 8 ท่าใช้สเกลเดียว มินเนียน 4 ท่าสเกลเดียว) · ฉาก 1920x1080 เท่าต้นฉบับ
 - **ผลข้างเคียงต่อเกม:** `GameAssets.load` โหลด atlas ทุกหมวดตอนเริ่ม → หมวด `gear_fx` (6 หน้า ~3.5 MB) เพิ่มเวลาโหลดแรก ถ้าไม่ต้องการให้โหลดแบบ lazy เป็นงานแยก
 
