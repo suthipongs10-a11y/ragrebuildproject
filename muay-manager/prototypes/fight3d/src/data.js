@@ -261,7 +261,13 @@ export const VENUE_RULES = {
 // 3 s walk-in and 15 s of fighting), counted down on the button. CrazyGames, new players a day: 2.82 skip at once + a
 // next-fight button = 68% of bouts skipped (skip, next, skip) and play time halved; 2.83 no skip at all in those bouts =
 // only 10% saw their first fight end (51-53% before). So: a taste of the fight first, then the way out.
-export const SKIP = {free: 10, ad: 5, adCap: 3, learn: 3, watch: 18};
+// 2.85 (6 Dec 2026): learn 3 -> 0, the skip is open from the first bout again. A day of new CrazyGames players on each:
+// 2.81 53% saw a first fight end, 4.9% played over ten minutes; 2.84 (the countdown) 29% and 3.1%: 96 of 115 who left
+// before the end left inside a minute, 44 of them with the skip already open. Nothing to press loses them.
+export const SKIP = {free: 10, ad: 5, adCap: 3, learn: 0, watch: 18};
+// The next-fight card on a result and the daily reward at the camp (2.82), off since 2.85: with them the same players
+// skipped 68% of bouts and half as many stayed ten minutes; one in 216 came back for day two's reward.
+export const ONBOARD = {next: false, daily: false};
 
 // What money buys besides the camp's five levels (owner, 20 Nov 2026: players had far more money than things to buy).
 // build: bought once, a lasting help, open from a camp level (gym). daily: once per game day, priced by the league
