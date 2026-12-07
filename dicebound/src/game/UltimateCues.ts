@@ -10,6 +10,7 @@ import { PATH_FX_DRAW } from './pathfx';
 import type { PathFxCtx, Spot } from './pathfx/types';
 import { pathName } from './pathText';
 import { FxKit } from './skillfx/kit';
+import { playUltArt, UltVeil } from './ultimateStage';
 import { unitPrefix } from './unitLook';
 import type { BattleView } from './views/BattleView';
 import type { HudView } from './views/HudView';
@@ -30,6 +31,7 @@ export class UltimateCues {
   /** The scene puts it above everything. */
   readonly cutIn: PathCutIn;
   private readonly kit: FxKit;
+  private readonly veil: UltVeil;
   private count = 0;
 
   constructor(
@@ -41,6 +43,7 @@ export class UltimateCues {
   ) {
     this.cutIn = new PathCutIn(tweener);
     this.kit = new FxKit(battle, tweener);
+    this.veil = new UltVeil(battle, tweener);
   }
 
   /** A new fight: the first two ultimates get the full cut-in again. */
@@ -65,6 +68,7 @@ export class UltimateCues {
     await this.cutIn.show({
       color, key, kicker: pathName(event.pathId), name: ultimate, sub: `${t(`unit.${hero.unitId}.name`)} · ${t('path.tier.ultimate')}`,
       portrait, sprite: pose ? battle.assets.frame(`${prefix}_${pose}`) : null, short: ++this.count > C.shortAfter,
+      onOut: () => void this.veil.fadeIn(),
     });
     await this.play(event, color, key);
   }
@@ -108,12 +112,9 @@ export class UltimateCues {
     };
     const drawn = pickUltArt(this.content, event.pathId);
     let done: Promise<void>;
-    if (drawn) {
-      const first = drawn.textures[0];
-      const frameMs = drawn.choice.frameMs ?? 170;
-      done = this.battle.fx.playFrames(drawn.textures, mid.x, mid.y, first ? drawn.choice.size / first.width : 1, WHITE, frameMs, drawn.blend);
-      void this.tweener.wait(frameMs * 3).then(impact);
-    } else done = PATH_FX_DRAW[key](ctx);
+    if (drawn) done = playUltArt(this.battle, this.tweener, drawn.textures, mid.x, color, drawn.blend, impact);
+    else done = PATH_FX_DRAW[key](ctx);
+    void done.then(() => this.veil.fadeOut());
     await Promise.race([impacted, done]);
     impact();
   }
