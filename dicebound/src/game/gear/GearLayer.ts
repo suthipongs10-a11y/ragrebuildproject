@@ -2,27 +2,22 @@ import { Container, type Sprite } from 'pixi.js';
 import type { FrameAnchor } from '../../data/anchorSchema';
 import type { Rarity } from '../../data/gameSchema';
 import { frameAnchor } from './anchors';
-import { HatTryOn, hatTest } from './HatTryOn';
 import { WeaponLight } from './WeaponLight';
 
 /**
- * Things drawn on top of a hero's body at points of its current frame: the weapon light, and the dev hat try-on.
+ * Things drawn on top of a hero's body at points of its current frame: the weapon light.
  * It mirrors the body sprite's transform every render (lunge offset, breathing scale, flips, death squash), so the
  * gear follows every pose without the actor's tweens knowing about it. Frames without anchors show nothing.
  */
 export class GearLayer extends Container {
   private readonly weapon = new WeaponLight();
-  private readonly hat: HatTryOn | null;
   private anchor: FrameAnchor | null = null;
   private placedFor: unknown = null;
 
   constructor(private readonly body: Sprite) {
     super();
     this.eventMode = 'none';
-    const test = hatTest();
-    this.hat = test ? new HatTryOn(test) : null;
     this.addChild(this.weapon);
-    if (this.hat) this.addChild(this.hat);
     this.onRender = () => this.follow();
   }
 
@@ -51,11 +46,8 @@ export class GearLayer extends Container {
       const top = -body.anchor.y * texture.height;
       const weapon = this.anchor?.weapon ?? null;
       this.weapon.place(weapon, left + (weapon?.x ?? 0), top + (weapon?.y ?? 0));
-      const head = this.anchor?.head ?? null;
-      this.hat?.place(head, left + (head?.x ?? 0), top + (head?.y ?? 0));
     }
     const now = performance.now();
     this.weapon.update(now);
-    this.hat?.update(now);
   }
 }
