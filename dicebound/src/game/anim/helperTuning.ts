@@ -19,7 +19,7 @@ export const HELPER_TUNING = {
    * `ring`: the soft aura under the host. `icon`: the badge left of the host's HP bar. `colors`: one per familiar kind.
    */
   familiar: {
-    perch: { dx: -62, dy: 6, fallback: { x: -46, y: -170 }, scale: 0.42, bob: 6, bobPeriod: 1500, flip: 1 },
+    perch: { dx: -62, dy: -10, fallback: { x: -46, y: -170 }, scale: 0.6, bob: 6, bobPeriod: 1500, flip: 1 },
     ring: { rx: 62, ry: 16, line: 5, alpha: 0.75, glow: 0.22, pulse: 0.25, period: 1400, y: -4 },
     icon: { size: 30, gap: 6 },
     colors: { ember: 0xff6a2a, dew: 0x3fe0c8, hawk: 0xf3dc8a },
