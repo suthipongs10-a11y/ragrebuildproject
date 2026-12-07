@@ -4,7 +4,7 @@ import { firstArt, type PickedArt } from './livingBoardArt';
 import { PATH_TUNING, type MarkName, type PathKey } from './pathTuning';
 
 /** Single images the paths use (class cut-in portraits); loaded at boot like every other image, absent until drawn. */
-export const PATH_IMAGES = ['portrait_mage', 'portrait_cleric'];
+export const PATH_IMAGES = ['portrait_mage_cutin', 'portrait_cleric_cutin'];
 
 /** Frame time of a drawn ultimate sheet (6 frames over about a second). */
 const ULT_FRAME_MS = 170;
@@ -14,7 +14,8 @@ const ULT_ART_SIZE = 860;
 export const keyOfPath = (pathId: string): PathKey => PATH_TUNING.keys[pathId] ?? 'sun';
 export const emblemArtId = (key: PathKey): string => `path_emblem_${key}`;
 export const statusArtId = (name: MarkName): string => `status_${name}`;
-export const portraitArtId = (classId: string): string => `portrait_${classId}`;
+/** Pack 16's cut-in portraits; `portrait_<class>` alone is the older small portrait from pack 01. */
+export const portraitArtId = (classId: string): string => `portrait_${classId}_cutin`;
 
 /** `#E8572A` -> 0xe8572a. */
 export const hexColor = (hex: string): number => Number.parseInt(hex.replace('#', ''), 16);

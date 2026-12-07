@@ -4,7 +4,7 @@ import type { PathRole } from '../data/pathSchema';
 import type { PathCard, PathTierCard } from '../sim/pathTypes';
 import { hexColor, keyOfPath } from './anim/pathArt';
 import { PATH_TUNING } from './anim/pathTuning';
-import { pathName, tierText } from './pathText';
+import { pathName, tidyNumbers, tierText } from './pathText';
 import { UI_COLOR } from './theme';
 import { darken, lighten, mix, roundBox, txt } from './ui/inventory/kit';
 import { emblemNode } from './views/pathShapes';
@@ -100,7 +100,7 @@ function compose(card: PathCard, descSize: number): { node: Container; height: n
   // The dice synergy: the roll the path reads on the board.
   const syn = txt(`${t('path.synergyLabel')}: ${t(`pathsynergy.${card.synergyId}.name`)}`, C.tierName - 3, lighten(color, 0.4), { bold: true, wrap: INNER });
   syn.position.set(C.pad, y);
-  const synBody = txt(t(`pathsynergy.${card.synergyId}.desc`, card.synergyNumbers), descSize, UI_COLOR.text, { wrap: INNER });
+  const synBody = txt(t(`pathsynergy.${card.synergyId}.desc`, tidyNumbers(card.synergyNumbers)), descSize, UI_COLOR.text, { wrap: INNER });
   synBody.position.set(C.pad, y + syn.height + 2);
   node.addChild(syn, synBody);
   y += syn.height + 2 + synBody.height + C.rowGap + 4;
