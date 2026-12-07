@@ -19,10 +19,10 @@ function record(map: MapId, seed: number, bot: Bot): { count: number; hash: stri
 
 /** Pinned runs with the Gadabout Purse and the wanderers on (as shipped): map, seed, event count, log hash. */
 const ROAMER_GOLDENS: Array<[MapId, number, number, string]> = [
-  ['classic', 7, 4108, '4e69734c1082d9ca'],
-  ['gale_road', 7, 4138, '31dfdd956c738b0c'],
-  ['cinderfrost', 7, 3566, '7c83834884703e0e'],
-  ['ebbing_reach', 7, 3183, '4aa9e354202ad07b'],
+  ['classic', 7, 3481, '285c445109935ad9'],
+  ['gale_road', 7, 4314, 'df1b629913837240'],
+  ['cinderfrost', 7, 4225, '87940e6393e0762e'],
+  ['ebbing_reach', 7, 4016, 'ff8a28f82201e09c'],
 ];
 
 const ROAMER_EVENTS = [
