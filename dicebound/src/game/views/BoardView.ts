@@ -22,6 +22,8 @@ const HIGHLIGHT_LINE = 6;
 const HIGHLIGHT_PAD = 6;
 const TILE_FX_SCALE = 0.9;
 const HAZARD_ALPHA = 0.8;
+/** The pawn stands this share of its size below a tile's centre. */
+const PAWN_LIFT = 0.36;
 
 /** The left-hand board: 16 tiles on a ring, the pawn, target highlight and synergy links. */
 export class BoardView extends Container {
@@ -195,7 +197,18 @@ export class BoardView extends Container {
 
   placePawn(index: number): void {
     const { x, y } = this.center(index);
-    this.pawn.position.set(x, y + LAYOUT.board.pawnSize * 0.36);
+    this.pawn.position.set(x, y + LAYOUT.board.pawnSize * PAWN_LIFT);
+  }
+
+  /** Carries the pawn tile by tile along `path` without hopping (water pushing or pulling it); `onTile` as it reaches each. */
+  async slidePawn(path: number[], stepTime: number, onTile: (index: number) => void): Promise<void> {
+    const lift = LAYOUT.board.pawnSize * PAWN_LIFT;
+    for (const index of path) {
+      const a = { x: this.pawn.x, y: this.pawn.y };
+      const b = this.center(index);
+      await this.tweener.run(stepTime, (t) => this.pawn.position.set(a.x + (b.x - a.x) * t, a.y + (b.y + lift - a.y) * t));
+      onTile(index);
+    }
   }
 
   /** The pot is written on every tile that can pay it out. */

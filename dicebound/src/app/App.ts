@@ -311,7 +311,7 @@ export class App {
   // ---------- during and after a run ----------
 
   private maybeShowTip(state: RunState): void {
-    const tip = tipFor(state.phase, passesGate(this.content, state, state.turnState.roll ?? 0), state.board.some((tile) => tile.hazard !== null), state.turn, this.profile, state.board.some((tile) => tile.frost !== undefined));
+    const tip = tipFor(state.phase, passesGate(this.content, state, state.turnState.roll ?? 0), state.board.some((tile) => tile.hazard !== null), state.turn, this.profile, state.board.some((tile) => tile.frost !== undefined), state.tide !== undefined);
     if (!tip) return;
     this.profile.tips.push(tip);
     void this.save.saveProfile(this.profile);

@@ -5,6 +5,7 @@ import { DIFFICULTY_TUNING } from './difficultyTuning';
 import { SKILL_TUNING } from './skillTuning';
 import { WIND_TUNING } from './windTuning';
 import { CINDER_TUNING } from './cinderTuning';
+import { REACH_TUNING } from './reachTuning';
 
 /** Every animation timing and feel value lives here (CLAUDE.md §4). Times are milliseconds. */
 export const TUNING = {
@@ -201,6 +202,8 @@ export const TUNING = {
   dragons: DRAGON_TUNING,
   /** Cinderfrost Deeps: frostcrust board, its monsters and bosses. */
   cinder: CINDER_TUNING,
+  /** The Ebbing Reach: tide board, its monsters and bosses. */
+  reach: REACH_TUNING,
 } as const;
 
 let reduceMotionSetting = false;

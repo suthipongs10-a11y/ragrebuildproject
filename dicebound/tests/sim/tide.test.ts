@@ -99,8 +99,8 @@ describe('tide: the cycle and the forecast', () => {
     }
   });
 
-  it('is hidden, Normal only, opened by a Gale Road Normal win, and every third tile is a shoal (never gate or bazaar)', () => {
-    expect(listedMaps(content)).not.toContain(REACH);
+  it('is on the map picker (its art is in), Normal only, opened by a Gale Road Normal win, and every third tile is a shoal (never gate or bazaar)', () => {
+    expect(listedMaps(content)).toContain(REACH);
     expect(() => createRun(content, 1, { mapId: REACH, difficulty: 'hard' })).toThrow();
     expect(mapUnlocked(content, { mapWins: {} }, REACH)).toBe(false);
     expect(mapUnlocked(content, { mapWins: { gale_road: { normal: 1 } } }, REACH)).toBe(true);

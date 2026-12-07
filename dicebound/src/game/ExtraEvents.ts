@@ -72,7 +72,7 @@ export class ExtraEvents {
   readonly landing: LandingCues;
   private readonly difficulty: DifficultyCues;
   readonly frost: FrostCues;
-  private readonly tide: TideCues;
+  readonly tide: TideCues;
 
   constructor(
     private readonly content: Content,
@@ -85,7 +85,7 @@ export class ExtraEvents {
     this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
     this.difficulty = new DifficultyCues(content, tweener, battle, hud);
     this.frost = new FrostCues(content, tweener, board, battle, hud);
-    this.tide = new TideCues(board, battle, hud);
+    this.tide = new TideCues(content, tweener, board, battle, hud);
     this.landing = new LandingCues(content, board);
     this.wind = new WindCues(content, tweener, hud);
     this.combos = new ComboCues(content, tweener, board, battle, hud, cue, this.landing);
@@ -104,12 +104,17 @@ export class ExtraEvents {
     if (!quiet) this.hud.log(lap === laps.length ? t('ui.final') : t('log.act', { act: def.act }));
   }
 
-  /** A boss with a portrait steps out on the cut-in with its name and title; the others get their splash picture. */
-  async bossIntro(monsterId: string, cutIn: DragonCutIn): Promise<void> {
+  /** A boss with a portrait steps out on the cut-in with its name and title (in its map's colour); the others get their splash picture. */
+  async bossIntro(monsterId: string, cutIn: DragonCutIn, state: RunState): Promise<void> {
     const portrait = this.content.monsters[monsterId]?.art?.portrait;
     if (!portrait) return this.hud.splash(bossIntroImages(this.content, monsterId));
     const card = { portrait, kicker: t('boss_intro.kicker'), name: t(`boss_intro.${monsterId}.name`), title: t(`boss_intro.${monsterId}.title`) };
-    await cutIn.show({ ...card, accent: TUNING.cinder.intro.accent });
+    await cutIn.show({ ...card, accent: state.tide ? TUNING.reach.intro.accent : TUNING.cinder.intro.accent });
+  }
+
+  /** Map cues that see every event before the usual playback; true when one of them played it. */
+  async before(event: GameEvent, after: RunState): Promise<boolean> {
+    return (await this.frost.before(event, after)) || this.tide.before(event, after);
   }
 
   /** Bosses stand taller than the rest: numbers go above their heads. */
@@ -127,8 +132,8 @@ export class ExtraEvents {
     const { hud, board, battle, tweener } = this;
     if (await this.difficulty.play(event)) return;
     if (await this.wind.play(event, after)) return;
+    if (await this.tide.play(event, after)) return;
     if (await this.frost.play(event, after)) return;
-    if (await this.tide.play(event)) return;
     switch (event.type) {
       case 'RollCombo':
         return this.combos.combo(event);

@@ -66,6 +66,11 @@ export class EventPlayer {
     return this.extras.frost;
   }
 
+  /** Ebbing Reach marks and the tide strip: kept in step with the state and animated every frame by the scene. */
+  get tide(): ExtraEvents['tide'] {
+    return this.extras.tide;
+  }
+
   get wind(): WindCues {
     return this.extras.wind;
   }
@@ -103,7 +108,7 @@ export class EventPlayer {
   private async playOne(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
     this.landing.react(event);
-    if (await this.extras.frost.before(event, after)) return;
+    if (await this.extras.before(event, after)) return;
     if (await this.helpers.play(event, after)) return;
     if (await this.skills.play(event, after)) return;
     if (await this.items.play(event, after)) return;
@@ -218,7 +223,7 @@ export class EventPlayer {
         const name = lead ? t(`monster.${lead.monsterId}.name`) : '';
         hud.log(t(event.kind === 'boss' ? 'log.gate_boss' : 'log.gate_elite', { name }));
         if (event.kind === 'boss' && lead) {
-          await this.extras.bossIntro(lead.monsterId, this.helpers.cutIn);
+          await this.extras.bossIntro(lead.monsterId, this.helpers.cutIn, after);
           void hud.banner('banner_boss');
         }
         await battle.spawnEnemies(event.enemies);

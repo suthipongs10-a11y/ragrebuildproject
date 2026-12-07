@@ -72,7 +72,8 @@ export class FrostCues {
   /** The state's truth after an action: frost on the tiles, marks on the field. */
   sync(state: RunState): void {
     this.frostBoard.sync(state);
-    this.marks.sync(state);
+    // On a tide map the chill is a kelp's entangle, drawn by the tide cues.
+    if (!state.tide) this.marks.sync(state);
     clearBlocked();
   }
 
@@ -241,8 +242,8 @@ export class FrostCues {
   }
 
   private dustGained(event: Extract<GameEvent, { type: 'DustGained' }>, after: RunState): void {
-    // A shattered tile already popped its own dust on the board.
-    if (event.source === 'shatter') return;
+    // A shattered tile or a pearl bed already popped (and logged) its own dust on the board.
+    if (event.source === 'shatter' || event.source === 'pearl_bed') return;
     this.hud.log(t('log.dust_gained', { n: event.amount, dust: t(`dust.${event.dust}`) }));
     if (event.source === 'kill') {
       void this.battlePops.show(event.dust, `+${event.amount}`, C.ember, this.lastDeath.x, this.lastDeath.y - DUST_LIFT);

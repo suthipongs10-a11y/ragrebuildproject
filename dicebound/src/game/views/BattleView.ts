@@ -38,6 +38,8 @@ export class BattleView extends Container {
   readonly dim = new Graphics();
   private enemyCount = 0;
   private info: UnitInfoPanel | null = null;
+  /** A cue may bring an enemy on in its own way (rising out of the water); null walks it in from the right. */
+  entrance: ((actor: Actor, monsterId: string) => Promise<void> | null) | null = null;
   /** Taps on a team unit go here (the character sheet) instead of the skill card. */
   onTeamTap: ((uid: number) => void) | null = null;
   private lastState: RunState | null = null;
@@ -132,13 +134,17 @@ export class BattleView extends Container {
    * through teamSpot. Flying helpers hover over the front of it.
    */
   private placeTeam(state: RunState): void {
-    const units = formation(this.content, state).map((unit) => unit.uid);
-    const line = [...this.squad.groundUids(true), ...units, ...this.squad.groundUids(false)];
-    line.forEach((uid, slot) => {
-      const actor = this.actors.get(uid);
-      if (actor) this.place(actor, this.teamSpot(slot, line.length));
-    });
+    for (const spot of this.lineSpots(formation(this.content, state).map((unit) => unit.uid))) {
+      const actor = this.actors.get(spot.uid);
+      if (actor) this.place(actor, spot);
+    }
     this.squad.placeFlyers(this.teamSpot(0, 1).x);
+  }
+
+  /** Where everyone in the team line stands when its units (uids, front first) are `units`; helpers keep their places. */
+  lineSpots(units: number[]): Array<{ uid: number; x: number; y: number }> {
+    const line = [...this.squad.groundUids(true), ...units, ...this.squad.groundUids(false)];
+    return line.map((uid, slot) => ({ uid, ...this.teamSpot(slot, line.length) }));
   }
 
   /** A big team closes ranks so the rear unit stays inside the left edge of the battle panel. */
@@ -280,7 +286,7 @@ export class BattleView extends Container {
     this.place(actor, this.enemySpot(slot, slot + 1, this.bossFight));
     if (big) actor.zIndex += BOSS_Z;
     actor.setHp(enemy.hp, enemy.hp, 0, false);
-    await actor.enter(LAYOUT.battle.width + 140);
+    await (this.entrance?.(actor, enemy.monsterId) ?? actor.enter(LAYOUT.battle.width + 140));
   }
 
   /** Brings every fighter's HP bar in line with the state; puts back enemies a loaded run already had on the field. */
