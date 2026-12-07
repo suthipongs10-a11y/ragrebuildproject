@@ -24,7 +24,7 @@ function record(map: MapId, seed: number, bot: Bot, difficulty: DifficultyId = '
 const SPIRIT_GOLDENS: Array<[MapId, DifficultyId, number, number, string]> = [
   ['classic', 'normal', 7, 3493, 'e6088fd74a3a9868'],
   ['gale_road', 'normal', 7, 4337, '579f5609828d2721'],
-  ['cinderfrost', 'normal', 7, 4723, '913a9918426cbaf6'],
+  ['cinderfrost', 'normal', 7, 5848, '6809b7598a987e73'],
   ['ebbing_reach', 'normal', 7, 3952, 'db38f208b3dc3ae6'],
   ['classic', 'hard', 7, 6179, '25c7cf66dc247299'],
 ];

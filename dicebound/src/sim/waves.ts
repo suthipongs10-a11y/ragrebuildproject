@@ -16,13 +16,21 @@ export function lapDef(content: Content, state: RunState): LapDef {
   return lap;
 }
 
+/** The extra ATK / HP percentages of the current final-gate retry (0 outside one). */
+export function retryPct(content: Content, state: RunState): { atkPct: number; hpPct: number } {
+  const retry = state.gateRetry ?? 0;
+  const { atkPctPerRetry, hpPctPerRetry } = content.rules.finalGateRetry;
+  return { atkPct: retry * atkPctPerRetry, hpPct: retry * hpPctPerRetry };
+}
+
 /** Creates one enemy at this lap's strength (not yet on the field). */
 export function makeEnemy(content: Content, state: RunState, monsterId: string): EnemyState {
   const def = content.monsters[monsterId];
   if (!def) throw new Error(`unknown monster "${monsterId}"`);
   const scale = lapDef(content, state).enemyScale;
-  const hp = Math.max(1, Math.round(scaled(def.hp * scale, mod(content, state, 'enemyHpPct'))));
-  const enemy: EnemyState = { uid: state.nextUid++, monsterId, hp, maxHp: hp, atk: Math.max(1, Math.round(def.atk * scale)), armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0 };
+  const retry = retryPct(content, state);
+  const hp = Math.max(1, Math.round(scaled(def.hp * scale, mod(content, state, 'enemyHpPct') + retry.hpPct)));
+  const enemy: EnemyState = { uid: state.nextUid++, monsterId, hp, maxHp: hp, atk: Math.max(1, Math.round(scaled(def.atk * scale, retry.atkPct))), armor: def.armor, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0 };
   prepareEnemy(content, state, enemy);
   initMechanics(content, enemy);
   return enemy;

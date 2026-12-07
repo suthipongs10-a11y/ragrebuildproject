@@ -20,7 +20,7 @@ const LONG_TEST_MS = 120_000;
 // and again when every tile got an item slot, more drop chances and plain finds (drops now roll differently),
 // and again when the final gate began to allow retries (random 7 here, smart 42 with elites: a lost final gate used to end the run).
 const GOLDEN: Array<[string, number, number, string]> = [
-  ['random', 7, 3524, '6e82ff3fe1b3c414'],
+  ['random', 7, 3446, 'c59fa3f1fb117c3c'],
   ['random', 42, 1611, '59f24831a727829e'],
   ['random', 20261206, 1160, '431277b8f7fdc8f8'],
   ['smart', 7, 4248, '27f7fb58d521b53f'],
@@ -33,7 +33,7 @@ const ELITE_GOLDEN: Array<[string, number, number, string]> = [
   ['random', 42, 1101, '21feda01860522a5'],
   ['random', 20261206, 1367, 'fe9ae5ed4a1c5e4d'],
   ['smart', 7, 4033, '1cde342888ea260b'],
-  ['smart', 42, 3537, '31d1144e9e7a135a'],
+  ['smart', 42, 3653, '0aa28f1efec0674a'],
   ['smart', 20261206, 3322, '222d2769edb91df6'],
 ];
 

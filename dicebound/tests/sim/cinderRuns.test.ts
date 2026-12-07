@@ -21,15 +21,15 @@ function record(mapId: string, seed: number, bot: Bot, using: Content = content)
 // Gale Road event streams recorded before Cinderfrost Deeps existed: the new map must not change them.
 // Pin moved when the final gate began to allow retries (a lost final gate used to end the run).
 const GALE_GOLDEN: Array<[string, number, number, string]> = [
-  ['smart', 7, 4881, '4bac4d3bd58c0cac'],
-  ['random', 42, 3360, '9664509d8a95e0ab'],
+  ['smart', 7, 4806, 'dfde1800f4453340'],
+  ['random', 42, 3398, '406d6e2a808d121f'],
 ];
 const CINDER_GOLDEN: [string, number, number, string] = ['smart', 7, 4597, '1710830943a86f59'];
 // The goldens above were recorded before elites and are played with their chance at 0; these are the same runs with elites
 // (played without the purse and the wanderers, which came later: see roamerRuns.test.ts).
 const GALE_ELITE_GOLDEN: Array<[string, number, number, string]> = [
   ['smart', 7, 4669, 'c04fd0236a246bfb'],
-  ['random', 42, 4786, 'eceba772b4dd6a9e'],
+  ['random', 42, 4828, '9da3aaf828a633dc'],
 ];
 const CINDER_ELITE_GOLDEN: [string, number, number, string] = ['smart', 7, 4244, '3b514c47d1082671'];
 

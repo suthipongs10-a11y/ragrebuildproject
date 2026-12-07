@@ -17,7 +17,7 @@ import { charmLaps, runLaps, runReward } from './difficulty';
 import { flashRule, ruleValue } from './charmRules';
 import { fireCharms, startLapCharms } from './charms';
 import type { GameEvent, Phase, RunState } from './types';
-import { drawNextWave, lapDef, spawnGate, spawnNextWave } from './waves';
+import { drawNextWave, lapDef, retryPct, spawnGate, spawnNextWave } from './waves';
 import { moveSteps, startLapWind } from './wind';
 import { countMoltenAtGate, startLapFrost } from './frostcrust';
 import { drawTideOmen, walk } from './tide';
@@ -110,11 +110,16 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   // The final gate has no lap after it to recover in, so each heart left buys another go at its guardian.
   while (!won) {
     loseHeart(content, state, events);
-    if (state.phase === 'ended') return;
+    if (state.phase === 'ended') {
+      delete state.gateRetry;
+      return;
+    }
     if (!finalGate) break;
-    events.push({ type: 'FinalGateRetry', hearts: state.hearts });
+    state.gateRetry = (state.gateRetry ?? 0) + 1;
+    events.push({ type: 'FinalGateRetry', hearts: state.hearts, retry: state.gateRetry, ...retryPct(content, state) });
     won = gateBattle(content, state, rng, events);
   }
+  delete state.gateRetry;
   if (won) fireCharms(content, state, rng, 'gateWon', {}, events);
   if (won) applyInstant(content, state, { kind: 'force_die', value: content.rules.forceDicePerGateWon + mod(content, state, 'forceDicePerGate') }, 'effect', events);
   if (finalGate) {

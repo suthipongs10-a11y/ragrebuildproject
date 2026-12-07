@@ -23,7 +23,7 @@ function record(map: MapId, seed: number, bot: Bot, using: Content = content): {
 const ROAMER_GOLDENS: Array<[MapId, number, number, string]> = [
   ['classic', 7, 3481, '285c445109935ad9'],
   ['gale_road', 7, 4314, 'df1b629913837240'],
-  ['cinderfrost', 7, 4684, '4d576f1482b4a0f6'],
+  ['cinderfrost', 7, 5827, 'db19c2b4aa55f1b8'],
   ['ebbing_reach', 7, 4016, 'ff8a28f82201e09c'],
 ];
 
