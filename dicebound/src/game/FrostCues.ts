@@ -245,7 +245,7 @@ export class FrostCues {
     // A shattered tile or a pearl bed already popped (and logged) its own dust on the board.
     if (event.source === 'shatter' || event.source === 'pearl_bed') return;
     this.hud.log(t('log.dust_gained', { n: event.amount, dust: t(`dust.${event.dust}`) }));
-    if (event.source === 'kill') {
+    if (event.source === 'kill' || event.source === 'elite') {
       void this.battlePops.show(event.dust, `+${event.amount}`, C.ember, this.lastDeath.x, this.lastDeath.y - DUST_LIFT);
       return;
     }

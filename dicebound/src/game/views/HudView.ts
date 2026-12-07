@@ -1,8 +1,7 @@
-import { monsterRestFrame } from '../unitLook';
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
-import type { RunState } from '../../sim/types';
+import type { ElitePlan, RunState } from '../../sim/types';
 import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
@@ -15,6 +14,7 @@ import { modsText, relicText } from '../describe';
 import { NUDGE } from '../ui/charms/tuning';
 import { label, panel } from '../ui/widgets';
 import { DiePromise } from './DiePromise';
+import { NextWavePanel } from './NextWavePanel';
 import type { Rarity } from '../../data/gameSchema';
 
 const BANNER_SCALE = 1.4;
@@ -26,7 +26,7 @@ export class HudView extends Container {
   private readonly hearts: Sprite[] = [];
   private readonly gold: Text;
   private readonly lap: Text;
-  private readonly waveIcons = new Container();
+  private readonly waveIcons: NextWavePanel;
   private readonly statusIcons = new Container();
   private readonly counts: Text;
   private readonly logText: Text;
@@ -75,6 +75,7 @@ export class HudView extends Container {
     wavePanel.position.set(wave.x, wave.y);
     const waveTitle = label(t('ui.next_wave'), TEXT.small, UI_COLOR.dim, true);
     waveTitle.position.set(wave.x + LAYOUT.panelPad, wave.y + 10);
+    this.waveIcons = new NextWavePanel(content, assets, (node, hint) => this.bindHint(node, hint));
     this.waveIcons.position.set(wave.x + LAYOUT.panelPad, wave.y + 44);
 
     const status = LAYOUT.status;
@@ -130,7 +131,7 @@ export class HudView extends Container {
     this.gold.text = String(state.gold);
     this.lap.text = `${t('ui.lap', { lap: state.lap, total: runLaps(this.content, state).length })}   ${t('ui.turn', { turn: state.turn })}`;
     this.counts.text = `${t('ui.rerolls', { n: state.rerollsLeft })}    ${t('ui.force_dice', { n: state.forceDice })}`;
-    this.setNextWave(state.nextWave);
+    this.setNextWave(state.nextWave, state.nextElites);
     this.statusIcons.removeChildren();
     this.pinnedHint = null;
     const { faceSize, faceGap, iconSize, iconGap, rowGap } = LAYOUT.status;
@@ -167,33 +168,28 @@ export class HudView extends Container {
     icon.width = size;
     icon.height = size;
     icon.position.set(x, y);
-    if (hint) {
-      icon.eventMode = 'static';
-      icon.on('pointerover', () => this.onHint(hint));
-      icon.on('pointerout', () => {
-        if (this.pinnedHint !== hint) this.onHint(null);
-      });
-      icon.on('pointertap', () => {
-        // Same icon tapped twice: the press handler already unpinned it, so just leave it hidden.
-        if (this.pinnedAtPress === hint) return this.onHint(null);
-        this.pinnedHint = hint;
-        this.onHint(hint);
-      });
-    }
+    if (hint) this.bindHint(icon, hint);
     this.statusIcons.addChild(icon);
   }
 
-  setNextWave(monsterIds: string[]): void {
-    this.waveIcons.removeChildren();
-    monsterIds.forEach((monsterId, i) => {
-      const def = this.content.monsters[monsterId];
-      if (!def) return;
-      const icon = new Sprite(this.assets.frame(monsterRestFrame(def)));
-      icon.width = LAYOUT.nextWave.iconSize;
-      icon.height = LAYOUT.nextWave.iconSize;
-      icon.x = i * LAYOUT.nextWave.iconGap;
-      this.waveIcons.addChild(icon);
+  /** Hover shows the hint; a tap pins it (touch has no hover). */
+  private bindHint(node: Container, hint: string): void {
+    node.eventMode = 'static';
+    node.on('pointerover', () => this.onHint(hint));
+    node.on('pointerout', () => {
+      if (this.pinnedHint !== hint) this.onHint(null);
     });
+    node.on('pointertap', () => {
+      // Same icon tapped twice: the press handler already unpinned it, so just leave it hidden.
+      if (this.pinnedAtPress === hint) return this.onHint(null);
+      this.pinnedHint = hint;
+      this.onHint(hint);
+    });
+  }
+
+  /** The NEXT WAVE icons, its elites ringed in their affix colour. */
+  setNextWave(monsterIds: string[], elites?: ElitePlan[]): void {
+    this.waveIcons.set(monsterIds, elites);
   }
 
   /** Counts the gold number up or down instead of snapping. */

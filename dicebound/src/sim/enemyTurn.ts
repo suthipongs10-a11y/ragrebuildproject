@@ -1,5 +1,6 @@
 import type { Content } from '../data/content';
 import { chargeEnemy } from './charge';
+import { affixSummon } from './eliteAffixes';
 import { bossRegen, extraPoison } from './elites';
 import { changeGold } from './instant';
 import { tryEnemyCast } from './skills';
@@ -19,6 +20,26 @@ function trySummon(content: Content, state: RunState, enemy: EnemyState, events:
   const helper = def.summon.monster;
   if (livingEnemies(state).filter((e) => e.monsterId === helper).length >= def.summon.max) return false;
   summon(content, state, enemy, helper, events);
+  return true;
+}
+
+/**
+ * A summoner elite: the round before its call it announces it (while there is room for a minion), then on its beat
+ * calls copies of its minion up to the affix's cap. Returns true when the call used its turn.
+ */
+function eliteSummon(content: Content, state: RunState, enemy: EnemyState, events: GameEvent[]): boolean {
+  const call = affixSummon(content, enemy);
+  if (!call) return false;
+  const { affix, rule, minion } = call;
+  const alive = (): number => livingEnemies(state).filter((e) => e.monsterId === minion).length;
+  const room = (): boolean => alive() < rule.max && livingEnemies(state).length < content.rules.maxEnemies;
+  if (enemy.age % rule.every === rule.every - 1) {
+    if (room()) events.push({ type: 'EliteAffixTriggered', uid: enemy.uid, affix: affix.id, warn: true });
+    return false;
+  }
+  if (enemy.age % rule.every !== 0 || !room()) return false;
+  events.push({ type: 'EliteAffixTriggered', uid: enemy.uid, affix: affix.id });
+  for (let i = 0; i < rule.count && room(); i++) summon(content, state, enemy, minion, events);
   return true;
 }
 
@@ -43,7 +64,7 @@ function normalAction(content: Content, state: RunState, enemy: EnemyState, atk:
   if (isFieldHelper(target)) hitHelper(content, enemy, target, atk, false, events);
   else {
     hitUnit(content, state, enemy, target, atk, false, events);
-    poisonUnit(content, target, (def.poison ?? 0) + extraPoison(content, state, enemy), events);
+    poisonUnit(content, target, (def.poison ?? 0) + extraPoison(content, state), events);
   }
   if (def.stealGold !== undefined) changeGold(content, state, -def.stealGold, 'stolen', events);
 }
@@ -90,7 +111,7 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
   }
   if (turnUsed || enemy.hp <= 0) return;
   // A summon keeps its beat; the skill waits for the next turn.
-  if (!trySummon(content, state, enemy, events)) {
+  if (!trySummon(content, state, enemy, events) && !eliteSummon(content, state, enemy, events)) {
     if (tryEnemyCast(content, state, enemy, events)) return;
     normalAction(content, state, enemy, atk, events);
   }

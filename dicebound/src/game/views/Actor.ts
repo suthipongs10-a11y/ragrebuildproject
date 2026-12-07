@@ -7,7 +7,8 @@ import { LAYOUT } from '../layout';
 import { FONT_FAMILY, UI_COLOR } from '../theme';
 import { unitPrefix } from '../unitLook';
 import { LoopFx } from './LoopFx';
-import { EliteBadge } from './EliteBadge';
+import type { EliteLook } from '../eliteLook';
+import { EliteMark } from './EliteMark';
 import { RarityAura } from './RarityAura';
 import { SkillGauge } from './SkillGauge';
 import { TauntMark } from './TauntMark';
@@ -28,10 +29,11 @@ export class Actor extends Container {
   private maxHp = 1;
   private shownHp = 1;
   private shield = 0;
-  private readonly eliteRing = new LoopFx('fx_elite_aura');
   private readonly shieldBubble = new LoopFx('fx_enemy_shield', TUNING.difficulty.loops.shieldFrames);
   private readonly shieldNumber: Text;
-  private badge: EliteBadge | null = null;
+  private elite: EliteMark | null = null;
+  /** An elite stands taller than the plain monster; breathing and death scale from this. */
+  private bodyScale = 1;
   private breathSeed = 0;
   private gauge: SkillGauge | null = null;
   private taunt: TauntMark | null = null;
@@ -55,7 +57,7 @@ export class Actor extends Container {
     this.shieldNumber.anchor.set(0, 1);
     this.shieldNumber.position.set(barWidth / 2 + sn.gap, LAYOUT.hpBar.offsetY + LAYOUT.hpBar.height + sn.lift);
     this.shieldNumber.visible = false;
-    this.addChild(this.aura, this.eliteRing, this.body, this.shieldBubble, this.aura.front, this.bar, this.stars, this.shieldNumber);
+    this.addChild(this.aura, this.body, this.shieldBubble, this.aura.front, this.bar, this.stars, this.shieldNumber);
     this.bar.position.set(-barWidth / 2, LAYOUT.hpBar.offsetY);
     // Just above the bar: below it, the back row of the formation would be cut by the battlefield's lower edge.
     // Only the team shows a tier, so enemies leave it hidden.
@@ -187,23 +189,30 @@ export class Actor extends Container {
     this.drawBar();
   }
 
-  /** Elite: a badge with the trait name over the head, and the HP its bonus gave. */
-  markElite(label: string, hp?: number): void {
+  /**
+   * Elite: taller, a glow and ring in its affix colour, a badge with its affixes over the HP bar, and the HP its bonus
+   * gave. The badge goes on `tagLayer` (above every fighter, so none covers it) when the battle gives one.
+   */
+  markElite(look: EliteLook, hp?: number, tagLayer?: Container): void {
     if (hp !== undefined) this.setHp(hp, hp, this.shield, false);
-    if (!this.badge) {
-      this.badge = new EliteBadge(this.tweener);
-      this.addChild(this.badge);
+    if (!this.elite) {
+      const elite = new EliteMark(this.body, this.tweener, this.assets);
+      this.elite = elite;
+      this.addChildAt(elite.under, this.getChildIndex(this.body));
+      elite.badge.owner = this;
+      (tagLayer ?? this).addChild(elite.badge);
+      this.once('removed', () => elite.badge.removeFromParent());
     }
-    this.badge.show(label, -this.body.height);
-    const l = TUNING.difficulty.loops;
-    this.eliteRing.place(0, -l.eliteLift, this.body.width * l.eliteWidth);
+    this.bodyScale = TUNING.difficulty.elite.scale;
+    this.body.scale.set(this.bodyScale);
+    this.elite.show(look);
   }
 
   /** Called every frame: the idle "breathing" (no allocation here). */
   breathe(timeMs: number): void {
     if (this.dead) return;
     const phase = ((timeMs + this.breathSeed) % TUNING.idle.breathPeriod) / TUNING.idle.breathPeriod;
-    this.body.scale.y = 1 + TUNING.idle.breathScale * Math.sin(phase * Math.PI * 2);
+    this.body.scale.y = this.bodyScale * (1 + TUNING.idle.breathScale * Math.sin(phase * Math.PI * 2));
     this.aura.update(timeMs);
     this.gauge?.update(timeMs);
     this.taunt?.update(timeMs);
@@ -255,13 +264,12 @@ export class Actor extends Container {
     this.bar.visible = false;
     this.shieldNumber.visible = false;
     this.shieldBubble.hide();
-    this.eliteRing.hide();
-    if (this.badge) this.badge.visible = false;
+    this.elite?.hide();
     if (this.gauge) this.gauge.visible = false;
     if (pose) this.setPose(pose);
     if (options.keep) return;
     await this.tweener.run(options.duration ?? TUNING.death.duration, (t) => {
-      this.body.scale.set(1 + 0.15 * t, 1 - 0.75 * t);
+      this.body.scale.set(this.bodyScale * (1 + 0.15 * t), this.bodyScale * (1 - 0.75 * t));
       this.body.alpha = 1 - t;
     }, easeIn);
     this.visible = false;
@@ -275,7 +283,7 @@ export class Actor extends Container {
     this.shieldNumber.visible = this.facing === -1 && this.shield > 0;
     if (this.gauge) this.gauge.visible = true;
     this.body.alpha = 1;
-    this.body.scale.set(1);
+    this.body.scale.set(this.bodyScale);
     this.body.tint = WHITE;
     this.setPose('idle');
   }

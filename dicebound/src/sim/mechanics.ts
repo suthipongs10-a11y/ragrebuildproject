@@ -1,5 +1,7 @@
 import type { Content } from '../data/content';
 import type { MechanicsDef } from '../data/gameSchema';
+import type { PeriodicDef } from '../data/mechanicSchema';
+import { affixMoves } from './eliteAffixes';
 import { gainDust, stealDust } from './forge';
 import { burnUnit } from './monsterEffects';
 import { castEnemyEffects } from './skills';
@@ -92,18 +94,24 @@ export function deathMechanics(content: Content, state: RunState, enemy: EnemySt
  */
 export function mechanicsTurn(content: Content, state: RunState, enemy: EnemyState, events: GameEvent[], busy = false): boolean {
   const m = mechanicsOf(content, enemy);
-  if (!m) return false;
-  const plates = m.plates;
+  const extra = affixMoves(content, enemy);
+  if (!m && extra.length === 0) return false;
+  const plates = m?.plates;
   if (plates && !enemy.phase2 && enemy.age % plates.regenEvery === 0 && (enemy.plates ?? 0) < plates.count) {
     enemy.plates = (enemy.plates ?? 0) + 1;
     events.push({ type: 'PlatesChanged', uid: enemy.uid, plates: enemy.plates, reason: 'regen' });
   }
-  let used = m.idle === true || busy;
-  for (const move of m.periodic ?? []) {
+  let used = m?.idle === true || busy;
+  // An elite's affix moves (a ward, a rally) keep the same beat after the monster's own; each is announced as it lands.
+  const moves: Array<{ move: PeriodicDef; affix?: string }> = [...(m?.periodic ?? []).map((move) => ({ move })), ...extra.map(({ affix, move }) => ({ move, affix: affix.id }))];
+  for (const { move, affix } of moves) {
     if (used && !move.free) continue;
     const phase = enemy.phase2 ? 2 : 1;
     if ((move.phase !== undefined && move.phase !== phase) || enemy.age % move.every !== 0) continue;
-    if (castEnemyEffects(content, state, enemy, move.id, move.effects, events) && !move.free) used = true;
+    const at = events.length;
+    const cast = castEnemyEffects(content, state, enemy, move.id, move.effects, events);
+    if (cast && affix !== undefined) events.splice(at, 0, { type: 'EliteAffixTriggered', uid: enemy.uid, affix });
+    if (cast && !move.free) used = true;
     if (enemy.hp <= 0) return true;
   }
   return used;

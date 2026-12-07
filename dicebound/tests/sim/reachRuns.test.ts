@@ -4,21 +4,24 @@ import { playRun, randomBot, type Bot } from '../../src/sim/bots/randomBot';
 import { smartBot } from '../../src/sim/bots/smartBot';
 import { runLaps } from '../../src/sim/difficulty';
 import { createRun } from '../../src/sim/run';
+import type { Content } from '../../src/data/content';
 import type { GameEvent } from '../../src/sim/types';
-import { content } from './helpers';
+import { content, noElites } from './helpers';
 
 const MAX_ACTIONS = 12000;
 const LONG_TEST_MS = 120_000;
 const MAP = 'ebbing_reach';
 
-function record(seed: number, bot: Bot): { count: number; hash: string; json: string } {
+function record(seed: number, bot: Bot, using: Content = content): { count: number; hash: string; json: string } {
   const log: GameEvent[] = [];
-  const summary = playRun(content, seed, bot, MAX_ACTIONS, (events) => log.push(...events), { mapId: MAP });
+  const summary = playRun(using, seed, bot, MAX_ACTIONS, (events) => log.push(...events), { mapId: MAP });
   const json = JSON.stringify({ log, state: summary.state });
   return { count: log.length, hash: createHash('sha256').update(JSON.stringify(log)).digest('hex').slice(0, 16), json };
 }
 
+/** Recorded before elites, played with their chance at 0; the second is the same run with elites. */
 const REACH_GOLDEN: [string, number, number, string] = ['smart', 7, 4667, '8895e7040174b0bb'];
+const REACH_ELITE_GOLDEN: [string, number, number, string] = ['smart', 7, 2730, 'da6e5b9cbfb88f4d'];
 
 describe('Ebbing Reach runs', () => {
   it('plays 10 Normal laps, with Brinegrave at lap 5 and the Hollow Bell at lap 10', () => {
@@ -34,10 +37,12 @@ describe('Ebbing Reach runs', () => {
     expect(record(11, smartBot).json).toBe(record(11, smartBot).json);
   }, LONG_TEST_MS);
 
-  it('matches its pinned golden run', () => {
-    const [name, seed] = REACH_GOLDEN;
-    const run = record(seed, name === 'smart' ? smartBot : randomBot);
-    expect([name, seed, run.count, run.hash]).toEqual(REACH_GOLDEN);
+  it('matches its pinned golden run (elites off, and as shipped)', () => {
+    for (const [golden, using] of [[REACH_GOLDEN, noElites()], [REACH_ELITE_GOLDEN, content]] as const) {
+      const [name, seed] = golden;
+      const run = record(seed, name === 'smart' ? smartBot : randomBot, using);
+      expect([name, seed, run.count, run.hash]).toEqual(golden);
+    }
   }, LONG_TEST_MS);
 
   it('bots finish runs and meet the tide, its tiles and the bosses’ mechanics', () => {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { EliteAffixDef } from './eliteSchema';
 import { lapSchema, modsSchema, monsterSkillSchema, RARITIES, raritySchema, type LapDef } from './gameSchema';
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
@@ -14,10 +15,8 @@ export type DifficultyId = z.infer<typeof difficultyIdSchema>;
  */
 export const runRulesSchema = z
   .object({
-    /** Chance (percent) that a fresh wave carries one elite (a monster with a trait from eliteTraits). */
+    /** Added to the chance (percent) that a regular wave carries an elite (elites.json levels), once elites can appear. */
     eliteChancePct: z.number().min(0).max(100),
-    /** Chance (percent) that the lead of an elite gate also carries a trait. */
-    gateEliteChancePct: z.number().min(0).max(100),
     /** Skill gauges of every monster are this much smaller (never below minSkillCharge). */
     enemyChargeCut: z.number().int().nonnegative(),
     /** Poison stacks every monster's plain attack adds. */
@@ -35,25 +34,6 @@ export const runRulesSchema = z
   .strict();
 export type RunRules = z.infer<typeof runRulesSchema>;
 export type RunRuleKey = keyof RunRules;
-
-/** A trait an elite monster carries. Each field is one existing primitive; a trait needs at least one. */
-export const eliteTraitSchema = z
-  .object({
-    id,
-    /** Starts the fight behind a shield of this share of its max HP. */
-    shieldPct: z.number().positive().optional(),
-    /** Poison stacks added by each plain attack. */
-    poison: z.number().int().positive().optional(),
-    /** The monster enrage rule (monsters.json `enrage`). */
-    enrage: z.object({ belowPct: z.number().min(1).max(99), atkPct: z.number().positive() }).optional(),
-    /** On death it splits into `count` copies of itself at `hpPct` of its max HP (summons; no trait). */
-    split: z.object({ count: z.number().int().positive(), hpPct: z.number().positive().max(100) }).optional(),
-    /** Each hit a unit lands on it sends this share (percent) of the damage back (thorns, the other way round). */
-    reflectPct: z.number().positive().max(100).optional(),
-  })
-  .strict()
-  .refine((t) => t.shieldPct !== undefined || t.poison !== undefined || t.enrage !== undefined || t.split !== undefined || t.reflectPct !== undefined, 'an elite trait needs at least one effect');
-export type EliteTraitDef = z.infer<typeof eliteTraitSchema>;
 
 /** A Hell run modifier: passive mods (the shared vocabulary) and/or run rules. */
 export const runModifierSchema = z.object({ id, icon: id, mods: modsSchema.default({}), rules: runRulesSchema.default({}) }).strict();
@@ -81,8 +61,6 @@ export const difficultySchema = z
     grantSkills: z.boolean(),
     /** Bosses listed in bossPhases get their second phase. */
     bossPhases: z.boolean(),
-    /** Elite waves (chance in rules.eliteChancePct): extra HP share and the traits that may be drawn. */
-    elite: z.object({ hpPct: z.number().nonnegative(), traits: z.array(id).min(1) }).nullable(),
     /** How many run modifiers a run rolls, [min, max]. */
     modifierCount: z.tuple([z.number().int().nonnegative(), z.number().int().nonnegative()]),
     /** Item rarity weights by source stars (items.json drops.weightsByStars shape); null = the items.json table. */
@@ -105,7 +83,6 @@ export const difficultiesFileSchema = z
     grantedSkills: z.record(id, id),
     /** Boss monster id -> its second phase. */
     bossPhases: z.record(id, bossPhaseSchema),
-    eliteTraits: z.array(eliteTraitSchema).min(1),
     modifiers: z.array(runModifierSchema),
     difficulties: z.array(difficultySchema),
   })
@@ -119,7 +96,8 @@ export interface DifficultyContent {
   skills: DifficultiesFile['skills'];
   grantedSkills: Record<string, string>;
   bossPhases: Record<string, BossPhaseDef>;
-  eliteTraits: Record<string, EliteTraitDef>;
+  /** The elite affixes (elites.json), by id: kept here for the tools that name them (see Content.elites). */
+  eliteTraits: Record<string, EliteAffixDef>;
   modifiers: Record<string, RunModifierDef>;
   levels: Record<DifficultyId, DifficultyDef>;
   /** Lap list each level plays. */
@@ -151,7 +129,6 @@ export function validateDifficulties(file: DifficultiesFile, lapSets: Record<str
     if (level.unlockedBy === level.id) problems.push(`${where}: ${level.id} cannot unlock itself`);
     if (level.modifierCount[0] > level.modifierCount[1]) problems.push(`${where}: ${level.id} modifierCount min is above max`);
     if (level.modifierCount[1] > file.modifiers.length) problems.push(`${where}: ${level.id} wants more modifiers than exist`);
-    for (const trait of level.elite?.traits ?? []) if (!file.eliteTraits.some((t) => t.id === trait)) problems.push(`${where}: unknown elite trait "${trait}"`);
     if (level.dropWeightsByStars && level.dropWeightsByStars.length !== refs.weightRows) problems.push(`${where}: ${level.id} dropWeightsByStars needs ${refs.weightRows} rows`);
     for (const row of level.dropWeightsByStars ?? []) if (RARITIES.some((r) => row[r] === undefined)) problems.push(`${where}: ${level.id} dropWeightsByStars rows need every rarity`);
     const laps = level.laps === 'normal' ? refs.normalLaps : (lapSets[level.laps] ?? []);

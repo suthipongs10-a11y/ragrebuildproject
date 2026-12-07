@@ -118,12 +118,13 @@ export function ascensionText(level: number): string {
 }
 
 /** Which tutorial tip, if any, fits the moment the game just stopped at. */
-export function tipFor(phase: string, crossesGate: boolean, hasHazards: boolean, turn: number, profile: Profile, hasFrost = false, hasTide = false): string | null {
+export function tipFor(phase: string, crossesGate: boolean, hasHazards: boolean, turn: number, profile: Profile, hasFrost = false, hasTide = false, hasElite = false): string | null {
   const candidates: string[] = [];
   if (phase === 'roll') candidates.push(turn > 1 ? 'battle' : 'roll');
   if (phase === 'roll' && hasHazards) candidates.push('hazard');
   if (phase === 'roll' && hasFrost) candidates.push('frost');
   if (phase === 'roll' && hasTide) candidates.push('tide');
+  if (phase === 'roll' && hasElite) candidates.push('elite');
   if (phase === 'decide') candidates.push(crossesGate ? 'gate' : 'decide');
   if (phase === 'upgrade') candidates.push('upgrade');
   if (phase === 'reward') candidates.push('reward');

@@ -63,6 +63,8 @@ const monsterSkillEffect = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('flip_wind') }),
   z.object({ kind: z.literal('drain_charge'), target: foeTarget }),
   z.object({ kind: z.literal('summon'), monsters: z.array(id).min(1), max: z.number().int().positive() }),
+  /** Ward: a shield on the monsters reached, `maxHpPct`% of each one's max HP; it tops a shield up to that size, never stacks past it. */
+  z.object({ kind: z.literal('ward'), target: monsterAllyTarget, maxHpPct: z.number().positive() }),
 ]);
 export type SkillEffect = z.infer<typeof unitSkillEffect> | z.infer<typeof monsterSkillEffect>;
 export type MonsterSkillEffect = z.infer<typeof monsterSkillEffect>;

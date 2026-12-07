@@ -40,3 +40,15 @@ export function eventsOf<T extends GameEvent['type']>(events: GameEvent[], type:
 export function forceMove(state: RunState, face: number, using: Content = content): { state: RunState; events: GameEvent[] } {
   return play({ ...state, forceDice: state.forceDice + 1 }, [{ type: 'roll' }, { type: 'forceDie', face }], using);
 }
+
+type EliteLevels = Record<string, Record<string, unknown>>;
+
+/** Content with every elite level's appearance rules patched (e.g. `{ chancePct: 0 }`); the rest of elites.json as is. */
+export function elitesWith(patch: Record<string, unknown>, levels?: string[]): Content {
+  const raw = RAW_CONTENT.elites as { levels: EliteLevels };
+  const patched = Object.fromEntries(Object.entries(raw.levels).map(([id, level]) => [id, levels === undefined || levels.includes(id) ? { ...level, ...patch } : level]));
+  return contentWith({ elites: { ...raw, levels: patched } });
+}
+
+/** Content where no elite can ever appear: runs must play exactly as before elites existed. */
+export const noElites = (): Content => elitesWith({ chancePct: 0, perLapPct: 0, maxChancePct: 0 });

@@ -1,5 +1,4 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
 import { formation, maxHp } from '../../sim/team';
 import type { RunState, SpawnedEnemy } from '../../sim/types';
@@ -8,6 +7,7 @@ import { arc, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
 import { UI_COLOR } from '../theme';
+import { eliteLook } from '../eliteLook';
 import { monsterPrefix, monsterRestPose, unitPrefix } from '../unitLook';
 import { fighterInfo, unitSkillOf } from '../skillText';
 import { Actor } from './Actor';
@@ -30,6 +30,8 @@ export class BattleView extends Container {
   readonly fx: FxLayer;
   private readonly world = new Container();
   private readonly actorLayer = new Container();
+  /** Elite badges, above every fighter so a monster in front never covers one. */
+  readonly tagLayer = new Container();
   private readonly actors = new Map<number, Actor>();
   private readonly enemyIds = new Map<number, string>();
   private elapsed = 0;
@@ -66,7 +68,7 @@ export class BattleView extends Container {
     this.dim.zIndex = DIM_Z;
     this.actorLayer.sortableChildren = true;
     this.actorLayer.addChild(this.dim);
-    this.world.addChild(backdrop, this.actorLayer, this.fx);
+    this.world.addChild(backdrop, this.actorLayer, this.tagLayer, this.fx);
     this.world.mask = mask;
     const frame = new Graphics().rect(0, 0, width, height).stroke({ width: FRAME_LINE, color: UI_COLOR.panelLine });
     this.addChild(this.world, mask, frame);
@@ -295,7 +297,7 @@ export class BattleView extends Container {
       if (enemy.hp > 0 && !this.actors.has(enemy.uid)) void this.addEnemy({ uid: enemy.uid, monsterId: enemy.monsterId, hp: enemy.hp });
       const actor = this.actors.get(enemy.uid);
       actor?.setHp(enemy.hp, enemy.maxHp, enemy.shield ?? 0, false);
-      if (enemy.elite && enemy.hp > 0) actor?.markElite(`${t('elite.tag')}: ${t(`elite.${enemy.elite}.name`)}`);
+      if (enemy.affixes && enemy.hp > 0) actor?.markElite(eliteLook(this.content, enemy.affixes), undefined, this.tagLayer);
       const skill = this.content.monsters[enemy.monsterId]?.skill;
       if (skill) actor?.setCharge(enemy.charge, skill.charge, false);
       if (enemy.enraged) actor?.setBasePose('enraged');

@@ -1,0 +1,20 @@
+{
+  "excludeTraits": ["elite", "boss"],
+  "excludeMechanics": ["idle", "flee"],
+  "spoils": { "chancePct": 30, "lift": 1 },
+  "levels": {
+    "normal": { "fromLap": 3, "chancePct": 10, "perLapPct": 4, "maxChancePct": 25, "maxPerWave": 1, "affixes": [{ "fromLap": 1, "count": 1 }], "hpPct": 80, "atkPct": 120, "rewardDust": 3, "rewardGold": 0 },
+    "hard": { "fromLap": 2, "chancePct": 25, "perLapPct": 4, "maxChancePct": 50, "maxPerWave": 2, "affixes": [{ "fromLap": 1, "count": 1 }], "hpPct": 100, "atkPct": 120, "rewardDust": 4, "rewardGold": 0 },
+    "hell": { "fromLap": 1, "chancePct": 30, "perLapPct": 4, "maxChancePct": 60, "maxPerWave": 2, "affixes": [{ "fromLap": 1, "count": 1 }, { "fromLap": 12, "count": 2 }], "hpPct": 120, "atkPct": 140, "rewardDust": 5, "rewardGold": 0 }
+  },
+  "affixes": [
+    { "id": "summoner", "color": "#a77bff", "icon": "status_summon", "tag": "swarm", "dust": "gem", "clashes": ["summon", "onDeath", "healer"], "summon": { "every": 2, "count": 2, "max": 2 } },
+    { "id": "berserk", "color": "#ff4433", "icon": "status_fury", "tag": "offense", "dust": "iron", "clashes": ["enrage"], "enrage": { "belowPct": 50, "atkPct": 60 } },
+    { "id": "warding", "color": "#4cc8ff", "icon": "status_def_up", "tag": "support", "dust": "gem", "clashes": ["healer"], "periodic": [{ "id": "elite_ward", "every": 2, "free": true, "effects": [{ "kind": "ward", "target": "ally_all", "maxHpPct": 15 }] }] },
+    { "id": "vampiric", "color": "#e03c9a", "icon": "status_lifesteal", "tag": "offense", "dust": "iron", "clashes": ["healer"], "lifestealPct": 50 },
+    { "id": "thorned", "color": "#7ccf4a", "icon": "icon_status_entangle", "tag": "defense", "dust": "hide", "reflectPct": 20 },
+    { "id": "splitting", "color": "#ffd23f", "icon": "status_regen", "tag": "swarm", "dust": "gem", "clashes": ["summon", "onDeath"], "split": { "count": 2, "hpPct": 35 } },
+    { "id": "ironbound", "color": "#b9c6d4", "icon": "status_armor", "tag": "defense", "dust": "hide", "hitCapPct": 20 },
+    { "id": "warbanner", "color": "#ff9d2e", "icon": "status_atk_up", "tag": "support", "dust": "iron", "periodic": [{ "id": "elite_banner", "every": 3, "free": true, "effects": [{ "kind": "rally", "target": "ally_all", "atkPct": 15, "maxPct": 45 }] }] }
+  ]
+}

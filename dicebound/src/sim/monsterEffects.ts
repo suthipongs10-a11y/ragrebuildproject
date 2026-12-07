@@ -45,6 +45,18 @@ export function applyMonsterEffect(content: Content, state: RunState, caster: En
     case 'burn':
       for (const unit of targets.filter(isUnit)) burnUnit(content, state, unit, effect.maxHpPct, 'skill', events);
       return;
+    case 'ward': {
+      // Tops each shield up to the ward's size: a warder that keeps casting never builds a wall past it.
+      const amounts: Array<{ uid: number; amount: number }> = [];
+      for (const monster of targets.filter(isMonster)) {
+        const amount = Math.round((monster.maxHp * effect.maxHpPct) / PERCENT) - (monster.shield ?? 0);
+        if (amount <= 0) continue;
+        monster.shield = (monster.shield ?? 0) + amount;
+        amounts.push({ uid: monster.uid, amount });
+      }
+      if (amounts.length > 0) events.push({ type: 'EnemyShielded', amounts });
+      return;
+    }
     case 'blast': {
       const bonus = Math.min(effect.maxBonusPct, effect.perMoltenPct * moltenAtGate(state));
       const raw = (enemyAttack(content, state, caster) * effect.atkPct * (1 + bonus / PERCENT)) / PERCENT;

@@ -47,6 +47,13 @@ export interface UnitState extends UnitStatus {
   taunt: number;
 }
 
+/** An elite rolled with the wave it belongs to: the monster at `index` of the wave, its affixes and a summoner's minion. */
+export interface ElitePlan {
+  index: number;
+  affixes: string[];
+  minion?: string;
+}
+
 export interface EnemyState extends EnemyStatus {
   uid: number;
   monsterId: string;
@@ -62,9 +69,11 @@ export interface EnemyState extends EnemyStatus {
   charge: number;
   /** Poison stacks from the team: each round deals this much damage, then drops by one. */
   poison: number;
-  /** Elite trait id (difficulties.json eliteTraits); absent on ordinary monsters. */
-  elite?: string;
-  /** Absorbs a unit's hits before HP (elite trait, run modifier); absent = none. */
+  /** Elite affix ids (elites.json); absent on ordinary monsters. */
+  affixes?: string[];
+  /** The monster a summoner elite calls (the weakest of its lap's wave pool). */
+  minion?: string;
+  /** Absorbs a unit's hits before HP (ward, run modifier); absent = none. */
   shield?: number;
   /** Key of difficulties.json `skills` used instead of the monster's own skill (granted skill, boss second phase). */
   skillRef?: string;
@@ -211,6 +220,10 @@ export interface RunState {
   enemies: EnemyState[];
   /** Monster ids of the wave after the current one (the NEXT WAVE panel). */
   nextWave: string[];
+  /** Which monsters of `nextWave` come as elites (absent = none): the panel shows them before they spawn. */
+  nextElites?: ElitePlan[];
+  /** Elites slain since the last wave clear: that clear's drop is sure and lifted (absent = none). */
+  eliteSpoils?: number;
   /** Synergy id -> active tier (1-based); absent = inactive. */
   synergies: Record<string, number>;
   turnState: TurnState;

@@ -2,7 +2,9 @@ import type { Content } from '../data/content';
 import type { LapDef } from '../data/gameSchema';
 import { resetTeamCharge } from './charge';
 import { runLaps } from './difficulty';
-import { announceShields, maybeElite, prepareEnemy } from './elites';
+import { makeElite } from './eliteAffixes';
+import { rollElites } from './eliteRoll';
+import { announceShields, prepareEnemy } from './elites';
 import { freshField, initMechanics } from './mechanics';
 import { mod, scaled } from './mods';
 import type { Rng } from './rng';
@@ -38,24 +40,37 @@ export function drawWave(content: Content, state: RunState, rng: Rng): string[] 
   return [...wave];
 }
 
-/** Brings the announced wave onto the field and announces the one after it. */
+/** Draws the wave the NEXT WAVE panel announces, and the elites it carries (none: the field is left out). */
+export function drawNextWave(content: Content, state: RunState, rng: Rng): void {
+  state.nextWave = drawWave(content, state, rng);
+  const elites = rollElites(content, state, state.nextWave, rng);
+  if (elites.length > 0) state.nextElites = elites;
+  else delete state.nextElites;
+}
+
+/** Brings the announced wave (and its elites) onto the field and announces the one after it. */
 export function spawnNextWave(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   freshField(state);
+  const elites = state.nextElites ?? [];
   state.enemies = spawn(content, state, state.nextWave);
-  state.nextWave = drawWave(content, state, rng);
-  events.push({ type: 'WaveSpawned', enemies: state.enemies.map((e) => ({ uid: e.uid, monsterId: e.monsterId, hp: e.hp })), nextWave: [...state.nextWave] });
+  drawNextWave(content, state, rng);
+  const preview = state.nextElites ? { nextElites: state.nextElites.map((plan) => ({ ...plan, affixes: [...plan.affixes] })) } : {};
+  events.push({ type: 'WaveSpawned', enemies: state.enemies.map((e) => ({ uid: e.uid, monsterId: e.monsterId, hp: e.hp })), nextWave: [...state.nextWave], ...preview });
   announceShields(state.enemies, events);
-  maybeElite(content, state, rng, events);
+  for (const plan of elites) {
+    const enemy = state.enemies[plan.index];
+    if (enemy) makeElite(content, state, enemy, plan, events);
+  }
   // A new fight: every team gauge starts over.
   resetTeamCharge(content, state, events);
 }
 
-export function spawnGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+export function spawnGate(content: Content, state: RunState, events: GameEvent[]): void {
   const gate = lapDef(content, state).gate;
   freshField(state);
   state.enemies = spawn(content, state, gate.monsters);
   events.push({ type: 'GateFightStarted', kind: gate.kind, enemies: state.enemies.map((e) => ({ uid: e.uid, monsterId: e.monsterId, hp: e.hp })) });
+  // Gate leaders, bosses and pillars never come as elites.
   announceShields(state.enemies, events);
-  if (gate.kind === 'elite') maybeElite(content, state, rng, events, true);
   resetTeamCharge(content, state, events);
 }

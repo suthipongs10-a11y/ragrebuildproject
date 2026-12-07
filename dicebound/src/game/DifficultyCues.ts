@@ -6,11 +6,13 @@ import type { Tweener } from './anim/tween';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 import { ComboBanner } from './views/ComboBanner';
+import { EliteCues } from './EliteCues';
 import type { HudView } from './views/HudView';
 
-/** Presentation for the difficulty systems: run curses, elites, entry shields and boss second phases. */
+/** Presentation for the difficulty systems: run curses, elites (EliteCues), entry shields and boss second phases. */
 export class DifficultyCues {
   private readonly banner: ComboBanner;
+  private readonly elites: EliteCues;
 
   constructor(
     private readonly content: Content,
@@ -19,11 +21,13 @@ export class DifficultyCues {
     private readonly hud: HudView,
   ) {
     this.banner = new ComboBanner(tweener);
+    this.elites = new EliteCues(content, tweener, battle, hud);
     hud.addChild(this.banner);
   }
 
   /** Plays the event if it belongs here; false means the caller should try elsewhere. */
   async play(event: GameEvent): Promise<boolean> {
+    if (await this.elites.play(event)) return true;
     const d = TUNING.difficulty;
     const { battle, hud } = this;
     switch (event.type) {
@@ -42,17 +46,6 @@ export class DifficultyCues {
           battle.fx.float(`+${amount}`, actor.x, actor.y - d.shieldFloat.lift - actor.body.height, UI_COLOR.shield, d.shieldNumber.font);
         }
         return true;
-      case 'EliteAppeared': {
-        const actor = battle.actor(event.uid);
-        if (!actor) return true;
-        const trait = t(`elite.${event.trait}.name`);
-        actor.markElite(`${t('elite.tag')}: ${trait}`, event.hp);
-        if (event.shield > 0) actor.addShield(event.shield);
-        hud.log(t('log.elite', { name: this.nameOf(event.uid), trait }));
-        void battle.fx.play(d.elite.fx, actor.x, actor.y - d.elite.fxLift, d.elite.fxScale);
-        await this.tweener.wait(d.elite.wait);
-        return true;
-      }
       case 'BossPhaseShift': {
         const actor = battle.actor(event.uid);
         const name = this.nameOf(event.uid);

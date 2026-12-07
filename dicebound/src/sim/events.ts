@@ -1,6 +1,6 @@
 import type { CharmHook, CharmRule } from '../data/charmSchema';
 import type { Rarity } from '../data/gameSchema';
-import type { Combo, DustId, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
+import type { Combo, DustId, ElitePlan, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
 import type { TideEvent } from './tideEvents';
 
 /** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, or the bazaar. */
@@ -9,7 +9,7 @@ export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm';
 export type Side = 'team' | 'enemy';
 
 /** Where dust found off the forge came from. */
-export type DustGainSource = 'shatter' | 'slag_vent' | 'kill' | 'pearl_bed';
+export type DustGainSource = 'shatter' | 'slag_vent' | 'kill' | 'pearl_bed' | 'elite';
 
 /** Which version of a skill went off: a caster with a legendary weapon adds an extra effect, a mythic weapon casts the ultimate. */
 export type SkillTier = 'normal' | 'legendary' | 'mythic';
@@ -74,7 +74,8 @@ export type GameEvent =
   | { type: 'GambleResolved'; won: boolean }
   | { type: 'TileUpgraded'; index: number; stars: number }
   | { type: 'SynergyActivated'; id: string; tier: number }
-  | { type: 'WaveSpawned'; enemies: SpawnedEnemy[]; nextWave: string[] }
+  /** `nextElites`: only present when the announced wave carries elites. */
+  | { type: 'WaveSpawned'; enemies: SpawnedEnemy[]; nextWave: string[]; nextElites?: ElitePlan[] }
   | { type: 'GateFightStarted'; kind: 'elite' | 'boss'; enemies: SpawnedEnemy[] }
   | { type: 'RoundStarted'; round: number }
   /** `crit`: a critical hit from a unit's crit stat (only set when true). */
@@ -121,8 +122,12 @@ export type GameEvent =
   | { type: 'RunEnded'; result: 'won' | 'lost' }
   /** Hell: the run modifiers rolled for this run, right after RunStarted. */
   | { type: 'RunModifiers'; ids: string[] }
-  /** A wave monster turned elite (after its WaveSpawned); `shield`: what its trait put up (0 = none), `hp`: its HP with the elite bonus. */
-  | { type: 'EliteAppeared'; uid: number; trait: string; hp: number; shield: number }
+  /** A wave monster came as an elite (after its WaveSpawned): its affixes, and its HP and attack with the elite bonus. */
+  | { type: 'EliteAppeared'; uid: number; affixes: string[]; hp: number; atk: number }
+  /** An elite affix went off (`warn`: a summoner announcing its call for next round). The effect's own events follow. */
+  | { type: 'EliteAffixTriggered'; uid: number; affix: string; warn?: true }
+  /** An elite died: the dust and gold it paid on top of its bounty. */
+  | { type: 'EliteSlain'; uid: number; affixes: string[]; dust: DustId; amount: number; gold: number }
   /** Monsters entering the field behind a shield (run modifier), after their spawn event. */
   | { type: 'EnemyShielded'; amounts: Array<{ uid: number; amount: number }> }
   /** A boss dropped below its phase threshold: from now on it casts `skillId` with a smaller gauge. */

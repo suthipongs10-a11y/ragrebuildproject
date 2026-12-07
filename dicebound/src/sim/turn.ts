@@ -16,7 +16,7 @@ import { charmLaps, runLaps, runReward } from './difficulty';
 import { flashRule, ruleValue } from './charmRules';
 import { fireCharms, startLapCharms } from './charms';
 import type { GameEvent, Phase, RunState } from './types';
-import { drawWave, lapDef, spawnGate, spawnNextWave } from './waves';
+import { drawNextWave, lapDef, spawnGate, spawnNextWave } from './waves';
 import { moveSteps, startLapWind } from './wind';
 import { countMoltenAtGate, startLapFrost } from './frostcrust';
 import { drawTideOmen, walk } from './tide';
@@ -77,7 +77,7 @@ function loseHeart(content: Content, state: RunState, events: GameEvent[]): void
 /** The fight at the gate runs to a result: this is the lap's exam. */
 function fightGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   countMoltenAtGate(content, state);
-  spawnGate(content, state, rng, events);
+  spawnGate(content, state, events);
   fieldHelpers(content, state, events);
   const kind = lapDef(content, state).gate.kind;
   let won = false;
@@ -114,7 +114,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   startLapTide(content, state, events);
   const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
   changeGold(content, state, interest, 'interest', events, false);
-  state.nextWave = drawWave(content, state, rng);
+  drawNextWave(content, state, rng);
   spawnNextWave(content, state, rng, events);
   if (won) offerReward(content, state, rng, events);
   // The charm is picked first; the camp drawn above waits for it (see charmOffer.closeOffer).

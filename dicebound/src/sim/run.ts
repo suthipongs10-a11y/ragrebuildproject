@@ -9,7 +9,7 @@ import { createRng, createRngState } from './rng';
 import { startingSkillLevels } from './skillLevels';
 import { gainUnitXp } from './team';
 import type { GameEvent, RunState, StepResult, TurnState } from './types';
-import { drawWave, spawnNextWave } from './waves';
+import { drawNextWave, spawnNextWave } from './waves';
 import { startLapWind } from './wind';
 import { startLapFrost } from './frostcrust';
 import { startTide } from './tideBoard';
@@ -119,7 +119,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   state.rerollsLeft = rerollsPerLap(content, state);
   state.nudges = nudgesPerLap(content, state);
   for (const unitId of [...rules.startingUnits, ...leader.startingUnits]) gainUnitXp(content, state, unitId, 1, events);
-  state.nextWave = drawWave(content, state, rng);
+  drawNextWave(content, state, rng);
   spawnNextWave(content, state, rng, events);
   events.push({ type: 'LapStarted', lap: 1 });
   startLapWind(content, state, rng, events);

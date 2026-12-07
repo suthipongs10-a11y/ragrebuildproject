@@ -25,13 +25,6 @@
     "swamp_witch": {"belowPct": 50, "skill": "witch_miasma", "chargeCut": 1},
     "fire_dragon": {"belowPct": 50, "skill": "dragon_inferno", "chargeCut": 1}
   },
-  "eliteTraits": [
-    {"id": "shielded", "shieldPct": 35},
-    {"id": "venomous", "poison": 2},
-    {"id": "berserk", "enrage": {"belowPct": 50, "atkPct": 60}},
-    {"id": "splitting", "split": {"count": 2, "hpPct": 35}},
-    {"id": "thorned", "reflectPct": 20}
-  ],
   "modifiers": [
     {"id": "venom_tide", "icon": "tile_swamp", "rules": {"enemyPoisonOnHit": 1}},
     {"id": "undying_bosses", "icon": "icon_heart", "rules": {"bossHealPct": 4}},
@@ -47,14 +40,13 @@
   "difficulties": [
     {
       "id": "normal", "laps": "normal", "unlockedBy": null, "shardMultiplier": 1,
-      "mods": {}, "rules": {}, "grantSkills": false, "bossPhases": false, "elite": null,
+      "mods": {}, "rules": {}, "grantSkills": false, "bossPhases": false,
       "modifierCount": [0, 0], "dropWeightsByStars": null, "charmAfterGateLaps": null
     },
     {
       "id": "hard", "laps": "hard", "unlockedBy": "normal", "shardMultiplier": 2,
-      "mods": {"hearts": -1}, "rules": {"eliteChancePct": 60, "gateEliteChancePct": 100, "riskHarmPct": 25},
+      "mods": {"hearts": -1}, "rules": {"riskHarmPct": 25},
       "grantSkills": true, "bossPhases": true,
-      "elite": {"hpPct": 30, "traits": ["shielded", "venomous", "berserk", "splitting", "thorned"]},
       "modifierCount": [0, 0],
       "dropWeightsByStars": [
         {"common": 55, "advanced": 29, "rare": 11.5, "legendary": 4, "mythic": 0.5},
@@ -65,9 +57,8 @@
     },
     {
       "id": "hell", "laps": "hell", "unlockedBy": "hard", "shardMultiplier": 3,
-      "mods": {"hazardCount": 1, "hearts": -1}, "rules": {"eliteChancePct": 70, "gateEliteChancePct": 100, "enemyChargeCut": 1, "riskHarmPct": 50, "bossHealPct": 3, "enemyShieldPct": 10},
+      "mods": {"hazardCount": 1, "hearts": -1}, "rules": {"enemyChargeCut": 1, "riskHarmPct": 50, "bossHealPct": 3, "enemyShieldPct": 10},
       "grantSkills": true, "bossPhases": true,
-      "elite": {"hpPct": 60, "traits": ["shielded", "venomous", "berserk", "splitting", "thorned"]},
       "modifierCount": [1, 2],
       "dropWeightsByStars": [
         {"common": 50, "advanced": 30, "rare": 14, "legendary": 5.2, "mythic": 0.8},

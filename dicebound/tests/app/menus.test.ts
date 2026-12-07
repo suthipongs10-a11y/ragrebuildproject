@@ -14,6 +14,9 @@ describe('tutorial tips', () => {
     expect(tipFor('decide', false, false, 3, profile)).toBe('decide');
     profile.tips.push('battle');
     expect(tipFor('roll', false, true, 9, profile)).toBe('hazard');
+    expect(tipFor('roll', false, false, 9, profile, false, false, true)).toBe('elite');
+    profile.tips.push('elite');
+    expect(tipFor('roll', false, false, 9, profile, false, false, true)).toBeNull();
   });
 });
 

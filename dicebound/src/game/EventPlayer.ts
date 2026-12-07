@@ -215,7 +215,7 @@ export class EventPlayer {
         await hud.banner('banner_synergy');
         return;
       case 'WaveSpawned':
-        hud.setNextWave(event.nextWave);
+        hud.setNextWave(event.nextWave, event.nextElites);
         await battle.spawnEnemies(event.enemies);
         return;
       case 'GateFightStarted': {

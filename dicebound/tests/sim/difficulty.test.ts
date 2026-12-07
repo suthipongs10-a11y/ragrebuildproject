@@ -5,13 +5,17 @@ import { playRun, randomBot } from '../../src/sim/bots/randomBot';
 import { smartBot } from '../../src/sim/bots/smartBot';
 import { difficultyUnlocked, lapsFor, runLaps, runReward, runShards } from '../../src/sim/difficulty';
 import { createRun } from '../../src/sim/run';
+import type { Content } from '../../src/data/content';
 import type { GameEvent } from '../../src/sim/types';
-import { content, eventsOf } from './helpers';
+import { content, eventsOf, noElites } from './helpers';
 
 const MAX_ACTIONS = 8000;
 const LONG_TEST_MS = 120_000;
 
-/** Event streams recorded before difficulties existed (RunReward is new and left out of the hash). */
+/**
+ * Event streams recorded before difficulties existed (RunReward is new and left out of the hash).
+ * They are played with elites switched off (elites.json chance 0): such a run must not change at all.
+ */
 // Re-pinned when the charm pool grew to 55 (charm offers changed the runs; rules did not),
 // and again when every tile got an item slot, more drop chances and plain finds (drops now roll differently).
 const GOLDEN: Array<[string, number, number, string]> = [
@@ -22,10 +26,19 @@ const GOLDEN: Array<[string, number, number, string]> = [
   ['smart', 42, 3162, '9d898cd68db837bd'],
   ['smart', 20261206, 3205, '5cd69cec865814e4'],
 ];
+/** The same runs with elites as shipped (from lap 3 on Normal): pinned when elites came in. */
+const ELITE_GOLDEN: Array<[string, number, number, string]> = [
+  ['random', 7, 2373, 'efd4b7f2e39a97f6'],
+  ['random', 42, 1101, '21feda01860522a5'],
+  ['random', 20261206, 1367, 'fe9ae5ed4a1c5e4d'],
+  ['smart', 7, 4033, '1cde342888ea260b'],
+  ['smart', 42, 3229, '68fd68d68bd45304'],
+  ['smart', 20261206, 3322, '222d2769edb91df6'],
+];
 
-function record(seed: number, bot: typeof randomBot, options?: Parameters<typeof playRun>[5]): { log: GameEvent[]; json: string } {
+function record(seed: number, bot: typeof randomBot, options?: Parameters<typeof playRun>[5], using: Content = content): { log: GameEvent[]; json: string } {
   const log: GameEvent[] = [];
-  const summary = playRun(content, seed, bot, MAX_ACTIONS, (events) => log.push(...events), options);
+  const summary = playRun(using, seed, bot, MAX_ACTIONS, (events) => log.push(...events), options);
   return { log, json: JSON.stringify({ log, state: summary.state }) };
 }
 
@@ -39,8 +52,17 @@ describe('difficulty levels', () => {
     }
   });
 
-  it('plays the same Normal run, event for event, as before difficulties existed', () => {
+  it('plays the same Normal run, event for event, as before difficulties existed (and before elites, with their chance at 0)', () => {
+    const off = noElites();
     for (const [name, seed, count, hash] of GOLDEN) {
+      const { log } = record(seed, name === 'smart' ? smartBot : randomBot, undefined, off);
+      const old = log.filter((event) => event.type !== 'RunReward');
+      expect([name, seed, old.length, createHash('sha256').update(JSON.stringify(old)).digest('hex').slice(0, 16)]).toEqual([name, seed, count, hash]);
+    }
+  }, LONG_TEST_MS);
+
+  it('plays the pinned Normal runs with elites', () => {
+    for (const [name, seed, count, hash] of ELITE_GOLDEN) {
       const { log } = record(seed, name === 'smart' ? smartBot : randomBot);
       const old = log.filter((event) => event.type !== 'RunReward');
       expect([name, seed, old.length, createHash('sha256').update(JSON.stringify(old)).digest('hex').slice(0, 16)]).toEqual([name, seed, count, hash]);

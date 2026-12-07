@@ -1,7 +1,7 @@
 import type { Content } from '../data/content';
 import type { HelperDef } from '../data/helperSchema';
 import { chargeEnemy } from './charge';
-import { reflectedDamage } from './elites';
+import { capHit, reflectedDamage } from './eliteAffixes';
 import { helperDef, helpersOf, helperUid, starMultiplier } from './helpers';
 import type { Rng } from './rng';
 import { lowestBy, planTargets } from './skills';
@@ -108,12 +108,12 @@ function strikeEnemy(content: Content, state: RunState, helper: FieldHelper, def
   const full = Math.max(content.rules.minDamage, Math.round(crit ? raw * content.items.critMultiplier : raw) - target.armor);
   const absorbed = Math.min(target.shield ?? 0, full);
   if (absorbed > 0) target.shield = (target.shield ?? 0) - absorbed;
-  const damage = mitigatedHit(content, state, target, full - absorbed, false, events);
+  const damage = capHit(content, target, mitigatedHit(content, state, target, full - absorbed, false, events), events);
   events.push(crit ? { type: 'UnitAttacked', side: 'team', source: helper.uid, target: target.uid, damage, absorbed, area, crit } : { type: 'UnitAttacked', side: 'team', source: helper.uid, target: target.uid, damage, absorbed, area });
   const dealt = Math.min(target.hp, damage);
   woundEnemy(content, state, target, damage, events);
   chargeEnemy(content, target, content.rules.skills.chargeOnHurt, events);
-  const back = Math.min(helper.hp, reflectedDamage(content, target, dealt));
+  const back = helper.hp > 0 ? Math.min(helper.hp, reflectedDamage(content, target, dealt, events)) : 0;
   if (back > 0 && helper.hp > 0) {
     helper.hp -= back;
     events.push({ type: 'ThornsDamage', source: target.uid, target: helper.uid, damage: back });

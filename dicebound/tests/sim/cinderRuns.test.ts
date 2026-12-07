@@ -4,15 +4,16 @@ import { playRun, randomBot, type Bot } from '../../src/sim/bots/randomBot';
 import { smartBot } from '../../src/sim/bots/smartBot';
 import { runLaps } from '../../src/sim/difficulty';
 import { createRun } from '../../src/sim/run';
+import type { Content } from '../../src/data/content';
 import type { GameEvent } from '../../src/sim/types';
-import { content } from './helpers';
+import { content, noElites } from './helpers';
 
 const MAX_ACTIONS = 12000;
 const LONG_TEST_MS = 120_000;
 
-function record(mapId: string, seed: number, bot: Bot): { count: number; hash: string; json: string } {
+function record(mapId: string, seed: number, bot: Bot, using: Content = content): { count: number; hash: string; json: string } {
   const log: GameEvent[] = [];
-  const summary = playRun(content, seed, bot, MAX_ACTIONS, (events) => log.push(...events), { mapId });
+  const summary = playRun(using, seed, bot, MAX_ACTIONS, (events) => log.push(...events), { mapId });
   const json = JSON.stringify({ log, state: summary.state });
   return { count: log.length, hash: createHash('sha256').update(JSON.stringify(log)).digest('hex').slice(0, 16), json };
 }
@@ -23,6 +24,12 @@ const GALE_GOLDEN: Array<[string, number, number, string]> = [
   ['random', 42, 3188, '0d037b40d04a6b6a'],
 ];
 const CINDER_GOLDEN: [string, number, number, string] = ['smart', 7, 4597, '1710830943a86f59'];
+// The goldens above were recorded before elites and are played with their chance at 0; these are the same runs with elites.
+const GALE_ELITE_GOLDEN: Array<[string, number, number, string]> = [
+  ['smart', 7, 4669, 'c04fd0236a246bfb'],
+  ['random', 42, 4663, '266ba4d9a3493859'],
+];
+const CINDER_ELITE_GOLDEN: [string, number, number, string] = ['smart', 7, 4244, '3b514c47d1082671'];
 
 describe('Cinderfrost Deeps runs', () => {
   it('plays 10 Normal laps in three zones, with Brannoch at lap 5 and Kaldrith (and three pillars) at lap 10', () => {
@@ -37,16 +44,20 @@ describe('Cinderfrost Deeps runs', () => {
     expect(record('cinderfrost', 11, smartBot).json).toBe(record('cinderfrost', 11, smartBot).json);
   }, LONG_TEST_MS);
 
-  it('matches its pinned golden run', () => {
-    const [name, seed] = CINDER_GOLDEN;
-    const run = record('cinderfrost', seed, name === 'smart' ? smartBot : randomBot);
-    expect([name, seed, run.count, run.hash]).toEqual(CINDER_GOLDEN);
+  it('matches its pinned golden run (elites off, and as shipped)', () => {
+    for (const [golden, using] of [[CINDER_GOLDEN, noElites()], [CINDER_ELITE_GOLDEN, content]] as const) {
+      const [name, seed] = golden;
+      const run = record('cinderfrost', seed, name === 'smart' ? smartBot : randomBot, using);
+      expect([name, seed, run.count, run.hash]).toEqual(golden);
+    }
   }, LONG_TEST_MS);
 
-  it('leaves Gale Road event for event as it was', () => {
-    for (const [name, seed, count, hash] of GALE_GOLDEN) {
-      const run = record('gale_road', seed, name === 'smart' ? smartBot : randomBot);
-      expect([name, seed, run.count, run.hash]).toEqual([name, seed, count, hash]);
+  it('leaves Gale Road event for event as it was (elites off), and pins it with elites', () => {
+    for (const [goldens, using] of [[GALE_GOLDEN, noElites()], [GALE_ELITE_GOLDEN, content]] as const) {
+      for (const [name, seed, count, hash] of goldens) {
+        const run = record('gale_road', seed, name === 'smart' ? smartBot : randomBot, using);
+        expect([name, seed, run.count, run.hash]).toEqual([name, seed, count, hash]);
+      }
     }
   }, LONG_TEST_MS);
 
