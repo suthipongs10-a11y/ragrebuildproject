@@ -34,8 +34,8 @@ export class SkillBanner extends Container {
     this.eventMode = 'none';
   }
 
-  async play(unit: string, skill: string, level: string): Promise<void> {
-    const { in: pop, hold, out, startScale } = TUNING.skill.levelUp.banner;
+  async play(unit: string, skill: string, level: string, holdOverride?: number): Promise<void> {
+    const { in: pop, hold: baseHold, out, startScale } = TUNING.skill.levelUp.banner;
     this.unit.text = unit;
     this.skillLabel.text = skill;
     this.level.text = level;
@@ -46,7 +46,7 @@ export class SkillBanner extends Container {
       this.scale.set(calm ? 1 : startScale + (1 - startScale) * backOut(t));
     });
     this.scale.set(1);
-    await this.tweener.wait(hold);
+    await this.tweener.wait(holdOverride ?? baseHold);
     await this.tweener.run(out, (t) => {
       this.alpha = 1 - t;
     }, easeIn);
