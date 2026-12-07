@@ -18,7 +18,16 @@ export const INV = {
   swipe: { min: 150, maxDrift: 120 },
   /** Right column: bag grid, then skills. */
   bag: { x: 930, y: 176, w: 946, headH: 56, tile: 164, gap: 14, cols: 5, gridY: 240 },
-  skills: { headY: 590, cardY: 660, cardH: 382, gap: 26, pad: 18, title: 38, line: 32, body: 36, activeBorder: 7 },
+  skills: {
+    headY: 590, rowY: 646, chipH: 200, gap: 20, pad: 14, iconSize: 92, name: 36, nameGap: 4, line: 32, pill: 28, descSizes: [32, 30, 28], descLines: 2, activeBorder: 6, idleAlpha: 0.7, secondPathLevel: 5,
+    glow: [{ w: 16, alpha: 0.16 }, { w: 9, alpha: 0.28 }],
+    classColor: { knight: 0x4f86c9, warrior: 0xcf5a3c, cleric: 0xd9b84a, mage: 0x8a5fe0, archer: 0x4fae62 } as Record<string, number>,
+    /** Drawn stand-in icons: corner radius share, rim width, bevel inset, glyph radius share, art share inside a tier frame, "+" size, padlock share, lock dim, "Lv" size. */
+    icon: { radius: 0.2, rim: 3, inset: 6, glyph: 0.36, inside: 0.62, plus: 36, lock: 0.34, lockDim: 0.7, lvSize: 28 },
+    /** Path strip: height, slim placeholder height, emblem, name box, tier icons (size, x of the first, step), extra tap room, wash. */
+    strip: { gap: 10, h: 92, slimH: 70, radius: 18, pad: 14, emblem: 60, name: 34, levelSize: 30, levelPull: 4, nameW: 236, icon: 76, tierX: 340, tierStep: 116, hitPad: 6, wash: 0.16, line: 4, slotLock: 30 },
+    tip: { w: 760, pad: 22, tag: 30, title: 38, body: 34, radius: 18, line: 4, gap: 8, back: 0x1b1024, backAlpha: 0.97, gapAbove: 8 },
+  },
   /** Item tile: rarity frame, corner gems, lock mark, "better" arrow. */
   tile: { radius: 18, lineByRarity: [4, 5, 6, 8, 10], iconShare: 0.82, gem: 12, gemStep: 26, gemInset: 14, lockSize: 22, upSize: 17, dimAlpha: 0.38, selectLine: 6, back: 0x1b1024, emptyLine: 0x5a4670, ghost: 0x6a5880 },
   /** Pack 09 item art: share of the frame the sprite fills, aura size relative to the frame, aura frame time (ms). */

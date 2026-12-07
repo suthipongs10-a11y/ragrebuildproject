@@ -224,7 +224,7 @@ export class CharacterSheet extends Container {
     });
     this.dust.set(dustOf(state));
     this.altar.refresh(state, editable);
-    this.skills.show(content, state, unit, editable ? (skillId) => this.send({ type: 'chooseSkill', uid: unit.uid, skillId }) : null);
+    this.skills.show(content, state, unit, { pick: editable ? (skillId) => this.send({ type: 'chooseSkill', uid: unit.uid, skillId }) : null, send: editable ? this.send : null });
     this.drawDetail(state, unit);
     this.flashUpgraded(unit);
   }
