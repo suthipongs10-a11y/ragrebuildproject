@@ -23,6 +23,8 @@ import { runSetupRows, type RunSetupChoice } from './runSetup';
 import type { SaveService } from './save';
 import { SpireSession, type Screen } from './spireSession';
 
+/** The leader picker covers the game completely, like the menus it follows. */
+const LEADER_BACKDROP_ALPHA = 1;
 const SEED_RANGE = 0x7fffffff;
 /** Lets the result banner land before the summary covers it. */
 const RESULT_DELAY_MS = 1600;
@@ -55,7 +57,7 @@ export class App {
       openMainMenu: () => this.openMainMenu(),
     });
     this.game = this.createGame();
-    this.leaderCards = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'));
+    this.leaderCards = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'), LEADER_BACKDROP_ALPHA);
     this.input = new Input((action) => this.handle(action), (device) => this.game.setDevice(device));
     this.input.attach(window);
     pixi.ticker.add((ticker) => {
@@ -110,6 +112,9 @@ export class App {
   // ---------- screens ----------
 
   private push(screen: Screen): void {
+    // Menus only dim what is under them; hide the previous menu so it cannot show through (the Spire scene stays visible under pause).
+    const below = this.screens[this.screens.length - 1];
+    if (below && below !== this.spire.scene) below.visible = false;
     this.screens.push(screen);
     this.pixi.stage.addChild(screen);
   }
@@ -117,6 +122,8 @@ export class App {
   private pop(): void {
     const screen = this.screens.pop();
     if (screen) this.pixi.stage.removeChild(screen);
+    const below = this.screens[this.screens.length - 1];
+    if (below) below.visible = true;
   }
 
   private closeAll(): void {

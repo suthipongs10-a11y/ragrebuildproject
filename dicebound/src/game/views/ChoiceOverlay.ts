@@ -26,6 +26,7 @@ export interface ChoiceCard {
 const CARD = { width: 400, height: 560, gap: 44, icon: 200, pad: 26, radius: 14, line: 4 };
 const DIM_ALPHA = 0.78;
 const TITLE_Y = 120;
+const SUBTITLE_Y = 182;
 const CARDS_Y = 220;
 const BUTTON = { width: 340, height: 80, y: 850, gap: 28 };
 const DISABLED_ALPHA = 0.45;
@@ -42,6 +43,8 @@ export class ChoiceOverlay extends Container {
   constructor(
     private readonly buttonNormal: Texture,
     private readonly buttonPressed: Texture,
+    /** 1 hides whatever is under the overlay (the leader picker); the default lets the game show through. */
+    private readonly backdropAlpha = DIM_ALPHA,
   ) {
     super();
     this.visible = false;
@@ -65,16 +68,22 @@ export class ChoiceOverlay extends Container {
   }
 
   /** `buttons` sit in a row under the cards; the last one is what the cancel key presses. */
-  show(title: string, cards: ChoiceCard[], buttons: ChoiceButton[] = []): void {
+  show(title: string, cards: ChoiceCard[], buttons: ChoiceButton[] = [], subtitle = ''): void {
     this.hide();
     this.visible = true;
-    const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: DIM_ALPHA });
+    const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: this.backdropAlpha });
     // Swallow clicks so the board underneath cannot be used while the choice is open.
     dim.eventMode = 'static';
     const heading = label(title, TEXT.big, UI_COLOR.gold, true);
     heading.anchor.set(0.5);
     heading.position.set(DESIGN_WIDTH / 2, TITLE_Y);
     this.addChild(dim, heading);
+    if (subtitle) {
+      const sub = label(subtitle, TEXT.label, UI_COLOR.text, true);
+      sub.anchor.set(0.5);
+      sub.position.set(DESIGN_WIDTH / 2, SUBTITLE_Y);
+      this.addChild(sub);
+    }
 
     const total = cards.length * CARD.width + (cards.length - 1) * CARD.gap;
     cards.forEach((card, i) => {

@@ -242,7 +242,7 @@ export class GameScene extends Container {
     if (state.phase !== 'charm') this.charmOffer.hide();
     else return this.charmOffer.show(state, send);
     const choice = phaseChoice(this.content, this.assets, state, send);
-    if (choice) this.overlay.show(choice.title, choice.cards, choice.buttons);
+    if (choice) this.overlay.show(choice.title, choice.cards, choice.buttons, choice.subtitle);
   }
 
   private hoverTile(index: number | null): void {

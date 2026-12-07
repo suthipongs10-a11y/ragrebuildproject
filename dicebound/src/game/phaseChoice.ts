@@ -9,6 +9,7 @@ import type { ChoiceButton, ChoiceCard } from './views/ChoiceOverlay';
 
 export interface PhaseChoice {
   title: string;
+  subtitle?: string;
   cards: ChoiceCard[];
   buttons: ChoiceButton[];
 }
@@ -26,8 +27,9 @@ export function phaseChoice(content: Content, assets: GameAssets, state: RunStat
     if (prices.reroll !== null) buttons.push({ label: t('ui.redraw', { cost: prices.reroll }), enabled: state.gold >= prices.reroll, onPress: () => send({ type: 'rerollReward' }) });
     if (prices.heart !== null) buttons.push({ label: t('ui.buy_heart', { cost: prices.heart }), enabled: state.gold >= prices.heart, onPress: () => send({ type: 'buyHeart' }) });
     if (state.rewardsTaken > 0) buttons.push({ label: t('ui.leave_camp'), enabled: true, onPress: () => send({ type: 'leaveCamp' }) });
-    const title = state.rewardsTaken === 0 ? t('ui.camp') : t('ui.camp_more', { cost: prices.reward });
-    return { title: `${title}   ·   ${t('ui.cost', { cost: state.gold })}`, cards, buttons };
+    // After the free pick the second screen is a paid extra: say so plainly and show price and purse.
+    if (state.rewardsTaken > 0) return { title: t('ui.camp_more'), subtitle: t('ui.camp_more_sub', { cost: prices.reward, gold: state.gold }), cards, buttons };
+    return { title: `${t('ui.camp')}   ·   ${t('ui.cost', { cost: state.gold })}`, cards, buttons };
   }
   if (state.phase === 'shop') {
     const cards = state.shop.map((offer, index): ChoiceCard => {

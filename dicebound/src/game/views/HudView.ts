@@ -37,6 +37,16 @@ export class HudView extends Container {
   private readonly bannerSprite = new Sprite();
   private shownGold = 0;
   private heartMax = 0;
+  /** The hint a tap pinned on screen (touch has no hover); null when nothing is pinned. */
+  private pinnedHint: string | null = null;
+  /** What was pinned when the current press began, so a second tap on the same icon can unpin it. */
+  private pinnedAtPress: string | null = null;
+  private readonly onPressAnywhere = (): void => {
+    this.pinnedAtPress = this.pinnedHint;
+    if (this.pinnedHint === null) return;
+    this.pinnedHint = null;
+    this.onHint(null);
+  };
 
   constructor(
     private readonly content: Content,
@@ -48,6 +58,8 @@ export class HudView extends Container {
     super();
     const top = LAYOUT.topBar;
     this.fitHearts(content.rules.hearts);
+    // A press anywhere clears a pinned hint; a tap that lands on an icon pins it again (or toggles it off).
+    window.addEventListener('pointerdown', this.onPressAnywhere, true);
     const coin = new Sprite(assets.frame('icon_gold'));
     coin.width = top.iconSize;
     coin.height = top.iconSize;
@@ -120,6 +132,7 @@ export class HudView extends Container {
     this.counts.text = `${t('ui.rerolls', { n: state.rerollsLeft })}    ${t('ui.force_dice', { n: state.forceDice })}`;
     this.setNextWave(state.nextWave);
     this.statusIcons.removeChildren();
+    this.pinnedHint = null;
     const { faceSize, faceGap, iconSize, iconGap, rowGap } = LAYOUT.status;
     // Row 1: the six sides of the die, special faces shown in place of their pips.
     state.dieFaces.forEach((faceId, i) => {
@@ -144,6 +157,11 @@ export class HudView extends Container {
     }
   }
 
+  override destroy(options?: Parameters<Container['destroy']>[0]): void {
+    window.removeEventListener('pointerdown', this.onPressAnywhere, true);
+    super.destroy(options);
+  }
+
   private addStatusIcon(frameId: string, x: number, y: number, size: number, hint: string | null): void {
     const icon = new Sprite(this.assets.frame(frameId));
     icon.width = size;
@@ -152,7 +170,15 @@ export class HudView extends Container {
     if (hint) {
       icon.eventMode = 'static';
       icon.on('pointerover', () => this.onHint(hint));
-      icon.on('pointerout', () => this.onHint(null));
+      icon.on('pointerout', () => {
+        if (this.pinnedHint !== hint) this.onHint(null);
+      });
+      icon.on('pointertap', () => {
+        // Same icon tapped twice: the press handler already unpinned it, so just leave it hidden.
+        if (this.pinnedAtPress === hint) return this.onHint(null);
+        this.pinnedHint = hint;
+        this.onHint(hint);
+      });
     }
     this.statusIcons.addChild(icon);
   }
