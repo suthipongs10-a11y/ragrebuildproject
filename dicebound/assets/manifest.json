@@ -71,6 +71,10 @@
   "living_board": [
    "atlases/living_board-0.webp",
    "atlases/living_board-1.webp"
+  ],
+  "fortune": [
+   "atlases/fortune-0.webp",
+   "atlases/fortune-1.webp"
   ]
  },
  "frames": {
@@ -14554,6 +14558,249 @@
    "h": 256,
    "anchor": "bottom",
    "blend": "normal"
+  },
+  "spirit_triple_idle_a": {
+   "atlas": "atlases/fortune-1.webp",
+   "x": 2,
+   "y": 2,
+   "w": 320,
+   "h": 320,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "spirit_triple_cast": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1612,
+   "y": 1546,
+   "w": 320,
+   "h": 320,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "spirit_triple_bless": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1290,
+   "y": 1546,
+   "w": 320,
+   "h": 320,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "spirit_straight_idle_a": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 968,
+   "y": 1546,
+   "w": 320,
+   "h": 320,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "spirit_straight_cast": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 646,
+   "y": 1546,
+   "w": 320,
+   "h": 320,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "spirit_straight_bless": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 324,
+   "y": 1546,
+   "w": 320,
+   "h": 320,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "spirit_jackpot_idle_a": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 2,
+   "y": 1546,
+   "w": 320,
+   "h": 320,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "spirit_jackpot_cast": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1482,
+   "y": 1160,
+   "w": 320,
+   "h": 320,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "spirit_jackpot_bless": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1160,
+   "y": 1160,
+   "w": 320,
+   "h": 320,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "fx_spirit_summon_0": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 774,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_spirit_summon_1": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1160,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_spirit_summon_2": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1546,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_spirit_summon_3": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 2,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_spirit_summon_4": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 388,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_spirit_summon_5": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 774,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_jackpot_0": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 388,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_jackpot_1": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 774,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_jackpot_2": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1160,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_jackpot_3": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1546,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_jackpot_4": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 2,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_combo_jackpot_5": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 388,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_blessing_shower_0": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_blessing_shower_1": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 388,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_blessing_shower_2": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 774,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_blessing_shower_3": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1160,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_blessing_shower_4": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 1546,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_blessing_shower_5": {
+   "atlas": "atlases/fortune-0.webp",
+   "x": 2,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
   }
  },
  "images": {
@@ -14837,6 +15084,21 @@
    "w": 1072,
    "h": 300
   },
+  "portrait_spirit_jackpot": {
+   "file": "images/portrait_spirit_jackpot.webp",
+   "w": 768,
+   "h": 696
+  },
+  "portrait_spirit_straight": {
+   "file": "images/portrait_spirit_straight.webp",
+   "w": 768,
+   "h": 511
+  },
+  "portrait_spirit_triple": {
+   "file": "images/portrait_spirit_triple.webp",
+   "w": 768,
+   "h": 699
+  },
   "store_itch_cover": {
    "file": "images/store_itch_cover.webp",
    "w": 1536,
@@ -14871,6 +15133,11 @@
    "file": "images/ui_character_sheet_panel.webp",
    "w": 1024,
    "h": 674
+  },
+  "ui_combo_plate": {
+   "file": "images/ui_combo_plate.webp",
+   "w": 1024,
+   "h": 346
   },
   "ui_divine_cutin": {
    "file": "images/ui_divine_cutin.webp",

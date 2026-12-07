@@ -51,7 +51,7 @@ export class SlamWord extends Container {
     this.word.style.fontSize = S.word[intensity] ?? S.word[2] ?? S.sub;
     this.drawPlate();
     // Long words (STRAIGHT!, the Thai ones) shrink to stay on the plate.
-    const room = (this.plate.visible ? this.plate.width : S.plateW) - S.fitPad * 2;
+    const room = this.plate.visible ? this.plate.width * S.artWindow.w - S.artPad * 2 : S.plateW - S.fitPad * 2;
     this.word.scale.set(1);
     if (this.word.width > room) this.word.style.fontSize = Math.floor((this.word.style.fontSize * room) / this.word.width);
     this.word.style.stroke = { color: UI_COLOR.black, width: Math.round(this.word.style.fontSize * S.wordStroke) };
@@ -86,7 +86,7 @@ export class SlamWord extends Container {
   private setSub(sub: string): void {
     this.sub.text = sub;
     this.sub.visible = sub.length > 0;
-    const inner = (this.plate.visible ? this.plate.height : S.plateH) / 2 - S.fitPadY;
+    const inner = this.plate.visible ? (this.plate.height * S.artWindow.h) / 2 - S.artPadY : S.plateH / 2 - S.fitPadY;
     const subH = this.sub.height;
     this.sub.y = inner - subH / 2;
     const bottom = this.sub.visible ? this.sub.y - subH / 2 - S.subGap : inner;

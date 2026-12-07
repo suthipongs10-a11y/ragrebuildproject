@@ -76,6 +76,10 @@ export const SPIRIT_TUNING = {
     plateH: 186,
     /** The painted plate is drawn this wide. */
     plateArtW: 700,
+    /** The painted plate's dark window (share of its width / height, centred): words stay inside it, `artPad` / `artPadY` in from its edges. */
+    artWindow: { w: 0.77, h: 0.64 },
+    artPad: 22,
+    artPadY: 16,
     /** Words stay this far inside the plate's top and bottom edge. */
     fitPadY: 16,
     /** Share of a text box that is ink (the rest is line spacing, stroke and shadow room); only the ink must fit. */
