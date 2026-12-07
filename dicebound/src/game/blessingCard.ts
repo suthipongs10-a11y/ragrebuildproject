@@ -17,13 +17,20 @@ const BLESSING_ICON: Partial<Record<Blessing['kind'], string>> = {
   heal_pct: 'icon_potion',
   nudges: 'icon_double_dice',
   skill_level: 'icon_action_upgrade',
-  tile_upgrade: 'ui_star_full',
+  tile_upgrade: 'icon_star',
 };
 
 /** The picture a blessing shows: the relic's, charm's or face's own, a dust pile, else its kind's icon (the star when none is drawn). */
 function iconOf(content: Content, assets: GameAssets, b: Blessing): string {
   const own = b.kind === 'relic' ? content.relics[b.relicId]?.icon : b.kind === 'charm' ? content.charms[b.charmId]?.icon : b.kind === 'die_face' ? content.faces[b.faceId]?.icon : b.kind === 'dust' ? `icon_dust_${b.dust}_pile` : BLESSING_ICON[b.kind];
   return own && assets.has(own) ? own : 'icon_star';
+}
+
+/** "9 (+1★), 16 (+2★)": a tile drawn twice gains two stars, so it is listed once with its total. */
+function starsPerTile(tiles: number[]): string {
+  const counts = new Map<number, number>();
+  for (const i of tiles) counts.set(i, (counts.get(i) ?? 0) + 1);
+  return [...counts].map(([i, n]) => t('blessing.tile_upgrade.entry', { tile: i + 1, n })).join(', ');
 }
 
 /** The blessing's line, every number already worked out by the sim. */
@@ -34,7 +41,7 @@ function blessingBody(b: Blessing): string {
     case 'item':
       return t('blessing.item.desc', { rarity: t(`rarity.${b.rarity}`) });
     case 'tile_upgrade':
-      return t('blessing.tile_upgrade.desc', { value: b.tiles.length, tiles: b.tiles.map((i) => i + 1).join(', ') });
+      return t('blessing.tile_upgrade.desc', { value: b.tiles.length, tiles: starsPerTile(b.tiles) });
     case 'die_face':
       return t('blessing.die_face.desc', { face: t(`face.${b.faceId}.name`), value: b.face });
     case 'dust':
