@@ -21,6 +21,8 @@ export interface ChoiceCard {
   footer: string;
   enabled: boolean;
   onPick: () => void;
+  /** Border and tint of the card back (a wanderer's stall, a hare's gift); gold when left out. */
+  accent?: number;
 }
 
 const CARD = { width: 400, height: 560, gap: 44, icon: 200, pad: 26, radius: 14, line: 4 };
@@ -30,6 +32,8 @@ const SUBTITLE_Y = 182;
 const CARDS_Y = 220;
 const BUTTON = { width: 340, height: 80, y: 850, gap: 28 };
 const DISABLED_ALPHA = 0.45;
+/** The host of a choice (Mossbell at his stall, the hare with its gifts) stands beside the title. */
+const MASCOT = { height: 120, gap: 28, y: TITLE_Y + 52, tintAlpha: 0.12 };
 
 /** A modal row of cards: used for picking a leader, a gate reward, and shopping. */
 export class ChoiceOverlay extends Container {
@@ -68,7 +72,7 @@ export class ChoiceOverlay extends Container {
   }
 
   /** `buttons` sit in a row under the cards; the last one is what the cancel key presses. */
-  show(title: string, cards: ChoiceCard[], buttons: ChoiceButton[] = [], subtitle = ''): void {
+  show(title: string, cards: ChoiceCard[], buttons: ChoiceButton[] = [], subtitle = '', mascot: Texture | null = null): void {
     this.hide();
     this.visible = true;
     const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: this.backdropAlpha });
@@ -78,6 +82,13 @@ export class ChoiceOverlay extends Container {
     heading.anchor.set(0.5);
     heading.position.set(DESIGN_WIDTH / 2, TITLE_Y);
     this.addChild(dim, heading);
+    if (mascot) {
+      const host = new Sprite(mascot);
+      host.anchor.set(1, 1);
+      host.scale.set(MASCOT.height / mascot.height);
+      host.position.set(heading.x - heading.width / 2 - MASCOT.gap, MASCOT.y);
+      this.addChild(host);
+    }
     if (subtitle) {
       const sub = label(subtitle, TEXT.label, UI_COLOR.text, true);
       sub.anchor.set(0.5);
@@ -85,14 +96,19 @@ export class ChoiceOverlay extends Container {
       this.addChild(sub);
     }
 
-    const total = cards.length * CARD.width + (cards.length - 1) * CARD.gap;
+    // A long shelf (a bazaar with Mossbell's stall on it) shrinks to stay on screen.
+    const full = cards.length * CARD.width + (cards.length - 1) * CARD.gap;
+    const fit = Math.min(1, (DESIGN_WIDTH - CARD.gap * 2) / full);
+    const total = full * fit;
     cards.forEach((card, i) => {
       const view = new Container();
-      view.position.set((DESIGN_WIDTH - total) / 2 + i * (CARD.width + CARD.gap), CARDS_Y);
+      view.scale.set(fit);
+      view.position.set((DESIGN_WIDTH - total) / 2 + i * (CARD.width + CARD.gap) * fit, CARDS_Y);
       const back = new Graphics()
         .roundRect(0, 0, CARD.width, CARD.height, CARD.radius)
         .fill({ color: UI_COLOR.panel })
-        .stroke({ width: CARD.line, color: card.enabled ? UI_COLOR.gold : UI_COLOR.panelLine });
+        .stroke({ width: CARD.line, color: card.enabled ? (card.accent ?? UI_COLOR.gold) : UI_COLOR.panelLine });
+      if (card.accent !== undefined) back.roundRect(0, 0, CARD.width, CARD.height, CARD.radius).fill({ color: card.accent, alpha: MASCOT.tintAlpha });
       const tag = label(card.tag, TEXT.small, card.tagColor ?? UI_COLOR.dim, true);
       tag.anchor.set(0.5, 0);
       tag.position.set(CARD.width / 2, CARD.pad - 8);
@@ -127,7 +143,7 @@ export class ChoiceOverlay extends Container {
         view.on('pointertap', card.onPick);
       }
       this.picks.push(card.enabled ? card.onPick : null);
-      this.targets.push({ x: view.x, y: view.y, w: CARD.width, h: CARD.height, press: card.enabled ? card.onPick : null });
+      this.targets.push({ x: view.x, y: view.y, w: CARD.width * fit, h: CARD.height * fit, press: card.enabled ? card.onPick : null });
       this.addChild(view);
     });
 

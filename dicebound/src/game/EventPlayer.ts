@@ -52,7 +52,7 @@ export class EventPlayer {
     this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
     this.landing = this.extras.landing;
     this.dice = new DiceCues(content, board, hud, this.landing);
-    this.living = new LivingCues(content, tweener, board, hud, this.landing, cue);
+    this.living = new LivingCues(content, tweener, board, hud, this.landing, cue, battle.assets);
     this.combat = new CombatFx(content, tweener, battle);
     this.skills = new SkillCues(content, tweener, board, battle, hud, cue);
     this.items = new ItemCues(content, tweener, board, battle, hud, cue);

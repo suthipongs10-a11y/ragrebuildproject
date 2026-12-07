@@ -205,6 +205,16 @@ export class BoardView extends Container {
     }
   }
 
+  /** Puts `under` just below the pawn and `over` just above it (board roamers); does nothing until the pawn is on the board. */
+  aroundPawn(under: Container, over: Container): void {
+    const at = this.pawn.parent === this ? this.getChildIndex(this.pawn) : -1;
+    if (at < 0 || (under.parent === this && over.parent === this && this.getChildIndex(under) === at - 1 && this.getChildIndex(over) === at + 1)) return;
+    for (const layer of [under, over]) if (layer.parent === this) this.removeChild(layer);
+    const pawn = this.getChildIndex(this.pawn);
+    this.addChildAt(under, pawn);
+    this.addChildAt(over, pawn + 2);
+  }
+
   placePawn(index: number): void {
     const { x, y } = this.center(index);
     this.pawn.position.set(x, y + LAYOUT.board.pawnSize * PAWN_LIFT);

@@ -245,7 +245,7 @@ export class GameScene extends Container {
     if (state.phase !== 'charm') this.charmOffer.hide();
     else return this.charmOffer.show(state, send);
     const choice = phaseChoice(this.content, this.assets, state, send);
-    if (choice) this.overlay.show(choice.title, choice.cards, choice.buttons, choice.subtitle);
+    if (choice) this.overlay.show(choice.title, choice.cards, choice.buttons, choice.subtitle, choice.mascot ?? null);
   }
 
   private hoverTile(index: number | null): void {
@@ -289,6 +289,8 @@ export class GameScene extends Container {
         return this.setInfo(t('info.shop'));
       case 'charm':
         return this.setInfo(t('info.charm'));
+      case 'gift':
+        return this.setInfo(t('info.gift'));
       case 'reward':
         return this.setInfo(t(state.rewardsTaken === 0 ? 'info.reward' : 'info.camp_more'));
       case 'placeTile': {

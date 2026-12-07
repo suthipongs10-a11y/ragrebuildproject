@@ -9,6 +9,8 @@ import { LAYOUT } from './layout';
 import type { BoardView, PawnWalk } from './views/BoardView';
 import type { LandingCues } from './LandingCues';
 import type { HudView } from './views/HudView';
+import type { GameAssets } from './assets';
+import { RoamerCues } from './RoamerCues';
 import { type BeaconKind, TargetBeacon } from './views/TargetBeacon';
 import { WalkFx } from './views/WalkFx';
 
@@ -26,6 +28,8 @@ const GATE_INDEX = 0;
 export class LivingCues {
   private readonly beacon: TargetBeacon;
   private readonly walkFx: WalkFx;
+  /** The purse and the wanderers walking the ring. */
+  readonly roamers: RoamerCues;
   private readonly tileHalf = (LAYOUT.board.tileSize * (LAYOUT.board.size / LAYOUT.board.sourceSize)) / 2;
   /** Where the last landing played the coin fountain, so the gold event does not play a second one. */
   private coinsAt = -1;
@@ -37,14 +41,17 @@ export class LivingCues {
     private readonly hud: HudView,
     private readonly landing: LandingCues,
     private readonly cue: (id: string, rate?: number) => void,
+    assets: GameAssets,
   ) {
     this.beacon = new TargetBeacon(this.tileHalf, (index) => this.bounce(index));
     this.walkFx = new WalkFx(board, tweener);
+    this.roamers = new RoamerCues(content, assets, tweener, board, hud, cue);
   }
 
   /** Keeps the idle die and the beacon in step with the state; also keeps our layers where they belong on the board. */
   sync(state: RunState, busy: boolean): void {
     this.layer();
+    this.roamers.sync(state, busy);
     this.hud.die.setIdle(state.phase === 'roll' && !busy);
     const roll = state.phase === 'decide' && !busy ? state.turnState.roll : null;
     if (roll === null) return this.beacon.hide();
@@ -82,11 +89,13 @@ export class LivingCues {
 
   update(deltaMs: number): void {
     this.beacon.update(deltaMs);
+    this.roamers.update(deltaMs);
   }
 
   /** The pawn's walk, its landing and the gold it brings; false for any other event. */
   async play(event: GameEvent, after: RunState): Promise<boolean> {
     const { board, hud } = this;
+    if (await this.roamers.play(event)) return true;
     switch (event.type) {
       case 'PawnMoved':
         board.setTarget(null);
@@ -172,6 +181,7 @@ export class LivingCues {
   reset(state: RunState): void {
     this.walkFx.clear();
     this.beacon.hide();
+    this.roamers.reset();
     this.board.motion.settleAll();
     const roll = state.phase === 'decide' ? state.turnState.roll : null;
     if (roll !== null) this.hud.showDie(roll, state.turnState.crit);
