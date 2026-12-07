@@ -9,7 +9,10 @@ const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
 
 /** Bump on any RunState change, and add a step to RUN_MIGRATIONS that brings the previous version's runs up to it. */
-export const RUN_SAVE_VERSION = 11;
+export const RUN_SAVE_VERSION = 12;
+
+/** Helper ids that were small flyers up to run save 11 and are familiars (same ids) since 12. */
+const FORMER_FLYERS = ['ember_wisp', 'dew_sprite', 'gale_hawk'];
 
 /** The oldest run save that can still be brought up to date; anything older is dropped. */
 const OLDEST_MIGRATABLE_RUN = 9;
@@ -34,6 +37,20 @@ const RUN_MIGRATIONS: Record<number, (state: Record<string, unknown>) => void> =
     const offer = state['giftOffer'];
     state['giftSource'] ??= Array.isArray(offer) && offer.length > 0 ? 'hare' : null;
     state['spirits'] ??= null;
+  },
+  // 11 -> 12: the three small flyers became familiars. Each one owned keeps its stars and perches on the first hero
+  // (team order) that holds none, so the run keeps what it paid for; with no hero free it waits at the altar.
+  11: (state) => {
+    const owned = Array.isArray(state['helpers']) ? (state['helpers'] as Array<{ helperId: string; stars: number }>) : [];
+    const team = Array.isArray(state['team']) ? (state['team'] as Array<{ uid: number }>) : [];
+    const familiars = Array.isArray(state['familiars']) ? (state['familiars'] as Array<{ familiarId: string; stars: number; host: number | null }>) : [];
+    for (const helper of owned) {
+      if (!FORMER_FLYERS.includes(helper.helperId)) continue;
+      const host = team.find((unit) => !familiars.some((f) => f.host === unit.uid))?.uid ?? null;
+      familiars.push({ familiarId: helper.helperId, stars: helper.stars, host });
+    }
+    state['helpers'] = owned.filter((helper) => !FORMER_FLYERS.includes(helper.helperId));
+    state['familiars'] = familiars;
   },
 };
 

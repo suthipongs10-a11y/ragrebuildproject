@@ -2,15 +2,16 @@ import type { Content } from '../data/content';
 import { ITEM_SLOTS } from '../data/itemSchema';
 import { canSmelt, canUpgrade, smeltItem, upgradeItem } from './forge';
 import { canCraft, canDismiss, craftHelper, dismissHelper, helpersOf } from './helpers';
+import { attachFamiliar, canAttach, canCraftFamiliar, craftFamiliar, familiarActions } from './familiars';
 import { canEquip, canUnequip, equipItem, findItem, findUnit, sellItem, unequipItem } from './inventory';
 import { canUse } from './items';
 import type { Rng } from './rng';
 import type { Action, GameEvent, RunState } from './types';
 
 /** Out-of-battle management: equipment, skill choices and the Summoning Altar. Fights resolve inside one action, so these never land mid-battle. */
-export type ManageAction = Extract<Action, { type: 'equipItem' | 'unequipItem' | 'sellItem' | 'smeltItem' | 'upgradeItem' | 'chooseSkill' | 'craftHelper' | 'dismissHelper' }>;
+export type ManageAction = Extract<Action, { type: 'equipItem' | 'unequipItem' | 'sellItem' | 'smeltItem' | 'upgradeItem' | 'chooseSkill' | 'craftHelper' | 'dismissHelper' | 'craftFamiliar' | 'attachFamiliar' }>;
 
-const MANAGE_TYPES = new Set<Action['type']>(['equipItem', 'unequipItem', 'sellItem', 'smeltItem', 'upgradeItem', 'chooseSkill', 'craftHelper', 'dismissHelper']);
+const MANAGE_TYPES = new Set<Action['type']>(['equipItem', 'unequipItem', 'sellItem', 'smeltItem', 'upgradeItem', 'chooseSkill', 'craftHelper', 'dismissHelper', 'craftFamiliar', 'attachFamiliar']);
 
 export function isManageAction(action: Action): action is ManageAction {
   return MANAGE_TYPES.has(action.type);
@@ -41,6 +42,7 @@ export function manageActions(content: Content, state: RunState): ManageAction[]
   for (const unit of state.team) for (const skillId of otherSkills(content, state, unit.uid)) out.push({ type: 'chooseSkill', uid: unit.uid, skillId });
   for (const helperId of content.helpers.order) if (canCraft(content, state, helperId)) out.push({ type: 'craftHelper', helperId });
   for (const owned of helpersOf(state)) out.push({ type: 'dismissHelper', helperId: owned.helperId });
+  out.push(...familiarActions(content, state));
   return out;
 }
 
@@ -63,6 +65,10 @@ export function canManage(content: Content, state: RunState, action: ManageActio
       return canCraft(content, state, action.helperId);
     case 'dismissHelper':
       return canDismiss(state, action.helperId);
+    case 'craftFamiliar':
+      return canCraftFamiliar(content, state, action.familiarId, action.uid);
+    case 'attachFamiliar':
+      return canAttach(content, state, action.familiarId, action.uid);
   }
 }
 
@@ -88,6 +94,12 @@ export function applyManage(content: Content, state: RunState, rng: Rng, action:
       return;
     case 'dismissHelper':
       dismissHelper(state, action.helperId, events);
+      return;
+    case 'craftFamiliar':
+      craftFamiliar(content, state, action.familiarId, action.uid, events);
+      return;
+    case 'attachFamiliar':
+      attachFamiliar(content, state, action.familiarId, action.uid, events);
       return;
     case 'chooseSkill': {
       const unit = findUnit(state, action.uid);

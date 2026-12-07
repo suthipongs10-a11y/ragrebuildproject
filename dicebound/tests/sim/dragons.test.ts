@@ -82,7 +82,7 @@ describe('dragons at the altar', () => {
     expect(helpersOf(state)).toEqual([{ helperId: 'ashmaw', stars: 2 }]);
     expect(dustOf(state).iron).toBe(80);
     state = craft(state, 'stone_pup').state;
-    expect(craftBlock(content, state, 'gale_hawk')).toBe('slots');
+    expect(craftBlock(content, state, 'grave_imp')).toBe('slots');
     // Dismissing the dragon lets the other one answer.
     state = applyAction(content, state, { type: 'dismissHelper', helperId: 'ashmaw' }).state;
     state = craft(state, 'moonscale').state;

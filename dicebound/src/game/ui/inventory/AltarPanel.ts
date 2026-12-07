@@ -6,6 +6,7 @@ import { DUST_IDS } from '../../../data/itemSchema';
 import { dustOf } from '../../../sim/forge';
 import type { HelperTier } from '../../../data/helperSchema';
 import { craftBlock, helpersOf } from '../../../sim/helpers';
+import { familiarCraftBlock, familiarsOf } from '../../../sim/familiars';
 import type { Action, RunState } from '../../../sim/types';
 import type { Tweener } from '../../anim/tween';
 import type { GameAssets } from '../../assets';
@@ -15,11 +16,15 @@ import { CloseButton } from './CloseButton';
 import { DustRow } from './DustRow';
 import { buildDragonCard } from './dragonCard';
 import { buildHelperCard, type HelperCardState } from './helperCard';
+import { buildFamiliarCard } from './familiarCard';
+import { HostPicker, type PickMode } from './HostPicker';
 import { Btn, dustMark, roundBox, txt } from './kit';
 import { INV } from './tuning';
 
 const BLOCK_TEXT = { dust: 'altar.need_dust', max_stars: 'altar.max_stars', slots: 'altar.slots_full', ended: 'altar.need_dust', locked: 'altar.locked_short', tier_full: 'altar.tier_full' } as const;
-const TABS: Array<{ tier: HelperTier; key: string }> = [{ tier: 'small', key: 'altar.tab_helpers' }, { tier: 'dragon', key: 'altar.tab_dragons' }];
+/** The altar's three shelves: the small helpers, the familiars (they perch on a hero) and the dragons. */
+type AltarTab = HelperTier | 'familiar';
+const TABS: Array<{ tier: AltarTab; key: string }> = [{ tier: 'small', key: 'altar.tab_helpers' }, { tier: 'familiar', key: 'altar.tab_familiars' }, { tier: 'dragon', key: 'altar.tab_dragons' }];
 
 /**
  * The Summoning Altar: an entry button for the character sheet, and the full-screen panel with two tabs: the helper
@@ -35,7 +40,9 @@ export class AltarPanel extends Container {
   /** Helper whose Dismiss was tapped once and waits for the confirming tap. */
   private armed: string | null = null;
   private editable = false;
-  private tab: HelperTier = 'small';
+  private tab: AltarTab = 'small';
+  /** The "Choose a hero" step for a familiar's first craft or a move. */
+  private readonly picker: HostPicker;
   private readonly tabButtons: Btn[] = [];
   private readonly hint: Text;
 
@@ -67,7 +74,8 @@ export class AltarPanel extends Container {
     this.dust.position.set(a.dust.x, a.dust.y);
     const close = new CloseButton(INV.close.w, INV.close.h, () => this.close());
     close.position.set(INV.close.x, INV.close.y);
-    this.addChild(dim, frame, ...(backdrop ? [backdrop] : []), title, hint, ...this.tabButtons, this.dust, close, this.cards);
+    this.picker = new HostPicker(content, assets);
+    this.addChild(dim, frame, ...(backdrop ? [backdrop] : []), title, hint, ...this.tabButtons, this.dust, close, this.cards, this.picker);
   }
 
   /** The altar picture covering the panel (clipped to its rounded corners) under a dark wash, or null without the art. */
@@ -99,9 +107,17 @@ export class AltarPanel extends Container {
 
   close(): boolean {
     if (!this.visible) return false;
+    // Back out of the hero pick first; the altar stays open.
+    if (this.picker.close()) return true;
     this.visible = false;
     this.armed = null;
     return true;
+  }
+
+  /** Shuts the altar and any open hero pick in one go (the sheet closing under it). */
+  shut(): void {
+    this.picker.close();
+    this.close();
   }
 
   /**
@@ -115,7 +131,7 @@ export class AltarPanel extends Container {
     if (this.visible) this.draw(state);
   }
 
-  private showTab(tier: HelperTier): void {
+  private showTab(tier: AltarTab): void {
     this.tab = tier;
     this.armed = null;
     if (this.state) this.draw(this.state);
@@ -125,17 +141,33 @@ export class AltarPanel extends Container {
     for (const child of this.cards.removeChildren()) child.destroy({ children: true });
     this.dust.set(dustOf(state));
     TABS.forEach(({ tier }, i) => this.tabButtons[i]?.setTone(tier === this.tab ? 'forge' : 'neutral'));
-    this.hint.text = t(this.tab === 'dragon' ? 'altar.dragon_hint' : 'altar.hint', { max: this.content.helpers.maxActive });
+    this.hint.text = t(this.tab === 'dragon' ? 'altar.dragon_hint' : this.tab === 'familiar' ? 'altar.familiar_hint' : 'altar.hint', { max: this.content.helpers.maxActive });
     const { card } = INV.altar;
-    const order = this.content.helpers.order.filter((id) => this.content.helpers.byId[id]?.tier === this.tab);
+    const order = this.tab === 'familiar' ? this.content.helpers.familiars.order : this.content.helpers.order.filter((id) => this.content.helpers.byId[id]?.tier === this.tab);
     const w = this.tab === 'dragon' ? INV.altar.dragon.w : card.w;
     const gap = this.tab === 'dragon' ? INV.altar.dragon.gap : card.gap;
     const left = INV.panel.x + (INV.panel.w - (order.length * w + (order.length - 1) * gap)) / 2;
     order.forEach((id, i) => {
-      const view = this.tab === 'dragon' ? this.dragonCard(state, id) : this.card(state, id);
+      const view = this.tab === 'dragon' ? this.dragonCard(state, id) : this.tab === 'familiar' ? this.familiarCard(state, id) : this.card(state, id);
       view.position.set(left + i * (w + gap), card.y);
       this.cards.addChild(view);
     });
+  }
+
+  private familiarCard(state: RunState, id: string): Container {
+    const owned = familiarsOf(state).find((f) => f.familiarId === id);
+    return buildFamiliarCard(this.content, this.assets, state, id, owned, familiarCraftBlock(this.content, state, id), {
+      stars: (n, x, y) => this.stars(n, x, y),
+      costRow: (view, familiarId, y) => this.costRow(view, state, familiarId, y),
+      craft: () => (owned ? this.act({ type: 'craftFamiliar', familiarId: id, uid: null }) : this.pick(state, id, 'craft')),
+      move: () => this.pick(state, id, 'move'),
+      editable: this.editable,
+    });
+  }
+
+  /** The hero step: a first craft perches the new familiar on the pick, a move sends the owned one there. */
+  private pick(state: RunState, familiarId: string, mode: PickMode): void {
+    this.picker.open(state, familiarId, mode, (uid) => this.act(mode === 'craft' ? { type: 'craftFamiliar', familiarId, uid } : { type: 'attachFamiliar', familiarId, uid }));
   }
 
   private dragonCard(state: RunState, id: string): Container {
@@ -235,7 +267,7 @@ export class AltarPanel extends Container {
   /** The craft cost as dust icons with amounts; an amount the player cannot cover turns red. */
   private costRow(view: Container, state: RunState, id: string, y: number, from: number = INV.altar.card.pad): void {
     const { card, cost: size } = INV.altar;
-    const cost = this.content.helpers.byId[id]?.cost ?? {};
+    const cost = (this.content.helpers.byId[id] ?? this.content.helpers.familiars.byId[id])?.cost ?? {};
     const dust = dustOf(state);
     let x = from + size.icon / 2;
     for (const kind of DUST_IDS) {

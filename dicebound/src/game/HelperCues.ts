@@ -10,6 +10,7 @@ import type { GameAssets } from './assets';
 import type { Actor } from './views/Actor';
 import type { BattleView } from './views/BattleView';
 import { DragonCutIn } from './views/DragonCutIn';
+import { FamiliarCues } from './FamiliarCues';
 import type { HudView } from './views/HudView';
 
 const SHIELD_FLOAT_LIFT = 190;
@@ -25,6 +26,8 @@ export class HelperCues {
   private readonly awakened = new Set<string>();
   /** A dragon whose moon shield is being cast: the next TeamShielded is its. */
   private moonCaster: number | null = null;
+  /** Familiars ride their heroes; their events are routed through here (FamiliarCues.ts). */
+  private readonly familiars: FamiliarCues;
 
   constructor(
     private readonly content: Content,
@@ -35,6 +38,7 @@ export class HelperCues {
     tweener: Tweener,
   ) {
     this.cutIn = new DragonCutIn(assets, tweener);
+    this.familiars = new FamiliarCues(battle, hud, combat, assets, tweener);
   }
 
   private isDragon(helperId: string): boolean {
@@ -44,6 +48,7 @@ export class HelperCues {
   /** True when the event was a helper's and has been shown. */
   async play(event: GameEvent, after: RunState): Promise<boolean> {
     const { battle, hud } = this;
+    if (await this.familiars.play(event, after)) return true;
     switch (event.type) {
       case 'HelperCrafted': {
         hud.log(t(event.stars > 1 ? 'log.helper_starred' : 'log.helper_crafted', { name: t(`helper.${event.helperId}.name`), stars: '★'.repeat(event.stars) }));

@@ -141,7 +141,7 @@ export class CharacterSheet extends Container {
     this.visible = false;
     this.selected = null;
     this.detail.hide();
-    this.altar.close();
+    this.altar.shut();
     return true;
   }
 

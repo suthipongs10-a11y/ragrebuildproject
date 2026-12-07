@@ -11,6 +11,7 @@ import { freshTurn } from './run';
 import { drawOmen } from './rarity';
 import { reviveTeam } from './team';
 import { clearField, fieldHelpers, helpersLeave } from './helperField';
+import { clearFamiliars, fieldFamiliars } from './familiarField';
 import { offerCharm, offersAfterGate } from './charmOffer';
 import { charmLaps, runLaps, runReward } from './difficulty';
 import { flashRule, ruleValue } from './charmRules';
@@ -82,6 +83,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   countMoltenAtGate(content, state);
   spawnGate(content, state, events);
   fieldHelpers(content, state, events);
+  fieldFamiliars(content, state, events);
   const kind = lapDef(content, state).gate.kind;
   let won = false;
   for (let round = 1; round <= content.rules.gateMaxRounds; round++) {
@@ -93,6 +95,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   events.push({ type: 'GateFightEnded', won });
   if (!won) helpersLeave(state, events);
   clearField(state);
+  clearFamiliars(state);
   if (won) fireCharms(content, state, rng, 'gateWon', {}, events);
   if (won) applyInstant(content, state, { kind: 'force_die', value: content.rules.forceDicePerGateWon + mod(content, state, 'forceDicePerGate') }, 'effect', events);
   else {
@@ -129,8 +132,10 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
 /** The auto-battle that closes every turn. */
 function fightWave(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   fieldHelpers(content, state, events);
+  fieldFamiliars(content, state, events);
   waveRounds(content, state, rng, events);
   clearField(state);
+  clearFamiliars(state);
 }
 
 function waveRounds(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {

@@ -12,6 +12,7 @@ import type { EnemyState, GameEvent, RunState, UnitState } from './types';
 import { makeEnemy } from './waves';
 import { hitHelper, livingHelpers } from './helperField';
 import { checkPhaseTwo, deathMechanics, mitigatedHit } from './mechanics';
+import { afterHostHit, familiarHit, hostFamiliar, sureCrit } from './familiarField';
 
 const PERCENT = 100;
 
@@ -91,11 +92,15 @@ export function poisonEnemy(content: Content, enemy: EnemyState, stacks: number,
 /**
  * A unit's hit on an enemy. The unit's crit stat may make it critical (one rng draw, only for units that
  * have crit); its gear may heal it for a share of the damage (lifesteal) and poison the target (venom).
+ * A familiar riding the unit (familiarField.ts) may make the hit critical and add to it.
  */
 export function hitEnemy(content: Content, state: RunState, source: UnitState, target: EnemyState, raw: number, area: boolean, events: GameEvent[], rng: Rng, skill = false): void {
   const critChance = unitStats(content, state, source).crit;
-  const crit = critChance > 0 && rng.next() * PERCENT < critChance;
-  const full = Math.max(content.rules.minDamage, Math.round(crit ? raw * content.items.critMultiplier : raw) - target.armor);
+  const familiar = hostFamiliar(state, source.uid);
+  // A sure crit spends no rng draw; without a familiar the draw is exactly as before.
+  const crit = sureCrit(familiar) || (critChance > 0 && rng.next() * PERCENT < critChance);
+  const boosted = familiar ? familiarHit(content, familiar, raw, crit) : null;
+  const full = Math.max(content.rules.minDamage, Math.round(boosted ? boosted.raw : crit ? raw * content.items.critMultiplier : raw) - target.armor);
   // An enemy shield (elite trait, run modifier) soaks the hit first.
   const absorbed = Math.min(target.shield ?? 0, full);
   if (absorbed > 0) target.shield = (target.shield ?? 0) - absorbed;
@@ -113,6 +118,7 @@ export function hitEnemy(content: Content, state: RunState, source: UnitState, t
     events.push({ type: 'UnitHealed', source: source.uid, target: source.uid, amount: leech });
   }
   poisonEnemy(content, target, affixTotal(content, source, 'poison_on_hit'), events);
+  if (familiar && boosted) afterHostHit(content, familiar, target, crit, boosted.bonus, events);
 }
 
 export function hitUnit(content: Content, state: RunState, source: EnemyState, target: UnitState, raw: number, area: boolean, events: GameEvent[]): void {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { dustIdSchema, type DustId } from './itemSchema';
 import { damageFx, healFx, poisonFx, shieldFx } from './skillSchema';
+import { familiarSchema, indexFamiliars, validateFamiliars, type FamiliarContent } from './familiarSchema';
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
 
@@ -55,6 +56,8 @@ export const helpersFileSchema = z.object({
   starBonusPct: z.number().min(0),
   tiers: z.object({ small: tierRuleSchema, dragon: tierRuleSchema }),
   helpers: z.array(helperSchema).min(1),
+  /** Perch on one hero and change its attacks (familiarSchema.ts); they take no helper place. */
+  familiars: z.array(familiarSchema).default([]),
 });
 export type HelpersFile = z.infer<typeof helpersFileSchema>;
 
@@ -66,6 +69,7 @@ export interface HelperContent {
   tiers: Record<HelperTier, HelperTierRule>;
   order: string[];
   byId: Record<string, HelperDef>;
+  familiars: FamiliarContent;
 }
 
 /** Cross-checks the schema cannot: unique ids, a real cost, an attacker that has attack. */
@@ -83,11 +87,12 @@ export function validateHelpers(file: HelpersFile): string[] {
     if (helper.firstHitCrit && !helper.effects.some((e) => e.kind === 'damage')) problems.push(`helpers.json: ${helper.id} has firstHitCrit but never hits`);
   }
   if (file.maxStars > 5) problems.push('helpers.json: maxStars above 5');
+  problems.push(...validateFamiliars(file.familiars, file.maxStars, file.helpers.map((h) => h.id)));
   return problems;
 }
 
 export function indexHelpers(file: HelpersFile): HelperContent {
-  return { maxActive: file.maxActive, maxStars: file.maxStars, starBonusPct: file.starBonusPct, tiers: file.tiers, order: file.helpers.map((h) => h.id), byId: Object.fromEntries(file.helpers.map((h) => [h.id, h])) };
+  return { maxActive: file.maxActive, maxStars: file.maxStars, starBonusPct: file.starBonusPct, tiers: file.tiers, order: file.helpers.map((h) => h.id), byId: Object.fromEntries(file.helpers.map((h) => [h.id, h])), familiars: indexFamiliars(file.familiars) };
 }
 
 export type HelperCost = Partial<Record<DustId, number>>;

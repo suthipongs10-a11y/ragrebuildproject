@@ -46,6 +46,25 @@ describe('run save migration', () => {
     expect(migrateRun({ saveVersion: 10, state: hare as unknown as RunState })).toMatchObject({ giftSource: 'hare' });
   });
 
+  it('turns a version 11 run\'s small flyers into familiars on the first free heroes, keeping their stars', async () => {
+    const plain = structuredClone(createRun(content, 5, { startCharmOffer: false }).state) as unknown as Record<string, unknown>;
+    delete plain['familiars'];
+    const team = (plain['team'] as Array<{ uid: number }>).map((u) => u.uid);
+    plain['helpers'] = [{ helperId: 'gale_hawk', stars: 2 }, { helperId: 'stone_pup', stars: 1 }, { helperId: 'ember_wisp', stars: 1 }, { helperId: 'dew_sprite', stars: 3 }];
+    const loaded = await load(JSON.stringify({ saveVersion: 11, state: plain }));
+    expect(loaded?.helpers).toEqual([{ helperId: 'stone_pup', stars: 1 }]);
+    // Two heroes: the third familiar waits at the altar.
+    expect(loaded?.familiars).toEqual([
+      { familiarId: 'gale_hawk', stars: 2, host: team[0] },
+      { familiarId: 'ember_wisp', stars: 1, host: team[1] },
+      { familiarId: 'dew_sprite', stars: 3, host: null },
+    ]);
+    expect(() => applyAction(content, loaded!, { type: 'roll' })).not.toThrow();
+    const empty = structuredClone(createRun(content, 5, { startCharmOffer: false }).state) as unknown as Record<string, unknown>;
+    delete empty['familiars'];
+    expect(migrateRun({ saveVersion: 11, state: empty as unknown as RunState })?.familiars).toEqual([]);
+  });
+
   it('round-trips a current run unchanged', async () => {
     const store = new MemoryStore();
     const saves = new SaveService(store);

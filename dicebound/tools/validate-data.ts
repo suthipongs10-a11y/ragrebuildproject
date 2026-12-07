@@ -114,6 +114,11 @@ try {
       if (!assetIds.has(`${monster.sprite}_${pose}`)) errors.push(`${monster.id}: missing frame ${monster.sprite}_${pose}`);
     }
   }
+  // Familiars: name, description, and the small idle / attack art drawn on the hero's shoulder.
+  for (const familiar of Object.values(content.helpers.familiars.byId)) {
+    for (const part of ['name', 'desc']) if (reference && !(`helper.${familiar.id}.${part}` in reference)) errors.push(`locales: missing "helper.${familiar.id}.${part}"`);
+    for (const pose of ['idle', 'attack']) if (!assetIds.has(`summon_small_${familiar.id}_${pose}`)) errors.push(`familiar ${familiar.id}: missing frame summon_small_${familiar.id}_${pose}`);
+  }
   // Helpers: name, description, and the idle / attack art the altar and the battle draw.
   for (const helper of Object.values(content.helpers.byId)) {
     for (const part of ['name', 'desc']) if (reference && !(`helper.${helper.id}.${part}` in reference)) errors.push(`locales: missing "helper.${helper.id}.${part}"`);

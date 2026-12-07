@@ -7,12 +7,14 @@ import type { RngState } from './rng';
 import type { EnemyStatus, Tide, TideState, UnitStatus } from './statusTypes';
 import type { BountyState, HareGift, RoamerRunState, WandererState } from './roamerTypes';
 import type { Blessing, ComboKind, Gift, GiftSource, SpiritId, SpiritState } from './spiritTypes';
+import type { FieldFamiliar, OwnedFamiliar } from './familiarTypes';
 
 export type { EnemyStatus, FrostcrustState, PoolState, Tide, TideState, UnitStatus };
 
 export type { DifficultyId, DustId, ItemSlot, ItemStat };
 export type { BountyState, HareGift, WandererState };
 export type { Blessing, ComboKind, Gift, GiftSource, SpiritId, SpiritState };
+export type { FieldFamiliar, OwnedFamiliar };
 
 /** One rolled piece of equipment. `id` is unique within the run; numbers come from items.json via the run's rng. */
 export interface ItemInstance {
@@ -267,6 +269,10 @@ export interface RunState extends RoamerRunState {
   helpers: OwnedHelper[];
   /** Only present while a fight resolves inside one action (never between actions, never in a save). */
   helperField?: FieldHelper[];
+  /** Familiars owned, in craft order (at most one of each kind); read it with `familiarsOf` (tests may drop it). */
+  familiars: OwnedFamiliar[];
+  /** Only present while a fight resolves inside one action, like `helperField`. */
+  familiarField?: FieldFamiliar[];
   /**
    * The last die values the pawn actually moved with, oldest first (a force die counts with its
    * face, a warp neither counts nor breaks it). Patterns in it are roll combos.
@@ -322,6 +328,10 @@ export type Action =
   | { type: 'craftHelper'; helperId: string }
   /** Lets an owned helper go (no refund), freeing its place. */
   | { type: 'dismissHelper'; helperId: string }
+  /** Summoning Altar: pay a familiar's dust cost. A first craft perches it on hero `uid`; a star-up passes null. */
+  | { type: 'craftFamiliar'; familiarId: string; uid: number | null }
+  /** Moves an owned familiar onto hero `uid` (free); a familiar already there takes its old place. */
+  | { type: 'attachFamiliar'; familiarId: string; uid: number }
   | { type: 'chooseSkill'; uid: number; skillId: string };
 
 export type { DropSource, GameEvent, Side, SkillLevelSource, SkillTier, SpawnedEnemy, RunRewardBreakdown } from './events';

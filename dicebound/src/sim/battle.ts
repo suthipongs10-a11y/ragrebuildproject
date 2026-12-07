@@ -2,6 +2,7 @@ import type { Content } from '../data/content';
 import { chargeUnit } from './charge';
 import { enemyActs } from './enemyTurn';
 import { helpersTurn, resolveHelperDeaths } from './helperField';
+import { hostAction } from './familiarField';
 import { endOfRound, poolTick } from './mechanics';
 import { mod } from './mods';
 import type { Rng } from './rng';
@@ -48,9 +49,12 @@ function normalAction(content: Content, state: RunState, unit: UnitState, events
 function unitActs(content: Content, state: RunState, unit: UnitState, events: GameEvent[], rng: Rng): void {
   // Nothing in reach (the last foe dived): the unit holds.
   if (targetableEnemies(state).length === 0) return;
-  if (tryTeamCast(content, state, unit, events, rng)) return;
-  normalAction(content, state, unit, events, rng);
-  chargeUnit(content, unit, content.rules.skills.chargeOnAct + affixTotal(content, unit, 'charge_on_act'), events);
+  // A familiar on the unit watches the whole action as one attack (familiarField.ts).
+  hostAction(content, state, unit, events, () => {
+    if (tryTeamCast(content, state, unit, events, rng)) return;
+    normalAction(content, state, unit, events, rng);
+    chargeUnit(content, unit, content.rules.skills.chargeOnAct + affixTotal(content, unit, 'charge_on_act'), events);
+  });
 }
 
 /** Speed gives a chance of one more plain action (one rng draw, only for units with speed). */
@@ -59,7 +63,7 @@ function maybeExtraAction(content: Content, state: RunState, unit: UnitState, ev
   if (speed <= 0 || unit.hp <= 0 || targetableEnemies(state).length === 0) return;
   if (rng.next() * PERCENT >= speed) return;
   events.push({ type: 'ExtraAction', uid: unit.uid });
-  normalAction(content, state, unit, events, rng);
+  hostAction(content, state, unit, events, () => normalAction(content, state, unit, events, rng));
 }
 
 /** Gear that shields its wearer as each battle opens. */
