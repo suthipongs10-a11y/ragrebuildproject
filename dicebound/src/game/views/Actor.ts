@@ -9,6 +9,7 @@ import { unitPrefix } from '../unitLook';
 import { LoopFx } from './LoopFx';
 import type { EliteLook } from '../eliteLook';
 import { EliteMark } from './EliteMark';
+import { GearLayer } from '../gear/GearLayer';
 import { RarityAura } from './RarityAura';
 import { SkillGauge } from './SkillGauge';
 import { TauntMark } from './TauntMark';
@@ -24,6 +25,8 @@ export class Actor extends Container {
   readonly body = new Sprite();
   private readonly bar = new Graphics();
   private readonly aura = new RarityAura();
+  /** Weapon light (and the dev hat try-on) pinned to points of the current frame. */
+  private readonly gear = new GearLayer(this.body);
   private readonly stars = new TierStars();
   private hp = 1;
   private maxHp = 1;
@@ -57,7 +60,7 @@ export class Actor extends Container {
     this.shieldNumber.anchor.set(0, 1);
     this.shieldNumber.position.set(barWidth / 2 + sn.gap, LAYOUT.hpBar.offsetY + LAYOUT.hpBar.height + sn.lift);
     this.shieldNumber.visible = false;
-    this.addChild(this.aura, this.body, this.shieldBubble, this.aura.front, this.bar, this.stars, this.shieldNumber);
+    this.addChild(this.aura, this.body, this.gear, this.shieldBubble, this.aura.front, this.bar, this.stars, this.shieldNumber);
     this.bar.position.set(-barWidth / 2, LAYOUT.hpBar.offsetY);
     // Just above the bar: below it, the back row of the formation would be cut by the battlefield's lower edge.
     // Only the team shows a tier, so enemies leave it hidden.
@@ -80,9 +83,10 @@ export class Actor extends Container {
     this.stars.setTier(tier);
   }
 
-  /** A legendary or mythic weapon puts a soft glow under the unit's feet (it upgrades the unit's skill); null or lower rarities clear it. */
+  /** A legendary or mythic weapon puts a soft glow under the unit's feet (it upgrades the unit's skill); advanced and up also light the weapon in the hand. */
   setWeaponGlow(rarity: Rarity | null): void {
     this.aura.setRarity(rarity ?? 'common');
+    this.gear.setWeaponRarity(rarity);
   }
 
   /** Skill gauge under the HP bar; hidden for fighters without a skill. */
@@ -142,6 +146,7 @@ export class Actor extends Container {
     const options = [wanted, ...(POSE_FALLBACK[wanted] ?? []), this.basePose, 'idle'];
     const found = options.find((option) => this.assets.has(`${this.spritePrefix}_${option}`)) ?? this.basePose;
     this.body.texture = this.assets.frame(`${this.spritePrefix}_${found}`);
+    this.gear.setFrame(`${this.spritePrefix}_${found}`);
   }
 
   setHp(hp: number, maxHp: number, shield: number, animate: boolean): void {
