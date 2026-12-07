@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import type { PathDef, TraitDef } from '../data/pathSchema';
 import type { UnitSkillDef, UnitSkillEffect } from '../data/skillSchema';
+import { learnedPaths, secondPathDue, unlearnedPaths } from './pathLearn';
 import { PATH_TIERS, type PathCard, type PathResume, type PathTier, type PathTierCard } from './pathTypes';
 import { skillLevel } from './skillLevels';
 import type { GameEvent, Phase, RunState, UnitState } from './types';
@@ -72,12 +73,11 @@ export function syncPathSkills(content: Content, state: RunState): void {
   }
 }
 
-/** Classes on the team at the path level with no path and no choice queued yet, in data order. */
+/** Classes on the team with no choice queued that are due one: a first path at the skill tier, a second at its own level. */
 function dueClasses(content: Content, state: RunState): string[] {
   const queued = state.pendingPathChoices ?? [];
-  return Object.keys(content.paths.byClass).filter(
-    (unitId) => classPath(state, unitId) === undefined && !queued.includes(unitId) && skillLevel(state, unitId) >= tierLevel(content, 'skill') && state.team.some((u) => u.unitId === unitId),
-  );
+  const due = (unitId: string): boolean => (classPath(state, unitId) === undefined ? skillLevel(state, unitId) >= tierLevel(content, 'skill') : secondPathDue(content, state, unitId));
+  return Object.keys(content.paths.byClass).filter((unitId) => !queued.includes(unitId) && due(unitId) && state.team.some((u) => u.unitId === unitId));
 }
 
 /** Queues the choice of every class that has come due (a level gained, a recruit at a high level, an old save). */
@@ -106,23 +106,32 @@ export function sweepPaths(content: Content, state: RunState, events: GameEvent[
 function offerHead(content: Content, state: RunState, events: GameEvent[]): void {
   const [unitId, ...queued] = state.pendingPathChoices;
   if (unitId === undefined) return;
-  events.push({ type: 'PathOffered', unitId, level: skillLevel(state, unitId), options: pathCards(content, state, unitId), queued });
+  const second = learnedPaths(state, unitId).length > 0;
+  events.push({ type: 'PathOffered', unitId, level: skillLevel(state, unitId), options: pathCards(content, state, unitId), queued, second });
 }
 
-/** Path ids the class on offer may take. */
-export const offeredPaths = (content: Content, state: RunState): string[] => content.paths.byClass[state.pendingPathChoices[0] ?? ''] ?? [];
+/** Path ids the class on offer may take (the ones it has not learned). */
+export const offeredPaths = (content: Content, state: RunState): string[] => unlearnedPaths(content, state, state.pendingPathChoices[0] ?? '');
 
-/** Gives the class on offer its path. Returns where the turn goes when no choice is left, or null while one is. */
+/**
+ * Gives the class on offer the path: a first one becomes its active path, a second is only learned (setActivePath
+ * brings it in). Returns where the turn goes when no choice is left, or null while one is.
+ */
 export function choosePath(content: Content, state: RunState, pathId: string, events: GameEvent[]): PathResume | null {
   const [unitId, ...rest] = state.pendingPathChoices;
   if (unitId === undefined || !offeredPaths(content, state).includes(pathId)) throw new Error('that path is not on offer');
-  state.pathByClass = { ...state.pathByClass, [unitId]: pathId };
+  const learned = learnedPaths(state, unitId);
+  const second = learned.length > 0;
+  state.learnedPaths = { ...state.learnedPaths, [unitId]: [...learned, pathId] };
+  if (!second) state.pathByClass = { ...state.pathByClass, [unitId]: pathId };
   state.pendingPathChoices = rest;
   const level = skillLevel(state, unitId);
-  events.push({ type: 'PathChosen', unitId, pathId, level, uids: state.team.filter((u) => u.unitId === unitId).map((u) => u.uid) });
+  events.push({ type: 'PathChosen', unitId, pathId, level, uids: state.team.filter((u) => u.unitId === unitId).map((u) => u.uid), second });
   for (const tier of PATH_TIERS) if (level >= tierLevel(content, tier)) unlockEvent(content, unitId, pathId, tier, level, events);
   syncPathSkills(content, state);
-  if (rest.length > 0) {
+  // A class that came in past both levels is offered its second path right after its first.
+  queueDuePaths(content, state);
+  if (state.pendingPathChoices.length > 0) {
     offerHead(content, state, events);
     return null;
   }
@@ -141,6 +150,7 @@ export function pathsOnLevelUp(content: Content, state: RunState, unitId: string
   }
   for (const tier of PATH_TIERS) if (level === tierLevel(content, tier)) unlockEvent(content, unitId, pathId, tier, level, events);
   syncPathSkills(content, state);
+  queueDuePaths(content, state);
 }
 
 function unlockEvent(content: Content, unitId: string, pathId: string, tier: PathTier, level: number, events: GameEvent[]): void {
@@ -148,21 +158,24 @@ function unlockEvent(content: Content, unitId: string, pathId: string, tier: Pat
   events.push({ type: 'PathTierUnlocked', unitId, pathId, tier, level, id: row.id, numbers: row.numbers });
 }
 
-/** The cards the choice screen shows for class `unitId` (numbers at its level, locked rows at their own level). */
+/** The cards the choice screen shows for class `unitId`: the paths it has not learned (numbers at its level, locked rows at their own level). */
 export function pathCards(content: Content, state: RunState, unitId: string): PathCard[] {
+  return unlearnedPaths(content, state, unitId).map((pathId) => pathCard(content, state, unitId, pathId));
+}
+
+/** One path's card for class `unitId` at its level, learned or not (the hero page shows the learned ones). */
+export function pathCard(content: Content, state: RunState, unitId: string, pathId: string): PathCard {
   const level = skillLevel(state, unitId);
-  return (content.paths.byClass[unitId] ?? []).map((pathId) => {
-    const path = pathDef(content, pathId);
-    return {
-      pathId,
-      color: path.color,
-      strong: [...path.strong],
-      weak: [...path.weak],
-      synergyId: path.synergy.id,
-      synergyNumbers: synergyNumbers(path),
-      tiers: PATH_TIERS.map((tier) => tierCard(content, path, tier, Math.max(level, tierLevel(content, tier)), level)),
-    };
-  });
+  const path = pathDef(content, pathId);
+  return {
+    pathId,
+    color: path.color,
+    strong: [...path.strong],
+    weak: [...path.weak],
+    synergyId: path.synergy.id,
+    synergyNumbers: synergyNumbers(path),
+    tiers: PATH_TIERS.map((tier) => tierCard(content, path, tier, Math.max(level, tierLevel(content, tier)), level)),
+  };
 }
 
 /** The placeholder numbers of a path's dice synergy; die faces read as face, face2, ... */

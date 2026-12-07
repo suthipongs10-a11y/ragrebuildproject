@@ -2,7 +2,7 @@ import { Container, Graphics, type Text } from 'pixi.js';
 import { t } from '../../../app/i18n';
 import type { Content } from '../../../data/content';
 import type { UnitSkillDef } from '../../../data/gameSchema';
-import { pathCards, pathDef, tierCard } from '../../../sim/paths';
+import { pathCard, pathDef, tierCard } from '../../../sim/paths';
 import { skillLevel } from '../../../sim/skillLevels';
 import { levelPower, skillTier } from '../../../sim/skills';
 import { unitStats } from '../../../sim/stats';
@@ -93,7 +93,6 @@ export class SkillCards extends Container {
     if (!content.paths.enabled) return;
     const S = INV.skills;
     const info = classPaths(content, state, unit.unitId);
-    const cards = pathCards(content, state, unit.unitId);
     const level = skillLevel(state, unit.unitId);
     const two = info.learned.length >= 2;
     let at = y;
@@ -108,8 +107,7 @@ export class SkillCards extends Container {
       place(buildPathSlot(level >= unlock ? t('inv.path_wait') : t('inv.path_none', { n: unlock }), level >= unlock), S.strip.slimH);
     }
     for (const pathId of info.learned) {
-      const card = cards.find((c) => c.pathId === pathId);
-      if (!card) continue;
+      const card = pathCard(content, state, unit.unitId, pathId);
       const rowY = at;
       const action = two && info.active !== pathId && send ? setActivePathAction(content, state, unit.unitId, pathId) : null;
       const strip = buildPathStrip({

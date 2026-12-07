@@ -19,7 +19,7 @@ export const INV = {
   /** Right column: bag grid, then skills. */
   bag: { x: 930, y: 176, w: 946, headH: 56, tile: 164, gap: 14, cols: 5, gridY: 240 },
   skills: {
-    headY: 590, rowY: 646, chipH: 200, gap: 20, pad: 14, iconSize: 92, name: 36, nameGap: 4, line: 32, pill: 28, descSizes: [32, 30, 28], descLines: 2, activeBorder: 6, idleAlpha: 0.7, secondPathLevel: 5,
+    headY: 590, rowY: 646, chipH: 200, gap: 20, pad: 14, iconSize: 92, name: 36, nameGap: 4, line: 32, pill: 28, descSizes: [32, 30, 28], descLines: 2, activeBorder: 6, idleAlpha: 0.7,
     glow: [{ w: 16, alpha: 0.16 }, { w: 9, alpha: 0.28 }],
     classColor: { knight: 0x4f86c9, warrior: 0xcf5a3c, cleric: 0xd9b84a, mage: 0x8a5fe0, archer: 0x4fae62 } as Record<string, number>,
     /** Drawn stand-in icons: corner radius share, rim width, bevel inset, glyph radius share, art share inside a tier frame, "+" size, padlock share, lock dim, "Lv" size. */

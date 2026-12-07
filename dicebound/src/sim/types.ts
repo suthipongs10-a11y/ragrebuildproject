@@ -337,8 +337,10 @@ export type Action =
   /** Moves an owned familiar onto hero `uid` (free); a familiar already there takes its old place. */
   | { type: 'attachFamiliar'; familiarId: string; uid: number }
   | { type: 'chooseSkill'; uid: number; skillId: string }
-  /** Phase 'path': the class on offer walks `pathId` for the rest of the run. */
-  | { type: 'choosePath'; pathId: string };
+  /** Phase 'path': the class on offer learns `pathId` for the rest of the run (a first one is active at once). */
+  | { type: 'choosePath'; pathId: string }
+  /** Free, whenever the player has control outside the 'path' phase: class `classId` acts with its learned `pathId`. */
+  | { type: 'setActivePath'; classId: string; pathId: string };
 
 export type { DropSource, GameEvent, Side, SkillLevelSource, SkillTier, SpawnedEnemy, RunRewardBreakdown } from './events';
 export interface StepResult {

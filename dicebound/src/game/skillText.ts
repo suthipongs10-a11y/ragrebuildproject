@@ -28,8 +28,11 @@ export function skillPower(def: SkillDef, level: number): number {
 export function skillValues(def: SkillDef, power: number): Record<string, number> {
   const values: Record<string, number> = {};
   for (const effect of def.effects) {
-    if (effect.kind === 'damage') values.dmg ??= Math.round(effect.atkPct * power);
-    else if (effect.kind === 'heal') values.heal ??= Math.round(effect.maxHpPct * power);
+    if (effect.kind === 'damage') {
+      values.dmg ??= Math.round(effect.atkPct * power);
+      // A capped damage effect (Chain Lightning) names how many foes it reaches.
+      if (effect.maxTargets !== undefined) values.n ??= effect.maxTargets;
+    } else if (effect.kind === 'heal') values.heal ??= Math.round(effect.maxHpPct * power);
     else if (effect.kind === 'shield') values.shield ??= Math.round(effect.maxHpPct * power);
     else if (effect.kind === 'taunt') values.n = effect.attacks;
     else if (effect.kind === 'poison') values.n = effect.stacks;

@@ -3,6 +3,7 @@ import type { PathDef } from '../data/pathSchema';
 import { chargeUnit } from './charge';
 import { brandEnemy, burnEnemy, chillEnemy, isBossOrElite, scorch } from './pathEffects';
 import { gainGauge, pathTrigger } from './pathGauge';
+import { learnedPaths, primedPathOf } from './pathLearn';
 import { heroPath, heroTrait, pathDef, pathsOn } from './paths';
 import type { PathField } from './pathTypes';
 import { livingEnemies, targetableEnemies, woundEnemy } from './strike';
@@ -16,7 +17,7 @@ import type { Combo, EnemyState, GameEvent, RunState, UnitState } from './types'
 
 const PERCENT = 100;
 
-/** Classes that walk a path and have a hero on the team, with that path. */
+/** Classes that walk a path and have a hero on the team, with their active path. */
 function walkedPaths(content: Content, state: RunState): PathDef[] {
   if (!pathsOn(content)) return [];
   return Object.entries(state.pathByClass ?? {})
@@ -50,8 +51,17 @@ export function primePathSynergies(content: Content, state: RunState, value: num
   }
 }
 
+/** A primed synergy belongs to its path: one of a learned path that is not active as the fight opens fizzles. */
+function dropInactivePrimed(content: Content, state: RunState): void {
+  const primed = state.pathPrimed;
+  if (!primed) return;
+  const inactive = Object.keys(content.paths.byClass).flatMap((unitId) => learnedPaths(state, unitId).filter((pathId) => pathId !== state.pathByClass?.[unitId]));
+  for (const key of Object.keys(primed)) if (inactive.includes(primedPathOf(key))) delete primed[key];
+}
+
 /** A fight opens: the field is set up, gate fights add a pip, and primed synergies pay out. */
 export function pathsFightStart(content: Content, state: RunState, gate: boolean, events: GameEvent[]): void {
+  if (pathsOn(content)) dropInactivePrimed(content, state);
   const paths = walkedPaths(content, state);
   if (paths.length === 0) return;
   const field: PathField = { fired: [], critBonus: {}, echo: [], sun: [], vigils: [], action: null, castCrit: null, noCrit: false };

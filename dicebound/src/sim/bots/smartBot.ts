@@ -10,7 +10,7 @@ import type { Bot } from './randomBot';
 import { pickGift, roamerScore, spendBeforePest } from './roamerSense';
 import { pickBlessing } from './spiritSense';
 import { placeFamiliars } from './familiarSense';
-import { pickPath } from './pathSense';
+import { pickActivePath, pickPath } from './pathSense';
 
 /** How much the bot wants to land on a tile right now. Hand-tuned, only meant to be sensible. */
 const WANT = { recruitNew: 5, recruitGrow: 3, gold: 2, buff: 2, shop: 2, fate: 1, gamble: 1, heal: 6, trap: -3, ambush: -2, gateWhenHurt: -3 };
@@ -140,6 +140,9 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
   // Familiars it was given (it never crafts) go on the heroes that use them best.
   const perch = placeFamiliars(content, state, actions);
   if (perch) return perch;
+  // With two learned paths, the one that reads best against this lap's gate goes in first.
+  const swap = pickActivePath(content, state, of('setActivePath'));
+  if (swap) return swap;
 
   switch (state.phase) {
     case 'decide': {

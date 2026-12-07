@@ -55,13 +55,16 @@ export interface PathField {
 export type PathResume = 'continue' | Phase;
 
 /**
- * The paths' part of a run. `pathByClass`: the path each class walks (a class without one is absent);
+ * The paths' part of a run. `pathByClass`: the active path of each class, the only one that acts in a fight (a class
+ * without one is absent); `learnedPaths`: every path a class has learned, first learned first (the active one among
+ * them; at most two, see paths.json `tiers.secondPath`);
  * `pendingPathChoices`: classes waiting for their choice, the first one is on offer while the phase is 'path';
  * `ultGauge`: ultimate pips by hero uid; `pathPrimed`: dice synergies waiting for the next fight, by path id
  * (`<pathId>.lanterns` / `<pathId>.pair` / `<pathId>.triple` for the cleric extras).
  */
 export interface PathRunState {
   pathByClass: Record<string, string>;
+  learnedPaths: Record<string, string[]>;
   pendingPathChoices: string[];
   pathResume: PathResume | null;
   ultGauge: Record<string, number>;
@@ -73,10 +76,18 @@ export type GaugeReason = 'cast' | 'gate' | 'trigger' | 'synergy' | 'fired';
 
 /** Events of the skill paths; only ever sent while paths.json is enabled and a class walks (or is offered) a path. */
 export type PathEvent =
-  /** The phase 'path' opened (answered with choosePath): pick one of `options` for class `unitId`; `queued`: classes after it. */
-  | { type: 'PathOffered'; unitId: string; level: number; options: PathCard[]; queued: string[] }
-  /** Class `unitId` now walks `pathId`; `uids`: its heroes. PathTierUnlocked follows for every tier its level reached. */
-  | { type: 'PathChosen'; unitId: string; pathId: string; level: number; uids: number[] }
+  /**
+   * The phase 'path' opened (answered with choosePath): pick one of `options` for class `unitId`; `queued`: classes after
+   * it; `second`: the class already walks a path and this is its second ("Second Path").
+   */
+  | { type: 'PathOffered'; unitId: string; level: number; options: PathCard[]; queued: string[]; second: boolean }
+  /**
+   * Class `unitId` learned `pathId`; `uids`: its heroes. PathTierUnlocked follows for every tier its level reached. A first
+   * path is active at once; a `second` one waits until setActivePath.
+   */
+  | { type: 'PathChosen'; unitId: string; pathId: string; level: number; uids: number[]; second: boolean }
+  /** setActivePath: class `classId` now acts with path `to` instead of `from` (its heroes keep their ultimate gauges). */
+  | { type: 'PathSwitched'; classId: string; from: string; to: string }
   | { type: 'PathTierUnlocked'; unitId: string; pathId: string; tier: PathTier; level: number; id: string; numbers: Record<string, number> }
   | { type: 'UltGaugeChanged'; uid: number; pathId: string; gauge: number; max: number; delta: number; reason: GaugeReason }
   /** Comes before the hits, heals and statuses it causes (their own events). `targets`: every uid it reaches. */

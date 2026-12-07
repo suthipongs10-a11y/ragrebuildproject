@@ -77,8 +77,11 @@ export const pathsFileSchema = z
   .object({
     /** false: no path is ever offered and runs play exactly as before paths existed. */
     enabled: z.boolean(),
-    /** The class level each tier unlocks at. */
-    tiers: z.object({ skill: level, trait: level, empowered: level, ultimate: level }).strict(),
+    /**
+     * The class level each tier unlocks at. `secondPath`: the level a class that walks a path is offered a second one
+     * (learned whole, every tier open; only one path is active at a time).
+     */
+    tiers: z.object({ skill: level, trait: level, empowered: level, ultimate: level, secondPath: level }).strict(),
     /** The ultimate gauge: `max` pips; `perCast` per path-skill cast, `gateStart` as a gate fight opens, `trigger` per path trigger. */
     gauge: z.object({ max: level, perCast: level, gateStart: level, trigger: level }).strict(),
     rules: z
@@ -131,7 +134,9 @@ export function validatePaths(file: PathsFile, units: Record<string, { skills: A
       if (table.length !== maxLevel) problems.push(`paths.json: ${path.id} needs ${maxLevel} powerByLevel entries`);
     }
   }
-  const { skill, trait, empowered, ultimate } = file.tiers;
+  const { skill, trait, empowered, ultimate, secondPath } = file.tiers;
   if (!(skill <= trait && trait <= empowered && Math.max(skill, trait, empowered, ultimate) <= maxLevel && ultimate >= skill)) problems.push('paths.json: tiers must climb from the skill and stay within the max level');
+  // A second path comes with every tier open, so it cannot come before the last tier.
+  if (!(secondPath >= Math.max(skill, trait, empowered, ultimate) && secondPath <= maxLevel)) problems.push('paths.json: secondPath must be at or past every tier and within the max level');
   return problems;
 }

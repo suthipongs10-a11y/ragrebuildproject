@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "tiers": { "skill": 2, "trait": 3, "empowered": 4, "ultimate": 3 },
+  "tiers": { "skill": 2, "trait": 3, "empowered": 4, "ultimate": 3, "secondPath": 5 },
   "gauge": { "max": 3, "perCast": 1, "gateStart": 1, "trigger": 1 },
   "rules": {
     "bossScorchPct": 50,
