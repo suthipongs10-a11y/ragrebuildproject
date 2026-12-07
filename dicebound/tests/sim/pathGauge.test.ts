@@ -9,7 +9,7 @@ const MAX = content.paths.gauge.max;
 
 describe('ultimate gauge', () => {
   it('gains a pip per path-skill cast and as a gate fight opens', () => {
-    const { state, events } = pathArena(['mage'], ['stone_golem'], { mage: ['cinderseer', 2] }, true);
+    const { state, events } = pathArena(['mage'], ['stone_golem'], { mage: ['cinderseer', 3] }, true);
     const mage = heroOf(state, 'mage');
     expect(eventsOf(events, 'UltGaugeChanged')).toEqual([{ type: 'UltGaugeChanged', uid: mage.uid, pathId: 'cinderseer', gauge: 1, max: MAX, delta: 1, reason: 'gate' }]);
     mage.charge = 6;
@@ -19,7 +19,7 @@ describe('ultimate gauge', () => {
   });
 
   it('carries from fight to fight, and a class skill or a hero without a path never fills it', () => {
-    const { state } = pathArena(['mage', 'cleric'], ['stone_golem'], { mage: ['rimeweaver', 2] });
+    const { state } = pathArena(['mage', 'cleric'], ['stone_golem'], { mage: ['rimeweaver', 3] });
     const mage = heroOf(state, 'mage');
     state.ultGauge[String(mage.uid)] = 2;
     const events: GameEvent[] = [];
@@ -35,13 +35,13 @@ describe('ultimate gauge', () => {
   });
 
   it('fires on the owner next action once full, empties, and fires at most once a fight', () => {
-    const { state } = pathArena(['mage'], ['stone_golem'], { mage: ['cinderseer', 2] });
+    const { state } = pathArena(['mage'], ['stone_golem'], { mage: ['cinderseer', 3] });
     const mage = heroOf(state, 'mage');
     state.ultGauge[String(mage.uid)] = MAX;
     mage.charge = 6;
     const first = round(state);
     const [fired] = eventsOf(first, 'UltimateFired');
-    expect(fired).toEqual({ type: 'UltimateFired', uid: mage.uid, pathId: 'cinderseer', ultimateId: 'starfall_of_six_pips', level: 2, targets: [enemyOf(state).uid] });
+    expect(fired).toEqual({ type: 'UltimateFired', uid: mage.uid, pathId: 'cinderseer', ultimateId: 'starfall_of_six_pips', level: 3, targets: [enemyOf(state).uid] });
     // It takes the place of the action: the full skill gauge is kept for later.
     expect(eventsOf(first, 'SkillCast').some((e) => e.source === mage.uid)).toBe(false);
     expect(eventsOf(first, 'UltGaugeChanged')).toContainEqual({ type: 'UltGaugeChanged', uid: mage.uid, pathId: 'cinderseer', gauge: 0, max: MAX, delta: -MAX, reason: 'fired' });
@@ -59,7 +59,7 @@ describe('ultimate gauge', () => {
   });
 
   it('gains the path trigger pip: a Scorched foe dying pays its Cinderseer', () => {
-    const { state } = pathArena(['mage'], ['sand_wolf', 'sand_wolf'], { mage: ['cinderseer', 2] });
+    const { state } = pathArena(['mage'], ['sand_wolf', 'sand_wolf'], { mage: ['cinderseer', 3] });
     const mage = heroOf(state, 'mage');
     const wolf = enemyOf(state);
     wolf.scorch = { pct: 4, rounds: 3, source: mage.uid };

@@ -18,11 +18,12 @@ function record(map: MapId, seed: number, bot: Bot, using: Content = content): {
   return { count: log.length, hash: createHash('sha256').update(JSON.stringify(log)).digest('hex').slice(0, 16), json };
 }
 
+// The cinderfrost pin moved when the final gate began to allow retries (a lost final gate used to end the run).
 /** Pinned runs with the Gadabout Purse and the wanderers on (as shipped) and the fortune spirits off: map, seed, event count, log hash. */
 const ROAMER_GOLDENS: Array<[MapId, number, number, string]> = [
   ['classic', 7, 3481, '285c445109935ad9'],
   ['gale_road', 7, 4314, 'df1b629913837240'],
-  ['cinderfrost', 7, 4225, '87940e6393e0762e'],
+  ['cinderfrost', 7, 4684, '4d576f1482b4a0f6'],
   ['ebbing_reach', 7, 4016, 'ff8a28f82201e09c'],
 ];
 

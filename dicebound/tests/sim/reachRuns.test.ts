@@ -19,8 +19,9 @@ function record(seed: number, bot: Bot, using: Content = content): { count: numb
   return { count: log.length, hash: createHash('sha256').update(JSON.stringify(log)).digest('hex').slice(0, 16), json };
 }
 
+// The first pin moved when the final gate began to allow retries (a lost final gate used to end the run).
 /** Recorded before elites, played with their chance at 0; the second is the same run with elites (no purse, no wanderers). */
-const REACH_GOLDEN: [string, number, number, string] = ['smart', 7, 4667, '8895e7040174b0bb'];
+const REACH_GOLDEN: [string, number, number, string] = ['smart', 7, 6474, '9c5490197c3f0bc7'];
 const REACH_ELITE_GOLDEN: [string, number, number, string] = ['smart', 7, 2730, 'da6e5b9cbfb88f4d'];
 
 describe('Ebbing Reach runs', () => {

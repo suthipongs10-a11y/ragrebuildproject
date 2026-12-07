@@ -39,13 +39,13 @@ describe('skill path choice', () => {
     expect(chosen.state.pathByClass).toEqual({ mage: 'cinderseer' });
     expect(chosen.state.pendingPathChoices).toEqual([]);
     expect(mages(chosen.state)[0]?.pathSkill).toBe('kindled_comet');
-    expect(eventsOf(chosen.events, 'PathTierUnlocked').map((e) => e.tier)).toEqual(['skill', 'ultimate']);
+    expect(eventsOf(chosen.events, 'PathTierUnlocked').map((e) => e.tier)).toEqual(['skill']);
     // Lv3 opens the trait, Lv4 the empowered skill (which replaces the cast).
     const events: GameEvent[] = [];
     const later = structuredClone(chosen.state);
     raiseSkill(content, later, 'mage', 'shop', events);
     raiseSkill(content, later, 'mage', 'shop', events);
-    expect(eventsOf(events, 'PathTierUnlocked').map((e) => [e.tier, e.id])).toEqual([['trait', 'hearthbrand'], ['empowered', 'twin_kindled_comet']]);
+    expect(eventsOf(events, 'PathTierUnlocked').map((e) => [e.tier, e.id])).toEqual([['trait', 'hearthbrand'], ['ultimate', 'starfall_of_six_pips'], ['empowered', 'twin_kindled_comet']]);
     expect(mages(later)[0]?.pathSkill).toBe('twin_kindled_comet');
   });
 

@@ -13,7 +13,7 @@ import { LandingCues } from './LandingCues';
 import { RarityCues } from './RarityCues';
 import { WindCues } from './WindCues';
 import { tileName } from './describe';
-import { TEXT } from './layout';
+import { LAYOUT, TEXT } from './layout';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
@@ -192,6 +192,11 @@ export class ExtraEvents {
         return;
       case 'WipePrevented':
         hud.log(t('log.wipe_prevented'));
+        return;
+      case 'FinalGateRetry':
+        hud.log(t('log.final_retry', { n: event.hearts }));
+        battle.fx.float(t('float.final_retry'), LAYOUT.battle.centerX, LAYOUT.banner.y, UI_COLOR.warn, TEXT.big);
+        await tweener.wait(TUNING.banner.hold);
         return;
       case 'ThornsDamage': {
         const actor = battle.actor(event.target);

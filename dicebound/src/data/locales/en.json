@@ -239,6 +239,8 @@
   "log.tile_placed": "{tile} is built.",
   "log.face_placed": "{name} is set on side {face}.",
   "log.wipe_prevented": "The Phoenix Feather burns away — no heart lost.",
+  "log.final_retry": "The guardian rises again. One more try (hearts left: {n}).",
+  "float.final_retry": "ONE MORE TRY!",
   "log.force_dice": "Force dice: {n}.",
   "log.rerolls": "Rerolls: {n}.",
   "log.interest": "Interest: +{n} gold.",
