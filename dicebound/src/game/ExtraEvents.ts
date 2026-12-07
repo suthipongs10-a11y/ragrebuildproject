@@ -22,6 +22,7 @@ import { FrostCues } from './FrostCues';
 import { TideCues } from './TideCues';
 import { LIVING_IMAGES } from './anim/livingBoardArt';
 import { SPIRIT_IMAGES } from './anim/spiritArt';
+import { PATH_IMAGES } from './anim/pathArt';
 import { SpiritCues } from './SpiritCues';
 import type { HudView } from './views/HudView';
 
@@ -59,7 +60,7 @@ export function requiredImages(content: Content): string[] {
   for (const map of Object.values(content.maps.byId)) for (const id of [map.art?.card, map.art?.frame]) if (id) ids.add(id);
   for (const monster of Object.values(content.monsters)) if (monster.art?.portrait) ids.add(monster.art.portrait);
   ids.add('bg_chip_tree');
-  for (const id of [...UI_IMAGES, ...LIVING_IMAGES, ...SPIRIT_IMAGES]) ids.add(id);
+  for (const id of [...UI_IMAGES, ...LIVING_IMAGES, ...SPIRIT_IMAGES, ...PATH_IMAGES]) ids.add(id);
   // Dragon portraits: the altar's dragon cards and the awakening cut-in.
   for (const id of content.helpers.order) if (content.helpers.byId[id]?.tier === 'dragon') ids.add(`summon_dragon_${id}_portrait`);
   return [...ids];
