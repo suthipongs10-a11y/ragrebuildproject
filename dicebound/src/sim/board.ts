@@ -225,10 +225,16 @@ export function refreshSynergies(content: Content, state: RunState, events: Game
 export function upgradeTile(content: Content, state: RunState, events: GameEvent[]): void {
   const cost = upgradeCost(content, state);
   if (cost === null || state.gold < cost) throw new Error('upgrade is not available');
-  const tile = currentTile(state);
   changeGold(content, state, -cost, 'upgrade', events);
+  raiseTile(content, state, state.position, events);
+}
+
+/** One more star on the tile at `index` (a paid upgrade or a spirit's gift), up to the top star. */
+export function raiseTile(content: Content, state: RunState, index: number, events: GameEvent[]): void {
+  const tile = state.board[index];
+  if (!tile || tile.stars >= content.rules.maxStars) return;
   tile.stars++;
-  events.push({ type: 'TileUpgraded', index: state.position, stars: tile.stars });
+  events.push({ type: 'TileUpgraded', index, stars: tile.stars });
   refreshSynergies(content, state, events);
 }
 

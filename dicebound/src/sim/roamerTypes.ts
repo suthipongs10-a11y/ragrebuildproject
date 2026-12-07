@@ -1,6 +1,7 @@
 import type { Rarity } from '../data/gameSchema';
 import type { DustId } from '../data/itemSchema';
 import type { WandererId } from '../data/wandererSchema';
+import type { Gift, GiftSource } from './spiritTypes';
 
 export type { WandererId };
 
@@ -71,7 +72,9 @@ export interface RoamerRunState {
   wanderers: WandererState[];
   /** Lap a Glimmerhare last turned up on (0 = never): its cooldown counts from here. */
   hareLap: number;
-  /** A caught hare's gifts while the phase is 'gift' (empty otherwise), and how many may still be picked. */
-  giftOffer: HareGift[];
+  /** The gifts on offer while the phase is 'gift' (empty otherwise), and how many may still be picked. */
+  giftOffer: Gift[];
   giftPicks: number;
+  /** Who offers them: a caught Glimmerhare or a fortune spirit; null outside the gift phase. */
+  giftSource: GiftSource | null;
 }

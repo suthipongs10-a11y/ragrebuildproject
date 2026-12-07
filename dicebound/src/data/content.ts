@@ -6,6 +6,7 @@ import difficultiesJson from './game/difficulties.json';
 import elitesJson from './game/elites.json';
 import bountyJson from './game/bounty.json';
 import wanderersJson from './game/wanderers.json';
+import spiritsJson from './game/fortune_spirits.json';
 import chipTreeJson from './game/chip_tree.json';
 import lapsHardJson from './game/laps_hard.json';
 import lapsHellJson from './game/laps_hell.json';
@@ -42,6 +43,7 @@ import { chipTreeFileSchema, validateChipTree, type ChipTreeContent, type ChipTr
 import { helpersFileSchema, indexHelpers, validateHelpers, type HelperContent, type HelpersFile } from './helperSchema';
 import { bountyFileSchema, validateBounty, type BountyDef } from './bountySchema';
 import { validateWanderers, wanderersFileSchema, type WanderersDef } from './wandererSchema';
+import { spiritsFileSchema, validateSpirits, type SpiritsDef } from './spiritSchema';
 import { mapLapListSchema, mapSchema, validateMaps, type MapContent, type MapDef } from './mapSchema';
 
 /** Everything the sim needs to know about the game, validated and indexed by id. */
@@ -86,6 +88,8 @@ export interface Content {
   bounty: BountyDef;
   /** Board wanderers: Mossbell, Tollgnaw and the Glimmerhare (wanderers.json). */
   wanderers: WanderersDef;
+  /** Fortune spirits that may follow a triple, a straight or a 6-6-6 (fortune_spirits.json). */
+  spirits: SpiritsDef;
 }
 
 export interface RawContent {
@@ -103,6 +107,7 @@ export interface RawContent {
   helpers: unknown;
   bounty: unknown;
   wanderers: unknown;
+  spirits: unknown;
 }
 
 export class ContentError extends Error {
@@ -156,7 +161,8 @@ export function parseContent(raw: RawContent): Content {
   const helpersFile = parse('helpers.json', helpersFileSchema, raw.helpers, null as unknown as HelpersFile);
   const bounty = parse('bounty.json', bountyFileSchema, raw.bounty, null as unknown as BountyDef);
   const wanderers = parse('wanderers.json', wanderersFileSchema, raw.wanderers, null as unknown as WanderersDef);
-  if (problems.length > 0 || !rules || !items || !charmsFile || !difficultyFile || !elitesFile || !chipTreeFile || !helpersFile || !bounty || !wanderers) throw new ContentError(problems);
+  const spirits = parse('fortune_spirits.json', spiritsFileSchema, raw.spirits, null as unknown as SpiritsDef);
+  if (problems.length > 0 || !rules || !items || !charmsFile || !difficultyFile || !elitesFile || !chipTreeFile || !helpersFile || !bounty || !wanderers || !spirits) throw new ContentError(problems);
   const itemBases = index('items.json', items.bases);
   const affixes = index('items.json', items.affixes);
 
@@ -226,11 +232,12 @@ export function parseContent(raw: RawContent): Content {
   problems.push(...validateHelpers(helpersFile));
   problems.push(...validateBounty(bounty, boards));
   problems.push(...validateWanderers(wanderers));
+  problems.push(...validateSpirits(spirits, { faces, dieMax: rules.die.max }));
   if (problems.length > 0) throw new ContentError(problems);
   const charms = Object.fromEntries(charmsFile.charms.map((charm) => [charm.id, charm]));
   const elites = indexElites(elitesFile);
   const difficulty = { ...indexDifficulties(difficultyFile, laps, extraLaps), eliteTraits: elites.affixes };
-  return { elites, rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes, charms, charmOffer: charmsFile.offer, difficulty, maps: { order: maps.map((m) => m.id), byId: Object.fromEntries(maps.map((m) => [m.id, m])), laps: mapLaps }, chipTree: { branches: chipTreeFile.branches, order: chipTreeFile.nodes.map((n) => n.id), byId: Object.fromEntries(chipTreeFile.nodes.map((n) => [n.id, n])) }, helpers: indexHelpers(helpersFile), bounty, wanderers };
+  return { elites, rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes, charms, charmOffer: charmsFile.offer, difficulty, maps: { order: maps.map((m) => m.id), byId: Object.fromEntries(maps.map((m) => [m.id, m])), laps: mapLaps }, chipTree: { branches: chipTreeFile.branches, order: chipTreeFile.nodes.map((n) => n.id), byId: Object.fromEntries(chipTreeFile.nodes.map((n) => [n.id, n])) }, helpers: indexHelpers(helpersFile), bounty, wanderers, spirits };
 }
 
 function indexDifficulties(file: DifficultiesFile, normalLaps: LapDef[], extraLaps: Record<string, LapDef[]>): DifficultyContent {
@@ -255,7 +262,7 @@ export const RAW_CONTENT: RawContent = {
   boards: boardsJson, synergies: synergiesJson, waves: wavesJson, laps: lapsJson,
   leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson, items: itemsJson, charms: charmsJson,
   difficulties: difficultiesJson, elites: elitesJson, extraLaps: { hard: lapsHardJson, hell: lapsHellJson },
-  maps: mapsJson, mapLaps: { gale: lapsGaleJson, cinder: lapsCinderJson, ebbing: lapsEbbingJson }, chipTree: chipTreeJson, helpers: helpersJson, bounty: bountyJson, wanderers: wanderersJson,
+  maps: mapsJson, mapLaps: { gale: lapsGaleJson, cinder: lapsCinderJson, ebbing: lapsEbbingJson }, chipTree: chipTreeJson, helpers: helpersJson, bounty: bountyJson, wanderers: wanderersJson, spirits: spiritsJson,
 };
 
 export function loadContent(): Content {

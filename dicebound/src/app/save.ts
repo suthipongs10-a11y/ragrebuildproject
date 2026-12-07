@@ -9,7 +9,7 @@ const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
 
 /** Bump on any RunState change, and add a step to RUN_MIGRATIONS that brings the previous version's runs up to it. */
-export const RUN_SAVE_VERSION = 10;
+export const RUN_SAVE_VERSION = 11;
 
 /** The oldest run save that can still be brought up to date; anything older is dropped. */
 const OLDEST_MIGRATABLE_RUN = 9;
@@ -28,6 +28,12 @@ const RUN_MIGRATIONS: Record<number, (state: Record<string, unknown>) => void> =
     state['hareLap'] ??= 0;
     state['giftOffer'] ??= [];
     state['giftPicks'] ??= 0;
+  },
+  // 10 -> 11: fortune spirits. An open gift phase can only be a hare's; the spirit state is made at the next combo.
+  10: (state) => {
+    const offer = state['giftOffer'];
+    state['giftSource'] ??= Array.isArray(offer) && offer.length > 0 ? 'hare' : null;
+    state['spirits'] ??= null;
   },
 };
 

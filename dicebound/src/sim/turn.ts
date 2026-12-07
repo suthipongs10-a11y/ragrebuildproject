@@ -23,6 +23,7 @@ import { drawTideOmen, walk } from './tide';
 import { startLapTide, sweepTarget, tideAfterTurn } from './tideBoard';
 import { roamersAfterTurn, roamersBeforeFight, roamersLanded, roamersPassed, roamersStartLap, type PawnMove } from './roamers';
 import type { ClaimVia } from './roamerTypes';
+import { openSpiritGift } from './gifts';
 
 const PERCENT = 100;
 
@@ -176,7 +177,7 @@ function sweepPawn(content: Content, state: RunState, rng: Rng, events: GameEven
   applyTile(content, state, rng, events, null, 'swept');
 }
 
-/** After the landing (and a hare's gifts): the bazaar if one opened, otherwise on to the upgrade or the fight. */
+/** After the landing (and a hare's or a spirit's gifts): the bazaar if one opened, otherwise on to the upgrade or the fight. */
 export function continueTurn(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   if (state.shop.length > 0) state.phase = 'shop';
   else afterTile(content, state, rng, events);
@@ -212,10 +213,10 @@ export function movePawn(content: Content, state: RunState, rng: Rng, events: Ga
   const move: PawnMove = { route, roll, steps, via };
   roamersPassed(content, state, rng, move, events);
   fireCharms(content, state, rng, 'move', { value: counts ? roll : null }, events);
-  const combo = resolveCombo(content, state, counts ? roll : null, events, rng);
+  const combo = resolveCombo(content, state, counts ? roll : null, events, rng, via);
   const molten = state.board[state.position]?.frost === 'molten';
   applyTile(content, state, rng, events, combo);
   roamersLanded(content, state, rng, move, molten, events);
-  // A caught hare's gifts are picked first (apply.ts goes on with the turn after the last pick).
-  if (state.phase !== 'gift') continueTurn(content, state, rng, events);
+  // A caught hare's gifts are picked first, then a spirit's blessings (apply.ts goes on with the turn after the last pick).
+  if (state.phase !== 'gift' && !openSpiritGift(content, state, events)) continueTurn(content, state, rng, events);
 }

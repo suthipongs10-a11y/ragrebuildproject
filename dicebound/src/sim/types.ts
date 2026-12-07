@@ -6,11 +6,13 @@ import type { FrostcrustState, PoolState } from './frostTypes';
 import type { RngState } from './rng';
 import type { EnemyStatus, Tide, TideState, UnitStatus } from './statusTypes';
 import type { BountyState, HareGift, RoamerRunState, WandererState } from './roamerTypes';
+import type { Blessing, ComboKind, Gift, GiftSource, SpiritId, SpiritState } from './spiritTypes';
 
 export type { EnemyStatus, FrostcrustState, PoolState, Tide, TideState, UnitStatus };
 
 export type { DifficultyId, DustId, ItemSlot, ItemStat };
 export type { BountyState, HareGift, WandererState };
+export type { Blessing, ComboKind, Gift, GiftSource, SpiritId, SpiritState };
 
 /** One rolled piece of equipment. `id` is unique within the run; numbers come from items.json via the run's rng. */
 export interface ItemInstance {
@@ -146,7 +148,8 @@ export type Combo = 'pair' | 'straight' | 'triple';
 
 /**
  * 'charm': a charm offer (state.charmOffer) waits for a pick or a skip; a camp drawn at the same gate follows it.
- * 'gift': a caught Glimmerhare's gifts (state.giftOffer) wait for state.giftPicks picks (chooseReward); the turn then goes on.
+ * 'gift': the gifts of a caught Glimmerhare or a fortune spirit (state.giftOffer, from state.giftSource) wait for
+ * state.giftPicks picks (chooseReward); the turn then goes on.
  */
 export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'charm' | 'gift' | 'ended';
 
@@ -267,6 +270,8 @@ export interface RunState extends RoamerRunState {
    * face, a warp neither counts nor breaks it). Patterns in it are roll combos.
    */
   rollHistory: number[];
+  /** Fortune spirits (fortune_spirits.json); null until the first combo needs them (and in runs saved before them). */
+  spirits: SpiritState | null;
   /** Skill level (1-based) of each class, by unit id: every unit of the class casts at it. */
   skillLevels: Record<string, number>;
   /** Nudges left this lap: each shifts a pending roll by one before moving. */
