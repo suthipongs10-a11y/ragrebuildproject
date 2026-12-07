@@ -10,6 +10,7 @@ import type { Bot } from './randomBot';
 import { pickGift, roamerScore, spendBeforePest } from './roamerSense';
 import { pickBlessing } from './spiritSense';
 import { placeFamiliars } from './familiarSense';
+import { pickPath } from './pathSense';
 
 /** How much the bot wants to land on a tile right now. Hand-tuned, only meant to be sensible. */
 const WANT = { recruitNew: 5, recruitGrow: 3, gold: 2, buff: 2, shop: 2, fate: 1, gamble: 1, heal: 6, trap: -3, ambush: -2, gateWhenHurt: -3 };
@@ -200,6 +201,8 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
     }
     case 'gift':
       return (state.giftSource && state.giftSource !== 'hare' ? pickBlessing(content, state, of('chooseReward')) : pickGift(state, of('chooseReward'))) ?? first;
+    case 'path':
+      return pickPath(content, state, of('choosePath')) ?? first;
     case 'placeFace':
       // Keep the natural six (the crit); fill empty sides from the lowest number up.
       return of('placeFace').find((a) => a.face !== content.rules.die.critFace && state.dieFaces[a.face - content.rules.die.min] === null) ?? first;

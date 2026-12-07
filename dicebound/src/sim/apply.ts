@@ -11,6 +11,7 @@ import type { Action, GameEvent, RunState, StepResult } from './types';
 import { afterTile, continueTurn, finishTurn, movePawn, rollDie, setRoll } from './turn';
 import { bountyReach } from './bounty';
 import { chooseGift, openSpiritGift } from './gifts';
+import { choosePath, offeredPaths, openPathChoice, sweepPaths } from './paths';
 
 export class IllegalActionError extends Error {}
 
@@ -57,6 +58,8 @@ function phaseActions(content: Content, state: RunState): Action[] {
       return state.giftOffer.map((_, index): Action => ({ type: 'chooseReward', index }));
     case 'charm':
       return [...state.charmOffer.map((_, index): Action => ({ type: 'chooseReward', index })), { type: 'skipCharm' }];
+    case 'path':
+      return offeredPaths(content, state).map((pathId): Action => ({ type: 'choosePath', pathId }));
     case 'ended':
       return [];
   }
@@ -161,7 +164,7 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       if (next.phase === 'charm') chooseCharm(content, next, action.index, events);
       else if (next.phase === 'gift') {
         // A hare's last pick may be followed by a spirit that arrived on the same move.
-        if (chooseGift(content, next, rng, action.index, events) && !openSpiritGift(content, next, events)) continueTurn(content, next, rng, events);
+        if (chooseGift(content, next, rng, action.index, events) && !openSpiritGift(content, next, events) && !openPathChoice(content, next, 'continue', events)) continueTurn(content, next, rng, events);
       } else chooseReward(content, next, action.index, events);
       break;
     case 'rerollReward':
@@ -193,7 +196,15 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       events.push({ type: 'FacePlaced', face: action.face, faceId });
       break;
     }
+    case 'choosePath': {
+      const resume = choosePath(content, next, action.pathId, events);
+      if (resume === 'continue') continueTurn(content, next, rng, events);
+      else if (resume !== null) next.phase = resume;
+      break;
+    }
   }
+  // A class that reached its path level during the action (a scroll, a charm, a recruit) chooses now.
+  sweepPaths(content, next, events);
   next.rng = rng.getState();
   return { state: next, events };
 }

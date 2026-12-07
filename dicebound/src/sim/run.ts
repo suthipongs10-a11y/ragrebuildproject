@@ -118,6 +118,11 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     giftOffer: [],
     giftPicks: 0,
     giftSource: null,
+    pathByClass: {},
+    pendingPathChoices: [],
+    pathResume: null,
+    ultGauge: {},
+    pathPrimed: {},
   };
   const rng = createRng(state.rng);
   // Modifiers come first: they may change the purse, hearts and rerolls below. Normal and Hard draw nothing here.

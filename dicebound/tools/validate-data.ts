@@ -8,6 +8,9 @@ import { localeSchema, type LocaleTable } from '../src/data/schema';
 import { RARITIES } from '../src/data/gameSchema';
 import { ITEM_SLOTS, ITEM_STATS } from '../src/data/itemSchema';
 import { charmParams } from '../src/data/charmSchema';
+import { PATH_ROLES } from '../src/data/pathSchema';
+import { synergyNumbers, tierCard, traitNumbers } from '../src/sim/paths';
+import { PATH_TIERS } from '../src/sim/pathTypes';
 
 const errors: string[] = [];
 
@@ -128,6 +131,31 @@ try {
     for (const pose of poses) if (!frame(pose)) errors.push(`helper ${helper.id}: missing frame summon_${helper.tier}_${helper.id}_${pose}`);
     if (!frame('attack') && !frame('cast')) errors.push(`helper ${helper.id}: missing frame summon_${helper.tier}_${helper.id}_attack (or _cast)`);
   }
+  // Skill paths: every name, line and rule text, each {placeholder} filled from the numbers the sim sends with it.
+  const placed = (key: string, numbers: Record<string, number>): void => {
+    if (!reference) return;
+    if (!(key in reference)) errors.push(`locales: missing "${key}"`);
+    for (const [, name] of (reference[key] ?? '').matchAll(/\{(\w+)\}/g)) {
+      if (name !== undefined && !(name in numbers)) errors.push(`locales: "${key}" uses {${name}} but paths.json gives no such number`);
+    }
+  };
+  for (const path of Object.values(content.paths.byId)) {
+    for (const part of ['name', 'tagline', 'tip']) placed(`path.${path.id}.${part}`, {});
+    for (const [skill, level] of [[path.skill, content.paths.tiers.skill], [path.empowered, content.paths.tiers.empowered]] as const) {
+      placed(`skill.${skill.id}.name`, {});
+      placed(`skill.${skill.id}.desc`, tierCard(content, path, skill === path.skill ? 'skill' : 'empowered', level).numbers);
+    }
+    placed(`ultimate.${path.ultimate.id}.name`, {});
+    placed(`ultimate.${path.ultimate.id}.desc`, tierCard(content, path, 'ultimate', content.paths.tiers.ultimate).numbers);
+    for (const { trait } of path.traits) {
+      placed(`pathtrait.${trait.id}.name`, {});
+      placed(`pathtrait.${trait.id}.desc`, traitNumbers(trait));
+    }
+    placed(`pathsynergy.${path.synergy.id}.name`, {});
+    placed(`pathsynergy.${path.synergy.id}.desc`, synergyNumbers(path));
+    placed(`pathtrigger.${path.trigger}`, {});
+  }
+  for (const key of [...PATH_ROLES.map((r) => `pathrole.${r}`), ...PATH_TIERS.map((t) => `path.tier.${t}`), ...['scorch', 'chill', 'mark', 'brand', 'frozen', 'surge'].flatMap((s) => [`status.${s}.name`, `status.${s}.desc`])]) placed(key, {});
   gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers, ${content.chipTree.order.length} chip perks`;
   const spire = loadSpireContent();
   for (const item of Object.values(spire.items)) {

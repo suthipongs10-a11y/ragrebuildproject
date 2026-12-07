@@ -2,19 +2,19 @@ import type { Content } from '../data/content';
 import type { MonsterSkillDef, SkillEffect, UnitSkillDef } from '../data/gameSchema';
 import { enemySkill, spendCharge, unitSkill } from './charge';
 import { flipWind } from './wind';
-import { mod } from './mods';
 import type { Rng } from './rng';
 import { skillLevel } from './skillLevels';
 import { affixTotal, unitStats } from './stats';
-import { enemyAttack, hitEnemy, hitUnit, livingEnemies, poisonEnemy, summon, targetableEnemies, teamAttack } from './strike';
+import { enemyAttack, hitUnit, livingEnemies, summon, targetableEnemies } from './strike';
 import { formation, maxHp, poisonUnit, unitAtk } from './team';
 import { enemyPick, hitHelper, isFieldHelper, livingHelpers, singleTargetPool, type Foe } from './helperField';
 import type { EnemyState, GameEvent, RunState, SkillTier, UnitState } from './types';
 import { applyMonsterEffect } from './monsterEffects';
+import { mendEnemy } from './pathEffects';
+import { pathAfterCast, pathCastMods } from './pathGauge';
+import { AREA_TARGETS, applyTeamEffect } from './teamEffects';
 
 const PERCENT = 100;
-/** Foe targets that reach more than one actor: their hits are area hits. */
-const AREA_TARGETS = new Set(['foe_all', 'foe_rest']);
 
 interface Actor { uid: number; hp: number }
 
@@ -45,6 +45,8 @@ export function planTargets<A extends Actor, F extends Actor>(effects: SkillEffe
   return effects.map((effect): Array<A | F> => {
     if (effect.kind === 'cleanse') return allies;
     if (effect.kind === 'taunt' || effect.kind === 'summon' || effect.kind === 'flip_wind' || effect.kind === 'reorder') return [caster];
+    if (effect.kind === 'bolt' || effect.kind === 'barrage') return foes;
+    if (effect.kind === 'bolt_jumps' || effect.kind === 'bolt_charge') return [];
     if (effect.target === 'self') return [caster];
     if (effect.target === 'ally_all') return allies;
     if (effect.target === 'ally_weakest') return [pick.weakest()].filter((a): a is A => a !== undefined);
@@ -59,6 +61,10 @@ export function planTargets<A extends Actor, F extends Actor>(effects: SkillEffe
     else if (effect.target === 'foe_rear') reached = pick.rear?.() ?? [...foes].reverse();
     else if (effect.target === 'foe_last') reached = (pick.rear?.() ?? [...foes].reverse()).slice(0, 1);
     else if (effect.target === 'foe_most_atk') reached = lowestBy(pick.single?.() ?? foes, (f) => -(pick.atk?.(f) ?? 0));
+    else if (effect.target === 'foe_other_atk') {
+      const top = lowestBy(pick.single?.() ?? foes, (f) => -(pick.atk?.(f) ?? 0));
+      reached = top.some((f) => (primary ?? []).includes(f)) ? [pick.back()].filter((f): f is F => f !== undefined) : top;
+    }
     else reached = foes.filter((f) => !(primary ?? []).includes(f));
     if (effect.kind === 'damage' && effect.maxTargets !== undefined) reached = reached.slice(0, effect.maxTargets);
     if (effect.kind === 'damage' && primary === null) primary = reached;
@@ -91,75 +97,54 @@ export function levelPower(skill: UnitSkillDef, level: number): number {
   return top + step * (level - table.length);
 }
 
-/** Casts the unit's skill if its gauge is full and the skill has something to do. Returns whether it cast. */
-export function tryTeamCast(content: Content, state: RunState, caster: UnitState, events: GameEvent[], rng: Rng): boolean {
+/** Whom each of a hero's effects reaches (allies in formation, the given foes). */
+export function teamPlan(content: Content, state: RunState, caster: UnitState, effects: SkillEffect[], foes: EnemyState[]): Array<Array<UnitState | EnemyState>> {
+  const allies = formation(content, state);
+  const weakest = (): UnitState | undefined => lowestBy(allies, (u) => u.hp / maxHp(content, state, u))[0];
+  return planTargets<UnitState, EnemyState>(effects, caster, allies, foes, { front: () => foes[0], back: () => foes[foes.length - 1], weakest, atk: (foe) => foe.atk });
+}
+
+/** The class level a hero casts at (gear can add levels). */
+export const unitCastLevel = (content: Content, state: RunState, caster: UnitState): number => skillLevel(state, caster.unitId) + affixTotal(content, caster, 'skill_level');
+
+/** Magic raises every percentage of a cast, like a level does. */
+export const castPower = (content: Content, state: RunState, caster: UnitState, levelMult: number): number => levelMult * (1 + unitStats(content, state, caster).magic / PERCENT);
+
+export const castTargets = (plan: Actor[][]): number[] => uniqueUids(plan);
+
+/**
+ * Casts the unit's skill if its gauge is full and the skill has something to do. Returns whether it cast.
+ * `force` (a Vigil meeting a wind-up): a heal-when-hurt skill casts even with nobody hurt.
+ */
+export function tryTeamCast(content: Content, state: RunState, caster: UnitState, events: GameEvent[], rng: Rng, force = false): boolean {
   const skill = unitSkill(content, caster);
   if (!skill || caster.charge < skill.charge) return false;
   const foes = targetableEnemies(state);
   if (foes.length === 0) return false;
-  const allies = formation(content, state);
   const tier = skillTier(caster);
   const effects = unitEffects(skill, tier);
-  const weakest = (): UnitState | undefined => lowestBy(allies, (u) => u.hp / maxHp(content, state, u))[0];
-  const plan = planTargets<UnitState, EnemyState>(effects, caster, allies, foes, { front: () => foes[0], back: () => foes[foes.length - 1], weakest, atk: (foe) => foe.atk });
-  if (skill.castWhen === 'hurt') {
+  const plan = teamPlan(content, state, caster, effects, foes);
+  if (skill.castWhen === 'hurt' && !force) {
+    const allies = formation(content, state);
     const needed = effects.some((effect, i) =>
       (effect.kind === 'heal' && (plan[i] as UnitState[]).some((u) => u.hp < maxHp(content, state, u))) || (effect.kind === 'cleanse' && allies.some((u) => u.poison > 0)));
     if (!needed) return false;
   }
-  const level = skillLevel(state, caster.unitId) + affixTotal(content, caster, 'skill_level');
-  // Magic raises every percentage of the skill, like a level does.
-  const power = levelPower(skill, level) * (1 + unitStats(content, state, caster).magic / PERCENT);
+  const level = unitCastLevel(content, state, caster);
+  const power = castPower(content, state, caster, levelPower(skill, level));
   events.push({ type: 'SkillCast', side: 'team', source: caster.uid, skillId: skill.id, level, tier, targets: uniqueUids(plan) });
   spendCharge('team', caster, skill.charge, events);
-  effects.forEach((effect, i) => applyTeamEffect(content, state, caster, effect, plan[i] ?? [], power, events, rng));
-  return true;
-}
-
-function applyTeamEffect(content: Content, state: RunState, caster: UnitState, effect: SkillEffect, targets: Array<UnitState | EnemyState>, power: number, events: GameEvent[], rng: Rng): void {
-  const units = targets.filter((t): t is UnitState => 'unitId' in t && t.hp > 0);
-  switch (effect.kind) {
-    case 'damage': {
-      const raw = (teamAttack(content, state, caster) * effect.atkPct * power) / PERCENT;
-      for (const target of targets) {
-        if ('monsterId' in target && target.hp > 0) hitEnemy(content, state, caster, target, raw, AREA_TARGETS.has(effect.target), events, rng, true);
-      }
-      return;
-    }
-    case 'poison':
-      for (const target of targets) if ('monsterId' in target) poisonEnemy(content, target, effect.stacks, events);
-      return;
-    case 'heal': {
-      const boost = 1 + mod(content, state, 'healPct') / PERCENT;
-      for (const unit of units) {
-        const cap = maxHp(content, state, unit);
-        const amount = Math.min(cap - unit.hp, Math.round((cap * effect.maxHpPct * power * boost) / PERCENT));
-        if (amount <= 0) continue;
-        unit.hp += amount;
-        events.push({ type: 'UnitHealed', source: caster.uid, target: unit.uid, amount });
-      }
-      return;
-    }
-    case 'shield': {
-      const amounts = units.map((unit) => ({ uid: unit.uid, amount: Math.round((maxHp(content, state, unit) * effect.maxHpPct * power) / PERCENT) }));
-      for (const { uid, amount } of amounts) {
-        const unit = units.find((u) => u.uid === uid);
-        if (unit) unit.shield += amount;
-      }
-      events.push({ type: 'TeamShielded', amounts });
-      return;
-    }
-    case 'cleanse':
-      for (const unit of units) unit.poison = 0;
-      return;
-    case 'taunt':
-      caster.taunt = Math.max(caster.taunt, effect.attacks);
-      events.push({ type: 'TauntApplied', uid: caster.uid, attacks: caster.taunt });
-      return;
-    default:
-      // The schema keeps monster-only effects off class skills.
-      return;
+  const { cast, echo } = pathCastMods(content, state, caster, events);
+  effects.forEach((effect, i) => applyTeamEffect(content, state, caster, effect, plan[i] ?? [], effects, power, cast, events, rng));
+  const again = echo !== null && caster.hp > 0 ? targetableEnemies(state) : [];
+  if (echo !== null && again.length > 0) {
+    // Six Means Fire: the cast lands again, re-aimed at the foes still standing, at a share of its damage.
+    const replan = teamPlan(content, state, caster, effects, again);
+    events.push({ type: 'SkillCast', side: 'team', source: caster.uid, skillId: skill.id, level, tier, targets: uniqueUids(replan) });
+    effects.forEach((effect, i) => applyTeamEffect(content, state, caster, effect, replan[i] ?? [], effects, power, { damageScale: echo / PERCENT, brandExtra: 0 }, events, rng));
   }
+  pathAfterCast(content, state, caster, events);
+  return true;
 }
 
 /** Whom each of a monster's effects reaches; null when no unit stands. */
@@ -240,8 +225,7 @@ function applyEnemyEffect(content: Content, state: RunState, caster: EnemyState,
       for (const monster of monsters) {
         const amount = Math.min(monster.maxHp - monster.hp, Math.round((monster.maxHp * effect.maxHpPct) / PERCENT));
         if (amount <= 0) continue;
-        monster.hp += amount;
-        events.push({ type: 'EnemyHealed', source: caster.uid, target: monster.uid, amount });
+        mendEnemy(content, state, caster, monster, amount, events);
       }
       return;
     case 'enrage':

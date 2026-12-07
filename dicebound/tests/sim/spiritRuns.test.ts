@@ -5,7 +5,7 @@ import { playRun, randomBot, type Bot } from '../../src/sim/bots/randomBot';
 import { smartBot } from '../../src/sim/bots/smartBot';
 import type { DifficultyId } from '../../src/data/difficultySchema';
 import type { GameEvent } from '../../src/sim/types';
-import { content } from './helpers';
+import { content, noPaths } from './helpers';
 
 const MAX_ACTIONS = 12000;
 const LONG_TEST_MS = 120_000;
@@ -19,7 +19,7 @@ function record(map: MapId, seed: number, bot: Bot, difficulty: DifficultyId = '
   return { count: log.length, hash: createHash('sha256').update(JSON.stringify(log)).digest('hex').slice(0, 16), json };
 }
 
-/** Pinned runs with everything as shipped, fortune spirits on: map, difficulty, seed, event count, log hash. */
+/** Pinned runs with everything as shipped before the skill paths, fortune spirits on: map, difficulty, seed, event count, log hash. */
 const SPIRIT_GOLDENS: Array<[MapId, DifficultyId, number, number, string]> = [
   ['classic', 'normal', 7, 3493, 'e6088fd74a3a9868'],
   ['gale_road', 'normal', 7, 4337, '579f5609828d2721'],
@@ -36,9 +36,10 @@ describe('runs with fortune spirits', () => {
   }, LONG_TEST_MS);
 
   it('match their pinned golden runs', () => {
+    const off = noPaths();
     for (const golden of SPIRIT_GOLDENS) {
       const [map, difficulty, seed] = golden;
-      const run = record(map, seed, smartBot, difficulty);
+      const run = record(map, seed, smartBot, difficulty, off);
       expect([map, difficulty, seed, run.count, run.hash]).toEqual(golden);
     }
   }, LONG_TEST_MS);

@@ -25,6 +25,8 @@ import { startLapTide, sweepTarget, tideAfterTurn } from './tideBoard';
 import { roamersAfterTurn, roamersBeforeFight, roamersLanded, roamersPassed, roamersStartLap, type PawnMove } from './roamers';
 import type { ClaimVia } from './roamerTypes';
 import { openSpiritGift } from './gifts';
+import { pathsFightEnd, pathsFightStart, primePathSynergies } from './pathField';
+import { openPathChoice } from './paths';
 
 const PERCENT = 100;
 
@@ -84,6 +86,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   spawnGate(content, state, events);
   fieldHelpers(content, state, events);
   fieldFamiliars(content, state, events);
+  pathsFightStart(content, state, true, events);
   const kind = lapDef(content, state).gate.kind;
   let won = false;
   for (let round = 1; round <= content.rules.gateMaxRounds; round++) {
@@ -96,6 +99,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   if (!won) helpersLeave(state, events);
   clearField(state);
   clearFamiliars(state);
+  pathsFightEnd(state, events);
   if (won) fireCharms(content, state, rng, 'gateWon', {}, events);
   if (won) applyInstant(content, state, { kind: 'force_die', value: content.rules.forceDicePerGateWon + mod(content, state, 'forceDicePerGate') }, 'effect', events);
   else {
@@ -133,9 +137,11 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
 function fightWave(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   fieldHelpers(content, state, events);
   fieldFamiliars(content, state, events);
+  pathsFightStart(content, state, false, events);
   waveRounds(content, state, rng, events);
   clearField(state);
   clearFamiliars(state);
+  pathsFightEnd(state, events);
 }
 
 function waveRounds(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
@@ -220,9 +226,11 @@ export function movePawn(content: Content, state: RunState, rng: Rng, events: Ga
   roamersPassed(content, state, rng, move, events);
   fireCharms(content, state, rng, 'move', { value: counts ? roll : null }, events);
   const combo = resolveCombo(content, state, counts ? roll : null, events, rng, via);
+  primePathSynergies(content, state, counts ? roll : null, combo, events);
   const molten = state.board[state.position]?.frost === 'molten';
   applyTile(content, state, rng, events, combo);
   roamersLanded(content, state, rng, move, molten, events);
-  // A caught hare's gifts are picked first, then a spirit's blessings (apply.ts goes on with the turn after the last pick).
-  if (state.phase !== 'gift' && !openSpiritGift(content, state, events)) continueTurn(content, state, rng, events);
+  // A caught hare's gifts are picked first, then a spirit's blessings, then a path that came due (apply.ts goes on
+  // with the turn after the last pick).
+  if (state.phase !== 'gift' && !openSpiritGift(content, state, events) && !openPathChoice(content, state, 'continue', events)) continueTurn(content, state, rng, events);
 }

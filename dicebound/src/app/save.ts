@@ -9,7 +9,7 @@ const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
 
 /** Bump on any RunState change, and add a step to RUN_MIGRATIONS that brings the previous version's runs up to it. */
-export const RUN_SAVE_VERSION = 12;
+export const RUN_SAVE_VERSION = 13;
 
 /** Helper ids that were small flyers up to run save 11 and are familiars (same ids) since 12. */
 const FORMER_FLYERS = ['ember_wisp', 'dew_sprite', 'gale_hawk'];
@@ -51,6 +51,15 @@ const RUN_MIGRATIONS: Record<number, (state: Record<string, unknown>) => void> =
     }
     state['helpers'] = owned.filter((helper) => !FORMER_FLYERS.includes(helper.helperId));
     state['familiars'] = familiars;
+  },
+  // 12 -> 13: skill paths. No class walks one yet; a class already at the path level is offered its choice after the
+  // next action (paths.sweepPaths), and every gauge starts empty.
+  12: (state) => {
+    state['pathByClass'] ??= {};
+    state['pendingPathChoices'] ??= [];
+    state['pathResume'] ??= null;
+    state['ultGauge'] ??= {};
+    state['pathPrimed'] ??= {};
   },
 };
 

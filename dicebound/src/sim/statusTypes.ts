@@ -17,6 +17,16 @@ export interface UnitStatus {
   mark?: TimedPct;
   /** Crowd control already landed on it this round (maps.json `crowdControl` caps it); cleared at round end. */
   ccThisRound?: boolean;
+  /** Surge from a path skill: the unit hits `pct`% harder while `rounds` > 0; gone when the fight ends. */
+  surge?: TimedPct;
+  /** The class's path skill (paths.json) it casts instead of its class skill; set from the run's path and level. */
+  pathSkill?: string;
+}
+
+/** A path status on a monster that remembers which hero laid it (its ultimate gauge may count the monster's death). */
+export interface SourcedStatus {
+  rounds: number;
+  source: number;
 }
 
 /** What monster tricks and mechanics leave on a monster. */
@@ -43,6 +53,18 @@ export interface EnemyStatus {
   stunned?: boolean;
   /** Takes `pct`% more damage while `rounds` > 0 (a resurfaced diver). */
   exposed?: TimedPct;
+  /** Path statuses (paths.json), only ever laid by a hero on a path. Chill: charge gains shrink by `pct`%. */
+  chill?: { pct: number; rounds: number; carry: number };
+  /** Mark: takes `pct`% more damage from team hits. */
+  mark?: TimedPct;
+  /** Scorch: loses `pct`% of its max HP at every round end, past armor and shields. */
+  scorch?: SourcedStatus & { pct: number };
+  /** Brand: heals it receives hurt it instead. */
+  brand?: SourcedStatus;
+  /** Frozen: skips its next action (and takes more damage until then); laid by hero `source`. */
+  frozen?: { source: number };
+  /** Rounds it cannot be Frozen again. */
+  freezeImmune?: number;
 }
 
 export type Tide = 'ebb' | 'flood';

@@ -3,6 +3,19 @@
 อัปเดตล่าสุด: 2026-12-07
 
 ## ตอนนี้อยู่ที่
+**สายสกิล (skill paths) เฟส A — sim/data/tests/bot/save/locale เท่านั้น ชั้น game ยังไม่ทำ (2026-12-07)**
+- ดีไซน์: `docs/forge/mage.md`, `cleric.md`, `framework_ux.md` (D14) · ข้อมูล `src/data/game/paths.json` (schema `pathSchema.ts`, สวิตช์ `enabled` — `false` = พฤติกรรมเดิมทุกประการ golden เดิมผ่านไม่แก้)
+- จอมเวท: Cinderseer (ไฟ/Scorch) · Rimeweaver (น้ำแข็ง/Chill+Frozen) · Thunderwright (สายฟ้า/คริ) · นักบวช: Lanternkeeper (โล่+ฮีล/Vigil) · Sunbrand (Brand: ฮีลศัตรูกลายเป็นดาเมจ) · knight/warrior/archer ไม่มีสาย · `chooseSkill` Lv1 ยังอยู่
+- เลือกสายครั้งแรกที่คลาสถึง Lv2 (เฟส `'path'`, action `choosePath`) · รับยูนิตที่ Lv≥2 = เลือกทันที · ตัวซ้ำคลาสเดียวกันใช้สายเดียวกัน · ไม่มี respec ไม่มีเลื่อน · ระดับ: Lv2 สกิล / Lv3 trait / Lv4 สกิลเสริม / ultimate Lv2
+- เกจ ultimate 3 ขีดต่อฮีโร่: +1 ต่อการร่ายสกิลสาย, +1 ตอนเริ่มศึกประตู, +1 จาก trigger ของสาย · ข้ามศึกได้ · เต็มแล้วยิงใน action ถัดไป ครั้งเดียวต่อศึก แล้วรีเซ็ต
+- sim ใหม่: `paths.ts` (เลือก/คิว/ปลดระดับ), `pathField.ts` (hook ในศึก), `pathEffects.ts` (เอฟเฟกต์ใหม่), `pathCast.ts` (ultimate, Tithe, Wick, Vigil), `pathGauge.ts`, `teamEffects.ts` (แยกจาก skills.ts), บอท `bots/pathSense.ts` (ดูบทบาทมอนที่เหลือในรัน)
+- เซฟ `RUN_SAVE_VERSION` 12 → 13 (migrate เติม `pathByClass {}, pendingPathChoices [], pathResume null, ultGauge {}, pathPrimed {}`)
+- เทสต์: `pathChoice` `pathGauge` `pathStatus` `pathSynergy` `pathRuns` (golden เปิดสาย) · golden เดิมทุกตัวรันด้วย paths ปิด (`noPaths()`, และ `SPIRITS_OFF` ปิดสายด้วย)
+- **บาลานซ์ (บอทฉลาด classic 1,000 รัน, `tools/balance/paths.ts`):** Normal ปิด 64.2% → เปิด 66.7% · Hard 45.3% → 46.4% · บังคับสาย (Normal/Hard): cinderseer 66.1/45.7 · rimeweaver 65.7/50.3 · thunderwright 64.4/45.7 · **lanternkeeper 82.2/70.9 (แรงเกิน)** · sunbrand 66.9/46.1
+- Lanternkeeper (Hard 400 รัน): ไม่มี wick 70.0 · ult โล่ 20 72.5 · ไม่มี trait 68.8 · สกิลไม่มีโล่ 69.8 · สกิล = holy_light เดิม 68.8 · **ultimate Lv5 (ตาม D14) 62.3** → ไม่มีตัวแปรเดียว ≤20% ที่แก้ได้ ยังไม่แก้ตัวเลข รอเจ้าของโปรเจกต์ตัดสิน (แนะนำ: ultimate Lv5 ตาม D14 ก่อน แล้วลดโล่ Hearthglow/ultimate ทีละ 20%)
+- **ชั้น game ยังต้องทำ:** (1) **เฟส `'path'` — ตอนนี้ในเบราว์เซอร์จะค้างเมื่อจอมเวท/นักบวชถึง Lv2** จนกว่า view จะรองรับ (การ์ดจาก `PathOffered.options`) (2) เกจ ultimate (`UltGaugeChanged`) (3) ไอคอนสถานะ scorch/chill/mark/brand/frozen/surge (4) map event → key (`path.*`, `pathtrait.*`, `ultimate.*`, `status.*`, `pathsynergy.*`, `pathtrigger.*`)
+- **ต่างจาก D14:** ultimate Lv2 (D14 = Lv5) · เกจ 3 ขีดสะสมข้ามศึกแทน Six-Pip Dial · Wick ติดหลังทุก action ธรรมดา · Tithe เปลี่ยน action ธรรมดาเป็นตี+ฮีล · Brand ไม่กลับ drainLife และฮีลจาก dive ของ reach · cleanse ไม่ล้าง Scorch · legendary "mark −1 รอบ" ของ Lanternkeeper ยังไม่ทำ · Burn ไม่คูณ power · บอทไม่เคยเลือก rimeweaver/thunderwright/lanternkeeper
+
 **สัตว์คู่ใจ (familiars) แทนผู้ช่วยบินตัวเล็ก 3 ตัว (2026-12-07, ยังไม่ commit)**
 - ember_wisp / dew_sprite / gale_hawk ย้ายจาก `helpers` ไป `familiars` ใน `helpers.json` (schema `familiarSchema.ts`) · เกาะฮีโร่ 1 ตัว ฮีโร่ละ 1 ตัว ไม่กินที่ผู้ช่วย · อัญเชิญครั้งแรกต้องเลือกฮีโร่ (`craftFamiliar {uid}`) ซ้ำ = +ดาว (`uid: null`) · ย้ายฟรี (`attachFamiliar`, ถ้าฮีโร่ปลายทางมีอยู่แล้ว = สลับ) · ฮีโร่ล้มในศึก = สัตว์คู่ใจไม่ทำงานศึกนั้น
 - sim: `familiars.ts` (คราฟต์/ย้าย/ปล่อยเมื่อฮีโร่หายจากทีม), `familiarField.ts` (ผลในศึก), hook ใน `strike.ts` `battle.ts` `turn.ts` `manage.ts` · event `FamiliarCrafted/Attached/Detached/Proc` · บอทฉลาดวางให้ฮีโร่ที่เหมาะ (`bots/familiarSense.ts`, ไม่คราฟต์เอง)

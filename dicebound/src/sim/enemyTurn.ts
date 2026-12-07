@@ -9,6 +9,8 @@ import { reachTurn } from './reachMechanics';
 import { enemyPick, hitHelper, isFieldHelper, livingHelpers } from './helperField';
 import { enemyAttack, hitUnit, livingEnemies, monsterDef, summon } from './strike';
 import { formation, poisonUnit } from './team';
+import { mendEnemy } from './pathEffects';
+import { frozenSkip } from './pathField';
 import type { EnemyState, GameEvent, RunState } from './types';
 
 export { hitUnit, livingEnemies, woundEnemy } from './strike';
@@ -53,8 +55,7 @@ function normalAction(content: Content, state: RunState, enemy: EnemyState, atk:
       .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.uid - b.uid)[0];
     if (hurt) {
       const amount = Math.min(hurt.maxHp - hurt.hp, Math.round(def.healAllies));
-      hurt.hp += amount;
-      events.push({ type: 'EnemyHealed', source: enemy.uid, target: hurt.uid, amount });
+      mendEnemy(content, state, enemy, hurt, amount, events);
       return;
     }
   }
@@ -74,6 +75,8 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
   const def = monsterDef(content, enemy);
   const line = formation(content, state);
   if (line.length === 0) return;
+  // A Frozen monster (paths) loses the whole turn, its clock included.
+  if (frozenSkip(content, state, enemy, events)) return;
   bossRegen(content, state, enemy, events);
   const atk = enemyAttack(content, state, enemy);
   enemy.age++;

@@ -47,7 +47,8 @@ export function reachEffect(content: Content, state: RunState, caster: EnemyStat
       }
       return;
     case 'surge': {
-      const pct = fightAtFlood(content, state) ? (effect.floodAtkPct ?? effect.atkPct) : effect.atkPct;
+      const flood = 'floodAtkPct' in effect ? effect.floodAtkPct : undefined;
+      const pct = fightAtFlood(content, state) ? (flood ?? effect.atkPct) : effect.atkPct;
       for (const monster of targets.filter(isMonster)) {
         // Refreshed, never stacked.
         monster.surge = { pct, rounds: effect.rounds + LANDING_ROUND };

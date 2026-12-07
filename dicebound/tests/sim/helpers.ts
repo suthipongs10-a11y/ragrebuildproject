@@ -43,10 +43,19 @@ export function forceMove(state: RunState, face: number, using: Content = conten
 }
 
 type Raw = Record<string, unknown>;
-const switchedOff = (key: 'bounty' | 'wanderers' | 'spirits'): Raw => ({ ...(RAW_CONTENT[key] as Raw), enabled: false });
+const switchedOff = (key: 'bounty' | 'wanderers' | 'spirits' | 'paths'): Raw => ({ ...(RAW_CONTENT[key] as Raw), enabled: false });
 
-/** Fortune spirits switched off (fortune_spirits.json `enabled`): combos pay exactly as before spirits existed. */
-export const SPIRITS_OFF: Partial<typeof RAW_CONTENT> = { spirits: switchedOff('spirits') };
+/** Skill paths switched off (paths.json `enabled`): classes keep their Lv1 skill for good, exactly as before paths existed. */
+export const PATHS_OFF: Partial<typeof RAW_CONTENT> = { paths: switchedOff('paths') };
+
+/** Content without skill paths (everything else as shipped). */
+export const noPaths = (): Content => contentWith(PATHS_OFF);
+
+/** Content with paths.json fields replaced (top level), the rest as shipped. */
+export const pathsWith = (patch: Raw): Content => contentWith({ paths: { ...(RAW_CONTENT.paths as Raw), ...patch } });
+
+/** Fortune spirits switched off (fortune_spirits.json `enabled`), and the skill paths that came after them: combos pay exactly as before spirits existed. */
+export const SPIRITS_OFF: Partial<typeof RAW_CONTENT> = { spirits: switchedOff('spirits'), ...PATHS_OFF };
 
 /** Content without fortune spirits (the purse and the wanderers as shipped). */
 export const noSpirits = (): Content => contentWith(SPIRITS_OFF);

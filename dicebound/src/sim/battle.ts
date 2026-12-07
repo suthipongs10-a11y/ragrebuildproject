@@ -7,6 +7,8 @@ import { endOfRound, poolTick } from './mechanics';
 import { mod } from './mods';
 import type { Rng } from './rng';
 import { tryTeamCast } from './skills';
+import { pathAction, pathRoundEnd } from './pathField';
+import { titheAttack, tryUltimate, vigilWatch, wickShield } from './pathCast';
 import { affixTotal, unitStats } from './stats';
 import { hitEnemy, livingEnemies, targetableEnemies, teamAttack, woundEnemy } from './strike';
 import { formation, maxHp, tierStats, unitDef } from './team';
@@ -22,6 +24,7 @@ function normalAction(content: Content, state: RunState, unit: UnitState, events
   const stats = tierStats(content, unit);
   const atk = teamAttack(content, state, unit);
   const targets = targetableEnemies(state);
+  if (titheAttack(content, state, unit, events, rng)) return;
 
   if (def.role === 'healer' && stats.heal !== undefined) {
     const hurt = formation(content, state)
@@ -50,11 +53,14 @@ function unitActs(content: Content, state: RunState, unit: UnitState, events: Ga
   // Nothing in reach (the last foe dived): the unit holds.
   if (targetableEnemies(state).length === 0) return;
   // A familiar on the unit watches the whole action as one attack (familiarField.ts).
-  hostAction(content, state, unit, events, () => {
+  // A path hero's full ultimate gauge comes before everything else.
+  hostAction(content, state, unit, events, () => pathAction(state, unit, () => {
+    if (tryUltimate(content, state, unit, events, rng)) return;
     if (tryTeamCast(content, state, unit, events, rng)) return;
     normalAction(content, state, unit, events, rng);
+    wickShield(content, state, unit, events);
     chargeUnit(content, unit, content.rules.skills.chargeOnAct + affixTotal(content, unit, 'charge_on_act'), events);
-  });
+  }));
 }
 
 /** Speed gives a chance of one more plain action (one rng draw, only for units with speed). */
@@ -63,7 +69,10 @@ function maybeExtraAction(content: Content, state: RunState, unit: UnitState, ev
   if (speed <= 0 || unit.hp <= 0 || targetableEnemies(state).length === 0) return;
   if (rng.next() * PERCENT >= speed) return;
   events.push({ type: 'ExtraAction', uid: unit.uid });
-  hostAction(content, state, unit, events, () => normalAction(content, state, unit, events, rng));
+  hostAction(content, state, unit, events, () => pathAction(state, unit, () => {
+    normalAction(content, state, unit, events, rng);
+    wickShield(content, state, unit, events);
+  }));
 }
 
 /** Gear that shields its wearer as each battle opens. */
@@ -109,6 +118,7 @@ export function playRound(content: Content, state: RunState, round: number, even
   events.push({ type: 'RoundStarted', round });
   if (round === 1) battleShields(content, state, events);
   poolTick(content, state, events);
+  vigilWatch(content, state, events, rng);
   for (const unit of formation(content, state)) {
     if (unit.hp <= 0) continue;
     unitActs(content, state, unit, events, rng);
@@ -123,6 +133,7 @@ export function playRound(content: Content, state: RunState, round: number, even
     resolveHelperDeaths(content, state, events, rng);
   }
   tickPoison(content, state, events);
+  pathRoundEnd(content, state, events);
   endOfRound(content, state, events);
   if (formation(content, state).length === 0) return 'teamDead';
   if (livingEnemies(state).length === 0) return 'enemiesDead';

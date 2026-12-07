@@ -1,0 +1,215 @@
+{
+  "enabled": true,
+  "tiers": { "skill": 2, "trait": 3, "empowered": 4, "ultimate": 2 },
+  "gauge": { "max": 3, "perCast": 1, "gateStart": 1, "trigger": 1 },
+  "rules": {
+    "bossScorchPct": 50,
+    "frozen": { "shatterPct": 30, "immuneRounds": 2 },
+    "brand": { "maxRounds": 3, "summonRounds": 1, "bossInvertPct": 50 },
+    "critCapPct": 60,
+    "shieldCapPct": 60
+  },
+  "bot": { "armoredMin": 3, "tankHpPerAct": 80, "swarmSize": 4 },
+  "paths": [
+    {
+      "id": "cinderseer",
+      "class": "mage",
+      "color": "#E8572A",
+      "skill": {
+        "id": "kindled_comet", "charge": 6,
+        "effects": [
+          { "kind": "damage", "target": "foe_most_hp", "atkPct": 200 },
+          { "kind": "scorch", "target": "foe_most_hp", "pct": 4, "rounds": 3 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "scorch", "target": "foe_most_hp", "pct": 4, "rounds": 4 }],
+        "mythic": [{ "kind": "burn", "target": "foe_rest", "maxHpPct": 3 }]
+      },
+      "empowered": {
+        "id": "twin_kindled_comet", "charge": 6,
+        "effects": [
+          { "kind": "damage", "target": "foe_most_hp", "atkPct": 220 },
+          { "kind": "scorch", "target": "foe_most_hp", "pct": 5, "rounds": 3 },
+          { "kind": "damage", "target": "foe_other_atk", "atkPct": 160 },
+          { "kind": "scorch", "target": "foe_other_atk", "pct": 5, "rounds": 3 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "scorch", "target": "foe_most_hp", "pct": 5, "rounds": 4 }],
+        "mythic": [{ "kind": "burn", "target": "foe_rest", "maxHpPct": 3 }]
+      },
+      "traits": [
+        { "tier": "trait", "trait": { "id": "hearthbrand", "kind": "hearthbrand", "burnPct": 2, "bossBurnPct": 1 } },
+        { "tier": "empowered", "trait": { "id": "wildfire", "kind": "wildfire" } }
+      ],
+      "ultimate": {
+        "id": "starfall_of_six_pips",
+        "effects": [
+          { "kind": "barrage", "hits": 5, "atkPct": 120, "pick": "line" },
+          { "kind": "damage", "target": "foe_most_hp", "atkPct": 300 },
+          { "kind": "scorch", "target": "foe_all", "pct": 6, "rounds": 3 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+      },
+      "trigger": "scorched_death",
+      "synergy": { "id": "six_means_fire", "kind": "echo", "faces": [6], "damagePct": 50 },
+      "strong": ["tank", "armored", "healer", "boss"],
+      "weak": ["swarm", "summoner"]
+    },
+    {
+      "id": "rimeweaver",
+      "class": "mage",
+      "color": "#7FD3F0",
+      "skill": {
+        "id": "glasswind_hail", "charge": 5,
+        "effects": [
+          { "kind": "damage", "target": "foe_all", "atkPct": 55 },
+          { "kind": "chill", "target": "foe_all", "pct": 40, "rounds": 2 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "chill", "target": "foe_all", "pct": 40, "rounds": 3 }],
+        "mythic": [{ "kind": "freeze", "target": "foe_most_charge", "bossDrain": 3 }]
+      },
+      "empowered": {
+        "id": "glasswind_tempest", "charge": 5,
+        "effects": [
+          { "kind": "damage", "target": "foe_all", "atkPct": 70 },
+          { "kind": "chill", "target": "foe_all", "pct": 50, "rounds": 2 },
+          { "kind": "freeze", "target": "foe_most_charge", "bossDrain": 3 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "chill", "target": "foe_all", "pct": 50, "rounds": 3 }],
+        "mythic": [{ "kind": "freeze", "target": "foe_most_atk", "bossDrain": 3 }]
+      },
+      "traits": [{ "tier": "trait", "trait": { "id": "rimekiss", "kind": "rimekiss", "chillPct": 20, "rounds": 1, "bonusPct": 15 } }],
+      "ultimate": {
+        "id": "winters_last_roll",
+        "effects": [
+          { "kind": "damage", "target": "foe_all", "atkPct": 140 },
+          { "kind": "drain_charge", "target": "foe_all", "bossPct": 50 },
+          { "kind": "freeze", "target": "foe_all", "bossChill": { "pct": 60, "rounds": 3 } }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+      },
+      "trigger": "frozen_skip",
+      "synergy": { "id": "still_water", "kind": "gauge", "faces": [1, 2], "pips": 2 },
+      "strong": ["healer", "summoner", "poisoner", "boss"],
+      "weak": ["tank", "swarm", "thief"]
+    },
+    {
+      "id": "thunderwright",
+      "class": "mage",
+      "color": "#F2C230",
+      "skill": {
+        "id": "branching_bolt", "charge": 5,
+        "effects": [{ "kind": "bolt", "jumps": 5, "atkPct": 70, "critPct": 20 }],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "bolt_jumps", "jumps": 1 }],
+        "mythic": [{ "kind": "bolt_charge", "perCrit": 1, "max": 2 }]
+      },
+      "empowered": {
+        "id": "hundred_branch_bolt", "charge": 5,
+        "effects": [{ "kind": "bolt", "jumps": 7, "atkPct": 75, "critPct": 30, "forkAtkPct": 40 }],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "bolt_jumps", "jumps": 1 }],
+        "mythic": [{ "kind": "bolt_charge", "perCrit": 1, "max": 2 }]
+      },
+      "traits": [{ "tier": "trait", "trait": { "id": "static_pips", "kind": "static_pips", "critPct": 15, "charge": 1 } }],
+      "ultimate": {
+        "id": "drumroll_of_the_sky_giants",
+        "effects": [{ "kind": "barrage", "hits": 12, "atkPct": 55, "pick": "random", "critPct": 50, "loneFoePct": 50 }],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+      },
+      "trigger": "crit",
+      "synergy": { "id": "charged_sky", "kind": "crit", "critPct": 20 },
+      "strong": ["swarm", "summoner", "thief", "flyer"],
+      "weak": ["armored", "boss", "exploder"]
+    },
+    {
+      "id": "lanternkeeper",
+      "class": "cleric",
+      "color": "#FFC857",
+      "skill": {
+        "id": "hearthglow", "charge": 5, "castWhen": "hurt",
+        "effects": [
+          { "kind": "heal", "target": "ally_all", "maxHpPct": 18 },
+          { "kind": "shield", "target": "ally_all", "maxHpPct": 10 },
+          { "kind": "cleanse" }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "shield", "target": "ally_weakest", "maxHpPct": 12 }],
+        "mythic": [{ "kind": "surge", "target": "ally_all", "atkPct": 15, "rounds": 2 }]
+      },
+      "empowered": {
+        "id": "hearth_unbroken", "charge": 5, "castWhen": "hurt",
+        "effects": [
+          { "kind": "heal", "target": "ally_all", "maxHpPct": 22 },
+          { "kind": "shield", "target": "ally_all", "maxHpPct": 16 },
+          { "kind": "cleanse" },
+          { "kind": "shield", "target": "ally_weakest", "maxHpPct": 20 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "shield", "target": "ally_weakest", "maxHpPct": 12 }],
+        "mythic": [{ "kind": "surge", "target": "ally_all", "atkPct": 15, "rounds": 2 }]
+      },
+      "traits": [{ "tier": "trait", "trait": { "id": "watchful_wick", "kind": "watchful_wick", "shieldPct": 5 } }],
+      "ultimate": {
+        "id": "night_of_a_thousand_lanterns",
+        "effects": [
+          { "kind": "heal", "target": "ally_all", "maxHpPct": 30 },
+          { "kind": "shield", "target": "ally_all", "maxHpPct": 30 },
+          { "kind": "cleanse" },
+          { "kind": "surge", "target": "ally_all", "atkPct": 20, "rounds": 2 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+      },
+      "trigger": "vigil",
+      "synergy": { "id": "lucky_lantern", "kind": "lantern", "faces": [1], "max": 3, "shieldPct": 6, "pairCharge": 2 },
+      "strong": ["boss", "poisoner", "exploder", "swarm"],
+      "weak": ["healer", "summoner", "armored", "thief"]
+    },
+    {
+      "id": "sunbrand",
+      "class": "cleric",
+      "color": "#FFB31A",
+      "skill": {
+        "id": "brand_of_dawn", "charge": 5,
+        "effects": [
+          { "kind": "damage", "target": "foe_most_charge", "atkPct": 160 },
+          { "kind": "brand", "target": "foe_most_charge", "rounds": 2 },
+          { "kind": "heal", "target": "ally_all", "maxHpPct": 8 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "damage", "target": "foe_rest", "atkPct": 50, "maxTargets": 2 }],
+        "mythic": [{ "kind": "brand", "target": "foe_all", "rounds": 1 }]
+      },
+      "empowered": {
+        "id": "noonday_sentence", "charge": 5,
+        "effects": [
+          { "kind": "damage", "target": "foe_most_charge", "atkPct": 200 },
+          { "kind": "brand", "target": "foe_most_charge", "rounds": 3 },
+          { "kind": "mark", "target": "foe_most_charge", "pct": 20, "rounds": 2 },
+          { "kind": "drain_charge", "target": "foe_most_charge", "bossCharge": 2 },
+          { "kind": "heal", "target": "ally_all", "maxHpPct": 10 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "legendary": [{ "kind": "damage", "target": "foe_rest", "atkPct": 50, "maxTargets": 2 }],
+        "mythic": [{ "kind": "brand", "target": "foe_all", "rounds": 1 }]
+      },
+      "traits": [{ "tier": "trait", "trait": { "id": "tithe_of_light", "kind": "tithe", "healPct": 5, "brandedHealPct": 8, "brandedBonusPct": 30 } }],
+      "ultimate": {
+        "id": "the_seventh_face",
+        "effects": [
+          { "kind": "damage", "target": "foe_all", "atkPct": 130 },
+          { "kind": "brand", "target": "foe_all", "rounds": 2 },
+          { "kind": "burn", "target": "foe_all", "maxHpPct": 8, "bossMaxHpPct": 3 },
+          { "kind": "heal", "target": "ally_all", "maxHpPct": 25 }
+        ],
+        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+      },
+      "trigger": "branded_death",
+      "synergy": { "id": "sun_at_noon", "kind": "sun", "faces": [6], "damagePct": 50, "brandRounds": 1, "tripleBrandRounds": 2 },
+      "strong": ["healer", "summoner", "boss", "armored"],
+      "weak": ["poisoner", "swarm", "flyer"]
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import type { Content } from '../data/content';
 import { RARITIES } from '../data/gameSchema';
 import { gearAtk, unitDef, unitStats } from './stats';
 import type { Equipment, GameEvent, RunState, UnitState } from './types';
+import { queueDuePaths, syncPathSkills } from './paths';
 
 export { tierStats, unitDef } from './stats';
 
@@ -65,6 +66,9 @@ export function recruit(content: Content, state: RunState, unitId: string, event
   state.team.push(unit);
   unit.hp = maxHp(content, state, unit);
   events.push({ type: 'UnitRecruited', uid: unit.uid, unitId, hp: unit.hp });
+  // A recruit joins its class's path (duplicates share it), or brings a choice due at once (a class past Lv2).
+  queueDuePaths(content, state);
+  syncPathSkills(content, state);
   return unit;
 }
 

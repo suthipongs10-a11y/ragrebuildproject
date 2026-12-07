@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import { enemySkill } from './charge';
 import { difficultyDef, runRule } from './difficulty';
+import { mendEnemy } from './pathEffects';
 import type { EnemyState, GameEvent, RunState } from './types';
 
 const PERCENT = 100;
@@ -53,6 +54,5 @@ export function bossRegen(content: Content, state: RunState, enemy: EnemyState, 
   if (pct <= 0 || enemy.hp <= 0 || enemy.hp >= enemy.maxHp || !content.monsters[enemy.monsterId]?.traits.includes('boss')) return;
   const amount = Math.min(enemy.maxHp - enemy.hp, share(enemy.maxHp, pct));
   if (amount <= 0) return;
-  enemy.hp += amount;
-  events.push({ type: 'EnemyHealed', source: enemy.uid, target: enemy.uid, amount });
+  mendEnemy(content, state, enemy, enemy, amount, events);
 }
