@@ -4,7 +4,8 @@ import { setReduceMotion } from '../game/anim/tuning';
 import type { GameAssets } from '../game/assets';
 import { GameScene } from '../game/GameScene';
 import { MenuView, type MenuRow } from '../game/ui/MenuView';
-import { ChoiceOverlay, type ChoiceCard } from '../game/views/ChoiceOverlay';
+import { LeaderView, type LeaderOption } from '../game/ui/menu/LeaderView';
+import { SetupView } from '../game/ui/menu/SetupView';
 import { CodexView } from '../game/views/CodexView';
 import { ChipTreeView } from '../game/ui/chiptree/ChipTreeView';
 import { buyNode } from '../sim/chipTree';
@@ -20,12 +21,10 @@ import { settingsRows, tipFor, unlockHow, unlockName } from './menus';
 import { available, recordRun, recordSeen, type Profile } from './profile';
 import { boneChipFrame } from '../game/ui/emblems';
 import { defaultMapId, nextMapId } from '../sim/maps';
-import { defaultRunSetup, runSetupRows, type RunSetupChoice } from './runSetup';
+import { defaultRunSetup, type RunSetupChoice } from './runSetup';
 import type { SaveService } from './save';
 import { SpireSession, type Screen } from './spireSession';
 
-/** The leader picker covers the game completely, like the menus it follows. */
-const LEADER_BACKDROP_ALPHA = 1;
 const SEED_RANGE = 0x7fffffff;
 /** Lets the result banner land before the summary covers it. */
 const RESULT_DELAY_MS = 1600;
@@ -34,7 +33,6 @@ const RESULT_DELAY_MS = 1600;
 export class App {
   private game: GameScene;
   private readonly input: Input;
-  private readonly leaderCards: ChoiceOverlay;
   /** Open menus, top one last; the game only gets input when this is empty. */
   private readonly screens: Screen[] = [];
   private savedRun: RunState | null = null;
@@ -58,7 +56,6 @@ export class App {
       openMainMenu: () => this.openMainMenu(),
     });
     this.game = this.createGame();
-    this.leaderCards = new ChoiceOverlay(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'), LEADER_BACKDROP_ALPHA);
     this.input = new Input((action) => this.handle(action), (device) => this.game.setDevice(device));
     this.input.attach(window);
     pixi.ticker.add((ticker) => {
@@ -154,6 +151,7 @@ export class App {
     if (run) {
       rows.push({
         label: t('menu.continue'),
+        primary: true,
         hint: () => t('menu.continue_hint', { lap: run.lap, turn: run.turn, leader: t(`leader.${run.leaderId}.name`) }),
         activate: () => {
           this.closeAll();
@@ -162,15 +160,15 @@ export class App {
       });
     }
     rows.push(
-      { label: t('menu.new_run'), activate: () => this.openRunSetup() },
+      { label: t('menu.new_run'), primary: !run, tone: 'green', activate: () => this.openRunSetup() },
       { label: t('menu.chip_tree'), activate: () => this.openChipTree() },
       { label: t('menu.codex'), activate: () => this.openCodex() },
       { label: t('menu.settings'), activate: () => this.openSettings() },
-      { label: t('menu.credits'), activate: () => this.menu(t('credits.title'), [{ label: t('menu.back'), activate: () => this.pop() }], () => this.pop(), t('credits.body')) },
+      { label: t('menu.credits'), activate: () => this.menu(t('credits.title'), [{ label: t('menu.back'), back: true, activate: () => this.pop() }], () => this.pop(), t('credits.body')) },
     );
     // The Spire is shelved while the board mode gets the attention; it stays reachable for development.
     if (import.meta.env.DEV) rows.push({ label: t('menu.spire'), activate: () => this.spire.openEntry() });
-    if (desktopBridge()) rows.push({ label: t('menu.quit'), activate: () => this.platform.quit() });
+    if (desktopBridge()) rows.push({ label: t('menu.quit'), tone: 'red', activate: () => this.platform.quit() });
     const note = this.save.profileWasReset ? `${t('menu.save_reset')}\n` : '';
     const tail = { text: t('menu.shards', { n: this.profile.shards }), frame: boneChipFrame(this.profile.shards) };
     this.push(new MenuView(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`, tail));
@@ -251,11 +249,12 @@ export class App {
     this.menu(
       t('pause.title'),
       [
-        { label: t('pause.resume'), activate: () => this.pop() },
+        { label: t('pause.resume'), primary: true, activate: () => this.pop() },
         { label: t('menu.settings'), activate: () => this.openSettings() },
         { label: t('pause.to_menu'), activate: () => this.openMainMenu() },
         {
           label: t('pause.abandon'),
+          tone: 'red',
           value: () => (armed ? t('pause.abandon_confirm') : ''),
           activate: () => {
             if (armed) {
@@ -274,26 +273,23 @@ export class App {
   // ---------- starting a run ----------
 
   private openRunSetup(): void {
-    const rows = runSetupRows(this.content, this.profile, (pick) => this.chooseLeader(pick), () => this.pop());
-    this.menu(t('setup.title'), rows, () => this.pop());
+    this.push(new SetupView(this.content, this.profile, (pick) => this.chooseLeader(pick), () => this.pop()));
   }
 
-  private chooseLeader(options: RunSetupChoice): void {
+  private chooseLeader(pick: RunSetupChoice): void {
     const unlocked = available(this.content, this.profile, 'leader');
-    const cards = Object.values(this.content.leaders).map((leader): ChoiceCard => {
+    const options = Object.values(this.content.leaders).map((leader): LeaderOption => {
       const open = unlocked.includes(leader.id);
       return {
-        icon: this.assets.frame(leader.portrait),
+        id: leader.id,
+        portrait: this.assets.frame(leader.portrait),
         tag: open ? t(`skill.${leader.id}.name`) : t('setup.locked'),
-        title: t(`leader.${leader.id}.name`),
+        name: t(`leader.${leader.id}.name`),
         body: open ? t(`leader.${leader.id}.desc`) : unlockHow(this.content, 'leader', leader.id),
-        footer: '',
-        enabled: open,
-        onPick: () => this.beginRun(options, leader.id),
+        open,
       };
     });
-    this.leaderCards.show(t('ui.choose_leader'), cards, [{ label: t('menu.back'), enabled: true, onPress: () => this.pop() }]);
-    this.push(this.leaderCards);
+    this.push(new LeaderView(t('ui.choose_leader'), options, (id) => this.beginRun(pick, id), () => this.pop()));
   }
 
   /** Starts a fresh run from a setup pick; no leader means the starting one. */
@@ -319,7 +315,7 @@ export class App {
     if (!tip) return;
     this.profile.tips.push(tip);
     void this.save.saveProfile(this.profile);
-    this.menu(t('tip.title'), [{ label: t('tip.ok'), activate: () => this.pop() }], () => this.pop(), t(`tip.${tip}`));
+    this.menu(t('tip.title'), [{ label: t('tip.ok'), primary: true, activate: () => this.pop() }], () => this.pop(), t(`tip.${tip}`));
   }
 
   private finishRun(state: RunState): void {
@@ -343,7 +339,7 @@ export class App {
         t(won ? 'result.won' : 'result.lost'),
         [
           ...nextRow,
-          { label: t('result.again'), activate: () => {
+          { label: t('result.again'), tone: 'green', activate: () => {
             this.closeAll();
             this.openRunSetup();
           } },
