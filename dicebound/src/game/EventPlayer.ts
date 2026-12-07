@@ -49,7 +49,7 @@ export class EventPlayer {
   ) {
     this.gains = new GainCues(content, tweener, board);
     this.charmCues = new CharmCues(tweener, board, hud, charms, cue);
-    this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue);
+    this.extras = new ExtraEvents(content, tweener, board, battle, hud, cue, () => this.helpers.cutIn);
     this.landing = this.extras.landing;
     this.dice = new DiceCues(content, board, hud, this.landing);
     this.living = new LivingCues(content, tweener, board, hud, this.landing, cue, battle.assets);
@@ -63,6 +63,11 @@ export class EventPlayer {
   /** The dragon awakening cut-in: the scene puts it above everything. */
   get dragonCutIn(): HelperCues['cutIn'] {
     return this.helpers.cutIn;
+  }
+
+  /** The fortune spirit, the slam word and the jackpot coins: the scene puts them above the choice overlay. */
+  get spiritStage(): ExtraEvents['spirits']['stage'] {
+    return this.extras.spirits.stage;
   }
 
   /** Cinderfrost marks: kept in step with the state and animated every frame by the scene. */
@@ -92,6 +97,7 @@ export class EventPlayer {
   syncBoard(state: RunState, busy: boolean): void {
     this.combos.sync(state, busy);
     this.living.sync(state, busy);
+    this.extras.spirits.sync(state, busy);
   }
 
   /** Every frame; the living board runs on the game clock (`speed`). */
@@ -100,6 +106,7 @@ export class EventPlayer {
     this.frost.update(deltaMs);
     this.tide.update(deltaMs);
     this.living.update(deltaMs * speed);
+    this.extras.spirits.update(deltaMs * speed);
   }
 
   async play(events: GameEvent[], after: RunState): Promise<void> {
@@ -165,19 +172,6 @@ export class EventPlayer {
         }
         void board.playAt(after.position, 'fx_curse_chains');
         await tweener.wait(TUNING.hurt.duration);
-        return;
-      case 'BuffApplied':
-        if (event.kind === 'enemy_atk_pct') hud.log(t('log.ambush'));
-        else {
-          hud.log(t(event.kind === 'team_atk_pct' ? 'log.buff_atk' : 'log.buff_shield'));
-          for (const unit of after.team) {
-            const actor = battle.actor(unit.uid);
-            if (!actor || actor.dead) continue;
-            void battle.fx.play(event.kind === 'team_atk_pct' ? 'fx_crit_flash' : 'fx_holy_heal', actor.x, actor.y - 90, 0.8);
-            if (event.kind === 'team_shield') actor.changeHp(0, event.value);
-          }
-        }
-        await tweener.wait(TUNING.fx.frame * 4);
         return;
       case 'GambleResolved':
         hud.log(t(event.won ? 'log.gamble_won' : 'log.gamble_lost'));

@@ -72,13 +72,13 @@ export class ChoiceOverlay extends Container {
   }
 
   /** `buttons` sit in a row under the cards; the last one is what the cancel key presses. */
-  show(title: string, cards: ChoiceCard[], buttons: ChoiceButton[] = [], subtitle = '', mascot: Texture | null = null): void {
+  show(title: string, cards: ChoiceCard[], buttons: ChoiceButton[] = [], subtitle = '', mascot: Texture | null = null, titleColor: number = UI_COLOR.gold): void {
     this.hide();
     this.visible = true;
     const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: this.backdropAlpha });
     // Swallow clicks so the board underneath cannot be used while the choice is open.
     dim.eventMode = 'static';
-    const heading = label(title, TEXT.big, UI_COLOR.gold, true);
+    const heading = label(title, TEXT.big, titleColor, true);
     heading.anchor.set(0.5);
     heading.position.set(DESIGN_WIDTH / 2, TITLE_Y);
     this.addChild(dim, heading);

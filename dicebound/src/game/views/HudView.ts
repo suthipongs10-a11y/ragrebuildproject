@@ -95,14 +95,14 @@ export class HudView extends Container {
 
     this.die = new DieView(assets, tweener);
     this.die.position.set(LAYOUT.board.x + LAYOUT.board.size / 2, LAYOUT.board.y + LAYOUT.board.size / 2);
-    for (const layer of [this.die.aura.back, this.die.aura.front, this.promise]) layer.position.copyFrom(this.die.position);
+    for (const layer of [this.die.aura.back, this.die.aura.front, this.promise, this.promise.front]) layer.position.copyFrom(this.die.position);
 
     this.dim.rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: DIM_ALPHA });
     this.dim.visible = false;
     this.bannerSprite.anchor.set(0.5);
     this.bannerSprite.position.set(DESIGN_WIDTH / 2, LAYOUT.banner.y);
     this.bannerSprite.visible = false;
-    this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.die.aura.back, this.promise, this.die, this.die.aura.front, this.dim, this.bannerSprite);
+    this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.die.aura.back, this.promise, this.die, this.die.aura.front, this.promise.front, this.dim, this.bannerSprite);
   }
 
   /** One heart per place the run can hold (charms and ascension change it); they squeeze to stay clear of the gold. */

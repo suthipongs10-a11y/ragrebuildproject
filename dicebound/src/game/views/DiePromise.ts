@@ -3,7 +3,8 @@ import { artStore } from '../artStore';
 import { t } from '../../app/i18n';
 import type { Rarity } from '../../data/gameSchema';
 import { isPromiseRarity, PROMISE_TUNING } from '../anim/promiseTuning';
-import { prefersReducedMotion } from '../anim/tuning';
+import { prefersReducedMotion, TUNING } from '../anim/tuning';
+import { LAYOUT } from '../layout';
 import { RARITY_COLOR, UI_COLOR } from '../theme';
 import { label } from '../ui/widgets';
 
@@ -22,6 +23,10 @@ export class DiePromise extends Container {
   private readonly ring = new Graphics();
   private readonly burst = new Graphics();
   private readonly caption = label('', PROMISE_TUNING.profiles.rare.caption, UI_COLOR.text, true);
+  /** A dark plate keeps the caption readable where it tucks over the die's lower edge. */
+  private readonly plate = new Graphics();
+  /** The caption and its plate: the HUD stacks this over the die, the glow stays under it. */
+  readonly front = new Container();
   private rarity: Rarity | null = null;
   private clock = 0;
 
@@ -34,10 +39,12 @@ export class DiePromise extends Container {
     this.aura.visible = false;
     this.burst.blendMode = 'add';
     this.caption.anchor.set(0.5);
-    this.caption.position.set(0, PROMISE_TUNING.captionDrop);
-    this.addChild(this.aura, this.halo, this.ring, this.burst, this.caption);
+    this.addChild(this.aura, this.halo, this.ring, this.burst);
+    this.front.addChild(this.plate, this.caption);
     this.eventMode = 'none';
+    this.front.eventMode = 'none';
     this.visible = false;
+    this.front.visible = false;
   }
 
   /** Lights the glow for `rarity` (anything below rare clears it). */
@@ -61,13 +68,30 @@ export class DiePromise extends Container {
     this.caption.text = t(`promise.${rarity}`);
     this.caption.style.fontSize = profile.caption;
     this.caption.style.fill = color;
+    this.placeCaption();
     this.visible = true;
+    this.front.visible = true;
     this.update(0);
+  }
+
+  /**
+   * Under the die but always above the roll strip's chips (they show whenever a roll waits, a 6-6-6 included): the
+   * caption sits at its usual drop unless that would reach the chips, then it rises to clear them.
+   */
+  private placeCaption(): void {
+    const { chipY, chip } = TUNING.combo.strip;
+    const { chipGap, platePadX, platePadY, plateAlpha } = PROMISE_TUNING.caption;
+    const chipTop = chipY - chip / 2 - LAYOUT.board.size / 2;
+    const half = this.caption.height / 2 + platePadY;
+    this.caption.position.set(0, Math.min(PROMISE_TUNING.captionDrop, chipTop - chipGap - half));
+    const w = this.caption.width + platePadX * 2;
+    this.plate.clear().roundRect(-w / 2, this.caption.y - half, w, half * 2, half).fill({ color: UI_COLOR.black, alpha: plateAlpha });
   }
 
   clear(): void {
     this.rarity = null;
     this.visible = false;
+    this.front.visible = false;
     this.burst.clear();
   }
 

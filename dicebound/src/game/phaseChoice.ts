@@ -9,6 +9,7 @@ import type { GameAssets } from './assets';
 import { shopItemText } from './describe';
 import { ROAMER_ART } from './anim/roamerArt';
 import { ROAMER_TUNING } from './anim/roamerTuning';
+import { SPIRIT_TUNING } from './anim/spiritTuning';
 import { giftCard } from './giftCard';
 import { rewardCard } from './rewardCard';
 import type { ChoiceButton, ChoiceCard } from './views/ChoiceOverlay';
@@ -18,8 +19,10 @@ export interface PhaseChoice {
   subtitle?: string;
   cards: ChoiceCard[];
   buttons: ChoiceButton[];
-  /** Who hosts the choice, standing by the title (Mossbell, the hare). */
+  /** Who hosts the choice, standing by the title (Mossbell, the hare). A spirit hosts from its own stage instead. */
   mascot?: Texture;
+  /** The title's colour when it is not the usual gold (a spirit's). */
+  titleColor?: number;
 }
 
 /** Mossbell's offers wear his colour and show the price before his discount. */
@@ -69,10 +72,15 @@ export function phaseChoice(content: Content, assets: GameAssets, state: RunStat
     return { title: `${name}   ·   ${t('ui.cost', { cost: state.gold })}`, cards, buttons: [{ label: t('ui.leave'), enabled: true, onPress: () => send({ type: 'leaveShop' }) }], ...host };
   }
   if (state.phase === 'gift') {
+    const spirit = state.giftSource && state.giftSource !== 'hare' ? state.giftSource : null;
     const cards = state.giftOffer.map((gift, index) => {
       const pick = (): void => send({ type: 'chooseReward', index });
-      return isBlessing(gift) ? blessingCard(assets, gift, pick) : giftCard(content, assets, gift, pick);
+      return isBlessing(gift) ? blessingCard(content, assets, gift, pick, spirit) : giftCard(content, assets, gift, pick);
     });
+    if (spirit) {
+      const titleColor = SPIRIT_TUNING.looks[spirit].glow;
+      return { title: t('spirit.offer_title', { name: t(`spirit.${spirit}.name`) }), subtitle: t('spirit.pick'), cards, buttons: [], titleColor };
+    }
     return { title: t('gift.title'), subtitle: t('gift.picks', { n: state.giftPicks }), cards, buttons: [], mascot: assets.frame(ROAMER_ART.glimmerhare.idle[0]) };
   }
   return null;

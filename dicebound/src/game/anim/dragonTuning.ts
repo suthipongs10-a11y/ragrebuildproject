@@ -50,5 +50,13 @@ export const DRAGON_TUNING = {
     sparkSpeed: 0.32,
     sparkRise: 0.12,
     gold: 0xffd36a,
+    /** The optional colour band (the fortune spirits' cut-in): centre height, thickness, slant, slide-in and edges. */
+    bandY: 560,
+    bandH: 520,
+    bandSkew: 150,
+    bandAlpha: 0.42,
+    bandSlide: 600,
+    bandEdge: 6,
+    bandEdgeAlpha: 0.75,
   },
 } as const;

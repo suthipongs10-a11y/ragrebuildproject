@@ -114,16 +114,18 @@ export function pickArt(slot: LivingSlot): PickedArt | null {
   }
   if (!store) return null;
   if (picked.has(slot)) return picked.get(slot) ?? null;
-  let found: PickedArt | null = null;
-  for (const choice of LIVING_ART[slot] as readonly ArtChoice[]) {
-    const textures = texturesOf(store, choice);
-    if (textures.length > 0) {
-      found = { choice, textures, blend: store.blendOf(store.has(`${choice.id}_0`) ? `${choice.id}_0` : choice.id) };
-      break;
-    }
-  }
+  const found = firstArt(store, LIVING_ART[slot]);
   picked.set(slot, found);
   return found;
+}
+
+/** The first of `choices` present in `store`, or null; other art tables (the fortune spirits') share this rule. */
+export function firstArt(store: GameAssets, choices: readonly ArtChoice[]): PickedArt | null {
+  for (const choice of choices) {
+    const textures = texturesOf(store, choice);
+    if (textures.length > 0) return { choice, textures, blend: store.blendOf(store.has(`${choice.id}_0`) ? `${choice.id}_0` : choice.id) };
+  }
+  return null;
 }
 
 /** Frame `step` of a loop played forth and back (0..n-1..1), so a sheet drawn as a swell does not jump on the wrap. */

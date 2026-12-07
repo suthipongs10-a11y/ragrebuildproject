@@ -21,6 +21,8 @@ import type { DragonCutIn } from './views/DragonCutIn';
 import { FrostCues } from './FrostCues';
 import { TideCues } from './TideCues';
 import { LIVING_IMAGES } from './anim/livingBoardArt';
+import { SPIRIT_IMAGES } from './anim/spiritArt';
+import { SpiritCues } from './SpiritCues';
 import type { HudView } from './views/HudView';
 
 /** Standalone UI pictures: the forge dust plate and the altar and codex backdrops. */
@@ -57,7 +59,7 @@ export function requiredImages(content: Content): string[] {
   for (const map of Object.values(content.maps.byId)) for (const id of [map.art?.card, map.art?.frame]) if (id) ids.add(id);
   for (const monster of Object.values(content.monsters)) if (monster.art?.portrait) ids.add(monster.art.portrait);
   ids.add('bg_chip_tree');
-  for (const id of [...UI_IMAGES, ...LIVING_IMAGES]) ids.add(id);
+  for (const id of [...UI_IMAGES, ...LIVING_IMAGES, ...SPIRIT_IMAGES]) ids.add(id);
   // Dragon portraits: the altar's dragon cards and the awakening cut-in.
   for (const id of content.helpers.order) if (content.helpers.byId[id]?.tier === 'dragon') ids.add(`summon_dragon_${id}_portrait`);
   return [...ids];
@@ -74,6 +76,8 @@ export class ExtraEvents {
   private readonly difficulty: DifficultyCues;
   readonly frost: FrostCues;
   readonly tide: TideCues;
+  /** The fortune spirits' show (slot lights, slam word, cut-in, the spirit and its gift). */
+  readonly spirits: SpiritCues;
 
   constructor(
     private readonly content: Content,
@@ -81,8 +85,10 @@ export class ExtraEvents {
     private readonly board: BoardView,
     private readonly battle: BattleView,
     private readonly hud: HudView,
-    cue: (id: string) => void,
+    cue: (id: string, rate?: number) => void,
+    cutIn: () => DragonCutIn,
   ) {
+    this.spirits = new SpiritCues(content, tweener, board, hud, battle.assets, cue, cutIn);
     this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
     this.difficulty = new DifficultyCues(content, tweener, battle, hud);
     this.frost = new FrostCues(content, tweener, board, battle, hud);
@@ -115,7 +121,7 @@ export class ExtraEvents {
 
   /** Map cues that see every event before the usual playback; true when one of them played it. */
   async before(event: GameEvent, after: RunState): Promise<boolean> {
-    return (await this.frost.before(event, after)) || this.tide.before(event, after);
+    return (await this.spirits.play(event, after)) || (await this.frost.before(event, after)) || this.tide.before(event, after);
   }
 
   /** Bosses stand taller than the rest: numbers go above their heads. */
@@ -142,6 +148,19 @@ export class ExtraEvents {
         return this.combos.shielded(event);
       case 'TileChained':
         return this.combos.chained(event, after);
+      case 'BuffApplied':
+        if (event.kind === 'enemy_atk_pct') hud.log(t('log.ambush'));
+        else {
+          hud.log(t(event.kind === 'team_atk_pct' ? 'log.buff_atk' : 'log.buff_shield'));
+          for (const unit of after.team) {
+            const actor = battle.actor(unit.uid);
+            if (!actor || actor.dead) continue;
+            void battle.fx.play(event.kind === 'team_atk_pct' ? 'fx_crit_flash' : 'fx_holy_heal', actor.x, actor.y - 90, 0.8);
+            if (event.kind === 'team_shield') actor.changeHp(0, event.value);
+          }
+        }
+        await tweener.wait(TUNING.fx.frame * 4);
+        return;
       case 'ForceDiceChanged':
         if (event.delta > 0) hud.log(t('log.force_dice', { n: event.total }));
         return;

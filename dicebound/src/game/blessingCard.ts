@@ -1,5 +1,7 @@
 import { t } from '../app/i18n';
-import type { Blessing } from '../sim/spiritTypes';
+import type { Content } from '../data/content';
+import type { Blessing, SpiritId } from '../sim/spiritTypes';
+import { SPIRIT_TUNING } from './anim/spiritTuning';
 import type { GameAssets } from './assets';
 import { ROAMER_TUNING } from './anim/roamerTuning';
 import { RARITY_COLOR } from './theme';
@@ -12,7 +14,17 @@ const BLESSING_ICON: Partial<Record<Blessing['kind'], string>> = {
   force_die: 'icon_force_die',
   rerolls: 'icon_reroll',
   item: 'ui_drop_badge_weapon',
+  heal_pct: 'icon_potion',
+  nudges: 'icon_double_dice',
+  skill_level: 'icon_action_upgrade',
+  tile_upgrade: 'ui_star_full',
 };
+
+/** The picture a blessing shows: the relic's, charm's or face's own, a dust pile, else its kind's icon (the star when none is drawn). */
+function iconOf(content: Content, assets: GameAssets, b: Blessing): string {
+  const own = b.kind === 'relic' ? content.relics[b.relicId]?.icon : b.kind === 'charm' ? content.charms[b.charmId]?.icon : b.kind === 'die_face' ? content.faces[b.faceId]?.icon : b.kind === 'dust' ? `icon_dust_${b.dust}_pile` : BLESSING_ICON[b.kind];
+  return own && assets.has(own) ? own : 'icon_star';
+}
 
 /** The blessing's line, every number already worked out by the sim. */
 function blessingBody(b: Blessing): string {
@@ -38,9 +50,11 @@ function blessingBody(b: Blessing): string {
   }
 }
 
-/** A fortune spirit's blessing as a plain choice card (the spirits view dresses it up). */
-export function blessingCard(assets: GameAssets, blessing: Blessing, onPick: () => void): ChoiceCard {
-  const color = blessing.kind === 'item' ? RARITY_COLOR[blessing.rarity] : ROAMER_TUNING.colors.glimmerhare;
-  const icon = assets.frame(BLESSING_ICON[blessing.kind] ?? 'icon_star');
-  return { icon, tag: '', tagColor: color, title: t(`blessing.${blessing.kind}.name`), body: blessingBody(blessing), footer: '', enabled: true, onPick, accent: color };
+/** A fortune spirit's blessing as a choice card in the spirit's colour (an item in its rarity's), tagged with who gives it. */
+export function blessingCard(content: Content, assets: GameAssets, blessing: Blessing, onPick: () => void, spiritId: SpiritId | null = null): ChoiceCard {
+  const own = spiritId ? SPIRIT_TUNING.looks[spiritId].color : ROAMER_TUNING.colors.glimmerhare;
+  const color = blessing.kind === 'item' ? RARITY_COLOR[blessing.rarity] : own;
+  const icon = assets.frame(iconOf(content, assets, blessing));
+  const tag = spiritId ? t('spirit.card_tag', { name: t(`spirit.${spiritId}.name`) }) : '';
+  return { icon, tag, tagColor: own, title: t(`blessing.${blessing.kind}.name`), body: blessingBody(blessing), footer: '', enabled: true, onPick, accent: color };
 }

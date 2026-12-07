@@ -98,7 +98,7 @@ export class GameScene extends Container {
 
     this.speedButton = new Button(assets.frame('btn_green'), assets.frame('btn_green_pressed'), SPEED_WIDTH, SPEED_HEIGHT, '', () => this.cycleSpeed());
     this.speedButton.position.set(LAYOUT.status.x + LAYOUT.status.width - SPEED_WIDTH - LAYOUT.panelPad, LAYOUT.status.y + LAYOUT.panelPad / 2);
-    this.addChild(this.battle, this.board, this.controls, this.hud, this.charmBar, this.speedButton, this.inventory, this.overlay, this.charmOffer, this.player.dragonCutIn);
+    this.addChild(this.battle, this.board, this.controls, this.hud, this.charmBar, this.speedButton, this.inventory, this.overlay, this.charmOffer, this.player.spiritStage, this.player.dragonCutIn);
     this.setSpeed(1);
   }
 
@@ -245,7 +245,7 @@ export class GameScene extends Container {
     if (state.phase !== 'charm') this.charmOffer.hide();
     else return this.charmOffer.show(state, send);
     const choice = phaseChoice(this.content, this.assets, state, send);
-    if (choice) this.overlay.show(choice.title, choice.cards, choice.buttons, choice.subtitle, choice.mascot ?? null);
+    if (choice) this.overlay.show(choice.title, choice.cards, choice.buttons, choice.subtitle, choice.mascot ?? null, choice.titleColor);
   }
 
   private hoverTile(index: number | null): void {
@@ -290,7 +290,8 @@ export class GameScene extends Container {
       case 'charm':
         return this.setInfo(t('info.charm'));
       case 'gift':
-        return this.setInfo(t('info.gift'));
+        // Blank while the move plays, so the line never gives away a spirit before its cut-in.
+        return this.setInfo(this.busy ? '' : state.giftSource && state.giftSource !== 'hare' ? t('info.gift_spirit', { name: t(`spirit.${state.giftSource}.name`) }) : t('info.gift'));
       case 'reward':
         return this.setInfo(t(state.rewardsTaken === 0 ? 'info.reward' : 'info.camp_more'));
       case 'placeTile': {

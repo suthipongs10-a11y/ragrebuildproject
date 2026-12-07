@@ -20,6 +20,10 @@ export interface CutInCard {
   title: string;
   /** Colour of the name and the sparks. */
   accent: number;
+  /** Shown in the portrait's place while its picture is not drawn yet (a fortune spirit's orb). */
+  standIn?: Container;
+  /** A slanted band of this colour sweeps in behind the portrait (the fortune spirits' cut-in). */
+  band?: number;
 }
 
 /**
@@ -28,7 +32,10 @@ export interface CutInCard {
  */
 export class DragonCutIn extends Container {
   private readonly dim = new Graphics();
+  private readonly band = new Graphics();
   private readonly portrait = new Sprite();
+  /** Holds a card's stand-in while it is shown, in the portrait's place. */
+  private readonly standIn = new Container();
   private readonly sparks: Graphics[] = [];
   private readonly words = new Container();
   /** Bumped on every show and skip, so tweens of an older run stop touching the nodes. */
@@ -56,7 +63,9 @@ export class DragonCutIn extends Container {
       this.sparks.push(spark);
       sparkLayer.addChild(spark);
     }
-    this.addChild(this.dim, sparkLayer, this.portrait, this.words);
+    this.band.eventMode = 'none';
+    this.standIn.eventMode = 'none';
+    this.addChild(this.dim, this.band, sparkLayer, this.portrait, this.standIn, this.words);
   }
 
   async play(helperId: string): Promise<void> {
@@ -72,6 +81,9 @@ export class DragonCutIn extends Container {
       this.portrait.texture = this.assets.image(card.portrait);
       this.portrait.scale.set(C.portraitH / this.portrait.texture.height);
     }
+    this.standIn.removeChildren();
+    if (!this.portrait.visible && card.standIn) this.standIn.addChild(card.standIn);
+    this.drawBand(card.band);
     this.layoutWords(card);
     for (const spark of this.sparks) spark.tint = card.accent;
     for (const spark of this.sparks) {
@@ -90,6 +102,8 @@ export class DragonCutIn extends Container {
         this.alpha = Math.min(1, v * 2);
         const k = calm ? 1 : v;
         this.portrait.position.set(C.portraitFromX + (C.portraitX - C.portraitFromX) * k, C.portraitY);
+        this.standIn.x = (C.portraitFromX - C.portraitX) * (1 - k);
+        this.band.x = -C.bandSlide * (1 - k);
         this.words.x = -C.textSlide * (1 - k);
       }, easeOut);
       await this.tweener.run(calm ? C.holdCalm : C.hold, (v) => {
@@ -103,6 +117,18 @@ export class DragonCutIn extends Container {
     const from = this.alpha;
     await this.tweener.run(C.fade, (v) => (this.alpha = from * (1 - v)), easeIn);
     this.visible = false;
+    this.standIn.removeChildren();
+  }
+
+  /** The slanted colour band across the screen behind the portrait, brighter along its edges. */
+  private drawBand(color: number | undefined): void {
+    const g = this.band.clear();
+    if (color === undefined) return;
+    const top = C.bandY - C.bandH / 2;
+    const bottom = C.bandY + C.bandH / 2;
+    g.poly([0, top + C.bandSkew, DESIGN_WIDTH, top, DESIGN_WIDTH, bottom - C.bandSkew, 0, bottom]).fill({ color, alpha: C.bandAlpha });
+    g.moveTo(0, top + C.bandSkew).lineTo(DESIGN_WIDTH, top).stroke({ width: C.bandEdge, color: WHITE, alpha: C.bandEdgeAlpha });
+    g.moveTo(0, bottom).lineTo(DESIGN_WIDTH, bottom - C.bandSkew).stroke({ width: C.bandEdge, color: WHITE, alpha: C.bandEdgeAlpha });
   }
 
   private layoutWords(card: CutInCard): void {
