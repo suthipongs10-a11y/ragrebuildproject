@@ -15,6 +15,7 @@ import { runLaps, runShards } from '../sim/difficulty';
 import { passesGate } from '../sim/wind';
 import type { RunState } from '../sim/types';
 import type { AudioService } from './audio';
+import { TitleHost } from './titleHost';
 import { resolveLocale, setLocale, t } from './i18n';
 import { GLYPHS, Input, type InputAction } from './input';
 import { settingsRows, tipFor, unlockHow, unlockName } from './menus';
@@ -37,6 +38,8 @@ export class App {
   private readonly screens: Screen[] = [];
   private savedRun: RunState | null = null;
   private readonly spire: SpireSession;
+  private readonly title: TitleHost;
+  private mainMenu: MenuView | null = null;
 
   constructor(
     private readonly pixi: Application,
@@ -56,11 +59,13 @@ export class App {
       openMainMenu: () => this.openMainMenu(),
     });
     this.game = this.createGame();
+    this.title = new TitleHost(pixi.stage, content, () => this.profile);
     this.input = new Input((action) => this.handle(action), (device) => this.game.setDevice(device));
     this.input.attach(window);
     pixi.ticker.add((ticker) => {
       this.input.poll(performance.now());
       this.game.update(ticker.deltaMS);
+      this.title.update(ticker.deltaMS);
       this.spire.scene?.update(ticker.deltaMS);
       this.screens[this.screens.length - 1]?.update?.(ticker.deltaMS);
     });
@@ -115,6 +120,7 @@ export class App {
     if (below && below !== this.spire.scene) below.visible = false;
     this.screens.push(screen);
     this.pixi.stage.addChild(screen);
+    this.syncTitle();
   }
 
   private pop(): void {
@@ -122,6 +128,13 @@ export class App {
     if (screen) this.pixi.stage.removeChild(screen);
     const below = this.screens[this.screens.length - 1];
     if (below) below.visible = true;
+    this.syncTitle();
+  }
+
+  /** The title scene plays only under the main menu with no run on screen; it freezes while another screen covers it. */
+  private syncTitle(): void {
+    const main = this.mainMenu !== null && this.screens[0] === this.mainMenu;
+    this.title.sync(main, this.screens[this.screens.length - 1] !== this.mainMenu);
   }
 
   private closeAll(): void {
@@ -171,7 +184,9 @@ export class App {
     if (desktopBridge()) rows.push({ label: t('menu.quit'), tone: 'red', activate: () => this.platform.quit() });
     const note = this.save.profileWasReset ? `${t('menu.save_reset')}\n` : '';
     const tail = { text: t('menu.shards', { n: this.profile.shards }), frame: boneChipFrame(this.profile.shards) };
-    this.push(new MenuView(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`, tail));
+    const view = new MenuView(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`, tail, 'title');
+    this.mainMenu = view;
+    this.push(view);
   }
 
   private openCodex(): void {
@@ -240,6 +255,7 @@ export class App {
     if (inGame) this.openPause();
     else this.openMainMenu();
     if (settings) this.screens.push(settings);
+    this.syncTitle();
   }
 
   private openPause(): void {

@@ -1590,5 +1590,7 @@
   "pathtrigger.vigil": "+1 ขีดเพิ่มจากขีดของการร่าย เมื่อร่ายด้วยความสามารถเฝ้ายาม",
   "pathtrigger.branded_death": "+1 ขีดเมื่อศัตรูที่ถูกประทับตราตาย",
   "setup.begin": "เริ่มรัน",
-  "setup.cleared": "ผ่านแล้ว:"
+  "setup.cleared": "ผ่านแล้ว:",
+  "title.realm.ashen_abyss": "หุบเถ้าอเวจี",
+  "title.unknown": "???"
 }

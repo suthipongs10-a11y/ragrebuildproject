@@ -6,6 +6,7 @@ import { TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import type { MenuTone } from './menu/MenuButton';
 import { MenuRowView } from './menu/MenuRowView';
+import { TitleColumn, titleRows } from './menu/TitleColumn';
 import { MENU } from './menu/tuning';
 import { label } from './widgets';
 
@@ -53,9 +54,26 @@ export class MenuView extends Container {
     /** Optional block of running text under the title (credits, unlock lists). */
     body = '',
     tail: BodyTail | null = null,
+    /** 'title' is the main menu over the animated title scene: a column on the left, no dimming. */
+    mode: 'list' | 'title' = 'list',
   ) {
     super();
     this.rows = [...rowsIn.filter((r) => r.primary), ...rowsIn.filter((r) => !r.primary && !r.back), ...rowsIn.filter((r) => r.back && !r.primary)];
+    this.hintText = label('', TEXT.small, UI_COLOR.dim);
+    this.hintText.style.wordWrap = true;
+    this.hintText.style.breakWords = true;
+    if (mode === 'title') {
+      this.addChild(new TitleColumn(body, tail, this.hintText));
+      this.layoutTitle();
+      this.addChild(this.hintText);
+    } else {
+      this.buildList(title, body, tail);
+    }
+    this.focus = Math.max(0, this.items.findIndex((item, i) => this.rows[i]?.primary === true && item.isEnabled()), this.items.findIndex((item) => item.isEnabled()));
+    this.refresh();
+  }
+
+  private buildList(title: string, body: string, tail: BodyTail | null): void {
     const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: MENU.screen.dim });
     dim.eventMode = 'static';
     const heading = label(title, TEXT.big, UI_COLOR.gold, true);
@@ -76,16 +94,31 @@ export class MenuView extends Container {
       y += text.height + MENU.list.hintGap - 40;
     }
     if (tail) y += this.addTail(tail, y - 16);
-    this.hintText = label('', TEXT.small, UI_COLOR.dim);
     this.hintText.anchor.set(0.5, 0);
-    this.hintText.style.wordWrap = true;
-    this.hintText.style.breakWords = true;
     this.hintText.style.wordWrapWidth = MENU.list.hintWidth;
     this.hintText.style.align = 'center';
     this.layout(y);
     this.addChild(this.hintText);
-    this.focus = Math.max(0, this.items.findIndex((item, i) => this.rows[i]?.primary === true && item.isEnabled()), this.items.findIndex((item) => item.isEnabled()));
-    this.refresh();
+  }
+
+  /** The title menu: every row stacked in one column, the focused row's hint in the corner. */
+  private layoutTitle(): void {
+    const geo = titleRows(this.rows.length, this.rows.filter((r) => r.primary).length);
+    this.rows.forEach((row, i) => this.makeRow(row, i, geo.width, geo.heights[i] ?? MENU.button.height, row.primary === true).position.set(geo.x, geo.ys[i] ?? 0));
+  }
+
+  private makeRow(row: MenuRow, index: number, width: number, height: number, big: boolean): MenuRowView {
+    const view = new MenuRowView(row, width, height, big, () => this.setFocus(index), () => {
+      this.setFocus(index);
+      this.handle('confirm');
+    }, (direction) => {
+      this.setFocus(index);
+      row.adjust?.(direction);
+      this.refresh();
+    });
+    this.items[index] = view;
+    this.addChild(view);
+    return view;
   }
 
   /** Primary rows span the full width on top, Back sits centred at the bottom, the rest fill one or two columns top-down. */
@@ -100,19 +133,7 @@ export class MenuView extends Container {
     const colWidth = columns === 2 ? widthTwo : widthOne;
     const gridWidth = columns * colWidth + (columns - 1) * colGap;
     const left = (DESIGN_WIDTH - gridWidth) / 2;
-    const make = (row: MenuRow, index: number, width: number, height: number, big: boolean): MenuRowView => {
-      const view = new MenuRowView(row, width, height, big, () => this.setFocus(index), () => {
-        this.setFocus(index);
-        this.handle('confirm');
-      }, (direction) => {
-        this.setFocus(index);
-        row.adjust?.(direction);
-        this.refresh();
-      });
-      this.items[index] = view;
-      this.addChild(view);
-      return view;
-    };
+    const make = (row: MenuRow, index: number, width: number, height: number, big: boolean): MenuRowView => this.makeRow(row, index, width, height, big);
     let y = top;
     const indexOf = (row: MenuRow): number => this.rows.indexOf(row);
     for (const row of primary) {

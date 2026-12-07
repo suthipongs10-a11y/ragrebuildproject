@@ -1590,5 +1590,7 @@
   "pathtrigger.vigil": "+1 pip on top of the cast pip when it casts in Vigil.",
   "pathtrigger.branded_death": "+1 pip when a foe it Branded dies.",
   "setup.begin": "Start run",
-  "setup.cleared": "Cleared:"
+  "setup.cleared": "Cleared:",
+  "title.realm.ashen_abyss": "Ashen Abyss",
+  "title.unknown": "???"
 }
