@@ -48,8 +48,14 @@ export const INV = {
     title: { x: 64, y: 40, size: 50 },
     hint: { x: 64, y: 148, w: 1790, size: 28 },
     dust: { x: 1290, y: 52 },
-    /** Helpers / Dragons tabs between the title and the dust counters (touch targets 110+ tall). */
-    tabs: { x: 500, y: 28, w: 370, h: 112, gap: 16 },
+    /** Helpers / Familiars / Dragons tabs between the title and the dust counters (touch targets 110+ tall). */
+    tabs: { x: 500, y: 28, w: 248, h: 112, gap: 14 },
+    /** The "Choose a hero" step over the altar: one large card per hero (portrait, name, what it holds). */
+    picker: {
+      w: 1600, h: 760, pad: 44, radius: 26, line: 6, dim: 0.72, title: 50, hint: 32,
+      card: { y: 190, w: 300, h: 400, gap: 20, pad: 20, radius: 20, line: 6, back: 0x2e1a3c, portrait: 220, portraitY: 10, nameY: 244, name: 36, note: 30, badge: 56, closedAlpha: 0.45 },
+      cancel: { w: 360, h: 110 },
+    },
     card: { y: 196, w: 352, h: 860, gap: 14, pad: 38, bottom: 46, tag: 28, radius: 20, line: 5, ownedLine: 8, back: 0x2e1a3c, art: 172, artY: 140, name: 38, body: 32, stars: 40, gem: 22, costStep: 120, craftH: 110, dismissH: 100, buttonGap: 10, textY: 262, starsY: 218, starSize: 32, starStep: 34, kindRight: 70, starsLeft: 48, kind: 30 },
     /** Helper card art cut (texture pixels of the 360x560 frames): rows above `top` and below `bottomFrom` are kept, `midFrom`..`bottomFrom` stretches. */
     frame: { top: 322, cut: [140, 200], midFrom: 400, bottomFrom: 490 },

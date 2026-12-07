@@ -104,6 +104,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     nextItemId: 1,
     dust: { iron: 0, hide: 0, gem: 0 },
     helpers: [],
+    familiars: [],
     rollHistory: [],
     spirits: spiritsOn(content) ? freshSpirits(content, seed) : null,
     skillLevels: startingSkillLevels(content),

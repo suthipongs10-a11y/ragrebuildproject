@@ -9,6 +9,7 @@ import { currentTide } from '../tide';
 import type { Bot } from './randomBot';
 import { pickGift, roamerScore, spendBeforePest } from './roamerSense';
 import { pickBlessing } from './spiritSense';
+import { placeFamiliars } from './familiarSense';
 
 /** How much the bot wants to land on a tile right now. Hand-tuned, only meant to be sensible. */
 const WANT = { recruitNew: 5, recruitGrow: 3, gold: 2, buff: 2, shop: 2, fate: 1, gamble: 1, heal: 6, trap: -3, ambush: -2, gateWhenHurt: -3 };
@@ -135,6 +136,9 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
     actions.filter((a): a is Extract<Action, { type: T }> => a.type === type);
   const gear = manageGear(content, state, actions);
   if (gear) return gear;
+  // Familiars it was given (it never crafts) go on the heroes that use them best.
+  const perch = placeFamiliars(content, state, actions);
+  if (perch) return perch;
 
   switch (state.phase) {
     case 'decide': {

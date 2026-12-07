@@ -10,18 +10,19 @@ import { createRng } from '../../src/sim/rng';
 import { maxHp } from '../../src/sim/team';
 import type { GameEvent, OwnedHelper, RunState } from '../../src/sim/types';
 import { arena } from './arena';
-import { content, eventsOf, start } from './helpers';
+import { content, contentWith, eventsOf, start } from './helpers';
+import { RAW_CONTENT, type Content } from '../../src/data/content';
 
 const dusted = (n: number, helpers: OwnedHelper[] = []): RunState => ({ ...structuredClone(start(5)), dust: { iron: n, hide: n, gem: n }, helpers });
 const craft = (state: RunState, helperId: string) => applyAction(content, state, { type: 'craftHelper', helperId });
 const uid = (id: string): number => helperUid(content, id);
 
 /** A fight on its own: helpers take the field, `rounds` rounds are played, the field is left as it ends (call clearField). */
-function fight(state: RunState, rounds = 1): GameEvent[] {
+function fight(state: RunState, rounds = 1, using: Content = content): GameEvent[] {
   const events: GameEvent[] = [];
   const rng = createRng(state.rng);
-  fieldHelpers(content, state, events);
-  for (let r = 1; r <= rounds; r++) if (playRound(content, state, r, events, rng) !== 'ongoing') break;
+  fieldHelpers(using, state, events);
+  for (let r = 1; r <= rounds; r++) if (playRound(using, state, r, events, rng) !== 'ongoing') break;
   state.rng = rng.getState();
   return events;
 }
@@ -45,8 +46,8 @@ describe('the Summoning Altar', () => {
     const old = structuredClone(start(5)) as Partial<RunState>;
     delete old.helpers;
     expect(helpersOf(old)).toEqual([]);
-    const { state } = craft({ ...(old as RunState), dust: { iron: 6, hide: 6, gem: 6 } }, 'ember_wisp');
-    expect(helpersOf(state)).toEqual([{ helperId: 'ember_wisp', stars: 1 }]);
+    const { state } = craft({ ...(old as RunState), dust: { iron: 6, hide: 6, gem: 6 } }, 'stone_pup');
+    expect(helpersOf(state)).toEqual([{ helperId: 'stone_pup', stars: 1 }]);
   });
 
   it('raises the stars of an owned helper, up to the cap', () => {
@@ -57,17 +58,18 @@ describe('the Summoning Altar', () => {
   });
 
   it('holds two helpers at most; a dismissed one frees its place without a refund', () => {
-    let state = craft(craft(dusted(100), 'stone_pup').state, 'gale_hawk').state;
-    expect(() => craft(state, 'dew_sprite')).toThrow(IllegalActionError);
-    expect(legalActions(content, state).some((a) => a.type === 'craftHelper' && a.helperId === 'dew_sprite')).toBe(false);
+    // The dragons are awake, so a third helper (a dragon) would be craftable but for the cap.
+    let state: RunState = { ...craft(craft(dusted(100), 'stone_pup').state, 'grave_imp').state, forgeFlags: { smeltedLegendary: true } };
+    expect(() => craft(state, 'ashmaw')).toThrow(IllegalActionError);
+    expect(legalActions(content, state).some((a) => a.type === 'craftHelper' && a.helperId === 'ashmaw')).toBe(false);
     // An owned one can still be starred up.
     expect(legalActions(content, state)).toContainEqual({ type: 'craftHelper', helperId: 'stone_pup' });
     const before = dustOf(state);
     const dismissed = applyAction(content, state, { type: 'dismissHelper', helperId: 'stone_pup' });
     expect(eventsOf(dismissed.events, 'HelperDismissed')).toEqual([{ type: 'HelperDismissed', helperId: 'stone_pup' }]);
     expect(dustOf(dismissed.state)).toEqual(before);
-    state = craft(dismissed.state, 'dew_sprite').state;
-    expect(helpersOf(state).map((h) => h.helperId)).toEqual(['gale_hawk', 'dew_sprite']);
+    state = craft(dismissed.state, 'ashmaw').state;
+    expect(helpersOf(state).map((h) => h.helperId)).toEqual(['grave_imp', 'ashmaw']);
     expect(() => applyAction(content, state, { type: 'dismissHelper', helperId: 'stone_pup' })).toThrow(IllegalActionError);
   });
 });
@@ -98,60 +100,35 @@ describe('helpers in battle', () => {
 
   it('flying helpers are skipped by single-target attacks while a ground ally stands, but area effects reach them', () => {
     const state = arena('normal', ['archer'], ['vulture', 'bomb_demon']);
-    state.helpers = [{ helperId: 'gale_hawk', stars: 1 }, { helperId: 'ember_wisp', stars: 1 }];
+    state.helpers = [{ helperId: 'ashmaw', stars: 1 }];
     for (const e of state.enemies) e.hp = e.maxHp = 999;
     const events = fight(state, 3);
     const onHelpers = eventsOf(events, 'UnitAttacked').filter((e) => e.side === 'enemy' && e.target < 0);
     expect(onHelpers).toEqual([]);
     // An explosion is an area effect: it reaches the flyers too.
     const blast = arena('normal', ['archer'], ['bomb_demon']);
-    blast.helpers = [{ helperId: 'gale_hawk', stars: 1 }];
+    blast.helpers = [{ helperId: 'ashmaw', stars: 1 }];
     const bomb = blast.enemies[0];
     if (!bomb) throw new Error('bomb');
     bomb.hp = 1;
     const hits = eventsOf(fight(blast), 'UnitAttacked').filter((e) => e.side === 'enemy' && e.area);
-    expect(hits.map((e) => e.target)).toContain(uid('gale_hawk'));
+    expect(hits.map((e) => e.target)).toContain(uid('ashmaw'));
   });
 
-  it('gale_hawk hits the back enemy, critically on its first hit of each battle only', () => {
+  it('a firstHitCrit helper crits on its first hit of each battle only', () => {
+    const raw = structuredClone(RAW_CONTENT.helpers) as { helpers: Array<Record<string, unknown>> };
+    for (const h of raw.helpers) if (h['id'] === 'stone_pup') h['firstHitCrit'] = true;
+    const using = contentWith({ helpers: raw });
     const state = arena('normal', ['warrior'], ['cactus_brute', 'sand_wolf']);
-    state.helpers = [{ helperId: 'gale_hawk', stars: 1 }];
-    for (const e of state.enemies) e.hp = e.maxHp = 999;
-    const hawk = eventsOf(fight(state, 3), 'UnitAttacked').filter((e) => e.source === uid('gale_hawk'));
-    expect(hawk.map((e) => e.target)).toEqual([state.enemies[1]?.uid, state.enemies[1]?.uid, state.enemies[1]?.uid]);
-    expect(hawk.map((e) => e.crit === true)).toEqual([true, false, false]);
+    state.helpers = [{ helperId: 'stone_pup', stars: 1 }];
+    for (const e of state.enemies) {
+      e.hp = e.maxHp = 999;
+      e.atk = 0;
+    }
+    const pup = eventsOf(fight(state, 3, using), 'UnitAttacked').filter((e) => e.source === uid('stone_pup'));
+    expect(pup.map((e) => e.crit === true)).toEqual([true, false, false]);
     clearField(state);
-    expect(eventsOf(fight(state), 'UnitAttacked').find((e) => e.source === uid('gale_hawk'))?.crit).toBe(true);
-  });
-
-  it('ember_wisp hits the lowest-HP enemy and poisons it', () => {
-    const state = arena('normal', ['knight'], ['cactus_brute', 'sand_wolf']);
-    state.helpers = [{ helperId: 'ember_wisp', stars: 1 }];
-    const wolf = state.enemies[1];
-    if (!wolf) throw new Error('wolf');
-    wolf.hp = wolf.maxHp = 500;
-    const brute = state.enemies[0];
-    if (!brute) throw new Error('brute');
-    brute.hp = brute.maxHp = 900;
-    const events = fight(state);
-    expect(eventsOf(events, 'UnitAttacked').find((e) => e.source === uid('ember_wisp'))?.target).toBe(wolf.uid);
-    expect(eventsOf(events, 'PoisonApplied').map((e) => e.uid)).toContain(wolf.uid);
-  });
-
-  it('dew_sprite never attacks and heals the most hurt real unit by 6% of its max HP', () => {
-    const state = arena('normal', ['warrior', 'knight'], ['sand_wolf']);
-    state.helpers = [{ helperId: 'dew_sprite', stars: 1 }];
-    const enemy = state.enemies[0];
-    if (!enemy) throw new Error('enemy');
-    enemy.hp = enemy.maxHp = 999;
-    enemy.atk = 0;
-    const knight = state.team[1];
-    if (!knight) throw new Error('knight');
-    knight.hp = 10;
-    const events = fight(state);
-    expect(eventsOf(events, 'UnitAttacked').some((e) => e.source === uid('dew_sprite'))).toBe(false);
-    const heal = eventsOf(events, 'UnitHealed').find((e) => e.source === uid('dew_sprite'));
-    expect(heal).toEqual({ type: 'UnitHealed', source: uid('dew_sprite'), target: knight.uid, amount: Math.round(maxHp(content, state, knight) * 0.06) });
+    expect(eventsOf(fight(state, 1, using), 'UnitAttacked').find((e) => e.source === uid('stone_pup'))?.crit).toBe(true);
   });
 
   it('grave_imp deals 80% of its ATK to a random enemy as it dies', () => {
@@ -173,7 +150,7 @@ describe('helpers in battle', () => {
 
   it('the fight is lost when every real unit falls, even with helpers standing; they leave', () => {
     const state = structuredClone(start(3));
-    state.helpers = [{ helperId: 'gale_hawk', stars: 3 }];
+    state.helpers = [{ helperId: 'ashmaw', stars: 3 }];
     for (const unit of state.team) unit.hp = 1;
     for (const e of state.enemies) {
       e.atk = 500;
@@ -212,10 +189,11 @@ describe('helpers in battle', () => {
   it('play deterministically: the same seed and helpers give the same run', () => {
     const run = (): string => {
       const log: GameEvent[] = [];
-      const first = { ...structuredClone(start(9)), helpers: [{ helperId: 'grave_imp', stars: 1 }, { helperId: 'ember_wisp', stars: 2 }] };
+      const base = structuredClone(start(9));
+      const first = { ...base, helpers: [{ helperId: 'grave_imp', stars: 1 }], familiars: [{ familiarId: 'ember_wisp', stars: 2, host: base.team[0]?.uid ?? null }] };
       let state = first;
       for (let i = 0; i < 60 && state.phase !== 'ended'; i++) {
-        const actions = legalActions(content, state).filter((a) => a.type !== 'craftHelper' && a.type !== 'dismissHelper');
+        const actions = legalActions(content, state).filter((a) => !['craftHelper', 'dismissHelper', 'craftFamiliar', 'attachFamiliar'].includes(a.type));
         const step = applyAction(content, state, smartBot(content, state, actions, () => 0));
         log.push(...step.events);
         state = step.state;

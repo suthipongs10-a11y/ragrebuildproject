@@ -13,6 +13,7 @@ import { fighterInfo, unitSkillOf } from '../skillText';
 import { Actor } from './Actor';
 import { FxLayer } from './FxLayer';
 import { HelperSquad } from './HelperSquad';
+import { FamiliarPerches } from './FamiliarPerches';
 import { UnitInfoPanel } from './UnitInfoPanel';
 
 const FRAME_LINE = 4;
@@ -48,6 +49,8 @@ export class BattleView extends Container {
   private bossFight = false;
   /** Summoned helpers: ground ones join the team line, flyers hover above it. */
   readonly squad: HelperSquad;
+  /** Familiars on their heroes' shoulders. */
+  readonly perches: FamiliarPerches;
 
   constructor(
     private readonly content: Content,
@@ -72,6 +75,7 @@ export class BattleView extends Container {
     this.world.mask = mask;
     const frame = new Graphics().rect(0, 0, width, height).stroke({ width: FRAME_LINE, color: UI_COLOR.panelLine });
     this.addChild(this.world, mask, frame);
+    this.perches = new FamiliarPerches(content, assets, tweener);
     this.squad = new HelperSquad(content, assets, tweener, this.fx, {
       addActor: (uid, actor) => {
         this.actors.set(uid, actor);
@@ -129,6 +133,7 @@ export class BattleView extends Container {
     this.elapsed += deltaMs;
     for (const actor of this.actors.values()) actor.breathe(this.elapsed);
     this.squad.update(this.elapsed);
+    this.perches.update(this.elapsed);
   }
 
   /**
@@ -173,6 +178,7 @@ export class BattleView extends Container {
   /** Removes every fighter: a new run starts from an empty field. */
   clear(): void {
     this.squad.clear();
+    this.perches.clear();
     for (const actor of this.actors.values()) this.actorLayer.removeChild(actor);
     this.actors.clear();
     this.enemyIds.clear();
@@ -217,8 +223,14 @@ export class BattleView extends Container {
       actor.setTaunt(unit.taunt);
     }
     this.placeTeam(state);
+    this.syncFamiliars(state);
     this.lastState = state;
     this.refreshInfo();
+  }
+
+  /** Familiars onto their heroes as the state has them (also mid-playback, after a craft or a move). */
+  syncFamiliars(state: RunState): void {
+    this.perches.sync(state, (uid) => this.actors.get(uid));
   }
 
   private watch(actor: Actor, uid: number): void {
