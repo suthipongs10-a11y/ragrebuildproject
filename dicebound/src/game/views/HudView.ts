@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
 import type { ElitePlan, RunState } from '../../sim/types';
-import { prefersReducedMotion, TUNING } from '../anim/tuning';
+import { TUNING } from '../anim/tuning';
 import { easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
@@ -11,9 +11,9 @@ import { maxHearts } from '../../sim/mods';
 import { LAYOUT, TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { modsText, relicText } from '../describe';
-import { NUDGE } from '../ui/charms/tuning';
 import { label, panel } from '../ui/widgets';
 import { DiePromise } from './DiePromise';
+import { dieMood, DieView } from './DieView';
 import { NextWavePanel } from './NextWavePanel';
 import type { Rarity } from '../../data/gameSchema';
 
@@ -31,7 +31,8 @@ export class HudView extends Container {
   private readonly counts: Text;
   private readonly logText: Text;
   private readonly logLines: string[] = [];
-  private readonly die = new Sprite();
+  /** The die in the middle of the board, resting, begging, rolling. */
+  readonly die: DieView;
   private readonly promise = new DiePromise();
   private readonly dim = new Graphics();
   private readonly bannerSprite = new Sprite();
@@ -92,17 +93,16 @@ export class HudView extends Container {
     this.logText.style.lineHeight = log.lineHeight;
     this.logText.position.set(log.x + LAYOUT.panelPad, log.y + 12);
 
-    this.die.anchor.set(0.5);
+    this.die = new DieView(assets, tweener);
     this.die.position.set(LAYOUT.board.x + LAYOUT.board.size / 2, LAYOUT.board.y + LAYOUT.board.size / 2);
-    this.die.visible = false;
-    this.promise.position.copyFrom(this.die.position);
+    for (const layer of [this.die.aura.back, this.die.aura.front, this.promise]) layer.position.copyFrom(this.die.position);
 
     this.dim.rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: DIM_ALPHA });
     this.dim.visible = false;
     this.bannerSprite.anchor.set(0.5);
     this.bannerSprite.position.set(DESIGN_WIDTH / 2, LAYOUT.banner.y);
     this.bannerSprite.visible = false;
-    this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.promise, this.die, this.dim, this.bannerSprite);
+    this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.die.aura.back, this.promise, this.die, this.die.aura.front, this.dim, this.bannerSprite);
   }
 
   /** One heart per place the run can hold (charms and ascension change it); they squeeze to stay clear of the gold. */
@@ -218,50 +218,24 @@ export class HudView extends Container {
     this.logText.text = '';
   }
 
-  /** The die tumbles in the middle of the board, then settles on its face. */
-  async rollDie(value: number): Promise<void> {
-    const art = this.assets.sequence('dice_tumble');
-    const frames = art.length > 0 ? art.map((_, i) => `dice_tumble_${i}`) : ['dice3d_tilt', 'dice3d_spin', 'dice3d_normal', 'dice3d_spin'];
-    // Size is set after the texture: frames differ in pixel size, the die on screen must not.
-    const show = (id: string, zoom: number): void => {
-      this.die.texture = this.assets.frame(id);
-      this.die.width = LAYOUT.die.size * zoom;
-      this.die.height = LAYOUT.die.size * zoom;
-    };
-    show(frames[0] ?? 'dice3d_normal', 1);
-    this.die.visible = true;
-    await this.tweener.run(TUNING.dice.tumble, (v) => {
-      const index = Math.floor((v * TUNING.dice.tumble) / TUNING.dice.tumbleFrame) % frames.length;
-      show(frames[index] ?? 'dice3d_normal', 1);
-      // The tumble art is already mid-spin; only the old placeholder frames need the extra turn.
-      this.die.rotation = art.length > 0 ? 0 : v * Math.PI * 2;
-    });
-    this.die.rotation = 0;
-    await this.tweener.run(TUNING.dice.settle, (v) => show(this.faceId(value), 1.25 - 0.25 * v), easeOut);
-  }
-
-  /** The settled die: pack 09 face art when it exists, else the older pip sprite. */
-  private faceId(value: number): string {
-    return this.assets.has(`dice_face_${value}`) ? `dice_face_${value}` : `die_${value}`;
+  /** Launch, tumble, slam: `chip` is where the number drops into the roll strip (relative to the die), `onImpact` the moment it lands. */
+  rollDie(value: number, crit: boolean, chip: { x: number; y: number } | null, onImpact: () => void): Promise<void> {
+    return this.die.roll(value, dieMood(value, crit, this.content.rules.die.min), chip, onImpact);
   }
 
   /** A nudge changed the pending roll: the new face slides in from the side the push came from. */
-  async nudgeDie(value: number, dir: number): Promise<void> {
-    this.die.texture = this.assets.frame(this.faceId(value));
-    this.die.width = LAYOUT.die.size;
-    this.die.height = LAYOUT.die.size;
-    if (prefersReducedMotion()) return;
-    const home = this.die.x;
-    await this.tweener.run(NUDGE.slide.duration, (v) => {
-      this.die.x = home - dir * NUDGE.slide.distance * (1 - v);
-      this.die.alpha = v;
-    }, easeOut);
-    this.die.x = home;
-    this.die.alpha = 1;
+  nudgeDie(value: number, crit: boolean, dir: number): Promise<void> {
+    return this.die.nudge(value, dieMood(value, crit, this.content.rules.die.min), dir);
   }
 
-  hideDie(): void {
-    this.die.visible = false;
+  /** A roll waiting for the move, shown without animation (a resumed save). */
+  showDie(value: number, crit: boolean): void {
+    this.die.show(value, dieMood(value, crit, this.content.rules.die.min));
+  }
+
+  /** The move is made: the die shrinks back to rest on its face, and the promise glow goes out. */
+  restDie(value: number | null): void {
+    this.die.rest(value);
     this.promise.clear();
   }
 
@@ -270,8 +244,10 @@ export class HudView extends Container {
     this.promise.show(rarity);
   }
 
-  update(deltaMs: number): void {
+  /** `speed` is the game speed: the die's idle motion runs on the game clock. */
+  update(deltaMs: number, speed = 1): void {
     this.promise.update(deltaMs);
+    this.die.update(deltaMs * speed);
   }
 
   /** A big word across the screen: slams in, holds, fades. */

@@ -6,6 +6,7 @@ import { SKILL_TUNING } from './skillTuning';
 import { WIND_TUNING } from './windTuning';
 import { CINDER_TUNING } from './cinderTuning';
 import { REACH_TUNING } from './reachTuning';
+import { LIVING_TUNING } from './livingTuning';
 
 /** Every animation timing and feel value lives here (CLAUDE.md §4). Times are milliseconds. */
 export const TUNING = {
@@ -18,8 +19,8 @@ export const TUNING = {
   dice: { tumble: 620, tumbleFrame: 70, settle: 220, critHold: 500 },
   tile: { pulse: 260, pulseScale: 1.14 },
   fx: { frame: 55, loopFrame: 120, bloomLift: 60, bloomScale: 0.9 },
-  /** Pack 09 dice vfx: scales are relative to the 256 px source frames; lifts and drops are board px. */
-  diceFx: { trailScale: 1.5, trailLift: 20, swirlScale: 1.4, glowScale: 1.4, dustScale: 1.5, dustDrop: 80, critScale: 1.8, arrowScale: 1.3 },
+  /** Pack 09 dice vfx: scales are relative to the 256 px source frames; drops are board px (launch and slam art: see livingBoardArt). */
+  diceFx: { swirlScale: 1.4, glowScale: 1.4, dustDrop: 80, critScale: 1.8, arrowScale: 1.3, sixBurstScale: 2 },
   floatText: { duration: 800, rise: 56 },
   banner: { in: 180, hold: 720, out: 220 },
   /** The tier-up lettering (pack 09): width in scene px, slam-in start scale, ms. */
@@ -204,6 +205,8 @@ export const TUNING = {
   cinder: CINDER_TUNING,
   /** The Ebbing Reach: tide board, its monsters and bosses. */
   reach: REACH_TUNING,
+  /** The living board: idle die, roll launch and slam, destination beacon, walk and landing art. */
+  living: LIVING_TUNING,
 } as const;
 
 let reduceMotionSetting = false;

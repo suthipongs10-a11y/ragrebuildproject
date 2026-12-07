@@ -90,7 +90,7 @@ export class App {
         this.maybeShowTip(state);
       },
       onEnded: (state) => this.finishRun(state),
-      onCue: (id) => this.audio.play(id),
+      onCue: (id, rate) => this.audio.play(id, rate),
       onSpeed: (speed) => {
         this.profile.settings.gameSpeed = speed;
         this.audio.apply(this.profile.settings);

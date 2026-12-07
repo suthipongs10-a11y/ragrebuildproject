@@ -20,6 +20,7 @@ import type { BoardView } from './views/BoardView';
 import type { DragonCutIn } from './views/DragonCutIn';
 import { FrostCues } from './FrostCues';
 import { TideCues } from './TideCues';
+import { LIVING_IMAGES } from './anim/livingBoardArt';
 import type { HudView } from './views/HudView';
 
 /** Standalone UI pictures: the forge dust plate and the altar and codex backdrops. */
@@ -56,7 +57,7 @@ export function requiredImages(content: Content): string[] {
   for (const map of Object.values(content.maps.byId)) for (const id of [map.art?.card, map.art?.frame]) if (id) ids.add(id);
   for (const monster of Object.values(content.monsters)) if (monster.art?.portrait) ids.add(monster.art.portrait);
   ids.add('bg_chip_tree');
-  for (const id of UI_IMAGES) ids.add(id);
+  for (const id of [...UI_IMAGES, ...LIVING_IMAGES]) ids.add(id);
   // Dragon portraits: the altar's dragon cards and the awakening cut-in.
   for (const id of content.helpers.order) if (content.helpers.byId[id]?.tier === 'dragon') ids.add(`summon_dragon_${id}_portrait`);
   return [...ids];

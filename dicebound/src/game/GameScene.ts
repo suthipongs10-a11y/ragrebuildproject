@@ -42,8 +42,8 @@ export interface GameHooks {
   onStable(state: RunState): void;
   onEnded(state: RunState): void;
   onSpeed(speed: number): void;
-  /** A sound the animation wants at this exact moment (an audio id). */
-  onCue(id: string): void;
+  /** A sound the animation wants at this exact moment (an audio id), optionally at a playback rate (pitch). */
+  onCue(id: string, rate?: number): void;
 }
 
 /** The playable screen: owns the run state, sends actions to the sim and plays back what happened. */
@@ -93,7 +93,8 @@ export class GameScene extends Container {
     this.charmOffer = new CharmOffer(content, assets, this.tweener);
     this.nudge = new NudgeDock(content, assets, this.board, (action) => void this.tryAction(action));
     this.controls.addChild(this.nudge);
-    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id) => this.hooks.onCue(id), { bar: this.charmBar, offer: this.charmOffer });
+    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id, rate) => this.hooks.onCue(id, rate), { bar: this.charmBar, offer: this.charmOffer });
+    this.hud.die.onBeg = (pulse) => this.controls.pulsePrimary(pulse);
 
     this.speedButton = new Button(assets.frame('btn_green'), assets.frame('btn_green_pressed'), SPEED_WIDTH, SPEED_HEIGHT, '', () => this.cycleSpeed());
     this.speedButton.position.set(LAYOUT.status.x + LAYOUT.status.width - SPEED_WIDTH - LAYOUT.panelPad, LAYOUT.status.y + LAYOUT.panelPad / 2);
@@ -115,10 +116,8 @@ export class GameScene extends Container {
     this.tweener.tick(deltaMs);
     this.battle.update(deltaMs * this.tweener.speed);
     this.board.update(deltaMs);
-    this.hud.update(deltaMs);
-    this.player.combos.update(deltaMs);
-    this.player.frost.update(deltaMs);
-    this.player.tide.update(deltaMs);
+    this.hud.update(deltaMs, this.tweener.speed);
+    this.player.update(deltaMs, this.tweener.speed);
   }
 
   setSpeed(speed: number): void {
@@ -161,6 +160,7 @@ export class GameScene extends Container {
     this.battle.clear();
     this.hud.clearLog();
     this.syncAll(state);
+    this.player.living.reset(state);
     this.refreshControls();
     this.showPhaseOverlay();
     this.hooks.onStable(state);
@@ -221,6 +221,7 @@ export class GameScene extends Container {
       this.hud.sync({ ...state, nextWave: [] });
       this.battle.clear();
       this.hud.clearLog();
+      this.player.living.reset(state);
     }
     this.inventory.onEvents(events);
     this.refreshControls();
@@ -276,7 +277,7 @@ export class GameScene extends Container {
     this.charmBar.sync(state, this.busy);
     this.controls.setDock(this.nudge.sync(state, this.busy));
     this.board.setTarget(null);
-    this.player.combos.sync(state, this.busy);
+    this.player.syncBoard(state, this.busy);
     this.player.wind.sync(state);
     if (!here) return;
     switch (state.phase) {

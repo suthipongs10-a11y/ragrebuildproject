@@ -1,8 +1,8 @@
 import { t } from '../app/i18n';
-import type { GameEvent } from '../sim/types';
+import type { GameEvent, RunState } from '../sim/types';
 import { prefersReducedMotion } from './anim/tuning';
 import type { Tweener } from './anim/tween';
-import { DiceCues } from './DiceCues';
+import { nudgeArrow } from './DiceCues';
 import { LAYOUT } from './layout';
 import { UI_COLOR } from './theme';
 import type { BoardView } from './views/BoardView';
@@ -19,7 +19,6 @@ export interface CharmParts {
 
 /** Playback for charms and nudges: the pick leaving the offer for the bar, an icon flashing when its charm acts, the die sliding. */
 export class CharmCues {
-  private readonly dice: DiceCues;
 
   constructor(
     private readonly tweener: Tweener,
@@ -28,11 +27,10 @@ export class CharmCues {
     private readonly parts: CharmParts,
     private readonly cue: (id: string) => void,
   ) {
-    this.dice = new DiceCues(board);
   }
 
   /** True when the event was handled here. */
-  async play(event: GameEvent): Promise<boolean> {
+  async play(event: GameEvent, after: RunState): Promise<boolean> {
     const { bar, offer } = this.parts;
     switch (event.type) {
       case 'RunStarted':
@@ -69,8 +67,8 @@ export class CharmCues {
         this.board.path.clear();
         const mid = LAYOUT.board.size / 2;
         this.board.fx.float(dir > 0 ? '+1' : '\u22121', mid, mid - NUDGE.float.dy, UI_COLOR.gold, NUDGE.float.size);
-        this.dice.nudged();
-        await this.hud.nudgeDie(event.to, dir);
+        nudgeArrow(this.board);
+        await this.hud.nudgeDie(event.to, after.turnState.crit, dir);
         return true;
       }
       default:

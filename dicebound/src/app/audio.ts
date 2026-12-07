@@ -95,13 +95,14 @@ export class AudioService {
     this.focused = focused;
   }
 
-  play(id: string): void {
+  /** `rate` is the playback rate: above 1 is faster and higher (the walk's rising ticks). */
+  play(id: string, rate = 1): void {
     if (!this.loaded.has(id) || this.volume <= 0 || (!this.focused && this.muteUnfocused)) return;
     const now = performance.now();
     if (now - (this.lastPlayed.get(id) ?? -Infinity) < MIN_GAP_MS) return;
     this.lastPlayed.set(id, now);
     try {
-      void sound.play(id, { volume: this.volume });
+      void sound.play(id, { volume: this.volume, speed: rate });
     } catch {
       // Browsers refuse audio before the first click or key press; the game carries on silently.
     }

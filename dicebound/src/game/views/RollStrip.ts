@@ -44,6 +44,16 @@ export class RollStrip extends Container {
     this.visible = false;
   }
 
+  /** Board-local centre of the pending chip when `history` dice walked so far sit beside it (same maths as `show`). */
+  static pendingAt(history: number, slots: number): { x: number; y: number } {
+    const { chip, gap, pendingGap, centerX, chipY } = TUNING.combo.strip;
+    const old = Math.max(0, Math.min(history, slots - 1));
+    const n = old + 1;
+    const extra = old > 0 ? pendingGap - gap : 0;
+    const left = -(n * chip + (n - 1) * gap + extra) / 2;
+    return { x: centerX + left + old * (chip + gap) + extra + chip / 2, y: chipY };
+  }
+
   /** `history` is what the pawn walked with; `pending` the roll waiting for the move button. */
   show(history: number[], pending: number | null, preview: Combo | null): void {
     const { chip, gap, pendingGap, radius, line, fill, fillAlpha, centerX, chipY } = TUNING.combo.strip;

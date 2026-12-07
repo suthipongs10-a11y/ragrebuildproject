@@ -4,7 +4,7 @@ import type { Rarity } from '../../data/gameSchema';
 import type { Content } from '../../data/content';
 import type { RunState } from '../../sim/types';
 import { prefersReducedMotion, TUNING } from '../anim/tuning';
-import { arc, easeOut, type Ease, linear, type Tweener } from '../anim/tween';
+import { arc, easeInOut, easeOut, linear, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT, TEXT, tileCenter } from '../layout';
 import { UI_COLOR } from '../theme';
@@ -17,6 +17,14 @@ import type { ShakeWeight } from './landingStyles';
 import { arcBetween } from './arcMath';
 import { PathLight } from './PathLight';
 import { RarityGlow } from './RarityGlow';
+import { TileMotion } from './TileMotion';
+
+/** What the walk does around each hop: how long it takes, and what to show as it leaves and lands. */
+export interface PawnWalk {
+  hopTime(step: number, steps: number): number;
+  beginHop(step: number, to: number, steps: number, time: number): void;
+  landHop(step: number, to: number, steps: number): void;
+}
 
 const HIGHLIGHT_LINE = 6;
 const HIGHLIGHT_PAD = 6;
@@ -24,6 +32,8 @@ const TILE_FX_SCALE = 0.9;
 const HAZARD_ALPHA = 0.8;
 /** The pawn stands this share of its size below a tile's centre. */
 const PAWN_LIFT = 0.36;
+/** Share of a step's tile bounce spent squashing down. */
+const BOUNCE_DIP = 0.3;
 
 /** The left-hand board: 16 tiles on a ring, the pawn, target highlight and synergy links. */
 export class BoardView extends Container {
@@ -43,9 +53,8 @@ export class BoardView extends Container {
   /** Landing bursts, rings and flashes; sits above the pawn and under the floating numbers. */
   readonly landing: LandingFx;
   private readonly shaker: BoardShake;
-  private readonly scaleIds: number[] = [];
-  private readonly scaleBusy: number[] = [];
-  private readonly rest: Array<{ icon: number; frame: number }> = [];
+  /** Dips, pops and hops of single tiles. */
+  readonly motion: TileMotion;
 
   constructor(
     private readonly content: Content,
@@ -64,6 +73,7 @@ export class BoardView extends Container {
     this.landing = new LandingFx(tweener, this.tileHalf);
     this.shaker = new BoardShake(this, tweener);
     this.path = new PathLight(this.tileHalf, tweener);
+    this.motion = new TileMotion(this.tiles, this.frames, tweener, (index) => this.center(index));
     this.pawn.anchor.set(0.5, 0.92);
   }
 
@@ -240,54 +250,37 @@ export class BoardView extends Container {
     this.shaker.shake(weight, scale);
   }
 
-  /** Hops the pawn tile by tile so the player can count the steps. */
-  async movePawn(from: number, steps: number, boardLength: number): Promise<void> {
+  /** Hops the pawn tile by tile so the player can count the steps; `walk` adds the juice round each hop. */
+  async movePawn(from: number, steps: number, boardLength: number, walk?: PawnWalk): Promise<void> {
     this.showPawn('hop');
+    const lift = LAYOUT.board.pawnSize * PAWN_LIFT;
     for (let step = 1; step <= steps; step++) {
+      const to = (from + step) % boardLength;
       const a = this.center((from + step - 1) % boardLength);
-      const b = this.center((from + step) % boardLength);
-      const lift = LAYOUT.board.pawnSize * 0.36;
-      await this.tweener.run(TUNING.pawn.hop, (t) => {
+      const b = this.center(to);
+      const time = walk?.hopTime(step, steps) ?? TUNING.pawn.hop;
+      walk?.beginHop(step, to, steps, time);
+      // Slowed hops ease in and out so the last steps read as the pawn choosing where to stop.
+      await this.tweener.run(time, (t) => {
         this.pawn.position.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t + lift - TUNING.pawn.hopHeight * arc(t));
-      });
+      }, time > TUNING.pawn.hop ? easeInOut : linear);
       // The last tile is the landing's: it gets the full punch instead of the passing dip.
-      if (step < steps) this.stepOn((from + step) % boardLength);
+      if (step < steps) this.stepOn(to);
+      walk?.landHop(step, to, steps);
     }
     this.showPawn('idle');
   }
 
-  /** Pawn passing over a tile: a short light and a dip. */
+  /** Pawn passing over a tile: a short light, and the tile squashes then springs back past rest. */
   private stepOn(index: number): void {
     const { step } = TUNING.landing;
+    const { squash, squashTime } = TUNING.living.walk;
     void this.landing.flash(this.center(index), 0xfff0c4, step.flash, step.flashTime);
-    if (!prefersReducedMotion()) void this.scaleTile(index, step.time, (t) => 1 - (1 - step.dip) * arc(t));
+    if (!prefersReducedMotion()) void this.motion.scale(index, squashTime, (t) => (t < BOUNCE_DIP ? 1 - (1 - squash) * easeOut(t / BOUNCE_DIP) : 1 + (squash - 1) * (1 - t) * Math.cos(((t - BOUNCE_DIP) / (1 - BOUNCE_DIP)) * Math.PI * 1.5)));
   }
 
   pulse(index: number, peak: number = TUNING.tile.pulseScale, time: number = TUNING.tile.pulse): Promise<void> {
-    return this.scaleTile(index, time, (t) => 1 + (peak - 1) * arc(t), easeOut);
-  }
-
-  /** Scales a tile's icon and frame by `factor(t)` and puts them back; the newest tween on a tile wins. */
-  private async scaleTile(index: number, time: number, factor: (t: number) => number, ease: Ease = linear): Promise<void> {
-    const icon = this.tiles[index];
-    const frame = this.frames[index];
-    if (!icon || !frame) return;
-    const busy = this.scaleBusy[index] ?? 0;
-    // Resting scale is read only while nothing else is scaling the tile, so a dip never becomes the new normal.
-    const rest = busy === 0 || !this.rest[index] ? { icon: icon.scale.x, frame: frame.scale.x } : (this.rest[index] as { icon: number; frame: number });
-    this.rest[index] = rest;
-    this.scaleBusy[index] = busy + 1;
-    const id = (this.scaleIds[index] = (this.scaleIds[index] ?? 0) + 1);
-    await this.tweener.run(time, (t) => {
-      if (id !== this.scaleIds[index]) return;
-      const k = factor(t);
-      icon.scale.set(rest.icon * k);
-      frame.scale.set(rest.frame * k);
-    }, ease);
-    this.scaleBusy[index] = (this.scaleBusy[index] ?? 1) - 1;
-    if (id !== this.scaleIds[index]) return;
-    icon.scale.set(rest.icon);
-    frame.scale.set(rest.frame);
+    return this.motion.scale(index, time, (t) => 1 + (peak - 1) * arc(t), easeOut);
   }
 
   playAt(index: number, prefix: string): Promise<void> {

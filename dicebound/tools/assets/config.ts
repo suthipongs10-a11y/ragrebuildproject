@@ -2,7 +2,7 @@
 export type ResizeKernel = 'nearest' | 'lanczos';
 
 export const CONFIG = {
-  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra', '09_gear_fx', '10_summons_arts', '11_ui_polish', '12_cinderfrost', '13_ebbing_reach'] as const,
+  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra', '09_gear_fx', '10_summons_arts', '11_ui_polish', '12_cinderfrost', '13_ebbing_reach', '14_living_board'] as const,
   rawDir: 'raw',
   outDir: 'assets',
   reportPath: 'docs/ASSET_REPORT.md',
@@ -25,6 +25,7 @@ export const CONFIG = {
     'monsters_cinderfrost_a.png', 'monsters_cinderfrost_b.png', 'monsters_cinderfrost_extra.png',
     'boss_hollow_bell.png', 'boss_hollow_bell_dive.png', 'boss_brinegrave.png',
     'monster_barnacle_gunner.png', 'monsters_ebbing_a.png', 'monsters_ebbing_b.png',
+    'bounty_purse.png', 'wanderer_mossbell.png', 'wanderer_tollgnaw.png', 'wanderer_glimmerhare.png',
   ] as string[],
 
   /** A component is a "body" (its own pose) if it is at least this share of the largest one. */

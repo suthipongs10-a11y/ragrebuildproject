@@ -6,6 +6,7 @@ import type { GameAssets } from '../assets';
 import { LAYOUT, TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { NUDGE } from '../ui/charms/tuning';
+import { TUNING } from '../anim/tuning';
 import { Button, label } from '../ui/widgets';
 
 export interface ControlsModel {
@@ -38,6 +39,8 @@ export class ControlsView extends Container {
   private readonly faceLabel: Text;
   private readonly faceSprites: Sprite[] = [];
   private readonly focusRing = new Graphics();
+  /** Light round the ROLL button while the die begs to be rolled. */
+  private readonly begGlow = new Graphics();
   /** 0 = gold button, 1 = purple button, 2.. = die faces. */
   private focus = 0;
   private showFocus = false;
@@ -56,8 +59,14 @@ export class ControlsView extends Container {
     const half = (width - buttonGap) / 2;
     this.primary = new Button(assets.frame('btn_gold'), assets.frame('btn_gold_pressed'), half, buttonHeight, '', () => this.fire(this.primaryAction));
     this.secondary = new Button(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'), half, buttonHeight, '', () => this.fire(this.secondaryAction));
-    this.primary.position.set(0, buttonY);
+    // The gold button scales about its middle when it pulses.
+    this.primary.pivot.set(half / 2, buttonHeight / 2);
+    this.primary.position.set(half / 2, buttonY + buttonHeight / 2);
     this.secondary.position.set(half + buttonGap, buttonY);
+    const glow = TUNING.living.button;
+    this.begGlow.roundRect(-glow.glowPad, buttonY - glow.glowPad, half + glow.glowPad * 2, buttonHeight + glow.glowPad * 2, glow.radius).stroke({ width: glow.glowLine, color: glow.glow });
+    this.begGlow.blendMode = 'add';
+    this.begGlow.alpha = 0;
 
     this.faceLabel = label('', TEXT.small, UI_COLOR.dim);
     this.faceLabel.position.set(0, faceY + faceSize / 2);
@@ -74,7 +83,7 @@ export class ControlsView extends Container {
       this.faces.addChild(sprite);
       this.faceSprites.push(sprite);
     }
-    this.addChild(this.info, this.faces, this.primary, this.secondary, this.focusRing);
+    this.addChild(this.info, this.faces, this.begGlow, this.primary, this.secondary, this.focusRing);
   }
 
   private faceMode: 'forceDie' | 'warp' | 'placeFace' = 'forceDie';
@@ -104,6 +113,14 @@ export class ControlsView extends Container {
     this.info.scale.set(1);
     this.info.y = this.docked ? -dock.infoLift : 0;
     if (this.docked && this.info.height > dock.infoMaxHeight) this.info.scale.set(Math.max(dock.infoMinScale, dock.infoMaxHeight / this.info.height));
+  }
+
+  /** The ROLL button swells and glows with the die's beg (0 = at rest). */
+  pulsePrimary(pulse: number): void {
+    const on = pulse > 0 && this.primaryAction?.type === 'roll';
+    const { scale, glowAlpha } = TUNING.living.button;
+    this.primary.scale.set(on ? 1 + scale * pulse : 1);
+    this.begGlow.alpha = on ? glowAlpha * pulse : 0;
   }
 
   /** The action bound to the big gold button (also the Space/Enter key). */

@@ -4,6 +4,7 @@ import { easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { TEXT } from '../layout';
 import { FONT_FAMILY, UI_COLOR } from '../theme';
+import type { PickedArt } from '../anim/livingBoardArt';
 
 const WHITE = 0xffffff;
 const BIG_STROKE = 8;
@@ -29,10 +30,24 @@ export class FxLayer extends Container {
       frames = this.assets.sequence(prefix);
       this.sequences.set(prefix, frames);
     }
+    return this.playFrames(frames, x, y, scale, tint);
+  }
+
+  /** Plays one choice of a living-board art slot `size` wide, its middle `lift` above (x, y). */
+  playArt(art: PickedArt, x: number, y: number, sizeScale = 1): Promise<void> {
+    const { choice, textures } = art;
+    const first = textures[0];
+    if (!first) return Promise.resolve();
+    const scale = (choice.size * sizeScale) / first.width;
+    return this.playFrames(textures, x, y - (choice.lift ?? 0) * sizeScale, scale, choice.tint ?? WHITE, choice.frameMs ?? TUNING.living.land.frameMs, art.blend);
+  }
+
+  /** Plays the given frames once from a pooled sprite (added to the scene unless `blend` says the art is keyed). */
+  playFrames(frames: readonly Texture[], x: number, y: number, scale = 1, tint: number = WHITE, frameMs: number = TUNING.fx.frame, blend: 'normal' | 'add' = 'add'): Promise<void> {
     if (frames.length === 0) return Promise.resolve();
     const sprite = this.spritePool.pop() ?? new Sprite();
     sprite.anchor.set(0.5);
-    sprite.blendMode = 'add';
+    sprite.blendMode = blend;
     sprite.position.set(x, y);
     sprite.scale.set(scale);
     sprite.alpha = 1;
@@ -41,7 +56,7 @@ export class FxLayer extends Container {
     sprite.texture = sequence[0] as Texture;
     this.addChild(sprite);
     return this.tweener
-      .run(sequence.length * TUNING.fx.frame, (t) => {
+      .run(sequence.length * frameMs, (t) => {
         sprite.texture = sequence[Math.min(sequence.length - 1, Math.floor(t * sequence.length))] as Texture;
       })
       .then(() => {

@@ -1,8 +1,19 @@
 # STATUS — DICEBOUND
 
-อัปเดตล่าสุด: 2026-12-06
+อัปเดตล่าสุด: 2026-12-07
 
 ## ตอนนี้อยู่ที่
+**กระดานมีชีวิต (living board) — ภาพล้วน ไม่แตะ sim (2026-12-07, ยังไม่ commit)**
+- เต๋ากลางกระดาน (`views/DieView.ts`, `DieAura.ts`, `DieSixFx.ts`, `ResultPop.ts`): รอทอย = ลอยขึ้นลง เรืองแสง วงเวทหมุน ประกายโคจร ทุก ~3 วิ กระโดดส่าย + ปุ่ม ROLL พองตาม · ทอย = พุ่งขึ้นมีหาง หมุนหน้าเต๋ากะพริบช้าลง กระแทกลง (ฝุ่น ประกาย สั่นเบา) ตัวเลขเด้งใหญ่แล้วบินเข้าช่องประวัติ · 6 = รัศมีทอง + ไฟสองข้าง · 1 = เทา ห่อเหี่ยว ควันจาง · reduced motion = แสงนิ่ง ไม่ลอย/ไม่หมุน
+- ระหว่างตัดสินใจ: ลำแสงบนช่องปลายทาง (`views/TargetBeacon.ts`) ช่องดีไอคอนเด้ง · ช่องกับดัก/ซุ่มโจมตีกะพริบแดง · โชค (fate/gamble) สีม่วง
+- เดิน (`LivingCues.ts`, `views/WalkFx.ts`, `views/TileMotion.ts`): ช่องยุบใต้เท้า ฝุ่นสี ตัวเลขก้าว (สีอุ่นขึ้นตามจำนวน) เสียงติ๊กเสียงสูงขึ้น 2 ก้าวสุดท้ายช้าลง กระดานซูมเข้าก้าวสุดท้ายแล้วคืน ผ่านประตู = กระดาษสีโปรย · สไลด์น้ำ (ebbing_reach) ไม่มีตัวเลข
+- ตกช่อง: ภาพระเบิด 1 ชุดตามชนิดช่อง (ตาราง `anim/livingBoardArt.ts` — ใส่ภาพ `raw/14_living_board` แล้ว `npm run assets` ใช้ได้ทันทีไม่ต้องแก้โค้ด) · ตัวเลขทั้งหมดอยู่ `anim/livingTuning.ts` (`TUNING.living`)
+- เสียง: `audio.play(id, rate)` เพิ่ม pitch ผ่าน `speed` ของ @pixi/sound (ไม่แตะ settings)
+- **ทดสอบแล้ว:** `npm run check` ผ่าน (501 เทสต์) · Playwright 1920x1080: idle, ทอย, 6, 1, ช่วงตัดสินใจ, เดินผ่านประตู, ตกช่องทุกชนิด (gold/shop/recruit/atk/shield/heal/damage/enemy_atk/fate/gamble), reduced motion, ebbing_reach, cinderfrost, ความเร็ว ×2
+- **ยังไม่ได้ทดสอบ:** gamepad (ไม่ได้แก้โฟกัส แต่ปุ่ม ROLL เปลี่ยน pivot เป็นกึ่งกลาง), เสียงติ๊กจริง (ไม่มีลำโพงใน headless), จบรัน/โหลดเซฟกลางเดิน, จอมือถือ, gale_road
+- **ภาพชุด 14 มาแล้ว (2026-12-07):** ทุกช่องในตาราง `livingBoardArt.ts` ใช้ภาพจริง · ภาพพื้นชมพู (กับดัก, กระดาษสี) วาดแบบ normal ไม่ใช่ add (`GameAssets.blendOf`) · วงเวทโหลดตอนบูต (`LIVING_IMAGES`) · ลูปประกาย/ลำแสงเล่นไป-กลับ (`pingPong`) · ลำแสงจาง 50% ให้ไอคอนช่องยังอ่านออก · กระดาษสีจากประตูขยับเข้าในกระดาน 22% · ตัวที่วาดด้วยโค้ดไม่ซ้อนกับภาพแล้ว
+- **รู้ว่ายังไม่ดี:** ลำแสงบนช่องดียังทำให้ไอคอนสว่างขึ้นพอสมควร (มี PathLight ทับอยู่ด้วย) · เปลวพลังโจมตีเห็นไม่ชัดเพราะซ้อนกับวงแสงของ LandingCues เดิม
+
 **แมพที่ 2 "Gale Road / ถนนสายลมกรรโชก" (2026-12-06, ยังไม่ commit)**
 - `src/data/game/maps.json` + `mapSchema.ts`: แมพแรก = แมพเดิม (กระดานจากหน้าตั้งค่า, รอบตามระดับความยาก) · แมพอื่นกำหนดกระดาน/ลิสต์รอบ (`laps_gale.json`, มี `backdrop` แยกจาก theme)/กฎลมเองได้ · `RunState.map`, `RunState.wind {current, forecast}`, event `WindChanged` · `RUN_SAVE_VERSION` 8 · โปรไฟล์ `SAVE_VERSION` 3 (`mapWins`)
 - กฎลม: `src/sim/wind.ts` (`moveSteps`/`landingIndex` ใช้ทุก preview) · ช่อง `wind_vane` (ไอคอน `tile_storm`) · มอนหอคอย 18 ตัวเป็นมอนโหมดกระดาน (ทุกตัวมีสกิลเดิมที่มีอยู่) · Hard/Hell ล็อกไว้ที่แมพเดิม
@@ -298,3 +309,4 @@ M7 ต้องการจากเจ้าของโปรเจกต์: 
 - Elite monsters (`elites.json`): 8 affixes (summoner, berserk, warding, vampiric, thorned, splitting, ironbound, warbanner) on regular-wave monsters from lap 3 on Normal (10% +4%/lap, max 25%), more on Hard/Hell; +80% HP / +120% ATK on Normal; reward dust + next drop one rarity up. Elites show in NEXT WAVE with a colour ring. Old trait elites removed; run save version 8 -> 9 (runs in progress are discarded). Smart bot 300 runs: classic Normal 63.3 (above the 50-60 target, elites barely move it), gale 41.7, cinder 42.3, ebbing 48.7, classic Hard 40.7. Known: an elite previewed just before a gate may not come (preview discarded at lap start). Only the summoner seen on screen.
 - Weapon glow by rarity: a light sits on the weapon tip of each hero frame (`spriteAnchors.json`, 60 frames) and follows the pose; colour/size per rarity in `gearTuning.ts`. Dev-only hat try-on (`?hatTest=<frameId>&hatMode=worn|float`) uses the head anchor. Not tested: phone, every frame of every class in motion, reduced motion.
 - Hat try-on removed (owner cancelled hats); weapon glow stays. Head anchors kept in `spriteAnchors.json` (unused).
+- Art pack 14 (living board, 19 sheets) installed: `raw/14_living_board/` + manifest, `docs/ART_REQUEST_14.md` (Forge D12 drafts + 4 character sheets). Wanderer/purse sprites are in the atlas but not used yet (sim is on branch `worktree-agent-a1adbdad1eed37885`, view still to do).
