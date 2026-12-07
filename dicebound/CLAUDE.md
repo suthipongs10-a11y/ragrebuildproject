@@ -206,7 +206,7 @@ M3 สำคัญที่สุด: ถ้า core loop ยังไม่ส�
 
 ## 8. วิธีทำงาน
 
-- เริ่ม session: อ่าน `CLAUDE.md` → `STATUS.md` → `git log -5` → ทำงานต่อจากที่ค้าง
+- เริ่ม session: อ่าน `CLAUDE.md` → **`docs/HANDOFF.md`** (วิธีทำงาน, Forge, ติดตั้งภาพ, deploy, งานค้าง, นิสัยเจ้าของ) → `STATUS.md` → `git log -5` → ทำงานต่อจากที่ค้าง
 - จบ session หรือจบงานย่อย: อัปเดต `STATUS.md` (ทำอะไรไป / ค้างอะไร / ขั้นต่อไป / การตัดสินใจที่ทำ + เหตุผล)
 - commit เล็กและบ่อย ข้อความรูปแบบ `m3: add next-wave panel` · ห้าม commit ถ้า `npm run check` ไม่ผ่าน
 - `npm run check` = typecheck + lint + test + validate data
