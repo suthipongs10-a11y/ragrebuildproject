@@ -59,13 +59,13 @@ export const PATH_TUNING = {
     padlock: 20,
   },
 
-  /** Emblem and ultimate pips under a hero's skill gauge. */
+  /** Emblem and ultimate pips under a hero's skill gauge (rowY keeps the back row's pips inside the panel). */
   mark: {
-    emblem: 22,
+    emblem: 34,
     /** The emblem sits left of the HP bar; the pips are one row under the skill gauge, as wide as the HP bar. */
-    emblemX: -58,
-    emblemY: 24,
-    rowY: 51,
+    emblemX: -62,
+    emblemY: 30,
+    rowY: 46,
     barW: 84,
     pipH: 9,
     pipGap: 3,
@@ -84,7 +84,7 @@ export const PATH_TUNING = {
   },
 
   /** Status icons over a fighter's head. */
-  status: { icon: 32, gap: 4, rise: 150, bossRise: 280, pop: 200, popScale: 1.8, floatLift: 40, maxRounds: 9 },
+  status: { icon: 36, gap: 4, rise: 150, bossRise: 280, pop: 200, popScale: 1.8, floatLift: 40, maxRounds: 9 },
 
   /** The ultimate's cut-in: dim, band slides in, hold, band out (framework_ux §3), then the effect. */
   cutIn: {
@@ -101,10 +101,10 @@ export const PATH_TUNING = {
     lines: 16,
     lineAlpha: 0.22,
     portraitH: 560,
-    portraitX: 330,
+    portraitX: 310,
     portraitBottom: 40,
     rim: 0.55,
-    textX: 600,
+    textX: 650,
     kicker: 30,
     name: 76,
     sub: 34,

@@ -25,6 +25,8 @@ export interface PathCutInCard {
   sprite: Texture | null;
   /** Only the name banner (the 3rd ultimate of a fight on). */
   short: boolean;
+  /** Called as the cut-in starts to leave, so the effect's veil can fade in under its exit. */
+  onOut?: () => void;
 }
 
 /**
@@ -62,6 +64,7 @@ export class PathCutIn extends Container {
       this.alpha = 0;
       await this.tweener.run(C.calm.fade, (v) => (this.alpha = v));
       await this.tweener.wait(C.calm.hold);
+      card.onOut?.();
       await this.tweener.run(C.calm.fade, (v) => (this.alpha = 1 - v));
       this.visible = false;
       return;
@@ -71,6 +74,7 @@ export class PathCutIn extends Container {
     await this.tweener.run(C.dimIn, (v) => (this.dim.alpha = C.dim * v));
     await this.tweener.run(C.slide, (v) => this.place(1 - v), easeOut);
     await this.tweener.wait(C.hold);
+    card.onOut?.();
     await this.tweener.run(C.out, (v) => {
       this.alpha = 1 - v;
       this.place(-v * 0.3);
@@ -102,6 +106,7 @@ export class PathCutIn extends Container {
     const calm = prefersReducedMotion();
     await this.tweener.run(calm ? C.calm.fade : s.in, (v) => (this.plate.alpha = v), easeOut);
     await this.tweener.wait(s.hold);
+    card.onOut?.();
     await this.tweener.run(s.out, (v) => (this.plate.alpha = 1 - v), easeIn);
     this.visible = false;
   }
