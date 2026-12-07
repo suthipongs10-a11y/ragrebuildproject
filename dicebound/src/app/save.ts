@@ -8,12 +8,40 @@ import { defaultProfile, migrateProfile, type Profile } from './profile';
 const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
 
-/** Runs are short, so a run saved with an older state shape is dropped rather than migrated. Bump on any RunState change. */
-const RUN_SAVE_VERSION = 9;
+/** Bump on any RunState change, and add a step to RUN_MIGRATIONS that brings the previous version's runs up to it. */
+export const RUN_SAVE_VERSION = 10;
+
+/** The oldest run save that can still be brought up to date; anything older is dropped. */
+const OLDEST_MIGRATABLE_RUN = 9;
 
 interface RunFile {
   saveVersion: number;
   state: RunState;
+}
+
+/** One step per version: RUN_MIGRATIONS[v] turns a version-v run into a version v+1 run (in place). */
+const RUN_MIGRATIONS: Record<number, (state: Record<string, unknown>) => void> = {
+  // 9 -> 10: the Gadabout Purse and the board wanderers. An old run starts with neither; the purse appears at its next lap.
+  9: (state) => {
+    state['bounty'] ??= null;
+    state['wanderers'] ??= [];
+    state['hareLap'] ??= 0;
+    state['giftOffer'] ??= [];
+    state['giftPicks'] ??= 0;
+  },
+};
+
+/** A run file brought up to RUN_SAVE_VERSION, or null when it is too old, from a newer build, or not a run at all. */
+export function migrateRun(file: Partial<RunFile>): RunState | null {
+  const version = file.saveVersion;
+  if (typeof version !== 'number' || version < OLDEST_MIGRATABLE_RUN || version > RUN_SAVE_VERSION || !file.state || typeof file.state !== 'object') return null;
+  const state = file.state as unknown as Record<string, unknown>;
+  for (let v = version; v < RUN_SAVE_VERSION; v++) {
+    const step = RUN_MIGRATIONS[v];
+    if (!step) return null;
+    step(state);
+  }
+  return state as unknown as RunState;
 }
 
 /**
@@ -46,10 +74,9 @@ export class SaveService {
     try {
       const text = await this.store.read(RUN_FILE);
       if (text === null) return null;
-      const file = JSON.parse(text) as Partial<RunFile>;
-      // A run saved by a different build is dropped rather than risked: runs are short, profiles are not.
-      if (file.saveVersion !== RUN_SAVE_VERSION || !file.state || file.state.phase === 'ended') return null;
-      return file.state;
+      // A run from an older build is migrated; one too old or from a newer build is dropped rather than risked.
+      const state = migrateRun(JSON.parse(text) as Partial<RunFile>);
+      return state && state.phase !== 'ended' ? state : null;
     } catch {
       return null;
     }

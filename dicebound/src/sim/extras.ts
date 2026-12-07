@@ -6,7 +6,7 @@ import { discounted, maxHearts, mod } from './mods';
 import type { Rng } from './rng';
 import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { keepHpShare } from './team';
-import type { GameEvent, RewardOption, RunState } from './types';
+import type { GameEvent, RewardOption, RunState, ShopOffer } from './types';
 
 /** Random pick without replacement. */
 function draw<T>(rng: Rng, pool: T[], count: number): T[] {
@@ -39,14 +39,14 @@ export function drawFate(content: Content, state: RunState, rng: Rng, stars: num
   applyInstant(content, state, fate.instant, 'effect', events);
 }
 
-export function openShop(content: Content, state: RunState, rng: Rng, stars: number, events: GameEvent[]): void {
-  const discount = (content.rules.shopDiscountByStars[stars - 1] ?? 0) + mod(content, state, 'shopDiscountPct');
+/** `count` shop items drawn for a shelf at `discount` percent off (relic crates and scrolls filled in, no equipment). */
+export function drawShopOffers(content: Content, state: RunState, rng: Rng, count: number, discount: number): ShopOffer[] {
   const relicPool = unownedRelics(content, state);
   const classes = raisableClasses(content, state);
   // Equipment has its own shelf (gearOffers), never one of the drawn offers.
   const stocked = (kind: string): boolean => (kind === 'relic' ? relicPool.length > 0 : kind === 'skill_scroll' ? classes.length > 0 : kind !== 'gear');
   const items = Object.values(content.shopItems).filter((item) => stocked(item.effect.kind));
-  state.shop = draw(rng, items, content.rules.shopOffers).map((item) => ({
+  return draw(rng, items, count).map((item) => ({
     itemId: item.id,
     relicId: item.effect.kind === 'relic' ? (relicPool[rng.int(0, relicPool.length - 1)] ?? null) : null,
     unitId: item.effect.kind === 'skill_scroll' ? pickClass(rng, classes) : null,
@@ -54,6 +54,11 @@ export function openShop(content: Content, state: RunState, rng: Rng, stars: num
     cost: discounted(content, item.cost, discount),
     sold: false,
   }));
+}
+
+export function openShop(content: Content, state: RunState, rng: Rng, stars: number, events: GameEvent[]): void {
+  const discount = (content.rules.shopDiscountByStars[stars - 1] ?? 0) + mod(content, state, 'shopDiscountPct');
+  state.shop = drawShopOffers(content, state, rng, content.rules.shopOffers, discount);
   state.shop.push(...gearOffers(content, state, rng, stars, discount));
   events.push({ type: 'ShopOpened', offers: structuredClone(state.shop) });
 }
