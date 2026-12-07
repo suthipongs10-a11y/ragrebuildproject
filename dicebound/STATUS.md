@@ -4,6 +4,7 @@
 
 ## ตอนนี้อยู่ที่
 ### 2026-12-07 (กติกา)
+- Mage paths toned down (owner: too strong at high levels): skill/empowered `powerByLevel` [0.7,0.78,0.88,0.97,1.06] (was 1→1.4), chill/crit and ultimate numbers lowered ~15-25%; cleric paths unchanged. เมจสามสายอ่อนลงตามเลเวล (ต่ำตอนได้สาย โตถึงเต็มที่ Lv5) · ultimate -15% · เกจเดิม
 - ประตูสุดท้าย: แพ้แล้วยังมีหัวใจ = เสียหัวใจแล้วสู้บอสซ้ำทันที (ขนนกฟีนิกซ์ = สู้ซ้ำฟรี 1 ครั้ง)
 
 **สายที่สอง (second path) — sim/data/tests/bot/save + view เล็กน้อย (2026-12-07)**
