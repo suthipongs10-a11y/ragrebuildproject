@@ -19,13 +19,14 @@ function record(map: MapId, seed: number, difficulty: DifficultyId = 'normal'): 
 }
 
 /** Pinned runs with everything as shipped, skill paths on: map, difficulty, seed, event count, log hash. */
-// Pin moved when the final gate began to allow retries (a lost final gate used to end the run).
+// Pin moved when the final gate began to allow retries (a lost final gate used to end the run), and again with second
+// paths: PathOffered / PathChosen carry `second` (classic hashes), and on gale_road a class learns a second path (+6 events).
 const PATH_GOLDENS: Array<[MapId, DifficultyId, number, number, string]> = [
-  ['classic', 'normal', 7, 3810, '7b668239a97066f3'],
-  ['gale_road', 'normal', 7, 4783, 'c68d7b2063a37849'],
+  ['classic', 'normal', 7, 3810, 'bfd079ecfe147a47'],
+  ['gale_road', 'normal', 7, 4789, '39fd99c431af82e3'],
   ['cinderfrost', 'normal', 7, 4723, '913a9918426cbaf6'],
   ['ebbing_reach', 'normal', 7, 3952, 'db38f208b3dc3ae6'],
-  ['classic', 'hard', 7, 6757, '98ea214245f15aeb'],
+  ['classic', 'hard', 7, 6757, '49704bcf4f466db1'],
 ];
 
 describe('runs with skill paths', () => {

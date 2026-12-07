@@ -106,10 +106,15 @@ export class PathCues {
         this.ultimate.newFight();
         return false;
       case 'PathOffered':
-        this.hud.log(t('path.choose.title', { class: t(`unit.${event.unitId}.name`) }));
+        this.hud.log(t(event.second ? 'path.choose.second.title' : 'path.choose.title', { class: t(`unit.${event.unitId}.name`) }));
         return true;
       case 'PathChosen':
-        await this.chosen(event);
+        if (event.second) this.hud.log(t('log.path_learned', { unit: t(`unit.${event.unitId}.name`), path: pathName(event.pathId) }));
+        else await this.chosen(event);
+        return true;
+      case 'PathSwitched':
+        this.hud.log(t('log.path_switched', { unit: t(`unit.${event.classId}.name`), path: pathName(event.to) }));
+        this.board.sync(after);
         return true;
       case 'PathTierUnlocked':
         await this.unlocked(event);

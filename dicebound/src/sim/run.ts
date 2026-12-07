@@ -119,6 +119,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     giftPicks: 0,
     giftSource: null,
     pathByClass: {},
+    learnedPaths: {},
     pendingPathChoices: [],
     pathResume: null,
     ultGauge: {},

@@ -6,6 +6,17 @@
 ### 2026-12-07 (กติกา)
 - ประตูสุดท้าย: แพ้แล้วยังมีหัวใจ = เสียหัวใจแล้วสู้บอสซ้ำทันที (ขนนกฟีนิกซ์ = สู้ซ้ำฟรี 1 ครั้ง)
 
+**สายที่สอง (second path) — sim/data/tests/bot/save + view เล็กน้อย (2026-12-07)**
+- คลาสที่มีสายแล้วถึง Lv `tiers.secondPath` (= 5, paths.json, validate ว่า ≥ ทุก tier และ ≤ maxLevel) ได้เลือกสายที่สองจากสายที่ยังไม่ได้เรียน ผ่านเฟส `'path'`/`choosePath` เดิม (`PathOffered.second`, `PathChosen.second`) · นักบวชเหลือการ์ดใบเดียว · ได้ทุก tier ทันที · **ไม่ active เอง**
+- state: `pathByClass` = สายที่ active (ตัวเดียวที่ทำงานในศึก: สกิล trait empowered ultimate ซินเนอร์จีเต๋า team effects) + ใหม่ `learnedPaths {class: [ลำดับที่เรียน]}` · sim ใหม่ `pathLearn.ts` (learned/unlearned/due) `pathSwitch.ts` (`classPaths` ให้ view, `setActivePath`)
+- action `setActivePath {classId, pathId}` (manage action: ฟรี, ทุกเฟสยกเว้น `'path'`/`'ended'`, อยู่ใน legalActions, บอทสุ่มไม่ใช้) → event `PathSwitched {classId, from, to}` · เกจ ultimate คงเดิม · ซินเนอร์จีที่ prime ไว้ของสายที่ไม่ active ตอนเปิดศึก = หายไป
+- เซฟ `RUN_SAVE_VERSION` 13 → 14 (`pathByClass` เดิม → `learnedPaths [สายนั้น]`)
+- บอทฉลาด: เลือกสายที่สองด้วย pathSense เดิม · ก่อนศึกประตู ใช้สายที่ได้คะแนนดีที่สุดกับมอนประตูของรอบนั้น (เสมอ = ไม่สลับ) · `tools/balance/paths.ts` แถวบังคับสายไม่สลับออกจากสายที่บังคับ
+- view: ชื่อจอ "Second Path" (`path.choose.second.*`), log `log.path_learned` / `log.path_switched` · **แผงสกิลฮีโร่/ปุ่มสลับสายยังไม่ทำ** (รอ view agent ใช้ `classPaths`)
+- แก้บั๊ก `skillValues()` ไม่ใส่ `{n}` ให้ damage ที่มี `maxTargets` (Chain Lightning)
+- บาลานซ์ (classic 1,000 รัน ก่อน → หลัง, Normal / Hard): off 86.5→86.5 / 56.6→56.6 · on 87.6→87.4 / 52.0→51.9 · cinderseer 87.4→87.2 / 51.5→51.4 · rimeweaver 86.8→86.7 / 54.5→54.7 · thunderwright 85.8→85.6 / 52.8→53.1 · lanternkeeper 89.6→89.5 / 65.3→65.2 · sunbrand 87.3→87.2 / 51.9→51.7 — ขยับ ≤0.3 ไม่ปรับตัวเลข (บอทแทบไม่สลับ เพราะสายแรกที่เลือกมักดีกับประตูอยู่แล้ว)
+- golden `pathRuns`: classic normal/hard เปลี่ยนแค่ hash (field `second`), gale_road +6 event (เรียนสายที่สอง)
+
 **สายสกิล (skill paths) เฟส A — sim/data/tests/bot/save/locale เท่านั้น ชั้น game ยังไม่ทำ (2026-12-07)**
 - ดีไซน์: `docs/forge/mage.md`, `cleric.md`, `framework_ux.md` (D14) · ข้อมูล `src/data/game/paths.json` (schema `pathSchema.ts`, สวิตช์ `enabled` — `false` = พฤติกรรมเดิมทุกประการ golden เดิมผ่านไม่แก้)
 - จอมเวท: Cinderseer (ไฟ/Scorch) · Rimeweaver (น้ำแข็ง/Chill+Frozen) · Thunderwright (สายฟ้า/คริ) · นักบวช: Lanternkeeper (โล่+ฮีล/Vigil) · Sunbrand (Brand: ฮีลศัตรูกลายเป็นดาเมจ) · knight/warrior/archer ไม่มีสาย · `chooseSkill` Lv1 ยังอยู่

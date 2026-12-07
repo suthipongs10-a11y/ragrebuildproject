@@ -9,7 +9,7 @@ const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
 
 /** Bump on any RunState change, and add a step to RUN_MIGRATIONS that brings the previous version's runs up to it. */
-export const RUN_SAVE_VERSION = 13;
+export const RUN_SAVE_VERSION = 14;
 
 /** Helper ids that were small flyers up to run save 11 and are familiars (same ids) since 12. */
 const FORMER_FLYERS = ['ember_wisp', 'dew_sprite', 'gale_hawk'];
@@ -60,6 +60,11 @@ const RUN_MIGRATIONS: Record<number, (state: Record<string, unknown>) => void> =
     state['pathResume'] ??= null;
     state['ultGauge'] ??= {};
     state['pathPrimed'] ??= {};
+  },
+  // 13 -> 14: second paths. Each class keeps the one path it walked, as its only learned path and its active one.
+  13: (state) => {
+    const walks = (state['pathByClass'] ?? {}) as Record<string, string>;
+    state['learnedPaths'] ??= Object.fromEntries(Object.entries(walks).map(([unitId, pathId]) => [unitId, [pathId]]));
   },
 };
 

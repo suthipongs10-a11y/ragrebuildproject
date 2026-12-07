@@ -16,10 +16,11 @@ const leaders = Object.keys(content.leaders);
 const DIFFS = (process.env['PATHS_DIFFS'] ?? 'normal,hard').split(',') as DifficultyId[];
 const ROWS = (process.env['PATHS_ROWS'] ?? ['off', 'on', ...Object.keys(content.paths.byId)].join(',')).split(',');
 
-/** The smart bot, except that it takes `pathId` whenever it is on offer. */
+/** The smart bot, except that it takes `pathId` whenever it is on offer, and never switches its class off it. */
 const forcing = (pathId: string): Bot => (c, state, actions, pick) => {
   const forced = state.phase === 'path' ? actions.find((a) => a.type === 'choosePath' && a.pathId === pathId) : undefined;
-  return forced ?? smartBot(c, state, actions, pick);
+  const kept = actions.filter((a) => !(a.type === 'setActivePath' && a.classId === c.paths.byId[pathId]?.class));
+  return forced ?? smartBot(c, state, kept, pick);
 };
 
 interface Row { wins: number; depth: number; gates: number; byPath: Map<string, { runs: number; wins: number }> }

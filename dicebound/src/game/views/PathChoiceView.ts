@@ -17,6 +17,8 @@ export interface PathChoiceModel {
   cards: PathCard[];
   /** Names of the classes still waiting for their own choice. */
   next: string[];
+  /** The class already walks a path: this is its second ("Second Path"). */
+  second: boolean;
   onPick: (pathId: string) => void;
 }
 
@@ -49,10 +51,11 @@ export class PathChoiceView extends Container {
     const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: C.dim });
     // Swallow clicks so the board underneath cannot be used while the choice is open.
     dim.eventMode = 'static';
-    const title = txt(t('path.choose.title', { class: model.className }), C.titleSize, UI_COLOR.gold, { bold: true });
+    const keys = model.second ? 'path.choose.second' : 'path.choose';
+    const title = txt(t(`${keys}.title`, { class: model.className }), C.titleSize, UI_COLOR.gold, { bold: true });
     title.anchor.set(0.5);
     title.position.set(DESIGN_WIDTH / 2, C.titleY);
-    const sub = txt(t('path.choose.subtitle', { class: model.className }), C.subSize, UI_COLOR.text, { wrap: DESIGN_WIDTH - 200, align: 'center' });
+    const sub = txt(t(`${keys}.subtitle`, { class: model.className }), C.subSize, UI_COLOR.text, { wrap: DESIGN_WIDTH - 200, align: 'center' });
     sub.anchor.set(0.5);
     sub.position.set(DESIGN_WIDTH / 2, C.subY);
     this.addChild(dim, title, sub);

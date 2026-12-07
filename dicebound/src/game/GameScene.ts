@@ -19,6 +19,7 @@ import { EventPlayer } from './EventPlayer';
 import { LAYOUT } from './layout';
 import { phaseChoice } from './phaseChoice';
 import { pathCards } from '../sim/paths';
+import { classPaths } from '../sim/pathSwitch';
 import { COLOR } from './theme';
 import { setArtStore } from './artStore';
 import { InventoryUi } from './ui/inventory/InventoryUi';
@@ -266,6 +267,7 @@ export class GameScene extends Container {
       className: t(`unit.${unitId}.name`),
       cards: pathCards(this.content, state, unitId),
       next: queued.map((id) => t(`unit.${id}.name`)),
+      second: classPaths(this.content, state, unitId).learned.length > 0,
       onPick: (pathId) => send({ type: 'choosePath', pathId }),
     });
   }
