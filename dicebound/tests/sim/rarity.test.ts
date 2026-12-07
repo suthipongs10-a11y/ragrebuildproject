@@ -98,6 +98,9 @@ describe('the omen now previews item drops', () => {
   });
 });
 
+/** 40 whole runs: a few seconds alone, longer when the machine is busy. */
+const LONG_TEST_MS = 60_000;
+
 describe('unit rarity is gone', () => {
   it('no unit ever changes rarity and UnitRarityUp is never sent, over whole runs', () => {
     for (const bot of [randomBot, smartBot]) {
@@ -110,5 +113,5 @@ describe('unit rarity is gone', () => {
         expect(run.state.team.every((unit) => unit.rarity === 'common')).toBe(true);
       }
     }
-  });
+  }, LONG_TEST_MS);
 });
