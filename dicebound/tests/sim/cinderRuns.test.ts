@@ -6,7 +6,7 @@ import { runLaps } from '../../src/sim/difficulty';
 import { createRun } from '../../src/sim/run';
 import type { Content } from '../../src/data/content';
 import type { GameEvent } from '../../src/sim/types';
-import { content, noElites } from './helpers';
+import { content, noElites, noRoamers } from './helpers';
 
 const MAX_ACTIONS = 12000;
 const LONG_TEST_MS = 120_000;
@@ -24,7 +24,8 @@ const GALE_GOLDEN: Array<[string, number, number, string]> = [
   ['random', 42, 3188, '0d037b40d04a6b6a'],
 ];
 const CINDER_GOLDEN: [string, number, number, string] = ['smart', 7, 4597, '1710830943a86f59'];
-// The goldens above were recorded before elites and are played with their chance at 0; these are the same runs with elites.
+// The goldens above were recorded before elites and are played with their chance at 0; these are the same runs with elites
+// (played without the purse and the wanderers, which came later: see roamerRuns.test.ts).
 const GALE_ELITE_GOLDEN: Array<[string, number, number, string]> = [
   ['smart', 7, 4669, 'c04fd0236a246bfb'],
   ['random', 42, 4663, '266ba4d9a3493859'],
@@ -45,7 +46,7 @@ describe('Cinderfrost Deeps runs', () => {
   }, LONG_TEST_MS);
 
   it('matches its pinned golden run (elites off, and as shipped)', () => {
-    for (const [golden, using] of [[CINDER_GOLDEN, noElites()], [CINDER_ELITE_GOLDEN, content]] as const) {
+    for (const [golden, using] of [[CINDER_GOLDEN, noElites()], [CINDER_ELITE_GOLDEN, noRoamers()]] as const) {
       const [name, seed] = golden;
       const run = record('cinderfrost', seed, name === 'smart' ? smartBot : randomBot, using);
       expect([name, seed, run.count, run.hash]).toEqual(golden);
@@ -53,7 +54,7 @@ describe('Cinderfrost Deeps runs', () => {
   }, LONG_TEST_MS);
 
   it('leaves Gale Road event for event as it was (elites off), and pins it with elites', () => {
-    for (const [goldens, using] of [[GALE_GOLDEN, noElites()], [GALE_ELITE_GOLDEN, content]] as const) {
+    for (const [goldens, using] of [[GALE_GOLDEN, noElites()], [GALE_ELITE_GOLDEN, noRoamers()]] as const) {
       for (const [name, seed, count, hash] of goldens) {
         const run = record('gale_road', seed, name === 'smart' ? smartBot : randomBot, using);
         expect([name, seed, run.count, run.hash]).toEqual([name, seed, count, hash]);

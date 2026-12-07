@@ -2,14 +2,15 @@ import type { CharmHook, CharmRule } from '../data/charmSchema';
 import type { Rarity } from '../data/gameSchema';
 import type { Combo, DustId, ElitePlan, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
 import type { TideEvent } from './tideEvents';
+import type { RoamerEvent } from './roamerEvents';
 
-/** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, or the bazaar. */
-export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm';
+/** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, the bazaar, a charm, or a Glimmerhare gift. */
+export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm' | 'gift';
 
 export type Side = 'team' | 'enemy';
 
 /** Where dust found off the forge came from. */
-export type DustGainSource = 'shatter' | 'slag_vent' | 'kill' | 'pearl_bed' | 'elite';
+export type DustGainSource = 'shatter' | 'slag_vent' | 'kill' | 'pearl_bed' | 'elite' | 'bounty';
 
 /** Which version of a skill went off: a caster with a legendary weapon adds an extra effect, a mythic weapon casts the ultimate. */
 export type SkillTier = 'normal' | 'legendary' | 'mythic';
@@ -24,6 +25,7 @@ export interface SpawnedEnemy {
 
 export type GameEvent =
   | TideEvent
+  | RoamerEvent
   | { type: 'RunStarted'; seed: number }
   | { type: 'DiceRolled'; value: number; crit: boolean; source: 'roll' | 'reroll' | 'forced' | 'warp'; face: string | null }
   | { type: 'ForceDiceChanged'; delta: number; total: number }
@@ -63,7 +65,7 @@ export type GameEvent =
   | { type: 'RollCombo'; kind: Combo; values: number[] }
   | { type: 'TeamShielded'; amounts: Array<{ uid: number; amount: number }> }
   | { type: 'TileChained'; from: number; to: number; share: number }
-  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' | 'sell' }
+  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' | 'sell' | 'bounty' | 'wanderer' }
   | { type: 'UnitRecruited'; uid: number; unitId: string; hp: number }
   | { type: 'UnitXpGained'; uid: number; xp: number }
   | { type: 'UnitTierUp'; uid: number; tier: number }

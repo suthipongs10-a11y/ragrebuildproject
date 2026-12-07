@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "placeMinDist": 4,
+  "placeMaxDist": 9,
+  "expireTurns": 7,
+  "growth": { "goldPerStack": 1, "maxStacks": 3 },
+  "byLap": [
+    { "lap": 1, "gold": 3, "dust": 0 },
+    { "lap": 2, "gold": 4, "dust": 1 },
+    { "lap": 3, "gold": 5, "dust": 2 },
+    { "lap": 4, "gold": 6, "dust": 3 }
+  ],
+  "force": { "goldPct": 50, "dustPct": 50 },
+  "windClaims": true
+}

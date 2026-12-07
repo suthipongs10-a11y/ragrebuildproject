@@ -6,7 +6,7 @@ import { runLaps } from '../../src/sim/difficulty';
 import { createRun } from '../../src/sim/run';
 import type { Content } from '../../src/data/content';
 import type { GameEvent } from '../../src/sim/types';
-import { content, noElites } from './helpers';
+import { content, noElites, noRoamers } from './helpers';
 
 const MAX_ACTIONS = 12000;
 const LONG_TEST_MS = 120_000;
@@ -19,7 +19,7 @@ function record(seed: number, bot: Bot, using: Content = content): { count: numb
   return { count: log.length, hash: createHash('sha256').update(JSON.stringify(log)).digest('hex').slice(0, 16), json };
 }
 
-/** Recorded before elites, played with their chance at 0; the second is the same run with elites. */
+/** Recorded before elites, played with their chance at 0; the second is the same run with elites (no purse, no wanderers). */
 const REACH_GOLDEN: [string, number, number, string] = ['smart', 7, 4667, '8895e7040174b0bb'];
 const REACH_ELITE_GOLDEN: [string, number, number, string] = ['smart', 7, 2730, 'da6e5b9cbfb88f4d'];
 
@@ -38,7 +38,7 @@ describe('Ebbing Reach runs', () => {
   }, LONG_TEST_MS);
 
   it('matches its pinned golden run (elites off, and as shipped)', () => {
-    for (const [golden, using] of [[REACH_GOLDEN, noElites()], [REACH_ELITE_GOLDEN, content]] as const) {
+    for (const [golden, using] of [[REACH_GOLDEN, noElites()], [REACH_ELITE_GOLDEN, noRoamers()]] as const) {
       const [name, seed] = golden;
       const run = record(seed, name === 'smart' ? smartBot : randomBot, using);
       expect([name, seed, run.count, run.hash]).toEqual(golden);

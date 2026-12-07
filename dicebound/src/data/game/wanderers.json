@@ -1,0 +1,56 @@
+{
+  "enabled": true,
+  "minSpawnDistance": 3,
+  "moveOrder": ["tollgnaw", "mossbell", "glimmerhare"],
+  "mossbell": {
+    "enabled": true,
+    "minLap": 2,
+    "spawnChancePct": 30,
+    "maxTurns": 7,
+    "steps": 1,
+    "restEvery": 3,
+    "stall": { "items": 3, "critExtraItems": 1, "discountPct": 10 },
+    "gifts": [
+      { "kind": "heal_pct", "value": 10, "weight": 1 },
+      { "kind": "nudge", "value": 1, "weight": 1 }
+    ],
+    "passTipGold": 2,
+    "maxVisits": 2
+  },
+  "tollgnaw": {
+    "enabled": true,
+    "minLap": 2,
+    "spawnChancePct": 45,
+    "maxTurns": 8,
+    "minPlayerGold": 15,
+    "steps": 2,
+    "sniffEvery": 4,
+    "stealPct": 25,
+    "stealMin": 8,
+    "stealMax": 30,
+    "fleeSteps": 3,
+    "restAfterSteal": 1,
+    "passToll": 6,
+    "beatPayoutPct": 100,
+    "beatBonusGold": 4
+  },
+  "glimmerhare": {
+    "enabled": true,
+    "minLap": 3,
+    "spawnChancePct": 20,
+    "maxTurns": 5,
+    "cooldownLaps": 2,
+    "fleeRange": 6,
+    "fleeStepsMin": 1,
+    "fleeStepsMax": 3,
+    "startleSteps": 1,
+    "startleRerolls": 1,
+    "gifts": [
+      { "kind": "force_die", "value": 1 },
+      { "kind": "item", "lift": 1 },
+      { "kind": "xp_all", "value": 2 }
+    ],
+    "giftChoices": 3,
+    "critExtraPicks": 1
+  }
+}

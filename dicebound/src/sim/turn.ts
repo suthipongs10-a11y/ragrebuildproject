@@ -21,6 +21,8 @@ import { moveSteps, startLapWind } from './wind';
 import { countMoltenAtGate, startLapFrost } from './frostcrust';
 import { drawTideOmen, walk } from './tide';
 import { startLapTide, sweepTarget, tideAfterTurn } from './tideBoard';
+import { roamersAfterTurn, roamersBeforeFight, roamersLanded, roamersPassed, roamersStartLap, type PawnMove } from './roamers';
+import type { ClaimVia } from './roamerTypes';
 
 const PERCENT = 100;
 
@@ -112,6 +114,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   placeHazards(content, state, rng, events);
   startLapFrost(content, state, rng, events);
   startLapTide(content, state, events);
+  roamersStartLap(content, state, rng, true, events);
   const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
   changeGold(content, state, interest, 'interest', events, false);
   drawNextWave(content, state, rng);
@@ -148,6 +151,7 @@ function waveRounds(content: Content, state: RunState, rng: Rng, events: GameEve
 /** Fight, clean up the turn, and hand control back (to the next roll, or to a reward choice). */
 export function finishTurn(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   state.phase = 'roll';
+  roamersBeforeFight(content, state, rng, events);
   if (state.turnState.passedGate) fightGate(content, state, rng, events);
   else fightWave(content, state, rng, events);
   for (const unit of state.team) {
@@ -160,6 +164,7 @@ export function finishTurn(content: Content, state: RunState, rng: Rng, events: 
   state.turnState = freshTurn();
   state.turn++;
   if (tideAfterTurn(content, state, events)) sweepPawn(content, state, rng, events);
+  roamersAfterTurn(content, state, rng, events);
 }
 
 /** The flood came in under the pawn: it is carried ahead (see sweepTarget) and that tile resolves, with no fight after. */
@@ -169,6 +174,18 @@ function sweepPawn(content: Content, state: RunState, rng: Rng, events: GameEven
   events.push({ type: 'PawnSwept', from: state.position, to });
   state.position = to;
   applyTile(content, state, rng, events, null, 'swept');
+}
+
+/** After the landing (and a hare's gifts): the bazaar if one opened, otherwise on to the upgrade or the fight. */
+export function continueTurn(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  if (state.shop.length > 0) state.phase = 'shop';
+  else afterTile(content, state, rng, events);
+}
+
+/** How the roll in effect was come by, when the move itself does not say (a plain move: rolled or rerolled). */
+function rollVia(state: RunState): ClaimVia {
+  const rerolled = state.turnState.rerolled;
+  return rerolled === 'free' ? 'reroll' : rerolled === 'paid' ? 'paidReroll' : 'roll';
 }
 
 /** After the tile (and any shopping): offer the upgrade if it is affordable, otherwise fight. */
@@ -182,7 +199,7 @@ export function afterTile(content: Content, state: RunState, rng: Rng, events: G
  * Moves by the roll in effect (a nudge or force die has already set it) plus the wind. `counts` is false for a
  * warp, which neither makes nor breaks a roll combo. Combos and charms read the die value, not the steps walked.
  */
-export function movePawn(content: Content, state: RunState, rng: Rng, events: GameEvent[], counts = true): void {
+export function movePawn(content: Content, state: RunState, rng: Rng, events: GameEvent[], counts = true, via: ClaimVia = rollVia(state)): void {
   const roll = state.turnState.roll;
   if (roll === null) throw new Error('no roll to move with');
   const steps = moveSteps(content, state, roll);
@@ -192,9 +209,13 @@ export function movePawn(content: Content, state: RunState, rng: Rng, events: Ga
   state.turnState.passedGate = route.passedGate;
   state.position = route.to;
   events.push({ type: 'PawnMoved', from, to: state.position, steps, passedGate: state.turnState.passedGate });
+  const move: PawnMove = { route, roll, steps, via };
+  roamersPassed(content, state, rng, move, events);
   fireCharms(content, state, rng, 'move', { value: counts ? roll : null }, events);
   const combo = resolveCombo(content, state, counts ? roll : null, events, rng);
+  const molten = state.board[state.position]?.frost === 'molten';
   applyTile(content, state, rng, events, combo);
-  if (state.shop.length > 0) state.phase = 'shop';
-  else afterTile(content, state, rng, events);
+  roamersLanded(content, state, rng, move, molten, events);
+  // A caught hare's gifts are picked first (apply.ts goes on with the turn after the last pick).
+  if (state.phase !== 'gift') continueTurn(content, state, rng, events);
 }

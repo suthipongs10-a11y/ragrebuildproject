@@ -7,7 +7,7 @@ import { difficultyUnlocked, lapsFor, runLaps, runReward, runShards } from '../.
 import { createRun } from '../../src/sim/run';
 import type { Content } from '../../src/data/content';
 import type { GameEvent } from '../../src/sim/types';
-import { content, eventsOf, noElites } from './helpers';
+import { content, eventsOf, noElites, noRoamers } from './helpers';
 
 const MAX_ACTIONS = 8000;
 const LONG_TEST_MS = 120_000;
@@ -26,7 +26,7 @@ const GOLDEN: Array<[string, number, number, string]> = [
   ['smart', 42, 3162, '9d898cd68db837bd'],
   ['smart', 20261206, 3205, '5cd69cec865814e4'],
 ];
-/** The same runs with elites as shipped (from lap 3 on Normal): pinned when elites came in. */
+/** The same runs with elites as shipped (from lap 3 on Normal): pinned when elites came in (played without the purse and wanderers). */
 const ELITE_GOLDEN: Array<[string, number, number, string]> = [
   ['random', 7, 2373, 'efd4b7f2e39a97f6'],
   ['random', 42, 1101, '21feda01860522a5'],
@@ -62,8 +62,9 @@ describe('difficulty levels', () => {
   }, LONG_TEST_MS);
 
   it('plays the pinned Normal runs with elites', () => {
+    const using = noRoamers();
     for (const [name, seed, count, hash] of ELITE_GOLDEN) {
-      const { log } = record(seed, name === 'smart' ? smartBot : randomBot);
+      const { log } = record(seed, name === 'smart' ? smartBot : randomBot, undefined, using);
       const old = log.filter((event) => event.type !== 'RunReward');
       expect([name, seed, old.length, createHash('sha256').update(JSON.stringify(old)).digest('hex').slice(0, 16)]).toEqual([name, seed, count, hash]);
     }

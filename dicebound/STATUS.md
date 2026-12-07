@@ -1,8 +1,18 @@
 # STATUS — DICEBOUND
 
-อัปเดตล่าสุด: 2026-12-06
+อัปเดตล่าสุด: 2026-12-07
 
 ## ตอนนี้อยู่ที่
+**กระเป๋าเงินเร่ร่อน + ผู้พเนจรบนกระดาน (2026-12-07, sim/data/tests/bot/save/locale เท่านั้น — ชั้น game ยังไม่ทำ, ยังไม่ commit)**
+- ดีไซน์: `docs/forge/D12/bounty.md`, `wanderers.md` (ตามที่เจ้าของโปรเจกต์ตัดสินแบบง่าย) · ข้อมูล `src/data/game/bounty.json`, `wanderers.json` (schema `bountySchema.ts`, `wandererSchema.ts`, มีสวิตช์ `enabled`) · ใช้ทั้ง 4 แมพ ทุกระดับ ไม่ใช้ใน Spire
+- sim: `bounty.ts` (วาง/โต/หมดอายุ/ไถลหนีน้ำแข็งและน้ำท่วม/จับ) · `wanderers.ts` (เกิด/วางแผน/intent) · `wanderAct.ts` (เดิน/ขโมย/หนีน้ำ) · `wanderMeet.ts` (เดินผ่าน/ตกทับ) · `gifts.ts` (เฟสใหม่ `'gift'` ใช้ action `chooseReward`) · `roamers.ts` (ผูกเข้า turn) · `roamerBoard.ts`, `roamerTypes.ts`, `roamerEvents.ts` · `drawShopOffers` แยกออกจาก `openShop` (ลำดับ rng เดิม)
+- **การตัดสินใจ:** กระเป๋าจ่ายทอง+ผง (ผงชนิดตามช่องที่อยู่, ทองไม่ถูกบวกจาก mod ทอง) · เต๋าบังคับได้ 50% · คริไม่คูณ · ลมพาไปตกได้ · น้ำซัด/ถูกลากไม่นับ · Tollgnaw ไม่อยู่ถึงศึกประตู: intent บอก "ตาหน้าจะหนี" เมื่อการเดินครั้งหน้าอาจผ่านประตู (ถ้าไม่ทันก็หนีตอนผ่านประตู) · Mossbell ออกก่อนประตูเหมือนกัน · กระต่ายซ่อนตัวในตาที่ผ่านประตู · ผู้พเนจรไม่โดนลม · ของขวัญกระต่าย: เต๋าบังคับ +1 / ไอเท็มสูงขึ้น 1 ระดับ / XP ทุกตัว +2 (= ★3 ของ grimoire) · กระเป๋ากับผู้พเนจรช่องเดียวกัน → จับกระเป๋าก่อน
+- **ตัวเลขที่ลดจากดีไซน์ (บาลานซ์):** ทองกระเป๋า 10/14/18/22 → 3/4/5/6, โตต่อสแต็ก 3 → 1, สแต็กสูงสุด 4 → 3 · Mossbell โอกาสเกิด 40 → 30%, ส่วนลด 25 → 10%, ฮีล 15 → 10%, ทิป 4 → 2 · Tollgnaw โอกาสเกิด 35 → 45%, ขโมย 15% (6–25) → 25% (8–30), ค่าผ่าน 5 → 6, ตีแตกได้ 150% → 100% ของถุง, โบนัส 10 → 4 · เหตุผล: ตามดีไซน์ classic +8 จุด (บอทฉลาด 1,200 ซีด) ทองคือตัวแปรหลัก
+- **บาลานซ์ (บอทฉลาด, Normal, 300 ซีด ปิด → เปิด):** classic 63.3 → 66.0 · gale_road 41.7 → 35.7 · cinderfrost 42.3 → 50.7 · ebbing_reach 48.7 → 53.7 · classic Hard 40.7 → 47.3 · ที่ 300 ซีด noise ±3–4 จุด: classic 3,000 ซีด 62.9 → 64.1 (+1.2) · gale_road 3,000 ซีด 38.8 → 41.1 (+2.3) · ebbing_reach 3,000 ซีด 51.1 → 53.2 (+2.1)
+- เซฟ: `RUN_SAVE_VERSION` 9 → 10 · **migrate** (ไม่ทิ้งรัน): เติม `bounty: null, wanderers: [], hareLap: 0, giftOffer: [], giftPicks: 0` · กระเป๋าจะโผล่เมื่อเริ่มรอบถัดไป · เทสต์ `tests/app/runSave.test.ts`
+- เทสต์: `bounty.test.ts`, `wanderers.test.ts`, `wanderMeet.test.ts`, `roamerRuns.test.ts` (golden ต่อแมพ + determinism) · golden เดิมผ่านโดยไม่แก้ (เปลี่ยนแค่ content ของ golden อีลีตเป็น `noRoamers()`, `noElites()` ปิดทั้งสองฟีเจอร์ด้วย)
+- **ชั้น game ยังต้องทำ:** (1) **เฟส `'gift'` — ตอนนี้ถ้าจับกระต่ายในเบราว์เซอร์เกมจะค้าง** จนกว่า view จะรองรับ (แสดง `state.giftOffer` ให้เลือกด้วย `chooseReward`) (2) sprite/ไอคอนกระเป๋าและผู้พเนจรบนกระดาน + ป้าย intent (ทางเดินจาก `intent.path`) (3) ของในร้านที่ `stall: true` ให้ดูต่างจากของร้านปกติ (4) map event → key ข้อความ (`bounty.*`, `log.bounty_*`, `wanderer.*`, `intent.*`, `log.mossbell_*`, `log.tollgnaw_*`, `log.hare_*`, `gift.*`, `info.gift`) (5) `BountyReach` ใช้ไฮไลต์หน้าเต๋าที่ถึงกระเป๋า
+- types.ts ยาว 324 บรรทัด (เดิม 315) — ฟิลด์ใหม่ของ RunState ย้ายไป `RoamerRunState` ใน `roamerTypes.ts` แล้ว
 **แมพที่ 2 "Gale Road / ถนนสายลมกรรโชก" (2026-12-06, ยังไม่ commit)**
 - `src/data/game/maps.json` + `mapSchema.ts`: แมพแรก = แมพเดิม (กระดานจากหน้าตั้งค่า, รอบตามระดับความยาก) · แมพอื่นกำหนดกระดาน/ลิสต์รอบ (`laps_gale.json`, มี `backdrop` แยกจาก theme)/กฎลมเองได้ · `RunState.map`, `RunState.wind {current, forecast}`, event `WindChanged` · `RUN_SAVE_VERSION` 8 · โปรไฟล์ `SAVE_VERSION` 3 (`mapWins`)
 - กฎลม: `src/sim/wind.ts` (`moveSteps`/`landingIndex` ใช้ทุก preview) · ช่อง `wind_vane` (ไอคอน `tile_storm`) · มอนหอคอย 18 ตัวเป็นมอนโหมดกระดาน (ทุกตัวมีสกิลเดิมที่มีอยู่) · Hard/Hell ล็อกไว้ที่แมพเดิม

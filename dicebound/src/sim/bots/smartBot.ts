@@ -7,6 +7,7 @@ import type { Action, Combo, RunState } from '../types';
 import { landingIndex, passesGate } from '../wind';
 import { currentTide } from '../tide';
 import type { Bot } from './randomBot';
+import { pickGift, roamerScore, spendBeforePest } from './roamerSense';
 
 /** How much the bot wants to land on a tile right now. Hand-tuned, only meant to be sensible. */
 const WANT = { recruitNew: 5, recruitGrow: 3, gold: 2, buff: 2, shop: 2, fate: 1, gamble: 1, heal: 6, trap: -3, ambush: -2, gateWhenHurt: -3 };
@@ -92,7 +93,7 @@ function landingScore(content: Content, state: RunState, roll: number): number {
     case 'none':
       break;
   }
-  return score;
+  return score + roamerScore(content, state, roll);
 }
 
 /** The nudge that beats moving as rolled by NUDGE_GAIN or more (a better tile, or a combo it completes), else null. */
@@ -158,7 +159,7 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
         const buy = of('buy').find((a) => state.shop[a.index]?.itemId === itemId);
         if (buy) return buy;
       }
-      return { type: 'leaveShop' };
+      return spendBeforePest(state, of('buy')) ?? { type: 'leaveShop' };
     }
     case 'upgrade': {
       const here = state.board[state.position]?.tileId;
@@ -192,6 +193,8 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
       };
       return of('placeTile').sort((a, b) => rank(b.index) - rank(a.index))[0] ?? first;
     }
+    case 'gift':
+      return pickGift(state, of('chooseReward')) ?? first;
     case 'placeFace':
       // Keep the natural six (the crit); fill empty sides from the lowest number up.
       return of('placeFace').find((a) => a.face !== content.rules.die.critFace && state.dieFaces[a.face - content.rules.die.min] === null) ?? first;

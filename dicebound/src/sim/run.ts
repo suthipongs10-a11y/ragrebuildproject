@@ -13,6 +13,7 @@ import { drawNextWave, spawnNextWave } from './waves';
 import { startLapWind } from './wind';
 import { startLapFrost } from './frostcrust';
 import { startTide } from './tideBoard';
+import { roamersAfterTurn, roamersStartLap } from './roamers';
 
 export function freshTurn(): TurnState {
   return { roll: null, crit: false, face: null, tileBoost: 1, warp: false, teamAtkPct: 0, enemyAtkPct: 0, passedGate: false };
@@ -108,6 +109,11 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     charms: [],
     charmOffer: [],
     charmCounters: {},
+    bounty: null,
+    wanderers: [],
+    hareLap: 0,
+    giftOffer: [],
+    giftPicks: 0,
   };
   const rng = createRng(state.rng);
   // Modifiers come first: they may change the purse, hearts and rerolls below. Normal and Hard draw nothing here.
@@ -126,6 +132,8 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   placeHazards(content, state, rng, events);
   startLapFrost(content, state, rng, events);
   startTide(content, state, events);
+  roamersStartLap(content, state, rng, false, events);
+  roamersAfterTurn(content, state, rng, events);
   if (content.charmOffer.offerAtStart && opts.startCharmOffer !== false) offerCharm(content, state, rng, events);
   state.rng = rng.getState();
   return { state, events };

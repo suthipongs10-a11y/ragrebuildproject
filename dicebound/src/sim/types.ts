@@ -5,10 +5,12 @@ import type { GameEvent } from './events';
 import type { FrostcrustState, PoolState } from './frostTypes';
 import type { RngState } from './rng';
 import type { EnemyStatus, Tide, TideState, UnitStatus } from './statusTypes';
+import type { BountyState, HareGift, RoamerRunState, WandererState } from './roamerTypes';
 
 export type { EnemyStatus, FrostcrustState, PoolState, Tide, TideState, UnitStatus };
 
 export type { DifficultyId, DustId, ItemSlot, ItemStat };
+export type { BountyState, HareGift, WandererState };
 
 /** One rolled piece of equipment. `id` is unique within the run; numbers come from items.json via the run's rng. */
 export interface ItemInstance {
@@ -126,6 +128,8 @@ export interface TurnState {
   teamAtkPct: number;
   enemyAtkPct: number;
   passedGate: boolean;
+  /** How this turn's roll came: absent = rolled, 'free' / 'paid' = a reroll (read when the purse is claimed). */
+  rerolled?: 'free' | 'paid';
 }
 
 /** Which way a wind map's wind blows this lap: a tailwind lengthens every move, a headwind shortens it. */
@@ -140,8 +144,11 @@ export interface WindState {
 /** A pattern in the last die values the pawn moved with, weakest first. */
 export type Combo = 'pair' | 'straight' | 'triple';
 
-/** 'charm': a charm offer (state.charmOffer) waits for a pick or a skip; a camp drawn at the same gate follows it. */
-export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'charm' | 'ended';
+/**
+ * 'charm': a charm offer (state.charmOffer) waits for a pick or a skip; a camp drawn at the same gate follows it.
+ * 'gift': a caught Glimmerhare's gifts (state.giftOffer) wait for state.giftPicks picks (chooseReward); the turn then goes on.
+ */
+export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'charm' | 'gift' | 'ended';
 
 export type RewardOption = { kind: 'tile'; tileId: string } | { kind: 'relic'; relicId: string } | { kind: 'face'; faceId: string };
 
@@ -155,10 +162,12 @@ export interface ShopOffer {
   item: ItemInstance | null;
   cost: number;
   sold: boolean;
+  /** Set on the offers of Mossbell's stall (sold at his discount). */
+  stall?: true;
 }
 
 /** The whole run. Plain JSON: `JSON.parse(JSON.stringify(state))` is a valid save. */
-export interface RunState {
+export interface RunState extends RoamerRunState {
   seed: number;
   rng: RngState;
   leaderId: string;
