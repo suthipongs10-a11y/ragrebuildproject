@@ -1588,5 +1588,7 @@
   "pathtrigger.frozen_skip": "+1 pip each time a foe it Froze loses its action.",
   "pathtrigger.crit": "+1 pip on the first crit of an action.",
   "pathtrigger.vigil": "+1 pip on top of the cast pip when it casts in Vigil.",
-  "pathtrigger.branded_death": "+1 pip when a foe it Branded dies."
+  "pathtrigger.branded_death": "+1 pip when a foe it Branded dies.",
+  "setup.begin": "Start run",
+  "setup.cleared": "Cleared:"
 }

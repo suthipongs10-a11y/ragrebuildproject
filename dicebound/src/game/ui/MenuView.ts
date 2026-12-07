@@ -1,9 +1,12 @@
-import { Container, Graphics, Sprite, type Text } from 'pixi.js';
+import { Container, Graphics, Sprite } from 'pixi.js';
 import type { InputAction } from '../../app/input';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
 import { artStore } from '../artStore';
 import { TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
+import type { MenuTone } from './menu/MenuButton';
+import { MenuRowView } from './menu/MenuRowView';
+import { MENU } from './menu/tuning';
 import { label } from './widgets';
 
 /** One line of a menu. `adjust` is for sliders and option lists (left/right); `activate` for confirm. */
@@ -16,12 +19,14 @@ export interface MenuRow {
   /** Shown under the list while the row is focused. */
   hint?: () => string;
   enabled?: boolean;
-  /** The highlighted main choice: drawn in the accent fill and focused first. */
+  /** The highlighted main choice: a big gold button on top, focused first. */
   primary?: boolean;
-  /** Frame id of a small emblem drawn left of the value (pack 09 art); nothing when it returns null or the art is missing. */
+  /** Button colour of an activate row; purple when left out. */
+  tone?: MenuTone;
+  /** A way out (Back): drawn small and centred under the list. */
+  back?: boolean;
+  /** Frame id of a small emblem drawn on the row (pack 09 art); nothing when it returns null or the art is missing. */
   icon?: () => string | null;
-  /** Standalone image shown beside the list while it returns an id (a map's card); nothing for null or missing art. */
-  picture?: () => string | null;
 }
 
 /** A line under the body text with a small picture before it (the Bone Chip count). */
@@ -30,104 +35,102 @@ export interface BodyTail {
   frame: string;
 }
 
-const ROW = { width: 760, height: 62, gap: 8, radius: 10 };
-const TITLE_Y = 120;
-const LIST_Y = 240;
-const DIM_ALPHA = 0.86;
-const DISABLED_ALPHA = 0.4;
-const HINT_GAP = 30;
-const BODY_WIDTH = 1100;
-const EMBLEM = 46;
 const TAIL_ICON = 52;
 const TAIL_GAP = 12;
-/** The row picture (a map card): a square left of the list, its top level with the first row. */
-const PICTURE = { size: 340, gap: 40, line: 4 };
 
-/** A vertical list driven by up/down/left/right/confirm/cancel — the same on mouse, keyboard and gamepad. */
+/** Every row of a menu as a big button or stepper: list order is focus order (primary, the grid column by column, then Back). */
 export class MenuView extends Container {
   private focus = 0;
-  private readonly rowViews: Array<{ back: Graphics; value: Text | null; emblem: Sprite | null }> = [];
-  private readonly hintText: Text;
-  private readonly picture = new Sprite();
-  private readonly pictureFrame = new Graphics();
+  private readonly items: MenuRowView[] = [];
+  private readonly hintText;
+  /** Focus order: primary rows, the grid column by column, then Back. */
+  private readonly rows: MenuRow[];
 
   constructor(
     title: string,
-    private readonly rows: MenuRow[],
+    rowsIn: MenuRow[],
     private readonly onBack: (() => void) | null,
     /** Optional block of running text under the title (credits, unlock lists). */
     body = '',
     tail: BodyTail | null = null,
   ) {
     super();
-    const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: DIM_ALPHA });
+    this.rows = [...rowsIn.filter((r) => r.primary), ...rowsIn.filter((r) => !r.primary && !r.back), ...rowsIn.filter((r) => r.back && !r.primary)];
+    const dim = new Graphics().rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: MENU.screen.dim });
     dim.eventMode = 'static';
     const heading = label(title, TEXT.big, UI_COLOR.gold, true);
     heading.anchor.set(0.5);
-    heading.position.set(DESIGN_WIDTH / 2, TITLE_Y);
+    heading.position.set(DESIGN_WIDTH / 2, MENU.screen.titleY);
     this.addChild(dim, heading);
 
-    let y = LIST_Y;
+    let y = MENU.list.top;
     if (body) {
       const text = label(body, TEXT.body, UI_COLOR.text);
       text.style.wordWrap = true;
-      text.style.wordWrapWidth = BODY_WIDTH;
+      text.style.breakWords = true;
+      text.style.wordWrapWidth = MENU.list.bodyWidth;
       text.style.align = 'center';
       text.anchor.set(0.5, 0);
-      text.position.set(DESIGN_WIDTH / 2, y - 30);
+      text.position.set(DESIGN_WIDTH / 2, y - 40);
       this.addChild(text);
-      y += text.height + HINT_GAP;
+      y += text.height + MENU.list.hintGap - 40;
     }
-    if (tail) y += this.addTail(tail, y - HINT_GAP - 20);
-    const left = (DESIGN_WIDTH - ROW.width) / 2;
-    this.picture.position.set(left - PICTURE.gap - PICTURE.size, y);
-    this.pictureFrame.rect(0, 0, PICTURE.size, PICTURE.size).stroke({ width: PICTURE.line, color: UI_COLOR.gold });
-    this.pictureFrame.position.copyFrom(this.picture.position);
-    this.addChild(this.picture, this.pictureFrame);
-    rows.forEach((row, index) => {
-      const view = new Container();
-      view.position.set(left, y + index * (ROW.height + ROW.gap));
-      const back = new Graphics();
-      const name = label(row.label, TEXT.label, UI_COLOR.text, true);
-      name.anchor.set(0, 0.5);
-      name.position.set(24, ROW.height / 2);
-      view.addChild(back, name);
-      let value: Text | null = null;
-      let emblem: Sprite | null = null;
-      if (row.icon) {
-        emblem = new Sprite();
-        emblem.anchor.set(0.5);
-        view.addChild(emblem);
-      }
-      if (row.value) {
-        value = label('', TEXT.label, UI_COLOR.gold, true);
-        value.anchor.set(1, 0.5);
-        value.position.set(ROW.width - 24, ROW.height / 2);
-        view.addChild(value);
-      }
-      view.alpha = row.enabled === false ? DISABLED_ALPHA : 1;
-      view.eventMode = 'static';
-      view.cursor = 'pointer';
-      view.on('pointerover', () => this.setFocus(index));
-      // A click right of the value's middle steps forward, anywhere left of it back: the two arrows around the value are the targets.
-      view.on('pointertap', (event) => {
-        this.setFocus(index);
-        if (row.adjust && !row.activate) row.adjust(event.getLocalPosition(view).x < (value ? value.x - value.width / 2 : ROW.width / 2) ? -1 : 1);
-        else this.handle('confirm');
-        this.refresh();
-      });
-      this.rowViews.push({ back, value, emblem });
-      this.addChild(view);
-    });
+    if (tail) y += this.addTail(tail, y - 16);
     this.hintText = label('', TEXT.small, UI_COLOR.dim);
     this.hintText.anchor.set(0.5, 0);
     this.hintText.style.wordWrap = true;
-    this.hintText.style.wordWrapWidth = BODY_WIDTH;
+    this.hintText.style.breakWords = true;
+    this.hintText.style.wordWrapWidth = MENU.list.hintWidth;
     this.hintText.style.align = 'center';
-    this.hintText.position.set(DESIGN_WIDTH / 2, y + rows.length * (ROW.height + ROW.gap) + HINT_GAP / 2);
+    this.layout(y);
     this.addChild(this.hintText);
-    this.focus = Math.max(0, rows.findIndex((row) => row.primary === true && row.enabled !== false), rows.findIndex((row) => row.enabled !== false));
+    this.focus = Math.max(0, this.items.findIndex((item, i) => this.rows[i]?.primary === true && item.isEnabled()), this.items.findIndex((item) => item.isEnabled()));
     this.refresh();
+  }
+
+  /** Primary rows span the full width on top, Back sits centred at the bottom, the rest fill one or two columns top-down. */
+  private layout(top: number): void {
+    const { gap, colGap, widthOne, widthTwo } = MENU.list;
+    const primary = this.rows.filter((r) => r.primary);
+    const backs = this.rows.filter((r) => r.back && !r.primary);
+    const rest = this.rows.filter((r) => !r.primary && !r.back);
+    // One column unless the list would run off the screen.
+    const oneColumn = top + primary.length * (MENU.button.tall + gap * 1.5) + rest.length * (MENU.button.height + gap) + backs.length * (MENU.button.height + gap);
+    const columns = oneColumn > MENU.list.bottomLimit ? 2 : 1;
+    const colWidth = columns === 2 ? widthTwo : widthOne;
+    const gridWidth = columns * colWidth + (columns - 1) * colGap;
+    const left = (DESIGN_WIDTH - gridWidth) / 2;
+    const make = (row: MenuRow, index: number, width: number, height: number, big: boolean): MenuRowView => {
+      const view = new MenuRowView(row, width, height, big, () => this.setFocus(index), () => {
+        this.setFocus(index);
+        this.handle('confirm');
+      }, (direction) => {
+        this.setFocus(index);
+        row.adjust?.(direction);
+        this.refresh();
+      });
+      this.items[index] = view;
+      this.addChild(view);
+      return view;
+    };
+    let y = top;
+    const indexOf = (row: MenuRow): number => this.rows.indexOf(row);
+    for (const row of primary) {
+      make(row, indexOf(row), gridWidth, MENU.button.tall, true).position.set(left, y);
+      y += MENU.button.tall + gap * 1.5;
+    }
+    const perColumn = Math.ceil(rest.length / columns);
+    rest.forEach((row, i) => {
+      const col = Math.floor(i / perColumn);
+      const slot = i % perColumn;
+      make(row, indexOf(row), colWidth, MENU.button.height, false).position.set(left + col * (colWidth + colGap), y + slot * (MENU.button.height + gap));
+    });
+    y += perColumn * (MENU.button.height + gap) + gap;
+    for (const row of backs) {
+      make(row, indexOf(row), widthOne / 2, MENU.button.height, false).position.set((DESIGN_WIDTH - widthOne / 2) / 2, y);
+      y += MENU.button.height + gap;
+    }
+    this.hintText.position.set(DESIGN_WIDTH / 2, y + gap / 2);
   }
 
   /** Adds the picture-and-text line under the body; returns the height it used. */
@@ -151,55 +154,21 @@ export class MenuView extends Container {
   }
 
   private setFocus(index: number): void {
-    if (this.rows[index]?.enabled === false) return;
+    if (!this.items[index]?.isEnabled()) return;
     this.focus = index;
     this.refresh();
   }
 
   private move(step: -1 | 1): void {
-    for (let i = 1; i <= this.rows.length; i++) {
-      const index = (this.focus + step * i + this.rows.length) % this.rows.length;
-      if (this.rows[index]?.enabled !== false) return this.setFocus(index);
+    for (let i = 1; i <= this.items.length; i++) {
+      const index = (this.focus + step * i + this.items.length) % this.items.length;
+      if (this.items[index]?.isEnabled()) return this.setFocus(index);
     }
   }
 
   refresh(): void {
-    this.rowViews.forEach((view, index) => {
-      const row = this.rows[index];
-      const focused = index === this.focus;
-      view.back
-        .clear()
-        .roundRect(0, 0, ROW.width, ROW.height, ROW.radius)
-        .fill({ color: row?.primary ? UI_COLOR.primaryFill : UI_COLOR.panel, alpha: focused || row?.primary ? 1 : 0.7 })
-        .stroke({ width: focused || row?.primary ? 4 : 2, color: focused || row?.primary ? UI_COLOR.gold : UI_COLOR.panelLine });
-      if (view.value && row?.value) view.value.text = row.adjust ? `‹ ${row.value()} ›` : row.value();
-      if (view.emblem) {
-        const id = row?.icon?.() ?? null;
-        const art = id ? artStore() : null;
-        view.emblem.visible = !!id && !!art?.has(id);
-        if (id && art?.has(id) && view.value) {
-          view.emblem.texture = art.frame(id);
-          view.emblem.width = view.emblem.height = EMBLEM;
-          view.emblem.position.set(ROW.width - 24 - view.value.width - EMBLEM / 2 - TAIL_GAP, ROW.height / 2);
-        }
-      }
-    });
+    this.items.forEach((item, index) => item.sync(index === this.focus));
     this.hintText.text = this.rows[this.focus]?.hint?.() ?? '';
-    this.showPicture();
-  }
-
-  /** The first row with a picture to show puts it beside the list. */
-  private showPicture(): void {
-    const art = artStore();
-    const id = this.rows.map((row) => row.picture?.() ?? null).find((pick) => pick !== null) ?? null;
-    const shown = id !== null && !!art?.hasImage(id);
-    this.picture.visible = this.pictureFrame.visible = shown;
-    // Beside a picture the hint keeps to the list's column, so it never runs over the card.
-    this.hintText.style.wordWrapWidth = shown ? ROW.width : BODY_WIDTH;
-    this.hintText.x = shown ? (DESIGN_WIDTH - ROW.width) / 2 + ROW.width / 2 : DESIGN_WIDTH / 2;
-    if (!shown || !art) return;
-    this.picture.texture = art.image(id);
-    this.picture.width = this.picture.height = PICTURE.size;
   }
 
   handle(action: InputAction): void {

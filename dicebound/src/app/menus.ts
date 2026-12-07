@@ -89,12 +89,13 @@ export function settingsRows(ctx: SettingsContext): MenuRow[] {
       label: t('settings.reset'),
       value: () => (resetArmed ? t('settings.reset_confirm') : ''),
       hint: () => t('settings.reset_hint'),
+      tone: 'red',
       activate: () => {
         if (resetArmed) ctx.resetSave();
         resetArmed = !resetArmed;
       },
     },
-    { label: t('menu.back'), activate: ctx.back },
+    { label: t('menu.back'), back: true, activate: ctx.back },
   );
   return rows;
 }
