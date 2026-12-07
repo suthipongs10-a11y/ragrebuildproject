@@ -396,6 +396,7 @@
   "result.unlocked": "ปลดล็อก: {list}",
   "result.ascension": "Ascension {level} เปิดให้เล่นแล้ว",
   "result.again": "เริ่มรันใหม่",
+  "result.next_map": "แมพถัดไป: {name} →",
   "result.menu": "เมนูหลัก",
   "unlock.leader": "ผู้นำทีม — {name}",
   "unlock.tile": "ช่อง — {name}",

@@ -396,6 +396,7 @@
   "result.unlocked": "Unlocked: {list}",
   "result.ascension": "Ascension {level} is now available.",
   "result.again": "New Run",
+  "result.next_map": "Next Map: {name} →",
   "result.menu": "Main menu",
   "unlock.leader": "Leader — {name}",
   "unlock.tile": "Tile — {name}",

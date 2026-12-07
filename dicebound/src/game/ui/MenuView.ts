@@ -16,6 +16,8 @@ export interface MenuRow {
   /** Shown under the list while the row is focused. */
   hint?: () => string;
   enabled?: boolean;
+  /** The highlighted main choice: drawn in the accent fill and focused first. */
+  primary?: boolean;
   /** Frame id of a small emblem drawn left of the value (pack 09 art); nothing when it returns null or the art is missing. */
   icon?: () => string | null;
   /** Standalone image shown beside the list while it returns an id (a map's card); nothing for null or missing art. */
@@ -124,7 +126,7 @@ export class MenuView extends Container {
     this.hintText.style.align = 'center';
     this.hintText.position.set(DESIGN_WIDTH / 2, y + rows.length * (ROW.height + ROW.gap) + HINT_GAP / 2);
     this.addChild(this.hintText);
-    this.focus = Math.max(0, rows.findIndex((row) => row.enabled !== false));
+    this.focus = Math.max(0, rows.findIndex((row) => row.primary === true && row.enabled !== false), rows.findIndex((row) => row.enabled !== false));
     this.refresh();
   }
 
@@ -168,8 +170,8 @@ export class MenuView extends Container {
       view.back
         .clear()
         .roundRect(0, 0, ROW.width, ROW.height, ROW.radius)
-        .fill({ color: UI_COLOR.panel, alpha: focused ? 1 : 0.7 })
-        .stroke({ width: focused ? 4 : 2, color: focused ? UI_COLOR.gold : UI_COLOR.panelLine });
+        .fill({ color: row?.primary ? UI_COLOR.primaryFill : UI_COLOR.panel, alpha: focused || row?.primary ? 1 : 0.7 })
+        .stroke({ width: focused || row?.primary ? 4 : 2, color: focused || row?.primary ? UI_COLOR.gold : UI_COLOR.panelLine });
       if (view.value && row?.value) view.value.text = row.adjust ? `‹ ${row.value()} ›` : row.value();
       if (view.emblem) {
         const id = row?.icon?.() ?? null;

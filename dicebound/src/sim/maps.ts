@@ -47,3 +47,17 @@ export function mapAllows(content: Content, id: string, difficulty: DifficultyId
 export function mapOwnedBoards(content: Content): Set<string> {
   return new Set(Object.values(content.maps.byId).flatMap((map) => (map.board === null ? [] : [map.board])));
 }
+
+/**
+ * The map the result screen offers next, or null when there is none. Playable means listed, unlocked and open at Normal.
+ * The first playable map never won at Normal comes first; with every one won, the next playable map after the one just
+ * played (wrapping around). The map just played is never offered.
+ */
+export function nextMapId(content: Content, progress: MapProgress, playedId: string): string | null {
+  const playable = listedMaps(content).filter((id) => id !== playedId && mapUnlocked(content, progress, id) && mapAllows(content, id, 'normal'));
+  const fresh = playable.find((id) => !progress.mapWins[id]?.normal);
+  if (fresh !== undefined) return fresh;
+  const order = listedMaps(content);
+  const at = order.indexOf(playedId);
+  return order.map((_, i) => order[(at + 1 + i) % order.length]).find((id) => id !== undefined && playable.includes(id)) ?? null;
+}

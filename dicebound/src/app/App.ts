@@ -19,7 +19,8 @@ import { GLYPHS, Input, type InputAction } from './input';
 import { settingsRows, tipFor, unlockHow, unlockName } from './menus';
 import { available, recordRun, recordSeen, type Profile } from './profile';
 import { boneChipFrame } from '../game/ui/emblems';
-import { runSetupRows, type RunSetupChoice } from './runSetup';
+import { defaultMapId, nextMapId } from '../sim/maps';
+import { defaultRunSetup, runSetupRows, type RunSetupChoice } from './runSetup';
 import type { SaveService } from './save';
 import { SpireSession, type Screen } from './spireSession';
 
@@ -288,24 +289,27 @@ export class App {
         body: open ? t(`leader.${leader.id}.desc`) : unlockHow(this.content, 'leader', leader.id),
         footer: '',
         enabled: open,
-        onPick: () => {
-          this.closeAll();
-          void this.save.clearRun();
-          void this.game.startRun(Math.floor(Math.random() * SEED_RANGE), {
-            leaderId: leader.id,
-            ascension: options.ascension,
-            boardId: options.boardId,
-            difficulty: options.difficulty,
-            mapId: options.mapId,
-            perks: [...this.profile.perks],
-            rewardTiles: available(this.content, this.profile, 'tile'),
-            rewardFaces: available(this.content, this.profile, 'face'),
-          });
-        },
+        onPick: () => this.beginRun(options, leader.id),
       };
     });
     this.leaderCards.show(t('ui.choose_leader'), cards, [{ label: t('menu.back'), enabled: true, onPress: () => this.pop() }]);
     this.push(this.leaderCards);
+  }
+
+  /** Starts a fresh run from a setup pick; no leader means the starting one. */
+  private beginRun(options: RunSetupChoice, leaderId?: string): void {
+    this.closeAll();
+    void this.save.clearRun();
+    void this.game.startRun(Math.floor(Math.random() * SEED_RANGE), {
+      leaderId: leaderId ?? this.content.rules.startingLeader,
+      ascension: options.ascension,
+      boardId: options.boardId,
+      difficulty: options.difficulty,
+      mapId: options.mapId,
+      perks: [...this.profile.perks],
+      rewardTiles: available(this.content, this.profile, 'tile'),
+      rewardFaces: available(this.content, this.profile, 'face'),
+    });
   }
 
   // ---------- during and after a run ----------
@@ -332,10 +336,13 @@ export class App {
     lines.push(`${t('result.shards', { shards })}\n${t('result.shards_detail', { laps: reward.laps, perLap: reward.perLap, bonus, mult: reward.multiplier })}`);
     if (opened) lines.push(t('result.difficulty_unlocked', { name: t(`difficulty.${opened}.name`) }));
     for (const id of mapsUnlocked) lines.push(t('result.map_unlocked', { name: t(`map.${id}.name`) }));
+    const next = nextMapId(this.content, this.profile, state.map ?? defaultMapId(this.content));
+    const nextRow: MenuRow[] = next === null ? [] : [{ label: t('result.next_map', { name: t(`map.${next}.name`) }), primary: true, activate: () => this.beginRun(defaultRunSetup(this.content, this.profile, next)) }];
     setTimeout(() => {
       this.menu(
         t(won ? 'result.won' : 'result.lost'),
         [
+          ...nextRow,
           { label: t('result.again'), activate: () => {
             this.closeAll();
             this.openRunSetup();

@@ -23,6 +23,11 @@ function blocked(content: Content, profile: Profile, pick: RunSetupChoice): stri
   return null;
 }
 
+/** The pick the setup screen starts from, on the given map (Normal, no ascension, the first available board). */
+export function defaultRunSetup(content: Content, profile: Profile, mapId: string): RunSetupChoice {
+  return { mapId, ascension: 0, boardId: available(content, profile, 'board')[0] ?? content.rules.startingBoard, difficulty: 'normal' };
+}
+
 /** The rows of the new-run screen: map, difficulty, ascension, board, then Start and Back. */
 export function runSetupRows(content: Content, profile: Profile, start: (pick: RunSetupChoice) => void, back: () => void): MenuRow[] {
   const boards = available(content, profile, 'board');
