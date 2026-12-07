@@ -45,6 +45,9 @@
    "atlases/ebbing_reach-2.webp",
    "atlases/ebbing_reach-3.webp"
   ],
+  "menu": [
+   "atlases/menu-0.webp"
+  ],
   "monsters": [
    "atlases/monsters-0.webp",
    "atlases/monsters-1.webp",
@@ -9283,6 +9286,51 @@
    "anchor": "center",
    "blend": "add"
   },
+  "ui_classic_emblem": {
+   "atlas": "atlases/menu-0.webp",
+   "x": 1015,
+   "y": 2,
+   "w": 256,
+   "h": 244,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_gale_emblem": {
+   "atlas": "atlases/menu-0.webp",
+   "x": 767,
+   "y": 2,
+   "w": 246,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_ashen_emblem": {
+   "atlas": "atlases/menu-0.webp",
+   "x": 516,
+   "y": 2,
+   "w": 249,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_lock_badge": {
+   "atlas": "atlases/menu-0.webp",
+   "x": 1273,
+   "y": 2,
+   "w": 256,
+   "h": 205,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_panel_plate": {
+   "atlas": "atlases/menu-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 475,
+   "anchor": "center",
+   "blend": "normal"
+  },
   "mon_sand_wolf_idle": {
    "atlas": "atlases/monsters-3.webp",
    "x": 2,
@@ -15495,6 +15543,11 @@
    "w": 1536,
    "h": 1024
   },
+  "bg_ashen_map_card": {
+   "file": "images/bg_ashen_map_card.webp",
+   "w": 1024,
+   "h": 1024
+  },
   "bg_chip_tree": {
    "file": "images/bg_chip_tree.webp",
    "w": 1920,
@@ -15522,6 +15575,11 @@
   },
   "bg_cinder_map_card": {
    "file": "images/bg_cinder_map_card.webp",
+   "w": 1024,
+   "h": 1024
+  },
+  "bg_classic_map_card": {
+   "file": "images/bg_classic_map_card.webp",
    "w": 1024,
    "h": 1024
   },
@@ -15584,6 +15642,11 @@
    "file": "images/bg_gale_final.webp",
    "w": 1920,
    "h": 1080
+  },
+  "bg_gale_map_card": {
+   "file": "images/bg_gale_map_card.webp",
+   "w": 1024,
+   "h": 1024
   },
   "bg_inventory": {
    "file": "images/bg_inventory.webp",

@@ -20,7 +20,7 @@
 | 4 | ตราแมพลม | `ui_gale_emblem.png` | 1024x1024 → 256 | magenta | ภาพเดี่ยว |
 | 5 | การ์ดหุบเถ้าอเวจี | `bg_ashen_map_card.png` | 1024x1024 | scene | ภาพเดี่ยว |
 | 6 | ตราหุบเถ้าอเวจี | `ui_ashen_emblem.png` | 1024x1024 → 256 | magenta | ภาพเดี่ยว |
-| 7 | ไอคอนกุญแจล็อก | `status_locked.png` | 1024x1024 → 256 | magenta | ภาพเดี่ยว |
+| 7 | ไอคอนกุญแจล็อก | `ui_lock_badge.png` | 1024x1024 → 256 | magenta | ภาพเดี่ยว |
 | 8 | กรอบแผงเมนู (ยืดได้) | `ui_panel_plate.png` | 1024x1024 → 512 | magenta | ภาพเดี่ยว (9-slice) |
 
 ---
@@ -74,7 +74,7 @@ Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark ou
 **ตรวจหลังได้ภาพ:** ดูว่าแสงส้มไม่เล็ดลอดออกนอกขอบไปบนพื้น magenta ไม่มีสีชมพูในตรา และเห็นลูกเต๋าดำกับมงกุฎชัดเมื่อย่อเล็ก ถ้าลูกเต๋าดำกลืนกับพื้นตราเทาเข้ม ให้สร้างใหม่
 
 ### 7. ไอคอนล็อก
-**ไฟล์:** `raw/20_menu/status_locked.png` · **ผืนผ้าใบ:** 1024x1024 (ใช้จริง 256x256) · **พื้นหลัง:** magenta · **ตัด:** ภาพเดี่ยว
+**ไฟล์:** `raw/20_menu/ui_lock_badge.png` · **ผืนผ้าใบ:** 1024x1024 (ใช้จริง 256x256) · **พื้นหลัง:** magenta · **ตัด:** ภาพเดี่ยว
 **ใช้ทำอะไร:** เป็นไอคอนล็อกรวมที่วางทับการ์ดแผนที่ ระดับความยาก และตัวนำทีมที่ยังไม่ปลดล็อก
 ```
 Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark outline, soft top-left light, matching the attached style reference. A single lock icon centred on flat #FF00FF magenta, with clear empty space all around it. A chunky iron padlock with a thick curved shackle and a bold gold rim around the body. The keyhole is a single round die pip, a plain dark circle, centred on the lock face. A short heavy iron chain is draped behind the padlock in a loose U shape, with only a few big links. Very simple, bold, oversized shapes, thick dark outline, dark steel grey and gold colours with one bright highlight at the top left. No pink or magenta anywhere inside the subject, and any glow stays inside the outline and never bleeds onto the magenta. Must read clearly at 48 pixels. No text, letters, numbers or UI.

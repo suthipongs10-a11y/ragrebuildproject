@@ -1,6 +1,6 @@
 [
-  {"id": "classic", "board": null, "laps": null, "difficulties": ["normal", "hard", "hell"], "unlockedBy": null, "wind": null},
-  {"id": "gale_road", "board": "gale_road", "laps": "gale", "difficulties": ["normal"], "unlockedBy": {"map": "classic", "difficulty": "normal"}, "wind": {"tailwindSteps": 1, "headwindSteps": -1, "minSteps": 1, "tailwindChance": 0.5}},
+  {"id": "classic", "board": null, "laps": null, "difficulties": ["normal", "hard", "hell"], "unlockedBy": null, "wind": null, "art": {"card": "bg_classic_map_card", "emblem": "ui_classic_emblem"}},
+  {"id": "gale_road", "board": "gale_road", "laps": "gale", "difficulties": ["normal"], "unlockedBy": {"map": "classic", "difficulty": "normal"}, "wind": {"tailwindSteps": 1, "headwindSteps": -1, "minSteps": 1, "tailwindChance": 0.5}, "art": {"card": "bg_gale_map_card", "emblem": "ui_gale_emblem"}},
   {"id": "cinderfrost", "board": "cinderfrost", "laps": "cinder", "difficulties": ["normal"], "unlockedBy": {"map": "gale_road", "difficulty": "normal"}, "wind": null, "art": {"card": "bg_cinder_map_card", "emblem": "ui_cinderfrost_emblem", "frame": "board_frame_cinderfrost"}, "frostcrust": {"frozenCount": 6, "shatterDust": 2, "moltenMultiplier": 2, "moltenBurnPct": 5, "boardBurnCapPct": 15}},
   {"id": "ebbing_reach", "board": "ebbing_reach", "laps": "ebbing", "difficulties": ["normal"], "unlockedBy": {"map": "gale_road", "difficulty": "normal"}, "wind": null, "art": {"card": "bg_ebbing_map_card", "emblem": "ui_ebbing_emblem", "frame": "board_frame_ebbing"}, "tide": {"period": 3, "sweptDryTiles": 2, "shoalRarityChance": 0.15, "shoalRaritySteps": 1, "pityLaps": 2}, "crowdControl": {"kinds": ["chill", "mark"], "perRound": 1}}
 ]

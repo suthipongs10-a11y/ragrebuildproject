@@ -3,6 +3,11 @@
 อัปเดตล่าสุด: 2026-12-07
 
 ## ตอนนี้อยู่ที่
+### 2026-12-07 (ภาพ)
+- ภาพชุด 20 `raw/20_menu` ติดตั้งแล้ว (ART_REQUEST_20): การ์ดแมพ/ตรา classic + gale_road (ใส่ `art` ใน maps.json), การ์ด/ตรา ashen (ยังไม่มีแมพ ใช้ตอนทำ Ashen Abyss), ไอคอนกุญแจ `ui_lock_badge` (ไฟล์ส่งมาชื่อ status_locked ซ้ำกับไอคอนสถานะเดิม → เปลี่ยนชื่อ, `LOCK_FRAME` ใน PickCard), กรอบแผง `ui_panel_plate` เป็น 9-slice หลังการ์ดแมพ/ผู้นำ (`MENU.plate`)
+- หน้าเปิดเกมแบบเคลื่อนไหว (title scene) ขึ้นเว็บแล้ว — รอภาพชุด 19 (แผนที่โลก) · ภาพชุด 17 (Ashen pack A) ยังรอเจ้าของสร้าง
+- `board_frame_gale` มีภาพแล้วแต่ยังไม่ผูกกับ gale_road (ค้างจากเดิม)
+
 ### 2026-12-07 (กติกา)
 - Mage paths toned down (owner: too strong at high levels): skill/empowered `powerByLevel` [0.7,0.78,0.88,0.97,1.06] (was 1→1.4), chill/crit and ultimate numbers lowered ~15-25%; cleric paths unchanged. เมจสามสายอ่อนลงตามเลเวล (ต่ำตอนได้สาย โตถึงเต็มที่ Lv5) · ultimate -15% · เกจเดิม
 - ประตูสุดท้าย: แพ้แล้วยังมีหัวใจ = เสียหัวใจแล้วสู้บอสซ้ำทันที (ขนนกฟีนิกซ์ = สู้ซ้ำฟรี 1 ครั้ง)

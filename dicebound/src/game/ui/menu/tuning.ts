@@ -23,6 +23,8 @@ export const MENU = {
     y: 130, height: 500, maxWidth: 430, gap: 32, radius: 18, line: 6, pad: 20, pictureH: 190, nameSize: 40, descSize: 26, tagSize: 26,
     lock: { size: 84 }, selectedLift: 10, dimAlpha: 0.55,
   },
+  /** The 9-slice panel art behind pick cards: frame id, slice inset in texture pixels, and the draw scale that keeps the wood frame about card-padding wide. */
+  plate: { id: 'ui_panel_plate', slice: 60, scale: 0.45 },
   /** Segmented choices (difficulty, board) and steppers. */
   choice: { height: 120, gap: 18, labelSize: 28, emblem: 72, segMin: 150, segMax: 260, groupGap: 40, labelY: 646, ascValue: 170 },
   hint: { y: 814, size: 30, width: 1500 },
