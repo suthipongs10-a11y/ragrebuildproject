@@ -14,6 +14,7 @@ import { startLapWind } from './wind';
 import { startLapFrost } from './frostcrust';
 import { startTide } from './tideBoard';
 import { roamersAfterTurn, roamersStartLap } from './roamers';
+import { freshSpirits, spiritsOn } from './spirits';
 
 export function freshTurn(): TurnState {
   return { roll: null, crit: false, face: null, tileBoost: 1, warp: false, teamAtkPct: 0, enemyAtkPct: 0, passedGate: false };
@@ -104,6 +105,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     dust: { iron: 0, hide: 0, gem: 0 },
     helpers: [],
     rollHistory: [],
+    spirits: spiritsOn(content) ? freshSpirits(content, seed) : null,
     skillLevels: startingSkillLevels(content),
     nudges: 0,
     charms: [],
@@ -114,6 +116,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     hareLap: 0,
     giftOffer: [],
     giftPicks: 0,
+    giftSource: null,
   };
   const rng = createRng(state.rng);
   // Modifiers come first: they may change the purse, hearts and rerolls below. Normal and Hard draw nothing here.

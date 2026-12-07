@@ -1,0 +1,59 @@
+{
+  "enabled": true,
+  "streamSalt": 2654435769,
+  "bandFromLaps": [1, 4, 7],
+  "chasing": {
+    "roll": { "chanceMult": 1, "pityMult": 1 },
+    "reroll": { "chanceMult": 1, "pityMult": 1 },
+    "nudge": { "chanceMult": 0.6, "pityMult": 0.5 },
+    "force": { "chanceMult": 0.25, "pityMult": 0 }
+  },
+  "fanfare": { "pair": 1, "triple": 2, "straight": 2, "jackpot": 3 },
+  "jackpot": { "face": 6, "potSharePct": [50, 60, 75], "forcedShareMult": 0.5, "naturalBy": ["roll", "reroll", "nudge"] },
+  "triple": {
+    "id": "spirit_triple",
+    "lineKey": "spirit.spirit_triple.line",
+    "chance": { "basePct": 45, "perLapPct": 2, "pityPct": 15, "capPct": 90 },
+    "offer": 3,
+    "pool": [
+      { "id": "moggin_gold", "kind": "gold", "values": [30, 45, 60] },
+      { "id": "moggin_force", "kind": "force_die", "values": [1, 1, 2] },
+      { "id": "moggin_rerolls", "kind": "rerolls", "values": [2, 3, 3] },
+      { "id": "moggin_skill", "kind": "skill_level", "values": [1, 1, 2], "classes": [1, 1, 1] },
+      { "id": "moggin_item", "kind": "item", "rarities": ["advanced", "rare", "rare"] },
+      { "id": "moggin_tile", "kind": "tile_upgrade", "values": [1, 1, 2] },
+      { "id": "moggin_face", "kind": "die_face", "faces": ["gold", "double", "crown"] },
+      { "id": "moggin_xp", "kind": "xp_all", "values": [2, 2, 3] }
+    ]
+  },
+  "straight": {
+    "id": "spirit_straight",
+    "lineKey": "spirit.spirit_straight.line",
+    "chance": { "basePct": 35, "perLapPct": 2, "pityPct": 12, "capPct": 85 },
+    "offer": 3,
+    "pool": [
+      { "id": "ladder_nudges", "kind": "nudges", "values": [1, 2, 2] },
+      { "id": "ladder_heal", "kind": "heal_pct", "values": [25, 35, 45] },
+      { "id": "ladder_xp", "kind": "xp_all", "values": [1, 2, 2] },
+      { "id": "ladder_dust", "kind": "dust", "values": [3, 4, 6] },
+      { "id": "ladder_face", "kind": "die_face", "faces": ["warp", "warp", "star"] },
+      { "id": "ladder_tile", "kind": "tile_upgrade", "values": [1, 1, 2] },
+      { "id": "ladder_rerolls", "kind": "rerolls", "values": [2, 2, 3] }
+    ]
+  },
+  "jackpotSpirit": {
+    "id": "spirit_jackpot",
+    "lineKey": "spirit.spirit_jackpot.line",
+    "offer": 4,
+    "pool": [
+      { "id": "auntie_relic", "kind": "relic" },
+      { "id": "auntie_item", "kind": "item", "rarities": ["legendary", "legendary", "mythic"] },
+      { "id": "auntie_heart", "kind": "heart", "values": [1, 1, 1], "fullGold": [80, 100, 120] },
+      { "id": "auntie_face", "kind": "die_face", "faces": ["crown", "crown", "crown"] },
+      { "id": "auntie_tiles", "kind": "tile_upgrade", "values": [2, 3, 3] },
+      { "id": "auntie_force", "kind": "force_die", "values": [2, 3, 3] },
+      { "id": "auntie_charm", "kind": "charm" },
+      { "id": "auntie_skill", "kind": "skill_level", "values": [1, 1, 1], "classes": [1, 2, 2] }
+    ]
+  }
+}

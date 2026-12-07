@@ -3,21 +3,22 @@ import { describe, expect, it } from 'vitest';
 import { playRun, randomBot, type Bot } from '../../src/sim/bots/randomBot';
 import { smartBot } from '../../src/sim/bots/smartBot';
 import type { GameEvent } from '../../src/sim/types';
-import { content } from './helpers';
+import type { Content } from '../../src/data/content';
+import { content, noSpirits } from './helpers';
 
 const MAX_ACTIONS = 12000;
 const LONG_TEST_MS = 120_000;
 const MAPS = ['classic', 'gale_road', 'cinderfrost', 'ebbing_reach'] as const;
 type MapId = (typeof MAPS)[number];
 
-function record(map: MapId, seed: number, bot: Bot): { count: number; hash: string; json: string } {
+function record(map: MapId, seed: number, bot: Bot, using: Content = content): { count: number; hash: string; json: string } {
   const log: GameEvent[] = [];
-  const summary = playRun(content, seed, bot, MAX_ACTIONS, (events) => log.push(...events), { mapId: map });
+  const summary = playRun(using, seed, bot, MAX_ACTIONS, (events) => log.push(...events), { mapId: map });
   const json = JSON.stringify({ log, state: summary.state });
   return { count: log.length, hash: createHash('sha256').update(JSON.stringify(log)).digest('hex').slice(0, 16), json };
 }
 
-/** Pinned runs with the Gadabout Purse and the wanderers on (as shipped): map, seed, event count, log hash. */
+/** Pinned runs with the Gadabout Purse and the wanderers on (as shipped) and the fortune spirits off: map, seed, event count, log hash. */
 const ROAMER_GOLDENS: Array<[MapId, number, number, string]> = [
   ['classic', 7, 3481, '285c445109935ad9'],
   ['gale_road', 7, 4314, 'df1b629913837240'],
@@ -37,9 +38,10 @@ describe('runs with the purse and the wanderers', () => {
   }, LONG_TEST_MS);
 
   it('match their pinned golden runs', () => {
+    const off = noSpirits();
     for (const golden of ROAMER_GOLDENS) {
       const [map, seed] = golden;
-      const run = record(map, seed, smartBot);
+      const run = record(map, seed, smartBot, off);
       expect([map, seed, run.count, run.hash]).toEqual(golden);
     }
   }, LONG_TEST_MS);

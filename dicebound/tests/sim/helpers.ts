@@ -43,10 +43,33 @@ export function forceMove(state: RunState, face: number, using: Content = conten
 }
 
 type Raw = Record<string, unknown>;
-const switchedOff = (key: 'bounty' | 'wanderers'): Raw => ({ ...(RAW_CONTENT[key] as Raw), enabled: false });
+const switchedOff = (key: 'bounty' | 'wanderers' | 'spirits'): Raw => ({ ...(RAW_CONTENT[key] as Raw), enabled: false });
 
-/** The Gadabout Purse and the wanderers switched off (bounty.json / wanderers.json `enabled`). */
-export const ROAMERS_OFF: Partial<typeof RAW_CONTENT> = { bounty: switchedOff('bounty'), wanderers: switchedOff('wanderers') };
+/** Fortune spirits switched off (fortune_spirits.json `enabled`): combos pay exactly as before spirits existed. */
+export const SPIRITS_OFF: Partial<typeof RAW_CONTENT> = { spirits: switchedOff('spirits') };
+
+/** Content without fortune spirits (the purse and the wanderers as shipped). */
+export const noSpirits = (): Content => contentWith(SPIRITS_OFF);
+
+/**
+ * Content with fortune_spirits.json fields patched (one level deep), the rest as shipped. `quiet`: the purse and the
+ * wanderers off too, so a test's landing is never a claim or a hare.
+ */
+export function spiritsWith(patch: Raw, quiet = false): Content {
+  const raw = RAW_CONTENT.spirits as Raw;
+  const merged = Object.fromEntries(Object.entries(patch).map(([key, value]) => {
+    const base = raw[key];
+    return [key, base && typeof base === 'object' && !Array.isArray(base) && value && typeof value === 'object' && !Array.isArray(value) ? { ...(base as Raw), ...(value as Raw) } : value];
+  }));
+  const board = quiet ? { bounty: switchedOff('bounty'), wanderers: switchedOff('wanderers') } : {};
+  return contentWith({ ...board, spirits: { ...raw, ...merged } });
+}
+
+/**
+ * The Gadabout Purse and the wanderers switched off (bounty.json / wanderers.json `enabled`), and the fortune spirits
+ * that came after them: runs play exactly as before any of them existed.
+ */
+export const ROAMERS_OFF: Partial<typeof RAW_CONTENT> = { bounty: switchedOff('bounty'), wanderers: switchedOff('wanderers'), ...SPIRITS_OFF };
 
 /** Content without the purse and the wanderers: runs must play exactly as before they existed. */
 export const noRoamers = (): Content => contentWith(ROAMERS_OFF);

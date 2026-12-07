@@ -1,3 +1,5 @@
+import { isBlessing } from '../sim/spiritTypes';
+import { blessingCard } from './blessingCard';
 import { t } from '../app/i18n';
 import type { Content } from '../data/content';
 import { campPrices } from '../sim/extras';
@@ -67,7 +69,10 @@ export function phaseChoice(content: Content, assets: GameAssets, state: RunStat
     return { title: `${name}   ·   ${t('ui.cost', { cost: state.gold })}`, cards, buttons: [{ label: t('ui.leave'), enabled: true, onPress: () => send({ type: 'leaveShop' }) }], ...host };
   }
   if (state.phase === 'gift') {
-    const cards = state.giftOffer.map((gift, index) => giftCard(content, assets, gift, () => send({ type: 'chooseReward', index })));
+    const cards = state.giftOffer.map((gift, index) => {
+      const pick = (): void => send({ type: 'chooseReward', index });
+      return isBlessing(gift) ? blessingCard(assets, gift, pick) : giftCard(content, assets, gift, pick);
+    });
     return { title: t('gift.title'), subtitle: t('gift.picks', { n: state.giftPicks }), cards, buttons: [], mascot: assets.frame(ROAMER_ART.glimmerhare.idle[0]) };
   }
   return null;

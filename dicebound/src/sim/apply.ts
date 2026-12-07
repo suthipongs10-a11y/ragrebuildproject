@@ -10,7 +10,7 @@ import { createRng } from './rng';
 import type { Action, GameEvent, RunState, StepResult } from './types';
 import { afterTile, continueTurn, finishTurn, movePawn, rollDie, setRoll } from './turn';
 import { bountyReach } from './bounty';
-import { chooseGift } from './gifts';
+import { chooseGift, openSpiritGift } from './gifts';
 
 export class IllegalActionError extends Error {}
 
@@ -157,11 +157,11 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       finishTurn(content, next, rng, events);
       break;
     case 'chooseReward':
-      // The same pick action answers a charm offer and a camp.
-      // The same pick action answers a hare's gifts.
+      // The same pick action answers a charm offer, a camp, and a hare's or a spirit's gifts.
       if (next.phase === 'charm') chooseCharm(content, next, action.index, events);
       else if (next.phase === 'gift') {
-        if (chooseGift(content, next, rng, action.index, events)) continueTurn(content, next, rng, events);
+        // A hare's last pick may be followed by a spirit that arrived on the same move.
+        if (chooseGift(content, next, rng, action.index, events) && !openSpiritGift(content, next, events)) continueTurn(content, next, rng, events);
       } else chooseReward(content, next, action.index, events);
       break;
     case 'rerollReward':

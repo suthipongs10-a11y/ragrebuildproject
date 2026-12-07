@@ -31,6 +31,21 @@ describe('run save migration', () => {
     expect(() => applyAction(content, loaded!, { type: 'roll' })).not.toThrow();
   });
 
+  it('brings a version 10 run up without spirits (made at its next combo) and keeps an open hare gift a hare gift', async () => {
+    const plain = structuredClone(createRun(content, 5, { startCharmOffer: false }).state) as unknown as Record<string, unknown>;
+    delete plain['spirits'];
+    delete plain['giftSource'];
+    const loaded = await load(JSON.stringify({ saveVersion: 10, state: plain }));
+    expect(loaded).toMatchObject({ spirits: null, giftSource: null });
+    // A triple on the loaded run makes the spirit state from the run seed.
+    const rolled = applyAction(content, loaded!, { type: 'roll' }).state;
+    const value = rolled.turnState.roll ?? 1;
+    const moved = applyAction(content, { ...rolled, rollHistory: [value, value] }, { type: 'move' }).state;
+    expect(moved.spirits).not.toBeNull();
+    const hare = { ...plain, phase: 'gift', giftOffer: [{ kind: 'force_die', value: 1 }], giftPicks: 1 };
+    expect(migrateRun({ saveVersion: 10, state: hare as unknown as RunState })).toMatchObject({ giftSource: 'hare' });
+  });
+
   it('round-trips a current run unchanged', async () => {
     const store = new MemoryStore();
     const saves = new SaveService(store);

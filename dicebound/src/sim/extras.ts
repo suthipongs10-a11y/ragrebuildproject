@@ -16,7 +16,7 @@ function draw<T>(rng: Rng, pool: T[], count: number): T[] {
   return out;
 }
 
-const unownedRelics = (content: Content, state: RunState): string[] => Object.keys(content.relics).filter((id) => !state.relics.includes(id));
+export const unownedRelics = (content: Content, state: RunState): string[] => Object.keys(content.relics).filter((id) => !state.relics.includes(id));
 
 export function gainRelic(content: Content, state: RunState, relicId: string, events: GameEvent[]): void {
   const relic = content.relics[relicId];

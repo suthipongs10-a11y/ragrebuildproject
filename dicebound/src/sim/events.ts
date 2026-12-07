@@ -3,6 +3,7 @@ import type { Rarity } from '../data/gameSchema';
 import type { Combo, DustId, ElitePlan, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
 import type { TideEvent } from './tideEvents';
 import type { RoamerEvent } from './roamerEvents';
+import type { SpiritEvent } from './spiritEvents';
 
 /** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, the bazaar, a charm, or a Glimmerhare gift. */
 export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm' | 'gift';
@@ -10,11 +11,11 @@ export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm' |
 export type Side = 'team' | 'enemy';
 
 /** Where dust found off the forge came from. */
-export type DustGainSource = 'shatter' | 'slag_vent' | 'kill' | 'pearl_bed' | 'elite' | 'bounty';
+export type DustGainSource = 'shatter' | 'slag_vent' | 'kill' | 'pearl_bed' | 'elite' | 'bounty' | 'spirit';
 
 /** Which version of a skill went off: a caster with a legendary weapon adds an extra effect, a mythic weapon casts the ultimate. */
 export type SkillTier = 'normal' | 'legendary' | 'mythic';
-export type SkillLevelSource = 'recruit_tile' | 'triple' | 'shop' | 'charm';
+export type SkillLevelSource = 'recruit_tile' | 'triple' | 'shop' | 'charm' | 'spirit';
 
 /** Enough for a view to put the enemy on screen without reading the state. */
 export interface SpawnedEnemy {
@@ -26,6 +27,7 @@ export interface SpawnedEnemy {
 export type GameEvent =
   | TideEvent
   | RoamerEvent
+  | SpiritEvent
   | { type: 'RunStarted'; seed: number }
   | { type: 'DiceRolled'; value: number; crit: boolean; source: 'roll' | 'reroll' | 'forced' | 'warp'; face: string | null }
   | { type: 'ForceDiceChanged'; delta: number; total: number }
