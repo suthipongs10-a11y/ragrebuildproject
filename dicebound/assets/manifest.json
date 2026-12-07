@@ -75,6 +75,10 @@
   "fortune": [
    "atlases/fortune-0.webp",
    "atlases/fortune-1.webp"
+  ],
+  "paths": [
+   "atlases/paths-0.webp",
+   "atlases/paths-1.webp"
   ]
  },
  "frames": {
@@ -14801,6 +14805,420 @@
    "h": 384,
    "anchor": "center",
    "blend": "add"
+  },
+  "fx_ult_mage_fire_0": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1160,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_fire_1": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1546,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_fire_2": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 2,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_fire_3": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 388,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_fire_4": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 774,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_fire_5": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1160,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_frost_0": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1546,
+   "y": 1546,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_frost_1": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 2,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_frost_2": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 388,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_frost_3": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 774,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_frost_4": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 1160,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_frost_5": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 1546,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_storm_0": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 2,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_storm_1": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 388,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_storm_2": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 774,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_storm_3": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 1160,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_storm_4": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 1546,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_mage_storm_5": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 2,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_lantern_0": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 388,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_lantern_1": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 774,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_lantern_2": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1160,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_lantern_3": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1546,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_lantern_4": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 2,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_lantern_5": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 388,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_sun_0": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 774,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_sun_1": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1160,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_sun_2": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1546,
+   "y": 774,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_sun_3": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 2,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_sun_4": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 388,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_ult_cleric_sun_5": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 774,
+   "y": 1160,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "path_emblem_fire": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 388,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "path_emblem_frost": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 518,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "path_emblem_storm": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 778,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "path_emblem_lantern": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 648,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "path_emblem_sun": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 908,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "status_scorch": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 1428,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "status_frozen": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 1298,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "status_brand": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 1038,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "status_vigil": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 1558,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "status_chill": {
+   "atlas": "atlases/paths-1.webp",
+   "x": 1168,
+   "y": 774,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_path_awaken_0": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_awaken_1": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 388,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_awaken_2": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 774,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_awaken_3": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1160,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_awaken_4": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 1546,
+   "y": 2,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_path_awaken_5": {
+   "atlas": "atlases/paths-0.webp",
+   "x": 2,
+   "y": 388,
+   "w": 384,
+   "h": 384,
+   "anchor": "center",
+   "blend": "add"
   }
  },
  "images": {
@@ -15083,6 +15501,16 @@
    "file": "images/logo_dicebound.webp",
    "w": 1072,
    "h": 300
+  },
+  "portrait_cleric_cutin": {
+   "file": "images/portrait_cleric_cutin.webp",
+   "w": 728,
+   "h": 768
+  },
+  "portrait_mage_cutin": {
+   "file": "images/portrait_mage_cutin.webp",
+   "w": 768,
+   "h": 700
   },
   "portrait_spirit_jackpot": {
    "file": "images/portrait_spirit_jackpot.webp",

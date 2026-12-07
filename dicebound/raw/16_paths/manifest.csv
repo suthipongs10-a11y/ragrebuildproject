@@ -1,0 +1,11 @@
+﻿pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+16_paths,P01-fx_ult_mage_fire,ข้อ 1: ท่าไม้ตายสายไฟ ฝนดาวตกหกแต้ม (6 เฟรม),fx_ult_mage_fire.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_16.md#1
+16_paths,P02-fx_ult_mage_frost,ข้อ 2: ท่าไม้ตายสายน้ำแข็ง (6 เฟรม),fx_ult_mage_frost.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_16.md#2
+16_paths,P03-fx_ult_mage_storm,ข้อ 3: ท่าไม้ตายสายสายฟ้า (6 เฟรม),fx_ult_mage_storm.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_16.md#3
+16_paths,P04-fx_ult_cleric_lantern,ข้อ 4: ราตรีพันโคมไฟ (6 เฟรม),fx_ult_cleric_lantern.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_16.md#4
+16_paths,P05-fx_ult_cleric_sun,ข้อ 5: หน้าที่เจ็ดของลูกเต๋า (6 เฟรม),fx_ult_cleric_sun.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_16.md#5
+16_paths,P06-portrait_mage_cutin,ข้อ 6: ภาพคัตอิน นักเวท,portrait_mage_cutin.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_16.md#6
+16_paths,P07-portrait_cleric_cutin,ข้อ 7: ภาพคัตอิน นักบวช,portrait_cleric_cutin.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_16.md#7
+16_paths,P08-ui_path_emblems,ข้อ 8: ตราประจำสาย 5 แบบ,ui_path_emblems.png,1536x512,magenta,"slice 5x1: path_emblem_fire, path_emblem_frost, path_emblem_storm, path_emblem_lantern, path_emblem_sun",128x128 each,docs/ART_REQUEST_16.md#8
+16_paths,P09-ui_status_icons_paths,ข้อ 9: ไอคอนสถานะใหม่ 5 แบบ,ui_status_icons_paths.png,1536x512,magenta,"slice 5x1: status_scorch, status_frozen, status_brand, status_vigil, status_chill",128x128 each,docs/ART_REQUEST_16.md#9
+16_paths,P10-fx_path_awaken,ข้อ 10: เอฟเฟกต์ปลุกสาย (6 เฟรม),fx_path_awaken.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_16.md#10

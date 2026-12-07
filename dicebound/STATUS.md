@@ -3,6 +3,9 @@
 อัปเดตล่าสุด: 2026-12-07
 
 ## ตอนนี้อยู่ที่
+### 2026-12-07 (กติกา)
+- ประตูสุดท้าย: แพ้แล้วยังมีหัวใจ = เสียหัวใจแล้วสู้บอสซ้ำทันที (ขนนกฟีนิกซ์ = สู้ซ้ำฟรี 1 ครั้ง)
+
 **สายสกิล (skill paths) เฟส A — sim/data/tests/bot/save/locale เท่านั้น ชั้น game ยังไม่ทำ (2026-12-07)**
 - ดีไซน์: `docs/forge/mage.md`, `cleric.md`, `framework_ux.md` (D14) · ข้อมูล `src/data/game/paths.json` (schema `pathSchema.ts`, สวิตช์ `enabled` — `false` = พฤติกรรมเดิมทุกประการ golden เดิมผ่านไม่แก้)
 - จอมเวท: Cinderseer (ไฟ/Scorch) · Rimeweaver (น้ำแข็ง/Chill+Frozen) · Thunderwright (สายฟ้า/คริ) · นักบวช: Lanternkeeper (โล่+ฮีล/Vigil) · Sunbrand (Brand: ฮีลศัตรูกลายเป็นดาเมจ) · knight/warrior/archer ไม่มีสาย · `chooseSkill` Lv1 ยังอยู่
@@ -351,3 +354,4 @@ M7 ต้องการจากเจ้าของโปรเจกต์: 
 - Fortune spirits show merged and deployed (slot marquee over the 16 tiles and frame, slam word on a code ribbon, spirit cut-in, hovering spirit, spirit gift screen, rare-roll caption moved above the dice chips). Uses fallbacks until art pack 15 lands (ids in `src/game/anim/spiritArt.ts`). Star Blessing card now lists each tile once with its star count. Known: a top-row "Legendary" tag overlaps the strip's TRIPLE! label; the skill-level banner draws under the die. Not tested: audio, gamepad, forced jackpot, charmed triple, spirit queued behind a hare gift, resuming mid-gift.
 - Art pack 15 (fortune) installed: `raw/15_fortune/` + manifest, 3 portraits, 3 spirit sheets (idle/cast/bless), summon / jackpot / blessing-shower fx, combo plate. The slam word now fits inside the painted plate's dark window (`slam.artWindow`). Report warns of a few magenta-ish pixels on the portraits (Auntie's 3199): not visible in the cut-in at 1920x1080. Seen on screen: jackpot slam + payout line, Laddermere cut-in (Thai), spirit gift screen. Not seen: Moggin's and Auntie's cut-ins with the new portraits, the cast/bless frames mid-animation.
 - Familiars merged and deployed (Ember Wisp / Dew Sprite / Gale Hawk perch on a hero; save v12). Perch art enlarged (scale 0.42 -> 0.6, a little higher) after seeing them on screen: they now read as three creatures, but with four heroes they still cluster over the back row because the team stands close together.
+- สายสกิล เฟส A — หน้าจอ (สร้างแล้ว ยังไม่ผ่านการเล่นจริงครบ): หน้าเลือกสาย (phase path, คีย์บอร์ด/แท็ป, EN+TH), ตราสายและแถบ 3 ช่องอัลติเมต, คัตอินอัลติเมต + เอฟเฟกต์ procedural 5 สาย (ใช้ art id fx_ult_*/path_emblem_*/status_* ทันทีที่มีภาพ), ไอคอนสถานะบนศัตรู, ป้ายเล็กของ trait/synergy/burn/brand/vigil. เพิ่ม 16_paths ใน packs (pipeline ข้ามโฟลเดอร์ที่ไม่มีได้). ทดสอบ: มจอมเวทเลเวล 2 -> เลือกสายด้วยคีย์บอร์ด -> สู้ต่อได้ ไม่ค้าง; resume กลางเฟส path ได้. ยังไม่ได้ดู: เอฟเฟกต์พายุ/ตะเกียง/อาทิตย์ ในเกมจริงจากอีเวนต์จริง, gamepad, เสียง, reduced motion.

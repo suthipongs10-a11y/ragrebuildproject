@@ -80,14 +80,12 @@ function loseHeart(content: Content, state: RunState, events: GameEvent[]): void
   else reviveTeam(content, state, events);
 }
 
-/** The fight at the gate runs to a result: this is the lap's exam. */
-function fightGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
-  countMoltenAtGate(content, state);
+/** One fight against the lap's guardian, from spawn to clean-up; true when the team won it. */
+function gateBattle(content: Content, state: RunState, rng: Rng, events: GameEvent[]): boolean {
   spawnGate(content, state, events);
   fieldHelpers(content, state, events);
   fieldFamiliars(content, state, events);
   pathsFightStart(content, state, true, events);
-  const kind = lapDef(content, state).gate.kind;
   let won = false;
   for (let round = 1; round <= content.rules.gateMaxRounds; round++) {
     const outcome = playRound(content, state, round, events, rng);
@@ -100,15 +98,27 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   clearField(state);
   clearFamiliars(state);
   pathsFightEnd(state, events);
-  if (won) fireCharms(content, state, rng, 'gateWon', {}, events);
-  if (won) applyInstant(content, state, { kind: 'force_die', value: content.rules.forceDicePerGateWon + mod(content, state, 'forceDicePerGate') }, 'effect', events);
-  else {
+  return won;
+}
+
+/** The fight at the gate runs to a result: this is the lap's exam. */
+function fightGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  countMoltenAtGate(content, state);
+  const kind = lapDef(content, state).gate.kind;
+  const finalGate = state.lap >= runLaps(content, state).length;
+  let won = gateBattle(content, state, rng, events);
+  // The final gate has no lap after it to recover in, so each heart left buys another go at its guardian.
+  while (!won) {
     loseHeart(content, state, events);
     if (state.phase === 'ended') return;
+    if (!finalGate) break;
+    events.push({ type: 'FinalGateRetry', hearts: state.hearts });
+    won = gateBattle(content, state, rng, events);
   }
-  if (state.lap >= runLaps(content, state).length) {
-    // A lost final gate still ends the run: there is no lap left to recover in.
-    endRun(content, state, won ? 'won' : 'lost', events);
+  if (won) fireCharms(content, state, rng, 'gateWon', {}, events);
+  if (won) applyInstant(content, state, { kind: 'force_die', value: content.rules.forceDicePerGateWon + mod(content, state, 'forceDicePerGate') }, 'effect', events);
+  if (finalGate) {
+    endRun(content, state, 'won', events);
     return;
   }
   // The guardian's treasure is rolled at the strength of the lap it guarded.

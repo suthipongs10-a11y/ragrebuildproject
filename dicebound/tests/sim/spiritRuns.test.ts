@@ -19,11 +19,12 @@ function record(map: MapId, seed: number, bot: Bot, difficulty: DifficultyId = '
   return { count: log.length, hash: createHash('sha256').update(JSON.stringify(log)).digest('hex').slice(0, 16), json };
 }
 
+// The cinderfrost pin moved when the final gate began to allow retries (a lost final gate used to end the run).
 /** Pinned runs with everything as shipped before the skill paths, fortune spirits on: map, difficulty, seed, event count, log hash. */
 const SPIRIT_GOLDENS: Array<[MapId, DifficultyId, number, number, string]> = [
   ['classic', 'normal', 7, 3493, 'e6088fd74a3a9868'],
   ['gale_road', 'normal', 7, 4337, '579f5609828d2721'],
-  ['cinderfrost', 'normal', 7, 4274, '744d73c50ac96f01'],
+  ['cinderfrost', 'normal', 7, 4723, '913a9918426cbaf6'],
   ['ebbing_reach', 'normal', 7, 3952, 'db38f208b3dc3ae6'],
   ['classic', 'hard', 7, 6179, '25c7cf66dc247299'],
 ];

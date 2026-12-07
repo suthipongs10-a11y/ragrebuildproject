@@ -16,6 +16,7 @@ import { CombatFx } from './CombatFx';
 import { SkillCues } from './SkillCues';
 import { ItemCues } from './itemdrop/ItemCues';
 import { StrikeCues } from './StrikeCues';
+import { PathCues } from './PathCues';
 import { ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
@@ -37,6 +38,8 @@ export class EventPlayer {
   readonly living: LivingCues;
   private readonly gains: GainCues;
   private readonly helpers: HelperCues;
+  /** Skill paths: awaken flash, hero emblems and ultimate pips, the ultimate, status icons; the scene syncs it with the state. */
+  readonly paths: PathCues;
 
   constructor(
     private readonly content: Content,
@@ -58,11 +61,17 @@ export class EventPlayer {
     this.items = new ItemCues(content, tweener, board, battle, hud, cue);
     this.strikes = new StrikeCues(battle, tweener, hud);
     this.helpers = new HelperCues(content, battle, hud, this.combat, battle.assets, tweener);
+    this.paths = new PathCues(content, tweener, board, battle, hud, cue);
   }
 
   /** The dragon awakening cut-in: the scene puts it above everything. */
   get dragonCutIn(): HelperCues['cutIn'] {
     return this.helpers.cutIn;
+  }
+
+  /** The ultimate's cut-in: the scene puts it above everything. */
+  get pathCutIn(): PathCues['ultimate']['cutIn'] {
+    return this.paths.ultimate.cutIn;
   }
 
   /** The fortune spirit, the slam word and the jackpot coins: the scene puts them above the choice overlay. */
@@ -107,6 +116,7 @@ export class EventPlayer {
     this.tide.update(deltaMs);
     this.living.update(deltaMs * speed);
     this.extras.spirits.update(deltaMs * speed);
+    this.paths.update(deltaMs * speed);
   }
 
   async play(events: GameEvent[], after: RunState): Promise<void> {
@@ -115,6 +125,7 @@ export class EventPlayer {
     this.living.settle();
     this.combat.endBatch();
     this.skills.endBatch();
+    this.paths.endBatch();
   }
 
   private unitName(state: RunState, uid: number): string {
@@ -131,6 +142,7 @@ export class EventPlayer {
     const { hud, board, battle, tweener } = this;
     this.landing.react(event);
     if (await this.extras.before(event, after)) return;
+    if (await this.paths.play(event, after)) return;
     if (await this.helpers.play(event, after)) return;
     if (await this.skills.play(event, after)) return;
     if (await this.items.play(event, after)) return;

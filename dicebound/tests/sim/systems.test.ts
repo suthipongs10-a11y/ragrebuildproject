@@ -13,7 +13,7 @@ const FATE_TILE = 9;
 const BAZAAR_TILE = 14;
 const RUNS = 1000;
 const RANDOM_RUNS = 300;
-const LONG_TEST_MS = 120_000;
+const LONG_TEST_MS = 300_000; // the 1000-run bot test needs well over a minute, more on a loaded machine
 const MAX_ACTIONS = 4000;
 
 const dummy = (over: Partial<EnemyState> = {}): EnemyState => ({ uid: 900, monsterId: 'sand_wolf', hp: 9999, maxHp: 9999, atk: 0, armor: 0, age: 0, windingUp: false, enraged: false, charge: 0, poison: 0, ...over });
