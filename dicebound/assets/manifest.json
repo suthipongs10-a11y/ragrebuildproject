@@ -79,6 +79,9 @@
   "paths": [
    "atlases/paths-0.webp",
    "atlases/paths-1.webp"
+  ],
+  "skill_icons": [
+   "atlases/skill_icons-0.webp"
   ]
  },
  "frames": {
@@ -15219,6 +15222,231 @@
    "h": 384,
    "anchor": "center",
    "blend": "add"
+  },
+  "icon_skill_ground_slam": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 1172,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_sweeping_slash": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 1822,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_holy_light": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 1302,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_meteor": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 1432,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_arrow_rain": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 652,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_shield_wall": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 1692,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_execute": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 1042,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_blessing": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 782,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_chain_lightning": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 912,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_skill_piercing_shot": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 1562,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_path_kindled_comet": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 522,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_path_glasswind_hail": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 262,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_path_branching_bolt": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_path_hearthglow": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 392,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_path_brand_of_dawn": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 132,
+   "y": 2,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_trait_hearthbrand": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 2,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_trait_rimekiss": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 132,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_trait_static_pips": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 262,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_trait_watchful_wick": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 522,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_trait_tithe_of_light": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 392,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_ult_starfall_of_six_pips": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 912,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_ult_winters_last_roll": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 1172,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_ult_drumroll_of_the_sky_giants": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 652,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_ult_night_of_a_thousand_lanterns": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 782,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "icon_ult_the_seventh_face": {
+   "atlas": "atlases/skill_icons-0.webp",
+   "x": 1042,
+   "y": 132,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
   }
  },
  "images": {
