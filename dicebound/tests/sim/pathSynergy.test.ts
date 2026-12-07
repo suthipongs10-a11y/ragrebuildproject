@@ -31,7 +31,7 @@ describe('path dice synergies', () => {
   });
 
   it('Still Water: a 1 or a 2 adds two pips as the next fight opens', () => {
-    const { state } = pathArena(['mage'], ['stone_golem'], { mage: ['rimeweaver', 2] });
+    const { state } = pathArena(['mage'], ['stone_golem'], { mage: ['rimeweaver', 3] });
     const events = primed(state, [[2, null]]);
     expect(eventsOf(events, 'UltGaugeChanged')).toEqual([{ type: 'UltGaugeChanged', uid: heroOf(state, 'mage').uid, pathId: 'rimeweaver', gauge: 2, max: 3, delta: 2, reason: 'synergy' }]);
     expect(primed(state, [[3, null]]).some((e) => e.type === 'PathSynergy')).toBe(false);

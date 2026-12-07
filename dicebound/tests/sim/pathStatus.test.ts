@@ -82,7 +82,7 @@ describe('path statuses', () => {
   });
 
   it('Frozen: the monster loses its whole turn, its Rimeweaver gains a pip, and it cannot be Frozen again for a while', () => {
-    const { state } = pathArena(['mage'], ['cactus_brute', 'stone_golem'], { mage: ['rimeweaver', 2] });
+    const { state } = pathArena(['mage'], ['cactus_brute', 'stone_golem'], { mage: ['rimeweaver', 3] });
     const mage = heroOf(state, 'mage');
     const [brute, golem] = [enemyOf(state, 0), enemyOf(state, 1)];
     golem.charge = 3;

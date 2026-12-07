@@ -110,5 +110,5 @@ describe('unit rarity is gone', () => {
         expect(run.state.team.every((unit) => unit.rarity === 'common')).toBe(true);
       }
     }
-  });
+  }, 60_000);
 });

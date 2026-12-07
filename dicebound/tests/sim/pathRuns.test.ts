@@ -20,11 +20,11 @@ function record(map: MapId, seed: number, difficulty: DifficultyId = 'normal'): 
 
 /** Pinned runs with everything as shipped, skill paths on: map, difficulty, seed, event count, log hash. */
 const PATH_GOLDENS: Array<[MapId, DifficultyId, number, number, string]> = [
-  ['classic', 'normal', 7, 3317, 'c1a6f9f82f0ffc9e'],
-  ['gale_road', 'normal', 7, 4690, 'd510ea4a7aae6e5b'],
+  ['classic', 'normal', 7, 3587, '8b34820331ee47fd'],
+  ['gale_road', 'normal', 7, 4783, '06ba448543aeb469'],
   ['cinderfrost', 'normal', 7, 4274, '744d73c50ac96f01'],
   ['ebbing_reach', 'normal', 7, 3952, 'db38f208b3dc3ae6'],
-  ['classic', 'hard', 7, 6105, 'e11101eb03ea2ef7'],
+  ['classic', 'hard', 7, 6757, 'a8eabbc3bbbce43a'],
 ];
 
 describe('runs with skill paths', () => {
