@@ -21,12 +21,14 @@ function record(map: MapId, seed: number, difficulty: DifficultyId = 'normal'): 
 /** Pinned runs with everything as shipped, skill paths on: map, difficulty, seed, event count, log hash. */
 // Pin moved when the final gate began to allow retries (a lost final gate used to end the run), and again with second
 // paths: PathOffered / PathChosen carry `second` (classic hashes), and on gale_road a class learns a second path (+6 events).
+// Pin moved again when the mage paths were toned down (steeper power curve, lower chill/crit/ultimate numbers): a path cast now
+// hits softer, so classic and gale_road fights (and the hard classic run) play out differently; cinderfrost and ebbing_reach did not move.
 const PATH_GOLDENS: Array<[MapId, DifficultyId, number, number, string]> = [
-  ['classic', 'normal', 7, 4224, '6701bf9aa3273c60'],
-  ['gale_road', 'normal', 7, 4789, '39fd99c431af82e3'],
+  ['classic', 'normal', 7, 3479, '5bd464cdff1ad0c8'],
+  ['gale_road', 'normal', 7, 4196, '17192453a43977de'],
   ['cinderfrost', 'normal', 7, 5848, '6809b7598a987e73'],
   ['ebbing_reach', 'normal', 7, 3952, 'db38f208b3dc3ae6'],
-  ['classic', 'hard', 7, 6757, '49704bcf4f466db1'],
+  ['classic', 'hard', 7, 7533, '79a5fb5881d8bd65'],
 ];
 
 describe('runs with skill paths', () => {
