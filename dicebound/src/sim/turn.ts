@@ -106,7 +106,8 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   // The guardian's treasure is rolled at the strength of the lap it guarded.
   if (won) gateDrop(content, state, rng, kind, events);
   state.lap++;
-  state.rerollsLeft = rerollsPerLap(content, state);
+  // Rerolls the purse paid on the move that passed the gate are kept: the claim would otherwise be wasted.
+  state.rerollsLeft = rerollsPerLap(content, state) + (state.turnState.bountyRerolls ?? 0);
   state.paidRerolls = 0;
   events.push({ type: 'LapStarted', lap: state.lap });
   startLapWind(content, state, rng, events);

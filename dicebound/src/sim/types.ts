@@ -130,6 +130,8 @@ export interface TurnState {
   passedGate: boolean;
   /** How this turn's roll came: absent = rolled, 'free' / 'paid' = a reroll (read when the purse is claimed). */
   rerolled?: 'free' | 'paid';
+  /** Free rerolls the purse paid this turn: a gate fight's new lap resets the count, so it adds them back. */
+  bountyRerolls?: number;
 }
 
 /** Which way a wind map's wind blows this lap: a tailwind lengthens every move, a headwind shortens it. */

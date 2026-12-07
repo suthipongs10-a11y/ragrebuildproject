@@ -1,6 +1,7 @@
 import type { Content } from '../../data/content';
 import { bountyReward } from '../bounty';
 import { passedTiles } from '../roamers';
+import type { BountyReward } from '../roamerTypes';
 import type { Action, RunState } from '../types';
 import { moveSteps, moveWalk } from '../wind';
 
@@ -9,8 +10,9 @@ import { moveSteps, moveWalk } from '../wind';
  * from walking past a free purse or into Tollgnaw's path.
  */
 const WANT = {
-  /** The purse is worth one landing point per this much gold. */
-  bountyGoldPerPoint: 8,
+  /** The purse is worth this many landing points per free reroll it pays, plus one per this much dust (gold, if any, counts like dust). */
+  bountyRerollPoints: 0.5,
+  bountyDustPerPoint: 4,
   mossbell: 2,
   hare: 4,
   /** Beating Tollgnaw, plus a point per `tollgnawSackPerPoint` gold in its sack. */
@@ -25,13 +27,15 @@ const PEST_RESERVE = 0;
 /** Hare gifts, most wanted first. */
 const GIFT_ORDER = ['item', 'force_die', 'xp_all'];
 
+const purseValue = (reward: BountyReward): number => reward.rerolls * WANT.bountyRerollPoints + (reward.dust + reward.gold) / WANT.bountyDustPerPoint;
+
 /** Extra landing score for a move with die value `roll`. 0 with no purse and no wanderers. */
 export function roamerScore(content: Content, state: RunState, roll: number): number {
   if (!state.bounty && state.wanderers.length === 0) return 0;
   const route = moveWalk(content, state, roll);
   const index = route.to;
   let score = 0;
-  if (state.bounty?.tile === index) score += bountyReward(content, state, state.bounty).gold / WANT.bountyGoldPerPoint;
+  if (state.bounty?.tile === index) score += purseValue(bountyReward(content, state, state.bounty));
   for (const w of state.wanderers) {
     if (w.tile === index) score += w.id === 'tollgnaw' ? WANT.tollgnaw + w.sack / WANT.tollgnawSackPerPoint : w.id === 'mossbell' ? WANT.mossbell : WANT.hare;
     if (w.id !== 'tollgnaw' || w.tile === index) continue;

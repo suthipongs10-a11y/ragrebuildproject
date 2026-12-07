@@ -7,7 +7,7 @@ export type { WandererId };
 /** The Gadabout Purse on the board (bounty.json). */
 export interface BountyState {
   tile: number;
-  /** Growth stacks (each adds bounty.json growth.goldPerStack gold). */
+  /** Growth stacks (each adds bounty.json growth.dustPerStack dust). */
   stacks: number;
   /** The first turn it sat on the board for a whole turn: it grows at the end of that turn and every later one. */
   sinceTurn: number;
@@ -17,6 +17,8 @@ export interface BountyState {
 export interface BountyReward {
   gold: number;
   dust: number;
+  /** Free rerolls (added to the ones left this lap). */
+  rerolls: number;
   dustKind: DustId;
 }
 

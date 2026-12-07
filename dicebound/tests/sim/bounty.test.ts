@@ -16,6 +16,8 @@ function withBounty(state: RunState, tile: number, stacks = 0): RunState {
   return { ...state, bounty: { tile, stacks, sinceTurn: state.turn } };
 }
 
+const lapRowDust = (lap: number): number => content.bounty.byLap.filter((row) => row.lap <= lap).pop()!.dust;
+
 describe('Gadabout Purse: placement', () => {
   it('appears at run start placeMinDist..placeMaxDist tiles ahead of the pawn, and only when switched on', () => {
     for (let seed = 1; seed <= 20; seed++) {
@@ -55,10 +57,10 @@ describe('Gadabout Purse: placement', () => {
 });
 
 describe('Gadabout Purse: growth and expiry', () => {
-  it('gains a stack each unclaimed turn (capped), pays goldPerStack more each, and moves on after expireTurns', () => {
+  it('gains a stack each unclaimed turn (capped), pays dustPerStack more dust each, and moves on after expireTurns', () => {
     const { growth, expireTurns } = content.bounty;
     const state = withBounty(start(1, noWanderers), 9);
-    const base = bountyReward(content, state, state.bounty!).gold;
+    const base = bountyReward(content, state, state.bounty!);
     const events: GameEvent[] = [];
     for (let turn = 1; turn < expireTurns; turn++) {
       growBounty(content, state, lowest, events);
@@ -66,7 +68,9 @@ describe('Gadabout Purse: growth and expiry', () => {
     }
     const grew = eventsOf(events, 'BountyGrew');
     expect(grew.map((e) => e.stacks)).toEqual(Array.from({ length: expireTurns - 1 }, (_, i) => Math.min(growth.maxStacks, i + 1)));
-    expect(grew.at(-1)?.reward.gold).toBe(base + growth.maxStacks * growth.goldPerStack);
+    expect(grew.at(-1)?.reward.dust).toBe(base.dust + growth.maxStacks * growth.dustPerStack);
+    expect(grew.at(-1)?.reward.gold).toBe(base.gold);
+    expect(grew.at(-1)?.reward.rerolls).toBe(base.rerolls);
     expect(grew.map((e) => e.turnsLeft)).toEqual(Array.from({ length: expireTurns - 1 }, (_, i) => expireTurns - 1 - i));
     growBounty(content, state, lowest, events);
     const moved = eventsOf(events, 'BountyPlaced').at(-1);
@@ -93,12 +97,16 @@ describe('Gadabout Purse: claims', () => {
     const { events, state: after } = play(state, [{ type: 'move' }], noWanderers);
     const claim = eventsOf(events, 'BountyClaimed')[0];
     expect(claim).toMatchObject({ tile: roll, via: 'roll', tarnished: false, wind: false, reward });
-    expect(eventsOf(events, 'GoldChanged').some((e) => e.reason === 'bounty' && e.delta === reward.gold)).toBe(true);
+    expect(reward).toMatchObject({ gold: 0, rerolls: 1 });
+    expect(reward.dust).toBe(lapRowDust(state.lap) + 2 * content.bounty.growth.dustPerStack);
+    expect(eventsOf(events, 'GoldChanged').some((e) => e.reason === 'bounty')).toBe(false);
+    expect(eventsOf(events, 'RerollsChanged')).toEqual([{ type: 'RerollsChanged', delta: 1, total: rolled.rerollsLeft + 1 }]);
+    expect(after.rerollsLeft).toBe(rolled.rerollsLeft + 1);
     expect(eventsOf(events, 'BountyPlaced').at(-1)?.reason).toBe('claim');
     expect(after.bounty?.tile).not.toBe(roll);
   });
 
-  it('is tarnished by a force die: gold and dust at force.goldPct / force.dustPct', () => {
+  it('is tarnished by a force die: no reroll, dust at force.dustPct', () => {
     const state = { ...start(1, noWanderers), lap: 4, bounty: { tile: 5, stacks: 1, sinceTurn: 1 } };
     const full = bountyReward(content, state, state.bounty);
     const { events } = forceMove(state, 5, noWanderers);
@@ -107,14 +115,27 @@ describe('Gadabout Purse: claims', () => {
     expect(claim?.via).toBe('force');
     expect(claim?.reward.gold).toBe(Math.floor((full.gold * content.bounty.force.goldPct) / 100));
     expect(claim?.reward.dust).toBe(Math.floor((full.dust * content.bounty.force.dustPct) / 100));
+    expect(full.rerolls).toBe(1);
+    expect(claim?.reward.rerolls).toBe(0);
+    expect(eventsOf(events, 'RerollsChanged')).toEqual([]);
     expect(eventsOf(events, 'DustGained').find((e) => e.source === 'bounty')?.amount).toBe(claim?.reward.dust);
+  });
+
+  it('keeps the reroll when the claiming move passes the gate (the new lap adds it to its allowance)', () => {
+    const rolled = applyAction(noWanderers, start(3, noWanderers), { type: 'roll' }).state;
+    const state: RunState = { ...rolled, position: rolled.board.length - 2, bounty: { tile: 1, stacks: 0, sinceTurn: 1 }, turnState: { ...rolled.turnState, roll: 3, crit: false, tileBoost: 1 } };
+    const { events, state: after } = play(state, [{ type: 'move' }], noWanderers);
+    expect(eventsOf(events, 'BountyClaimed')[0]).toMatchObject({ tile: 1, via: 'roll', reward: { rerolls: 1 } });
+    expect(eventsOf(events, 'LapStarted')).toHaveLength(1);
+    expect(after.lap).toBe(2);
+    expect(after.rerollsLeft).toBe(content.rules.rerollsPerLap + 1);
   });
 
   it('is not doubled by a crit six', () => {
     const rolled = applyAction(noWanderers, start(2, noWanderers), { type: 'roll' }).state;
     const state: RunState = { ...rolled, bounty: { tile: 6, stacks: 0, sinceTurn: 1 }, turnState: { ...rolled.turnState, roll: 6, crit: true, tileBoost: 2 } };
     const { events } = play(state, [{ type: 'move' }], noWanderers);
-    expect(eventsOf(events, 'BountyClaimed')[0]?.reward.gold).toBe(bountyReward(content, state, state.bounty!).gold);
+    expect(eventsOf(events, 'BountyClaimed')[0]?.reward).toEqual(bountyReward(content, state, state.bounty!));
   });
 
   it('says which faces reach it after a roll', () => {

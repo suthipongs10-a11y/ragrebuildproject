@@ -2,7 +2,7 @@ import type { Content } from '../data/content';
 import type { BountyLapDef } from '../data/bountySchema';
 import { gainDust } from './forge';
 import { shatterKind } from './frostcrust';
-import { changeGold } from './instant';
+import { applyInstant, changeGold } from './instant';
 import { nudgeOptions } from './nudge';
 import type { Rng } from './rng';
 import { firstFrom, isFrozen, openTile, pathBetween } from './roamerBoard';
@@ -31,8 +31,9 @@ export function bountyReward(content: Content, state: RunState, bounty: BountySt
   const row = lapRow(content, state.lap);
   const tile = state.board[bounty.tile];
   return {
-    gold: row.gold + bounty.stacks * content.bounty.growth.goldPerStack,
-    dust: row.dust,
+    gold: row.gold,
+    dust: row.dust + bounty.stacks * content.bounty.growth.dustPerStack,
+    rerolls: row.rerolls,
     dustKind: shatterKind(content, tile?.tileId ?? ''),
   };
 }
@@ -109,10 +110,14 @@ export function claimBounty(content: Content, state: RunState, rng: Rng, via: Cl
   if (wind && !content.bounty.windClaims) return;
   const full = bountyReward(content, state, bounty);
   const tarnished = via === 'force';
-  const { goldPct, dustPct } = content.bounty.force;
-  const reward = tarnished ? { ...full, gold: Math.floor((full.gold * goldPct) / PERCENT), dust: Math.floor((full.dust * dustPct) / PERCENT) } : full;
+  const { goldPct, dustPct, rerolls } = content.bounty.force;
+  const reward = tarnished ? { ...full, gold: Math.floor((full.gold * goldPct) / PERCENT), dust: Math.floor((full.dust * dustPct) / PERCENT), rerolls: Math.min(full.rerolls, rerolls) } : full;
   events.push({ type: 'BountyClaimed', tile: bounty.tile, lap: state.lap, via, wind, tarnished, reward });
   changeGold(content, state, reward.gold, 'bounty', events, false);
+  if (reward.rerolls > 0) {
+    applyInstant(content, state, { kind: 'reroll', value: reward.rerolls }, 'effect', events);
+    state.turnState.bountyRerolls = (state.turnState.bountyRerolls ?? 0) + reward.rerolls;
+  }
   gainDust(state, reward.dustKind, reward.dust, 'bounty', events);
   placeBounty(content, state, rng, 'claim', true, events);
 }
