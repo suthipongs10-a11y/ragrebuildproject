@@ -30,7 +30,7 @@ PY
 )
 
 git -C "$GITROOT" worktree add -q --detach "$W" HEAD
-trap 'git -C "$GITROOT" worktree remove --force "$W" >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
+trap 'cd /; git -C "$GITROOT" worktree remove --force "$W" >/dev/null 2>&1 || true; rm -rf "$TMP"' EXIT
 ln -s "$REPO/node_modules" "$W/$SUB/node_modules"
 cd "$W/$SUB"
 npm run check 2>&1 | grep -E "Tests|Data OK|error|✖" || true
