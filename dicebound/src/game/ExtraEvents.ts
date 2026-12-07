@@ -194,8 +194,8 @@ export class ExtraEvents {
         hud.log(t('log.wipe_prevented'));
         return;
       case 'FinalGateRetry':
-        hud.log(t('log.final_retry', { n: event.hearts }));
-        battle.fx.float(t('float.final_retry'), LAYOUT.battle.centerX, LAYOUT.banner.y, UI_COLOR.warn, TEXT.big);
+        hud.log(t('log.final_retry', { n: event.hearts, pct: event.hpPct }));
+        battle.fx.float(t('float.final_retry', { pct: event.hpPct }), LAYOUT.battle.centerX, LAYOUT.banner.y, UI_COLOR.warn, TEXT.big);
         await tweener.wait(TUNING.banner.hold);
         return;
       case 'ThornsDamage': {

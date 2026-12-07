@@ -208,6 +208,8 @@ export interface RunState extends RoamerRunState, PathRunState {
   dieFaces: Array<string | null>;
   /** Wipes that will not cost a heart (Phoenix Feather). */
   wipeShields: number;
+  /** Only while the final gate is being fought again: which retry (1, 2, ...) scales the guardian; absent otherwise. */
+  gateRetry?: number;
   /** What the current reward / shop / placement phase is offering. */
   rewardOptions: RewardOption[];
   /** Rewards already taken at the current camp (the first is free, the second costs gold). */

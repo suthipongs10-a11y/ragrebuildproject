@@ -2,7 +2,8 @@
 // Rows: paths off, paths on (the bot picks, tools pathSense.ts), and each path forced on its class (the other class
 // still picks). Per row: win rate, average depth (laps reached), gates won per run; for "on", the win rate of runs by
 // the path each class took. PATHS_RUNS (default 1000) runs per row; PATHS_DIFFS=normal,hard; PATHS_ROWS=off,on,<pathId>,...
-import { loadContent, parseContent, RAW_CONTENT, type Content } from '../../src/data/content';
+// RETRY_ATK / RETRY_HP override rules.finalGateRetry (percent per retry) for tuning.
+import { parseContent, RAW_CONTENT, type Content } from '../../src/data/content';
 import type { DifficultyId } from '../../src/data/difficultySchema';
 import { playRun, type Bot } from '../../src/sim/bots/randomBot';
 import { smartBot } from '../../src/sim/bots/smartBot';
@@ -10,8 +11,11 @@ import { lapsFor } from '../../src/sim/difficulty';
 
 const RUNS = Number(process.env['PATHS_RUNS'] ?? 1000);
 const MAX_ACTIONS = 12000;
-const content = loadContent();
-const off: Content = parseContent({ ...RAW_CONTENT, paths: { ...(RAW_CONTENT.paths as Record<string, unknown>), enabled: false } });
+const rules = RAW_CONTENT.rules as { finalGateRetry: { atkPctPerRetry: number; hpPctPerRetry: number } };
+const retry = { atkPctPerRetry: Number(process.env['RETRY_ATK'] ?? rules.finalGateRetry.atkPctPerRetry), hpPctPerRetry: Number(process.env['RETRY_HP'] ?? rules.finalGateRetry.hpPctPerRetry) };
+const raw = { ...RAW_CONTENT, rules: { ...rules, finalGateRetry: retry } };
+const content = parseContent(raw);
+const off: Content = parseContent({ ...raw, paths: { ...(RAW_CONTENT.paths as Record<string, unknown>), enabled: false } });
 const leaders = Object.keys(content.leaders);
 const DIFFS = (process.env['PATHS_DIFFS'] ?? 'normal,hard').split(',') as DifficultyId[];
 const ROWS = (process.env['PATHS_ROWS'] ?? ['off', 'on', ...Object.keys(content.paths.byId)].join(',')).split(',');

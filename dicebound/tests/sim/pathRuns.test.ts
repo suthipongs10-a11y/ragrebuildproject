@@ -21,9 +21,9 @@ function record(map: MapId, seed: number, difficulty: DifficultyId = 'normal'): 
 /** Pinned runs with everything as shipped, skill paths on: map, difficulty, seed, event count, log hash. */
 // Pin moved when the final gate began to allow retries (a lost final gate used to end the run).
 const PATH_GOLDENS: Array<[MapId, DifficultyId, number, number, string]> = [
-  ['classic', 'normal', 7, 3810, '7b668239a97066f3'],
+  ['classic', 'normal', 7, 4224, 'd63ec3350c6e9b9a'],
   ['gale_road', 'normal', 7, 4783, 'c68d7b2063a37849'],
-  ['cinderfrost', 'normal', 7, 4723, '913a9918426cbaf6'],
+  ['cinderfrost', 'normal', 7, 5848, '6809b7598a987e73'],
   ['ebbing_reach', 'normal', 7, 3952, 'db38f208b3dc3ae6'],
   ['classic', 'hard', 7, 6757, '98ea214245f15aeb'],
 ];

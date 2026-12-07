@@ -58,7 +58,7 @@ export type GameEvent =
   | { type: 'FacePlaced'; face: number; faceId: string }
   | { type: 'WipePrevented'; shieldsLeft: number }
   /** The final gate was lost with a heart to spare: its guardian is fought again at once. */
-  | { type: 'FinalGateRetry'; hearts: number }
+  | { type: 'FinalGateRetry'; hearts: number; retry: number; atkPct: number; hpPct: number }
   | { type: 'PoisonApplied'; uid: number; stacks: number }
   | { type: 'PoisonTick'; uid: number; damage: number }
   | { type: 'MonsterSummoned'; source: number; enemy: SpawnedEnemy }

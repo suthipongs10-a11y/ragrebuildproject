@@ -112,6 +112,8 @@ export const rulesSchema = z.object({
   startGold: z.number().int().nonnegative(),
   battleRoundsPerTurn: z.number().int().positive(),
   gateMaxRounds: z.number().int().positive(),
+  /** Each retry of the final gate adds n times these percentages to the guardian (and its forms) ATK and HP. */
+  finalGateRetry: z.object({ atkPctPerRetry: z.number().nonnegative(), hpPctPerRetry: z.number().nonnegative() }),
   maxStars: z.number().int().positive(),
   /** Cost to go from star n to n+1; length = maxStars - 1. */
   upgradeCosts: z.array(z.number().int().positive()),
