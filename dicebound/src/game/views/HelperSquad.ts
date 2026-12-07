@@ -3,6 +3,7 @@ import type { GameEvent } from '../../sim/types';
 import { TUNING, prefersReducedMotion } from '../anim/tuning';
 import { easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
+import { LAYOUT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { Actor } from './Actor';
 import { DragonMoves } from './DragonMoves';
@@ -135,6 +136,11 @@ export class HelperSquad {
     const bar = dragon ? dragons.barWidth / scale : helpers.barWidth;
     const actor = new Actor(this.assets, this.tweener, `summon_${def?.tier ?? 'small'}_${entry.helperId}`, 1, bar, UI_COLOR.hpTeam);
     actor.scale.set(scale);
+    actor.layoutScale = scale;
+    if (flying) {
+      actor.flyer = true;
+      actor.groundY = LAYOUT.battle.ground + TUNING.shadow.flyer.groundOffset;
+    }
     if (dragon) actor.setLoop(this.assets.sequence(`${actor.prefix}_fly`), dragons.motion.flyMs[entry.helperId] ?? dragons.motion.flyMsDefault, dragons.motion.drop[entry.helperId] ?? 0);
     return { helperId: entry.helperId, actor, flying, frontline: def?.frontline ?? false, dragon, baseY: 0 };
   }

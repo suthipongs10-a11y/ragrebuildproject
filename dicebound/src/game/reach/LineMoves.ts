@@ -29,7 +29,7 @@ export async function reorderLine(battle: BattleView, tweener: Tweener, order: n
   await tweener.run(calm ? 0 : R.time, (v) => {
     for (const m of moves) m.actor.position.set(m.from.x + (m.to.x - m.from.x) * v, m.from.y + (m.to.y - m.from.y) * v - R.height * arc(v));
   }, easeOut);
-  for (const m of moves) m.actor.zIndex = m.to.y;
+  for (const m of moves) battle.place(m.actor, m.to);
 }
 
 /** A swirl of water travels from `from` to `to` while its frames play (the Bell dragging a unit to it). */

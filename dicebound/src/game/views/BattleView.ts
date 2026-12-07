@@ -11,6 +11,7 @@ import { eliteLook } from '../eliteLook';
 import { monsterPrefix, monsterRestPose, unitPrefix } from '../unitLook';
 import { fighterInfo, unitSkillOf } from '../skillText';
 import { Actor } from './Actor';
+import { enemySpot, teamSpot, type Spot } from './formation';
 import { FxLayer } from './FxLayer';
 import { HelperSquad } from './HelperSquad';
 import { FamiliarPerches } from './FamiliarPerches';
@@ -145,34 +146,21 @@ export class BattleView extends Container {
       const actor = this.actors.get(spot.uid);
       if (actor) this.place(actor, spot);
     }
-    this.squad.placeFlyers(this.teamSpot(0, 1).x);
+    this.squad.placeFlyers(teamSpot(0, 1).x);
   }
 
   /** Where everyone in the team line stands when its units (uids, front first) are `units`; helpers keep their places. */
-  lineSpots(units: number[]): Array<{ uid: number; x: number; y: number }> {
+  lineSpots(units: number[]): Array<Spot & { uid: number }> {
     const line = [...this.squad.groundUids(true), ...units, ...this.squad.groundUids(false)];
-    return line.map((uid, slot) => ({ uid, ...this.teamSpot(slot, line.length) }));
+    return line.map((uid, slot) => ({ uid, ...teamSpot(slot, line.length) }));
   }
 
-  /** A big team closes ranks so the rear unit stays inside the left edge of the battle panel. */
-  private teamSpot(slot: number, count: number): { x: number; y: number } {
-    const { centerX, frontOffset, teamGap, teamMinX, ground, depthStep } = LAYOUT.battle;
-    const front = centerX - frontOffset;
-    const gap = count > 1 ? Math.min(teamGap, (front - teamMinX) / (count - 1)) : teamGap;
-    return { x: front - slot * gap, y: ground + (slot % 2) * depthStep };
-  }
-
-  private enemySpot(slot: number, count: number, boss: boolean): { x: number; y: number } {
-    const { centerX, frontOffset, enemyGap, ground, depthStep, bossOffset } = LAYOUT.battle;
-    if (boss && slot === 0) return { x: centerX + bossOffset, y: ground + depthStep };
-    void count;
-    // In a boss fight the helpers stand in front of the boss, between it and the team.
-    return { x: centerX + frontOffset + (boss ? (slot - 1) * enemyGap * 0.7 : slot * enemyGap * 0.9), y: ground + (slot % 2) * depthStep };
-  }
-
-  private place(actor: Actor, spot: { x: number; y: number }): void {
+  /** Puts a fighter on its spot: position, depth order (zIndex = y), perspective scale and rear haze. */
+  place(actor: Actor, spot: Spot): void {
     actor.position.set(spot.x, spot.y);
     actor.zIndex = spot.y;
+    actor.scale.set(actor.layoutScale * spot.scale);
+    actor.setDepth(spot.depth);
   }
 
   /** Removes every fighter: a new run starts from an empty field. */
@@ -297,8 +285,15 @@ export class BattleView extends Container {
     this.actors.set(enemy.uid, actor);
     this.enemyIds.set(enemy.uid, enemy.monsterId);
     this.actorLayer.addChild(actor);
-    this.place(actor, this.enemySpot(slot, slot + 1, this.bossFight));
-    if (big) actor.zIndex += BOSS_Z;
+    this.place(actor, enemySpot(slot, this.bossFight, MAX_SLOTS));
+    if (big) {
+      actor.zIndex += BOSS_Z;
+      actor.shadowGrow = TUNING.shadow.contact.bossGrow;
+    }
+    if (def.traits.includes('flying')) {
+      actor.flyer = true;
+      actor.groundY = actor.y;
+    }
     actor.setHp(enemy.hp, enemy.hp, 0, false);
     await (this.entrance?.(actor, enemy.monsterId) ?? actor.enter(LAYOUT.battle.width + 140));
   }

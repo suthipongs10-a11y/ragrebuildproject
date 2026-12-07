@@ -7,6 +7,7 @@ import { WIND_TUNING } from './windTuning';
 import { CINDER_TUNING } from './cinderTuning';
 import { REACH_TUNING } from './reachTuning';
 import { LIVING_TUNING } from './livingTuning';
+import { DEPTH_TUNING, SHADOW_TUNING } from './depthTuning';
 
 /** Every animation timing and feel value lives here (CLAUDE.md §4). Times are milliseconds. */
 export const TUNING = {
@@ -207,6 +208,10 @@ export const TUNING = {
   reach: REACH_TUNING,
   /** The living board: idle die, roll launch and slam, destination beacon, walk and landing art. */
   living: LIVING_TUNING,
+  /** Contact, cast and flyer shadows under the fighters (see depthTuning.ts). */
+  shadow: SHADOW_TUNING,
+  /** Diagonal echelon, perspective scale and haze of the battle lines (see depthTuning.ts). */
+  depth: DEPTH_TUNING,
 } as const;
 
 let reduceMotionSetting = false;
