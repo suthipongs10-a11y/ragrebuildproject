@@ -129,9 +129,9 @@
       "class": "cleric",
       "color": "#FFC857",
       "skill": {
-        "id": "hearthglow", "charge": 5, "castWhen": "hurt",
+        "id": "hearthglow", "charge": 6, "castWhen": "hurt",
         "effects": [
-          { "kind": "heal", "target": "ally_all", "maxHpPct": 18 },
+          { "kind": "heal", "target": "ally_all", "maxHpPct": 5.4 },
           { "kind": "shield", "target": "ally_all", "maxHpPct": 6 },
           { "kind": "cleanse" }
         ],
@@ -140,9 +140,9 @@
         "mythic": [{ "kind": "surge", "target": "ally_all", "atkPct": 15, "rounds": 2 }]
       },
       "empowered": {
-        "id": "hearth_unbroken", "charge": 5, "castWhen": "hurt",
+        "id": "hearth_unbroken", "charge": 6, "castWhen": "hurt",
         "effects": [
-          { "kind": "heal", "target": "ally_all", "maxHpPct": 22 },
+          { "kind": "heal", "target": "ally_all", "maxHpPct": 6.6 },
           { "kind": "shield", "target": "ally_all", "maxHpPct": 9.6 },
           { "kind": "cleanse" },
           { "kind": "shield", "target": "ally_weakest", "maxHpPct": 12 }
