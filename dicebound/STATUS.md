@@ -3,6 +3,10 @@
 อัปเดตล่าสุด: 2026-12-07
 
 ## ตอนนี้อยู่ที่
+### 2026-12-07 (ความลึกฉากต่อสู้)
+- เงาใต้ตัวละคร + ยืนเฉียง: `TUNING.shadow` (contact / cast / flyer, มี `enabled` แยกแต่ละชิ้น) และ `TUNING.depth` (`enabled`, ยืนเฉียง ตัวหลังสูงขึ้น+เล็กลง+เทาเข้ม) อยู่ใน `anim/depthTuning.ts` · ค่าเริ่มต้น = เปิดทั้งหมด
+- เงาติดตัว (วงรีนุ่ม texture เดียวใช้ร่วม), เงาทอดจากแสงซ้ายบน (ซิลูเอตต์ดำแบนเอียงไปขวา) เปลี่ยนเฟรมตาม `Actor.setBodyTexture` จุดเดียว, มังกร/ตัวบินมีวงรีจางๆ บนเส้นพื้น หดและจางเมื่อลอยสูง · ไฟล์ `views/ActorShadow.ts`, `views/formation.ts` (ตำแหน่ง/สเกล/haze ของแถว)
+- เทียบภาพ 4 แบบ: scratchpad `depth/compare.png` · เงาทอดถูกตัวข้างหน้าบังบางส่วนเพราะทีมยืนชิดกัน (ตั้งใจ ปรับ `cast.alpha/lean/flatten` ได้)
 ### 2026-12-07 (ภาพชุด 17/19/21)
 - ติดตั้ง `raw/17_ashen_abyss` (10 ไฟล์, id ใหม่: `mon_<ชื่อ>_{idle,attack,hurt}`, `tile_pyre_shrine/brimstone_vent/captive_ember`, `tile_overlay_vent_ready/vent_erupt/ashen`, `ui_coal_empty/coal_lit/collectors_due`, `fx_brimstone_erupt_0..5`, `board_frame_ashen`, `bg_ashen_act1/2` — ยังไม่มีโค้ดใช้), `raw/19_title` (แผนที่โลก/เมฆ/หมุด/เอฟเฟกต์บอส) และ `raw/21_dragon_motion` (เฟรมบิน+โจมตีของมังกร) ตัดครบทุกชิ้น
 - pipeline: ตัวเลือก `cellAnchoredFiles` (config.ts) = เก็บตำแหน่งชิ้นในช่องกริดแทนการชิดล่างตาม bbox ใช้กับชีตมังกร 4 ไฟล์ (ลำตัวไม่กระโดดเวลาปีกขยับ/ไฟพ่น) · แพ็กอื่นไม่เปลี่ยน

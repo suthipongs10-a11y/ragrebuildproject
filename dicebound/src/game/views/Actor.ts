@@ -6,6 +6,7 @@ import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
 import { FONT_FAMILY, UI_COLOR } from '../theme';
 import { unitPrefix } from '../unitLook';
+import { ActorShadow } from './ActorShadow';
 import { LoopFx } from './LoopFx';
 import type { EliteLook } from '../eliteLook';
 import { EliteMark } from './EliteMark';
@@ -48,6 +49,15 @@ export class Actor extends Container {
   private looping = false;
   /** Frames kept at their place in a 512 cell float above the ground line the still frames use; this drops them to it (art px). */
   private motionDrop = 0;
+  /** Contact and cast shadows and the haze layer; null when switched off in tuning. */
+  private readonly shadow: ActorShadow | null = ActorShadow.create(this);
+  /** Flyers keep a fainter ellipse on `groundY` (panel y) instead of at their feet. */
+  flyer = false;
+  groundY: number | null = null;
+  /** Elites and bosses cast a proportionally bigger contact shadow. */
+  shadowGrow = 1;
+  /** Scale the layout gives this fighter before the depth (perspective) scale is applied. */
+  layoutScale = 1;
 
   constructor(
     private readonly assets: GameAssets,
@@ -73,6 +83,10 @@ export class Actor extends Container {
     // Only the team shows a tier, so enemies leave it hidden.
     this.stars.position.set(0, LAYOUT.hpBar.offsetY - TUNING.rarity.stars.offsetY - TUNING.rarity.stars.size);
     this.stars.visible = false;
+    if (this.shadow) {
+      this.addChildAt(this.shadow, 0);
+      this.addChildAt(this.shadow.haze, this.getChildIndex(this.body) + 1);
+    }
     this.setPose('idle');
     this.breathSeed = Math.abs(this.hashOf(spritePrefix)) % TUNING.idle.breathPeriod;
   }
@@ -161,7 +175,7 @@ export class Actor extends Container {
     const id = `${this.spritePrefix}_${name}`;
     if (!this.assets.has(id)) return false;
     this.looping = false;
-    this.body.texture = this.assets.frame(id);
+    this.setBodyTexture(this.assets.frame(id));
     this.body.pivot.y = -this.motionDrop;
     return true;
   }
@@ -174,7 +188,7 @@ export class Actor extends Container {
     this.body.pivot.y = this.looping ? -this.motionDrop : 0;
     const options = [wanted, ...(POSE_FALLBACK[wanted] ?? []), this.basePose, 'idle'];
     const found = options.find((option) => this.assets.has(`${this.spritePrefix}_${option}`)) ?? this.basePose;
-    this.body.texture = this.assets.frame(`${this.spritePrefix}_${found}`);
+    this.setBodyTexture(this.assets.frame(`${this.spritePrefix}_${found}`));
     this.gear.setFrame(`${this.spritePrefix}_${found}`);
   }
 
@@ -251,6 +265,7 @@ export class Actor extends Container {
     this.aura.update(timeMs);
     this.gauge?.update(timeMs);
     this.taunt?.update(timeMs);
+    this.shadow?.sync();
   }
 
   /** Frame of the idle loop at this time; game speed speeds it up, reduced motion holds the first frame. */
@@ -259,7 +274,19 @@ export class Actor extends Container {
     const index = prefersReducedMotion() ? 0 : Math.floor((timeMs * this.tweener.speed) / this.loopMs) % n;
     if (index === this.loopIndex) return;
     this.loopIndex = index;
-    this.body.texture = this.loopFrames[index] as Texture;
+    this.setBodyTexture(this.loopFrames[index] as Texture);
+  }
+
+  /** The one place the body's frame changes, so the shadow silhouettes always match it. */
+  private setBodyTexture(texture: Texture): void {
+    this.body.texture = texture;
+    this.shadow?.setTexture(texture);
+  }
+
+  /** How far back in the formation this fighter stands (0 front .. 1 rear): hazes it. */
+  setDepth(share: number): void {
+    this.shadow?.setDepth(share);
+    this.shadow?.sync();
   }
 
   /** Crouch, lunge forward switching to the attack frame, then spring back. Resolves at the moment of impact. */
@@ -315,6 +342,7 @@ export class Actor extends Container {
     await this.tweener.run(options.duration ?? TUNING.death.duration, (t) => {
       this.body.scale.set(this.bodyScale * (1 + 0.15 * t), this.bodyScale * (1 - 0.75 * t));
       this.body.alpha = 1 - t;
+      this.shadow?.sync();
     }, easeIn);
     this.visible = false;
   }
@@ -330,6 +358,7 @@ export class Actor extends Container {
     this.body.scale.set(this.bodyScale);
     this.body.tint = WHITE;
     this.setPose('idle');
+    this.shadow?.sync();
   }
 
   async enter(fromX: number): Promise<void> {
