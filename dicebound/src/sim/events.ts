@@ -5,6 +5,7 @@ import type { TideEvent } from './tideEvents';
 import type { RoamerEvent } from './roamerEvents';
 import type { SpiritEvent } from './spiritEvents';
 import type { FamiliarEvent } from './familiarTypes';
+import type { PathEvent } from './pathTypes';
 
 /** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, the bazaar, a charm, or a Glimmerhare gift. */
 export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm' | 'gift';
@@ -30,6 +31,7 @@ export type GameEvent =
   | RoamerEvent
   | SpiritEvent
   | FamiliarEvent
+  | PathEvent
   | { type: 'RunStarted'; seed: number }
   | { type: 'DiceRolled'; value: number; crit: boolean; source: 'roll' | 'reroll' | 'forced' | 'warp'; face: string | null }
   | { type: 'ForceDiceChanged'; delta: number; total: number }

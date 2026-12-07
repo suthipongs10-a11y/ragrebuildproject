@@ -5,8 +5,10 @@ import type { EnemyState, GameEvent, RunState, UnitState } from './types';
 
 const PERCENT = 100;
 
-/** The skill the unit casts: the one the player picked, else its class's first. */
+/** The skill the unit casts: its class's path skill once it walks one (paths.json), else the one the player picked, else its class's first. */
 export function unitSkill(content: Content, unit: UnitState): UnitSkillDef | undefined {
+  const path = unit.pathSkill === undefined ? undefined : content.paths.skills[unit.pathSkill];
+  if (path) return path;
   const skills = content.units[unit.unitId]?.skills ?? [];
   return skills.find((skill) => skill.id === unit.skillId) ?? skills[0];
 }
@@ -29,8 +31,8 @@ export function chargeUnit(content: Content, unit: UnitState, amount: number, ev
   events.push({ type: 'UnitCharge', side: 'team', uid: unit.uid, charge: unit.charge, max });
 }
 
-/** What a gain of `amount` is worth to a chilled unit; the fraction carries over to its next gain. */
-function chilledGain(unit: UnitState, amount: number): number {
+/** What a gain of `amount` is worth to a chilled unit (or a monster a path chilled); the fraction carries over to its next gain. */
+function chilledGain(unit: { chill?: { pct: number; carry: number } }, amount: number): number {
   const chill = unit.chill;
   if (!chill) return amount;
   const total = (amount * (PERCENT - chill.pct)) / PERCENT + chill.carry;
@@ -42,7 +44,9 @@ function chilledGain(unit: UnitState, amount: number): number {
 export function chargeEnemy(content: Content, enemy: EnemyState, amount: number, events: GameEvent[]): void {
   const max = enemySkill(content, enemy)?.charge;
   if (max === undefined || enemy.hp <= 0 || amount <= 0 || enemy.charge >= max) return;
-  enemy.charge = Math.min(max, enemy.charge + amount);
+  const gain = enemy.chill ? chilledGain(enemy, amount) : amount;
+  if (gain <= 0) return;
+  enemy.charge = Math.min(max, enemy.charge + gain);
   events.push({ type: 'UnitCharge', side: 'enemy', uid: enemy.uid, charge: enemy.charge, max });
 }
 

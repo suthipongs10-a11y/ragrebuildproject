@@ -13,6 +13,8 @@ import { makeEnemy } from './waves';
 import { hitHelper, livingHelpers } from './helperField';
 import { checkPhaseTwo, deathMechanics, mitigatedHit } from './mechanics';
 import { afterHostHit, familiarHit, hostFamiliar, sureCrit } from './familiarField';
+import { brandEnemy } from './pathEffects';
+import { pathCritBonus, pathDamageAmp, pathOnDeath, pathOnHit } from './pathField';
 
 const PERCENT = 100;
 
@@ -31,7 +33,8 @@ export function monsterDef(content: Content, enemy: EnemyState): MonsterDef {
 /** A unit's attack with this turn's team buffs and crit. */
 export function teamAttack(content: Content, state: RunState, unit: UnitState): number {
   const critMult = state.turnState.crit ? critMultiplier(content, state) : 1;
-  return unitAtk(content, unit) * (1 + (mod(content, state, 'teamAtkPct') + state.turnState.teamAtkPct) / PERCENT) * critMult;
+  // A path surge on the hero (Lanternkeeper) counts like a team buff.
+  return unitAtk(content, unit) * (1 + (mod(content, state, 'teamAtkPct') + state.turnState.teamAtkPct + (unit.surge?.pct ?? 0)) / PERCENT) * critMult;
 }
 
 /** An enemy's attack with this turn's enemy buffs. */
@@ -46,6 +49,8 @@ export function summon(content: Content, state: RunState, source: EnemyState, mo
   if (hpPct < PERCENT) enemy.hp = Math.max(1, Math.round((enemy.maxHp * hpPct) / PERCENT));
   state.enemies.push(enemy);
   events.push({ type: 'MonsterSummoned', source: source.uid, enemy: { uid: enemy.uid, monsterId, hp: enemy.hp } });
+  // A branded summoner passes a short brand to what it calls (only paths ever brand).
+  if (source.brand) brandEnemy(content, enemy, content.paths.rules.brand.summonRounds, source.brand.source, events);
 }
 
 /** Takes HP off an enemy. On death: bounty, then whatever it leaves behind (spawn, explosion, next boss phase). */
@@ -67,6 +72,7 @@ export function woundEnemy(content: Content, state: RunState, target: EnemyState
     return;
   }
   events.push({ type: 'UnitDied', side: 'enemy', uid: target.uid });
+  pathOnDeath(content, state, target, events);
   changeGold(content, state, def.gold, 'kill', events);
   if (def.onDeath?.explode !== undefined) {
     events.push({ type: 'MonsterExploded', uid: target.uid });
@@ -94,13 +100,16 @@ export function poisonEnemy(content: Content, enemy: EnemyState, stacks: number,
  * have crit); its gear may heal it for a share of the damage (lifesteal) and poison the target (venom).
  * A familiar riding the unit (familiarField.ts) may make the hit critical and add to it.
  */
-export function hitEnemy(content: Content, state: RunState, source: UnitState, target: EnemyState, raw: number, area: boolean, events: GameEvent[], rng: Rng, skill = false): void {
-  const critChance = unitStats(content, state, source).crit;
+export function hitEnemy(content: Content, state: RunState, source: UnitState, target: EnemyState, raw: number, area: boolean, events: GameEvent[], rng: Rng, skill = false): boolean {
+  const critChance = critChanceOf(content, state, source, skill);
   const familiar = hostFamiliar(state, source.uid);
   // A sure crit spends no rng draw; without a familiar the draw is exactly as before.
   const crit = sureCrit(familiar) || (critChance > 0 && rng.next() * PERCENT < critChance);
   const boosted = familiar ? familiarHit(content, familiar, raw, crit) : null;
-  const full = Math.max(content.rules.minDamage, Math.round(boosted ? boosted.raw : crit ? raw * content.items.critMultiplier : raw) - target.armor);
+  const armored = Math.max(content.rules.minDamage, Math.round(boosted ? boosted.raw : crit ? raw * content.items.critMultiplier : raw) - target.armor);
+  // Path marks, shatter and trait bonuses come after armor (no path on the field: none at all).
+  const amp = pathDamageAmp(content, state, source, target, skill);
+  const full = amp > 0 ? Math.round(armored * (1 + amp / PERCENT)) : armored;
   // An enemy shield (elite trait, run modifier) soaks the hit first.
   const absorbed = Math.min(target.shield ?? 0, full);
   if (absorbed > 0) target.shield = (target.shield ?? 0) - absorbed;
@@ -119,6 +128,16 @@ export function hitEnemy(content: Content, state: RunState, source: UnitState, t
   }
   poisonEnemy(content, target, affixTotal(content, source, 'poison_on_hit'), events);
   if (familiar && boosted) afterHostHit(content, familiar, target, crit, boosted.bonus, events);
+  pathOnHit(content, state, source, target, crit, skill, events);
+  return crit;
+}
+
+/** The unit's crit stat, plus what its path adds right now (capped); a fork arc cannot crit at all. */
+function critChanceOf(content: Content, state: RunState, source: UnitState, skill: boolean): number {
+  const base = unitStats(content, state, source).crit;
+  const bonus = pathCritBonus(content, state, source, skill);
+  if (bonus < 0) return 0;
+  return bonus > 0 ? Math.min(content.paths.rules.critCapPct, base + bonus) : base;
 }
 
 export function hitUnit(content: Content, state: RunState, source: EnemyState, target: UnitState, raw: number, area: boolean, events: GameEvent[]): void {

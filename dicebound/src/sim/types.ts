@@ -8,6 +8,7 @@ import type { EnemyStatus, Tide, TideState, UnitStatus } from './statusTypes';
 import type { BountyState, HareGift, RoamerRunState, WandererState } from './roamerTypes';
 import type { Blessing, ComboKind, Gift, GiftSource, SpiritId, SpiritState } from './spiritTypes';
 import type { FieldFamiliar, OwnedFamiliar } from './familiarTypes';
+import type { PathRunState } from './pathTypes';
 
 export type { EnemyStatus, FrostcrustState, PoolState, Tide, TideState, UnitStatus };
 
@@ -154,8 +155,9 @@ export type Combo = 'pair' | 'straight' | 'triple';
  * 'charm': a charm offer (state.charmOffer) waits for a pick or a skip; a camp drawn at the same gate follows it.
  * 'gift': the gifts of a caught Glimmerhare or a fortune spirit (state.giftOffer, from state.giftSource) wait for
  * state.giftPicks picks (chooseReward); the turn then goes on.
+ * 'path': a class reached its path level; the paths of state.pendingPathChoices[0] wait for choosePath.
  */
-export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'charm' | 'gift' | 'ended';
+export type Phase = 'roll' | 'decide' | 'shop' | 'upgrade' | 'reward' | 'placeTile' | 'placeFace' | 'charm' | 'gift' | 'path' | 'ended';
 
 export type RewardOption = { kind: 'tile'; tileId: string } | { kind: 'relic'; relicId: string } | { kind: 'face'; faceId: string };
 
@@ -174,7 +176,7 @@ export interface ShopOffer {
 }
 
 /** The whole run. Plain JSON: `JSON.parse(JSON.stringify(state))` is a valid save. */
-export interface RunState extends RoamerRunState {
+export interface RunState extends RoamerRunState, PathRunState {
   seed: number;
   rng: RngState;
   leaderId: string;
@@ -332,7 +334,9 @@ export type Action =
   | { type: 'craftFamiliar'; familiarId: string; uid: number | null }
   /** Moves an owned familiar onto hero `uid` (free); a familiar already there takes its old place. */
   | { type: 'attachFamiliar'; familiarId: string; uid: number }
-  | { type: 'chooseSkill'; uid: number; skillId: string };
+  | { type: 'chooseSkill'; uid: number; skillId: string }
+  /** Phase 'path': the class on offer walks `pathId` for the rest of the run. */
+  | { type: 'choosePath'; pathId: string };
 
 export type { DropSource, GameEvent, Side, SkillLevelSource, SkillTier, SpawnedEnemy, RunRewardBreakdown } from './events';
 export interface StepResult {
