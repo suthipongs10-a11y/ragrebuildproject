@@ -3,6 +3,11 @@
 อัปเดตล่าสุด: 2026-12-07
 
 ## ตอนนี้อยู่ที่
+### 2026-12-07 (ภาพชุด 17/19/21)
+- ติดตั้ง `raw/17_ashen_abyss` (10 ไฟล์, id ใหม่: `mon_<ชื่อ>_{idle,attack,hurt}`, `tile_pyre_shrine/brimstone_vent/captive_ember`, `tile_overlay_vent_ready/vent_erupt/ashen`, `ui_coal_empty/coal_lit/collectors_due`, `fx_brimstone_erupt_0..5`, `board_frame_ashen`, `bg_ashen_act1/2` — ยังไม่มีโค้ดใช้), `raw/19_title` (แผนที่โลก/เมฆ/หมุด/เอฟเฟกต์บอส) และ `raw/21_dragon_motion` (เฟรมบิน+โจมตีของมังกร) ตัดครบทุกชิ้น
+- pipeline: ตัวเลือก `cellAnchoredFiles` (config.ts) = เก็บตำแหน่งชิ้นในช่องกริดแทนการชิดล่างตาม bbox ใช้กับชีตมังกร 4 ไฟล์ (ลำตัวไม่กระโดดเวลาปีกขยับ/ไฟพ่น) · แพ็กอื่นไม่เปลี่ยน
+- title scene ใช้แผนที่จริงแล้ว ปรับจุดแดนใน `titleTuning.ts` ให้ตรงภาพ
+- มังกรผู้ช่วยขยับแล้ว: วนเฟรมบินตอน idle, Ashmaw พ่นไฟ windup→inhale→breath_0(ไฟเริ่ม)→breath_1→recover, กัดใช้ `bite`/`recover`, Moonscale coil→rise→cast_0→cast_1→cast_2→recover (โดมโล่เปิดที่ cast_1) · เวลาอยู่ `dragonTuning.ts` (`motion`) · ลดการสั่น = ค้างที่ fly_0 · ไม่มีเฟรมใหม่ = ใช้ภาพนิ่งเดิม
 ### 2026-12-07 (ภาพ)
 - ภาพชุด 20 `raw/20_menu` ติดตั้งแล้ว (ART_REQUEST_20): การ์ดแมพ/ตรา classic + gale_road (ใส่ `art` ใน maps.json), การ์ด/ตรา ashen (ยังไม่มีแมพ ใช้ตอนทำ Ashen Abyss), ไอคอนกุญแจ `ui_lock_badge` (ไฟล์ส่งมาชื่อ status_locked ซ้ำกับไอคอนสถานะเดิม → เปลี่ยนชื่อ, `LOCK_FRAME` ใน PickCard), กรอบแผง `ui_panel_plate` เป็น 9-slice หลังการ์ดแมพ/ผู้นำ (`MENU.plate`)
 - หน้าเปิดเกมแบบเคลื่อนไหว (title scene) ขึ้นเว็บแล้ว — รอภาพชุด 19 (แผนที่โลก) · ภาพชุด 17 (Ashen pack A) ยังรอเจ้าของสร้าง

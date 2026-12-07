@@ -83,8 +83,19 @@
    "atlases/paths-0.webp",
    "atlases/paths-1.webp"
   ],
+  "ashen_abyss": [
+   "atlases/ashen_abyss-0.webp"
+  ],
   "skill_icons": [
    "atlases/skill_icons-0.webp"
+  ],
+  "title": [
+   "atlases/title-0.webp"
+  ],
+  "dragon_motion": [
+   "atlases/dragon_motion-0.webp",
+   "atlases/dragon_motion-1.webp",
+   "atlases/dragon_motion-2.webp"
   ]
  },
  "frames": {
@@ -15271,6 +15282,357 @@
    "anchor": "center",
    "blend": "add"
   },
+  "mon_cinderwick_idle": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 776,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_cinderwick_attack": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 260,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_cinderwick_hurt": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 518,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_chainwarden_idle": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 2,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_chainwarden_attack": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1292,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_chainwarden_hurt": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1550,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_ashmote_idle": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 260,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_ashmote_attack": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1550,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_ashmote_hurt": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 2,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_knellkeeper_idle": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 518,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_knellkeeper_attack": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 2,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_knellkeeper_hurt": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 260,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_soulmonger_idle": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1292,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_soulmonger_attack": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 776,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_soulmonger_hurt": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1034,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_tallyclerk_idle": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 260,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_tallyclerk_attack": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1550,
+   "y": 776,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_tallyclerk_hurt": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 2,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_brimlurcher_idle": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1034,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_brimlurcher_attack": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 518,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_brimlurcher_hurt": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 776,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_hollowdie_idle": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1550,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_hollowdie_attack": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1034,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "mon_hollowdie_hurt": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1292,
+   "y": 518,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "tile_pyre_shrine": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 2,
+   "y": 1292,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_brimstone_vent": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 518,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_captive_ember": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 776,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_overlay_vent_ready": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1550,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_overlay_vent_erupt": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1292,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "tile_overlay_ashen": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1034,
+   "y": 1034,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_coal_empty": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 260,
+   "y": 1292,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_coal_lit": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 390,
+   "y": 1292,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "ui_collectors_due": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 520,
+   "y": 1292,
+   "w": 128,
+   "h": 128,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_brimstone_erupt_0": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brimstone_erupt_1": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brimstone_erupt_2": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 518,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brimstone_erupt_3": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 776,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brimstone_erupt_4": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1034,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_brimstone_erupt_5": {
+   "atlas": "atlases/ashen_abyss-0.webp",
+   "x": 1292,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
   "icon_skill_ground_slam": {
    "atlas": "atlases/skill_icons-0.webp",
    "x": 1172,
@@ -15495,6 +15857,330 @@
    "h": 128,
    "anchor": "center",
    "blend": "normal"
+  },
+  "title_cloud_a": {
+   "atlas": "atlases/title-0.webp",
+   "x": 2,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "title_cloud_b": {
+   "atlas": "atlases/title-0.webp",
+   "x": 516,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "title_cloud_c": {
+   "atlas": "atlases/title-0.webp",
+   "x": 1030,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "title_marker_open": {
+   "atlas": "atlases/title-0.webp",
+   "x": 260,
+   "y": 1544,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "title_marker_locked": {
+   "atlas": "atlases/title-0.webp",
+   "x": 2,
+   "y": 1544,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "title_marker_abyss": {
+   "atlas": "atlases/title-0.webp",
+   "x": 1544,
+   "y": 1030,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_title_boss_reveal_0": {
+   "atlas": "atlases/title-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_title_boss_reveal_1": {
+   "atlas": "atlases/title-0.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_title_boss_reveal_2": {
+   "atlas": "atlases/title-0.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_title_boss_reveal_3": {
+   "atlas": "atlases/title-0.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_title_boss_reveal_4": {
+   "atlas": "atlases/title-0.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_title_boss_reveal_5": {
+   "atlas": "atlases/title-0.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "summon_dragon_ashmaw_fly_0": {
+   "atlas": "atlases/dragon_motion-0.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_fly_1": {
+   "atlas": "atlases/dragon_motion-0.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_fly_2": {
+   "atlas": "atlases/dragon_motion-0.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_fly_3": {
+   "atlas": "atlases/dragon_motion-0.webp",
+   "x": 2,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_fly_4": {
+   "atlas": "atlases/dragon_motion-0.webp",
+   "x": 516,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_fly_5": {
+   "atlas": "atlases/dragon_motion-0.webp",
+   "x": 1030,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_windup": {
+   "atlas": "atlases/dragon_motion-1.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_inhale": {
+   "atlas": "atlases/dragon_motion-1.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_breath_0": {
+   "atlas": "atlases/dragon_motion-0.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_breath_1": {
+   "atlas": "atlases/dragon_motion-0.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_bite": {
+   "atlas": "atlases/dragon_motion-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_ashmaw_recover": {
+   "atlas": "atlases/dragon_motion-1.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_fly_0": {
+   "atlas": "atlases/dragon_motion-1.webp",
+   "x": 516,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_fly_1": {
+   "atlas": "atlases/dragon_motion-1.webp",
+   "x": 1030,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_fly_2": {
+   "atlas": "atlases/dragon_motion-2.webp",
+   "x": 2,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_fly_3": {
+   "atlas": "atlases/dragon_motion-2.webp",
+   "x": 516,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_fly_4": {
+   "atlas": "atlases/dragon_motion-2.webp",
+   "x": 1030,
+   "y": 2,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_fly_5": {
+   "atlas": "atlases/dragon_motion-2.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_coil": {
+   "atlas": "atlases/dragon_motion-1.webp",
+   "x": 2,
+   "y": 1030,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_rise": {
+   "atlas": "atlases/dragon_motion-2.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_cast_0": {
+   "atlas": "atlases/dragon_motion-1.webp",
+   "x": 2,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_cast_1": {
+   "atlas": "atlases/dragon_motion-1.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_cast_2": {
+   "atlas": "atlases/dragon_motion-1.webp",
+   "x": 1030,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "summon_dragon_moonscale_recover": {
+   "atlas": "atlases/dragon_motion-2.webp",
+   "x": 516,
+   "y": 516,
+   "w": 512,
+   "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
   }
  },
  "images": {
@@ -15540,6 +16226,16 @@
   },
   "bg_act3_castle_sky": {
    "file": "images/bg_act3_castle_sky.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_ashen_act1": {
+   "file": "images/bg_ashen_act1.webp",
+   "w": 1536,
+   "h": 1024
+  },
+  "bg_ashen_act2": {
+   "file": "images/bg_ashen_act2.webp",
    "w": 1536,
    "h": 1024
   },
@@ -15698,6 +16394,11 @@
    "w": 1024,
    "h": 1024
   },
+  "board_frame_ashen": {
+   "file": "images/board_frame_ashen.webp",
+   "w": 1024,
+   "h": 1024
+  },
   "board_frame_cinderfrost": {
    "file": "images/board_frame_cinderfrost.webp",
    "w": 1002,
@@ -15832,6 +16533,11 @@
    "file": "images/summon_dragon_moonscale_portrait.webp",
    "w": 711,
    "h": 768
+  },
+  "title_world_map": {
+   "file": "images/title_world_map.webp",
+   "w": 1536,
+   "h": 1024
   },
   "ui_banner_level_up_en": {
    "file": "images/ui_banner_level_up_en.webp",

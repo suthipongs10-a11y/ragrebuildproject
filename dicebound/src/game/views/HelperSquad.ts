@@ -135,6 +135,7 @@ export class HelperSquad {
     const bar = dragon ? dragons.barWidth / scale : helpers.barWidth;
     const actor = new Actor(this.assets, this.tweener, `summon_${def?.tier ?? 'small'}_${entry.helperId}`, 1, bar, UI_COLOR.hpTeam);
     actor.scale.set(scale);
+    if (dragon) actor.setLoop(this.assets.sequence(`${actor.prefix}_fly`), dragons.motion.flyMs[entry.helperId] ?? dragons.motion.flyMsDefault, dragons.motion.drop[entry.helperId] ?? 0);
     return { helperId: entry.helperId, actor, flying, frontline: def?.frontline ?? false, dragon, baseY: 0 };
   }
 

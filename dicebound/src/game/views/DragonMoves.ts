@@ -6,6 +6,7 @@ import type { Actor } from './Actor';
 import type { FxLayer } from './FxLayer';
 
 const D = TUNING.dragons;
+const M = D.motion;
 
 /**
  * How an altar dragon moves: the swoop in at battle start, the bite lunge, the fire breath stretched across the
@@ -51,60 +52,89 @@ export class DragonMoves {
     const scale = actor.scale.x || 1;
     const dx = target ? ((target.x - actor.x) * D.bite.reach) / scale : 0;
     const dy = target ? D.bite.dip / scale : 0;
-    actor.setPose('strike');
+    if (!actor.showFrame('bite')) actor.setPose('strike');
     await this.tweener.run(D.bite.out, (t) => {
       actor.body.x = dx * t;
       actor.body.y = dy * t;
     }, easeIn);
     void this.tweener
       .wait(D.bite.hold)
-      .then(() => this.tweener.run(D.bite.back, (t) => {
-        actor.body.x = dx * (1 - t);
-        actor.body.y = dy * (1 - t);
-      }, easeOut))
+      .then(() => {
+        if (!actor.dead) actor.showFrame('recover');
+        return this.tweener.run(D.bite.back, (t) => {
+          actor.body.x = dx * (1 - t);
+          actor.body.y = dy * (1 - t);
+        }, easeOut);
+      })
       .then(() => {
         if (!actor.dead) actor.setPose('idle');
       });
   }
 
-  /** Fire breath: the attack frame and the flame stretched from the mouth to the middle of the enemy line. */
+  /** One step of a sequence: shows the frame and holds it. A missing frame is skipped (no wait) unless `still` names a pose to use instead. */
+  private async step(actor: Actor, name: string, ms: number, still?: string): Promise<void> {
+    if (actor.dead) return;
+    if (!actor.showFrame(name)) {
+      if (!still) return;
+      actor.setPose(still);
+    }
+    await this.tweener.wait(ms);
+  }
+
+  /**
+   * Fire breath: windup, inhale, then the flame starts as the mouth opens (breath_0) and breath_1 holds while it burns,
+   * then recover. The flame is stretched from the mouth to the middle of the enemy line.
+   */
   async breath(actor: Actor, targets: Actor[], shake: (amount: number) => void): Promise<void> {
     const b = D.breath;
+    const s = M.breathSteps;
     const scale = actor.scale.x || 1;
-    actor.setPose('attack');
+    await this.step(actor, 'windup', s.windup);
+    await this.step(actor, 'inhale', s.inhale);
+    if (!actor.showFrame('breath_0')) actor.setPose('attack');
     this.flameFrames ??= this.assets.sequence('fx_dragon_fire_breath');
     const frames = this.flameFrames;
     const living = targets.filter((t) => !t.dead);
-    if (frames.length === 0 || living.length === 0) return;
-    const mouthX = actor.x + b.mouthX * scale;
-    const mouthY = actor.y + b.mouthY * scale;
-    const aimX = living.reduce((s, t) => s + t.x, 0) / living.length;
-    const aimY = living.reduce((s, t) => s + t.y, 0) / living.length - b.aimLift;
-    // Reach a little past the far enemy so the flame washes over the whole line.
-    const far = Math.max(...living.map((t) => t.x)) - mouthX;
-    const length = Math.max(Math.hypot(aimX - mouthX, aimY - mouthY), far);
-    const flame = this.flame;
-    flame.position.set(mouthX, mouthY);
-    flame.rotation = Math.atan2(aimY - mouthY, aimX - mouthX);
-    flame.scale.set(length / b.frameW, b.thickness);
-    flame.texture = frames[0] as Texture;
-    flame.visible = true;
-    this.fx.addChild(flame);
-    if (!prefersReducedMotion()) shake(b.shake);
-    await this.tweener.run(frames.length * b.frameMs, (t) => {
-      flame.texture = frames[Math.min(frames.length - 1, Math.floor(t * frames.length))] as Texture;
-    });
-    flame.visible = false;
-    this.fx.removeChild(flame);
-    void this.tweener.wait(b.holdAfter).then(() => {
-      if (!actor.dead) actor.setPose('idle');
-    });
+    if (frames.length > 0 && living.length > 0) {
+      const mouthX = actor.x + b.mouthX * scale;
+      const mouthY = actor.y + b.mouthY * scale;
+      const aimX = living.reduce((sum, t) => sum + t.x, 0) / living.length;
+      const aimY = living.reduce((sum, t) => sum + t.y, 0) / living.length - b.aimLift;
+      // Reach a little past the far enemy so the flame washes over the whole line.
+      const far = Math.max(...living.map((t) => t.x)) - mouthX;
+      const length = Math.max(Math.hypot(aimX - mouthX, aimY - mouthY), far);
+      const flame = this.flame;
+      flame.position.set(mouthX, mouthY);
+      flame.rotation = Math.atan2(aimY - mouthY, aimX - mouthX);
+      flame.scale.set(length / b.frameW, b.thickness);
+      flame.texture = frames[0] as Texture;
+      flame.visible = true;
+      this.fx.addChild(flame);
+      if (!prefersReducedMotion()) shake(b.shake);
+      const total = frames.length * b.frameMs;
+      await this.tweener.run(total, (t) => {
+        flame.texture = frames[Math.min(frames.length - 1, Math.floor(t * frames.length))] as Texture;
+        if (t * total >= s.breath0 && !actor.dead) actor.showFrame('breath_1');
+      });
+      flame.visible = false;
+      this.fx.removeChild(flame);
+    }
+    void this.recover(actor, s.recover);
   }
 
-  /** Moon shield: the cast frame while the domes rise over the shielded units. */
+  /** The recover frame for a moment, then back to the fly loop. */
+  private async recover(actor: Actor, ms: number): Promise<void> {
+    if (actor.showFrame('recover')) await this.tweener.wait(ms);
+    else await this.tweener.wait(D.breath.holdAfter);
+    if (!actor.dead) actor.setPose('idle');
+  }
+
+  /** Moon shield, first half: coil, rise and cast_0. Resolves as the domes may open (cast_1 follows in `endMoon`). */
   async castMoon(actor: Actor): Promise<void> {
-    actor.setPose('cast');
-    await this.tweener.wait(D.moon.cast);
+    const s = M.castSteps;
+    await this.step(actor, 'coil', s.coil);
+    await this.step(actor, 'rise', s.rise);
+    await this.step(actor, 'cast_0', s.cast0, 'cast');
   }
 
   /** The dome over one shielded unit. */
@@ -112,8 +142,14 @@ export class DragonMoves {
     void this.fx.play('fx_dragon_moon_shield', target.x, target.y - D.moon.lift, D.moon.scale);
   }
 
+  /** Moon shield, second half: cast_1, cast_2, recover, then the fly loop. Without those frames the old hold applies. */
   async endMoon(actor: Actor): Promise<void> {
-    await this.tweener.wait(D.moon.hold);
+    const s = M.castSteps;
+    if (actor.showFrame('cast_1')) {
+      await this.tweener.wait(s.cast1);
+      await this.step(actor, 'cast_2', s.cast2);
+      await this.step(actor, 'recover', s.recover);
+    } else await this.tweener.wait(D.moon.hold);
     if (!actor.dead) actor.setPose('idle');
   }
 }

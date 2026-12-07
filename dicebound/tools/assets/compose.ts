@@ -46,6 +46,34 @@ export async function placeOnCanvas(
   return { width: canvasW, height: canvasH, data };
 }
 
+/** Scales a piece and drops it on a canvas at its original offset inside a grid cell (offsets are in unscaled pixels). */
+export async function placeInCell(
+  raster: Raster,
+  scale: number,
+  offsetX: number,
+  offsetY: number,
+  canvasW: number,
+  canvasH: number,
+  kernel: ResizeKernel,
+  opaqueBlack: boolean,
+): Promise<Raster> {
+  const width = Math.max(1, Math.round(raster.width * scale));
+  const height = Math.max(1, Math.round(raster.height * scale));
+  const scaled = await resizeRaster(raster, width, height, kernel);
+  const data = Buffer.alloc(canvasW * canvasH * 4);
+  if (opaqueBlack) for (let i = 3; i < data.length; i += 4) data[i] = 255;
+  const left = Math.round(offsetX * scale);
+  const top = Math.round(offsetY * scale);
+  const from = Math.max(0, -left);
+  const span = Math.min(width, canvasW - left) - from;
+  if (span > 0) {
+    for (let y = Math.max(0, -top); y < height && top + y < canvasH; y++) {
+      scaled.data.copy(data, ((top + y) * canvasW + left + from) * 4, (y * width + from) * 4, (y * width + from + span) * 4);
+    }
+  }
+  return { width: canvasW, height: canvasH, data };
+}
+
 export function solidRaster(width: number, height: number, rgba: [number, number, number, number]): Raster {
   const data = Buffer.alloc(width * height * 4);
   for (let i = 0; i < data.length; i += 4) {

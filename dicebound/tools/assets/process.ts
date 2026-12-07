@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { CONFIG } from './config';
 import namesJson from './names.json';
-import { placeOnCanvas, resizeRaster, sharedScale, solidRaster, type Anchor } from './compose';
+import { placeInCell, placeOnCanvas, resizeRaster, sharedScale, solidRaster, type Anchor } from './compose';
 import type { ManifestEntry } from './manifest';
 import { alphaStats, keyMagenta, loadRaster, type KeyStats, type Raster } from './pixels';
 import { sliceAlphaRow, sliceBlackRow, sliceBlackRows, sliceGrid, sliceTiles, trimAlpha, type Piece, type SliceResult } from './slice';
@@ -39,6 +39,9 @@ interface Sliced {
   pieces: Piece[];
   ids: string[];
   result: EntryResult;
+  /** Size of the raw sheet, for cell-anchored placement. */
+  rawWidth: number;
+  rawHeight: number;
 }
 
 /** Asset ids for sheets whose manifest row does not name its pieces (chosen 2026-11-28). */
@@ -139,7 +142,7 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
     }
     if (!entry.exists) {
       results.push({ ...base, status: 'missing', failure: 'file not found in raw/' });
-      sliced.push({ entry, pieces: [], ids: frameIds(entry, expected), result: results.at(-1) as EntryResult });
+      sliced.push({ entry, pieces: [], ids: frameIds(entry, expected), result: results.at(-1) as EntryResult, rawWidth: 0, rawHeight: 0 });
       continue;
     }
     let raster = await loadRaster(entry.rawPath);
@@ -174,7 +177,7 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
       failure: cut.failure,
     };
     results.push(result);
-    sliced.push({ entry, pieces: cut.pieces, ids: frameIds(entry, expected), result });
+    sliced.push({ entry, pieces: cut.pieces, ids: frameIds(entry, expected), result, rawWidth: raster.width, rawHeight: raster.height });
   }
 
   // Second pass: one scale per creature / per sheet, then place on the final canvas.
@@ -194,6 +197,24 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
         const w = target?.width ?? 64;
         const h = target?.height ?? w;
         for (const id of ids) addFrame(entry.pack, { id, raster: solidRaster(w, h, PLACEHOLDER_RGBA), anchor, blend, placeholder: true });
+        continue;
+      }
+      const grid = entry.slice.kind === 'grid' ? entry.slice : null;
+      if (target && grid && CONFIG.cellAnchoredFiles.includes(entry.file)) {
+        // Keep each piece where it sat in its cell; the whole cell scales to final_size.
+        const cellW = item.rawWidth / grid.cols;
+        const cellH = item.rawHeight / grid.rows;
+        const canvasH = target.height ?? target.width;
+        const cellScale = Math.min(target.width / cellW, canvasH / cellH);
+        result.scale = cellScale;
+        result.method += ' (cell-anchored)';
+        for (const piece of pieces) {
+          const id = ids[piece.index] ?? `${entry.baseId}_${piece.index}`;
+          const offsetX = piece.box.x0 - (piece.index % grid.cols) * cellW;
+          const offsetY = piece.box.y0 - Math.floor(piece.index / grid.cols) * cellH;
+          const placed = await placeInCell(piece.raster, cellScale, offsetX, offsetY, target.width, canvasH, CONFIG.resizeKernel, black);
+          addFrame(entry.pack, { id, raster: placed, anchor: black ? 'center' : 'bottom', blend, placeholder: false });
+        }
         continue;
       }
       const fit = target ? sharedScale(sizes, target.width, target.height ?? target.width) : 1;

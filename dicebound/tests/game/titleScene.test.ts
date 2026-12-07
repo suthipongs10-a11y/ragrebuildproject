@@ -49,9 +49,9 @@ describe('title timeline', () => {
 
   it('moves the camera between realm centres and ends the reveal before the glide', () => {
     const centres = REALM_ORDER.map((id) => TITLE.realms[id]);
-    expect(cameraAt(beatAt(0, 5), centres)).toMatchObject({ x: 0.22, y: 0.72 });
+    expect(cameraAt(beatAt(0, 5), centres)).toMatchObject(TITLE.realms.classic);
     const arrived = cameraAt(beatAt(slot, 5), centres);
-    expect(arrived.x).toBeCloseTo(0.25);
+    expect(arrived.x).toBeCloseTo(TITLE.realms.gale_road.x);
     expect(revealPhase(TITLE.holdMs).outP).toBe(1);
     expect(revealPhase(0).inP).toBe(0);
   });

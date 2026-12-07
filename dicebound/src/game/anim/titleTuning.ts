@@ -22,11 +22,11 @@ export const TITLE = {
   /** Where on screen the realm centre lands (right of the menu column), when the map allows it. */
   focus: { x: 1300, y: 500 },
   realms: {
-    classic: { x: 0.22, y: 0.72 },
-    gale_road: { x: 0.25, y: 0.3 },
-    cinderfrost: { x: 0.58, y: 0.18 },
-    ebbing_reach: { x: 0.82, y: 0.48 },
-    ashen_abyss: { x: 0.8, y: 0.85 },
+    classic: { x: 0.24, y: 0.64 },
+    gale_road: { x: 0.2, y: 0.2 },
+    cinderfrost: { x: 0.6, y: 0.15 },
+    ebbing_reach: { x: 0.78, y: 0.3 },
+    ashen_abyss: { x: 0.72, y: 0.86 },
   } satisfies Record<RealmId, { x: number; y: number }>,
   mapSize: { w: 1536, h: 1024 },
   /** The painted pins on the world map, in screen pixels. */

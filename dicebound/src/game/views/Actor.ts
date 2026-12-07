@@ -1,6 +1,6 @@
-import { Container, Graphics, Sprite, Text } from 'pixi.js';
+import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
 import type { Rarity } from '../../data/gameSchema';
-import { TUNING } from '../anim/tuning';
+import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { arc, easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
@@ -41,6 +41,13 @@ export class Actor extends Container {
   private gauge: SkillGauge | null = null;
   private taunt: TauntMark | null = null;
   dead = false;
+  /** Optional looping idle (a flying dragon's wing beat): swapped by texture each frame, no allocation. */
+  private loopFrames: Texture[] = [];
+  private loopMs = 1;
+  private loopIndex = -1;
+  private looping = false;
+  /** Frames kept at their place in a 512 cell float above the ground line the still frames use; this drops them to it (art px). */
+  private motionDrop = 0;
 
   constructor(
     private readonly assets: GameAssets,
@@ -140,9 +147,31 @@ export class Actor extends Container {
     this.setPose(pose);
   }
 
+  /** Gives the idle pose a frame loop (`frameMs` per frame); an empty list keeps the still idle frame. */
+  setLoop(frames: Texture[], frameMs: number, drop = 0): void {
+    this.motionDrop = drop;
+    this.loopFrames = frames;
+    this.loopMs = Math.max(1, frameMs);
+    this.loopIndex = -1;
+    this.looping = frames.length > 0 && this.basePose === 'idle';
+  }
+
+  /** Shows one named frame of this creature (`<prefix>_<name>`), pausing the loop. False when there is no such art. */
+  showFrame(name: string): boolean {
+    const id = `${this.spritePrefix}_${name}`;
+    if (!this.assets.has(id)) return false;
+    this.looping = false;
+    this.body.texture = this.assets.frame(id);
+    this.body.pivot.y = -this.motionDrop;
+    return true;
+  }
+
   /** Uses the closest pose the creature has art for. */
   setPose(pose: string): void {
     const wanted = pose === 'idle' ? this.basePose : pose;
+    this.looping = this.loopFrames.length > 0 && wanted === 'idle';
+    this.loopIndex = -1;
+    this.body.pivot.y = this.looping ? -this.motionDrop : 0;
     const options = [wanted, ...(POSE_FALLBACK[wanted] ?? []), this.basePose, 'idle'];
     const found = options.find((option) => this.assets.has(`${this.spritePrefix}_${option}`)) ?? this.basePose;
     this.body.texture = this.assets.frame(`${this.spritePrefix}_${found}`);
@@ -216,11 +245,21 @@ export class Actor extends Container {
   /** Called every frame: the idle "breathing" (no allocation here). */
   breathe(timeMs: number): void {
     if (this.dead) return;
+    if (this.looping) this.tickLoop(timeMs);
     const phase = ((timeMs + this.breathSeed) % TUNING.idle.breathPeriod) / TUNING.idle.breathPeriod;
     this.body.scale.y = this.bodyScale * (1 + TUNING.idle.breathScale * Math.sin(phase * Math.PI * 2));
     this.aura.update(timeMs);
     this.gauge?.update(timeMs);
     this.taunt?.update(timeMs);
+  }
+
+  /** Frame of the idle loop at this time; game speed speeds it up, reduced motion holds the first frame. */
+  private tickLoop(timeMs: number): void {
+    const n = this.loopFrames.length;
+    const index = prefersReducedMotion() ? 0 : Math.floor((timeMs * this.tweener.speed) / this.loopMs) % n;
+    if (index === this.loopIndex) return;
+    this.loopIndex = index;
+    this.body.texture = this.loopFrames[index] as Texture;
   }
 
   /** Crouch, lunge forward switching to the attack frame, then spring back. Resolves at the moment of impact. */
