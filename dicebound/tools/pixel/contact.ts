@@ -82,7 +82,7 @@ export async function contactSheet(set: PixelSet): Promise<Buffer> {
       const anim = set.meta[row.char].anims[row.anim];
       const y = GAP + r * (cell + GAP) + cell / 2;
       const ms = anim ? anim.ms.join('/') + ' ms' : '';
-      return `<text x="16" y="${y}" font-size="26" font-weight="700" fill="#2b1530">${escape(row.label)}</text><text x="16" y="${y + 34}" font-size="18" fill="#5c3326">${escape(ms)}</text>`;
+      return `<text x="16" y="${y}" font-size="22" font-weight="700" fill="#2b1530">${escape(row.label)}</text><text x="16" y="${y + 34}" font-size="18" fill="#5c3326">${escape(ms)}</text>`;
     })
     .join('');
   const svg = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" font-family="DejaVu Sans, sans-serif">${labels}</svg>`);

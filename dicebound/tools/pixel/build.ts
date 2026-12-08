@@ -13,7 +13,7 @@ const KNIGHT_ROWS = [...KNIGHT_LAYERS.filter((l) => l !== 'weaponBack' && l !== 
 
 const LOOKS: Record<TierId, KnightLook> = {
   t1: { helmet: 't1', plumeScale: 1 },
-  t2: { helmet: 't2', plumeScale: 1.2 },
+  t2: { helmet: 't2', plumeScale: 1.1 },
 };
 
 export interface AnimMeta {

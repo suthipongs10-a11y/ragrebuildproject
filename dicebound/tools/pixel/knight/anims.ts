@@ -21,6 +21,14 @@ function pose(over: Partial<KnightPose>): KnightPose {
   return { ...STAND, ...over };
 }
 
+/** Leaning-back poses trail the plume off the back of the frame, falling ones throw the blade off the front: shift them. */
+const ROOM = { back: 3, front: -2 } as const;
+
+function shifted(p: KnightPose, dx: number): KnightPose {
+  const m = (q: P): P => [q[0] + dx, q[1]];
+  return { ...p, hip: m(p.hip), footN: m(p.footN), footF: m(p.footF), handW: m(p.handW), handS: m(p.handS) };
+}
+
 export interface Anim<T> {
   frames: T[];
   /** ms per frame. */
@@ -83,9 +91,9 @@ export const KNIGHT_ANIMS: Record<string, Anim<KnightPose>> = {
     ms: [150, 100, 50, 90, 120, 150],
     frames: [
       // Anticipation: weight back, blade cocked over the shoulder.
-      pose({ hip: [19.5, 35.2], lean: -8, tilt: -4, footN: [15.5, G], footF: [25.5, G], handW: [17.5, 25], weapon: -95, handS: [24.5, 32], cape: 0.1, plume: 0.35, wave: 0.5 }),
+      shifted(pose({ hip: [19.5, 35.2], lean: -8, tilt: -4, footN: [15.5, G], footF: [25.5, G], handW: [17.5, 25], weapon: -95, handS: [24.5, 32], cape: 0.1, plume: 0.35, wave: 0.5 }), ROOM.back),
       // Coil: the deepest crouch (squash) before the release.
-      pose({ hip: [19, 36], lean: -13, tilt: -6, footN: [15.5, G], footF: [25.5, G], handW: [16.5, 25.5], weapon: -118, handS: [24, 32.5], cape: 0.05, plume: 0.25, wave: 1 }),
+      shifted(pose({ hip: [19, 36], lean: -13, tilt: -6, footN: [15.5, G], footF: [25.5, G], handW: [16.5, 25.5], weapon: -118, handS: [24, 32.5], cape: 0.05, plume: 0.25, wave: 1 }), ROOM.back),
       // Release: one smear frame, body stretched forward.
       pose({ hip: [23, 34.2], lean: 14, footN: [16.5, G], footF: [28, G], handW: [30.5, 26.5], weapon: 85, weaponFront: true, handS: [26, 33], cape: 0.45, plume: 0.9, wave: 1.6, smear: { from: -105, to: 82, inner: 9, outer: 17 } }),
       // Impact: blade through and down, last wisp of the smear.
@@ -100,7 +108,7 @@ export const KNIGHT_ANIMS: Record<string, Anim<KnightPose>> = {
     loop: false,
     ms: [120, 160],
     frames: [
-      pose({ hip: [19.5, 34.6], lean: -14, tilt: -10, footN: [16, G], footF: [24, G], handW: [27, 30], weapon: 15, handS: [24.5, 31], cape: -0.2, plume: -0.4, wave: 2 }),
+      shifted(pose({ hip: [19.5, 34.6], lean: -14, tilt: -10, footN: [16, G], footF: [24, G], handW: [27, 30], weapon: 15, handS: [24.5, 31], cape: -0.2, plume: -0.4, wave: 2 }), ROOM.back),
       pose({ hip: [20, 35], lean: -6, tilt: -4, footN: [16.5, G], footF: [24, G], handW: [28.5, 30.5], weapon: 28, handS: [26, 32], cape: 0.15, plume: 0.4, wave: 3 }),
     ],
   },
@@ -109,11 +117,11 @@ export const KNIGHT_ANIMS: Record<string, Anim<KnightPose>> = {
     ms: [140, 160, 220, 140, 400],
     airborne: [3, 4],
     frames: [
-      pose({ hip: [19.5, 34.8], lean: -16, tilt: -12, footN: [16, G], footF: [24, G], handW: [26.5, 31], weapon: 5, handS: [24, 31], cape: -0.2, plume: -0.5, wave: 2 }),
+      shifted(pose({ hip: [19.5, 34.8], lean: -16, tilt: -12, footN: [16, G], footF: [24, G], handW: [26.5, 31], weapon: 5, handS: [24, 31], cape: -0.2, plume: -0.5, wave: 2 }), ROOM.back),
       pose({ hip: [20.5, 37], lean: 8, tilt: 6, footN: [16.5, G], footF: [25, G], handW: [27.5, 36], weapon: 115, handS: [25, 35], cape: 0.1, plume: 0.4, wave: 3 }),
       pose({ hip: [20, 38.5], lean: 24, tilt: 14, footN: [13.5, G], footF: [25, G], kneeN: -1, handW: [28.5, 37], weapon: 118, handS: [25, 38], cape: 0.2, plume: 0.6, wave: 4 }),
-      pose({ hip: [19, 39.5], lean: 58, tilt: 10, footN: [12, G], footF: [15.5, G], handW: [32, 39.5], weapon: 100, handS: [29, 40], shieldDeg: 40, cape: 0.5, plume: 0.9, plumeDroop: 25, wave: 5 }),
-      pose({ hip: [16, 38.2], lean: 86, tilt: 4, footN: [9.5, G - 1.5], footF: [11, 40.5], toeN: 60, toeF: 60, handW: [33, 41.5], weapon: 92, handS: [27, 39.5], shieldDeg: 85, cape: 0.95, plume: 1.2, plumeDroop: 70, wave: 5.5 }),
+      shifted(pose({ hip: [19, 39.5], lean: 58, tilt: 10, footN: [12, G], footF: [15.5, G], handW: [32, 39.5], weapon: 100, handS: [29, 40], shieldDeg: 40, cape: 0.5, plume: 0.9, plumeDroop: 25, wave: 5 }), ROOM.front),
+      shifted(pose({ hip: [16, 38.2], lean: 86, tilt: 4, footN: [9.5, G - 1.5], footF: [11, 40.5], toeN: 60, toeF: 60, handW: [33, 41.5], weapon: 92, handS: [27, 39.5], shieldDeg: 85, cape: 0.95, plume: -1.3, plumeDroop: 70, wave: 5.5 }), ROOM.front - 1),
     ],
   },
   victory: {

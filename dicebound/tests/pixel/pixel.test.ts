@@ -75,4 +75,20 @@ describe('pixel prototype generator', () => {
       }
     }
   });
+
+  it('keeps every layer off the frame edges (nothing is clipped)', () => {
+    const last = FRAME.size - 1;
+    for (const char of CHARS) {
+      for (const [tier, rows] of Object.entries(set.grids[char] ?? {})) {
+        for (const [row, frames] of Object.entries(rows ?? {})) {
+          frames.forEach((g, i) => {
+            for (let k = 0; k <= last; k++) {
+              const touches = g.get(0, k) || g.get(last, k) || g.get(k, 0);
+              expect(touches, `${char} ${tier} ${row} frame ${i}`).toBeFalsy();
+            }
+          });
+        }
+      }
+    }
+  });
 });

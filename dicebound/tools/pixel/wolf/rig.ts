@@ -39,7 +39,7 @@ export const WOLF_RIG = {
   hipR: 4.8,
   neckR: 3.6,
   farBias: -0.35,
-  tail: { length: 10.5, rootR: 3, tipR: 1.3, lift: 9 },
+  tail: { length: 8, rootR: 3, tipR: 1.3, lift: 9 },
   /** Where the spine tufts sit along the torso (0 hip .. 1 chest). */
   spine: [0.12, 0.3, 0.48, 0.66, 0.84],
 } as const;
