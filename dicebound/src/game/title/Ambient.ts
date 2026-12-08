@@ -14,7 +14,15 @@ const COLUMNS = 3;
 const FACE_STEP = 5;
 
 interface Cloud { node: Container; lane: number; x0: number; y: number; width: number }
-interface Die { node: Container; faces: Container[]; spec: (typeof TITLE.dice)[number]; face: number }
+interface Die { node: Container; faces: Container[]; spec: (typeof TITLE.dice)[number]; face: number; solid: Sprite | null }
+
+/** The 3D die textures (poses by top number, then the turn frames), or null unless every one is in the atlas. */
+function solidDieArt(): { poses: Texture[]; tumble: Texture[] } | null {
+  const poses = TITLE_ART.dice3d.poses.map(titleTexture);
+  const tumble = TITLE_ART.dice3d.tumble.map(titleTexture);
+  if (poses.some((p) => !p) || tumble.some((p) => !p)) return null;
+  return { poses: poses as Texture[], tumble: tumble as Texture[] };
+}
 interface Mote { node: Sprite; x0: number; y0: number; rise: number; sway: number; ember: boolean; seed: number }
 
 /** Clouds that drift over the map at their own speed, dice tumbling gently through the frame, and faint dust and ember motes. */
@@ -70,9 +78,23 @@ export class Ambient extends Container {
     return g;
   }
 
+  private solidArt: { poses: Texture[]; tumble: Texture[] } | null = null;
+
   private buildDice(): void {
+    this.solidArt = solidDieArt();
     for (const [i, spec] of TITLE.dice.entries()) {
       const node = new Container();
+      if (this.solidArt) {
+        const first = this.solidArt.poses[0] as Texture;
+        const solid = new Sprite(first);
+        solid.anchor.set(0.5);
+        solid.scale.set(spec.size / (first.width * TITLE.die3d.cubeFill));
+        node.addChild(solid);
+        node.alpha = spec.alpha;
+        this.dice.push({ node, faces: [], spec, face: i, solid });
+        this.diceLayer.addChild(node);
+        continue;
+      }
       const faces = TITLE_ART.dice.map((id, n) => {
         const real = titleTexture(id);
         let face: Container;
@@ -87,7 +109,7 @@ export class Ambient extends Container {
         return face;
       });
       node.alpha = spec.alpha;
-      this.dice.push({ node, faces, spec, face: i });
+      this.dice.push({ node, faces, spec, face: i, solid: null });
       this.diceLayer.addChild(node);
     }
   }
@@ -130,6 +152,10 @@ export class Ambient extends Container {
     const span = DESIGN_WIDTH + s.size * 2;
     const spanY = DESIGN_HEIGHT + s.size * 2;
     die.node.position.set(wrap(s.x * DESIGN_WIDTH + s.vx * t, span) - s.size, wrap(s.y * DESIGN_HEIGHT + s.vy * t, spanY) - s.size + Math.sin(t * 0.9 + s.phase) * TITLE.dieBob);
+    if (die.solid && this.solidArt) {
+      this.turnSolidDie(die, die.solid, this.solidArt, t);
+      return;
+    }
     const a = Math.PI * 2 * TITLE.dieFlipHz * t + s.phase;
     // The die turns about its horizontal axis: squash to a sliver, swap the face there, and open again.
     const side = Math.floor((a - Math.PI / 2) / Math.PI);
@@ -140,6 +166,29 @@ export class Ambient extends Container {
     }
     die.node.scale.set(1, Math.max(0.08, Math.abs(Math.cos(a))));
     die.node.rotation = Math.sin(t * Math.abs(s.spin) + s.phase) * 0.5 * Math.sign(s.spin);
+  }
+
+  /** A solid die rests showing one number on top, then plays the turn frames with a little swell and lands on the next number. */
+  private turnSolidDie(die: Die, sprite: Sprite, art: { poses: Texture[]; tumble: Texture[] }, t: number): void {
+    const cfg = TITLE.die3d;
+    const s = die.spec;
+    const tumbleS = art.tumble.length / cfg.tumbleFps;
+    const period = cfg.restS + tumbleS;
+    // Each die runs on its own clock so they never turn together.
+    const local = t + s.phase * period;
+    const cycle = Math.floor(local / period);
+    const within = local - cycle * period;
+    const sway = Math.sin(t * Math.abs(s.spin) + s.phase) * cfg.sway * Math.sign(s.spin);
+    let swell = 1;
+    if (within < cfg.restS) {
+      sprite.texture = art.poses[wrap(cycle * FACE_STEP + Math.round(s.phase * 3), art.poses.length)] as Texture;
+    } else {
+      const progress = (within - cfg.restS) / tumbleS;
+      sprite.texture = art.tumble[Math.min(art.tumble.length - 1, Math.floor(progress * art.tumble.length))] as Texture;
+      swell = 1 + cfg.hop * Math.sin(Math.PI * progress);
+    }
+    die.node.scale.set(swell);
+    die.node.rotation = sway;
   }
 
   private updateMote(mote: Mote, t: number): void {

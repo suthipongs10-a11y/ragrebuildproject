@@ -96,6 +96,9 @@
    "atlases/dragon_motion-0.webp",
    "atlases/dragon_motion-1.webp",
    "atlases/dragon_motion-2.webp"
+  ],
+  "title_dice": [
+   "atlases/title_dice-0.webp"
   ]
  },
  "frames": {
@@ -16179,6 +16182,114 @@
    "y": 516,
    "w": 512,
    "h": 512,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_tumble_0": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 1550,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_tumble_1": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 2,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_tumble_2": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 260,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_tumble_3": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 518,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_tumble_4": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 776,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_tumble_5": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 1034,
+   "y": 260,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_pose_1": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_pose_2": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 260,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_pose_3": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 518,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_pose_4": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 776,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_pose_5": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 1034,
+   "y": 2,
+   "w": 256,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "title_die_pose_6": {
+   "atlas": "atlases/title_dice-0.webp",
+   "x": 1292,
+   "y": 2,
+   "w": 256,
+   "h": 256,
    "anchor": "bottom",
    "blend": "normal"
   }

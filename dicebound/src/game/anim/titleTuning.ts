@@ -64,6 +64,8 @@ export const TITLE = {
   /** A die's flip: how fast it tumbles about its horizontal axis. */
   dieFlipHz: 0.22,
   dieBob: 14,
+  /** 3D dice (art pack 22): how long a die rests on a number, how fast the turn frames play, how much it swells mid-turn, its in-plane sway, and the share of the art cell the cube fills. */
+  die3d: { restS: 2.4, tumbleFps: 12, hop: 0.1, sway: 0.22, cubeFill: 0.61 },
   /** Motes: counts and look. */
   motes: { dust: 26, ember: 18, dustSize: 4, emberSize: 6, dustAlpha: 0.32, emberAlpha: 0.8, dustColor: 0xfff1d6, emberColor: 0xff9a3a, rise: [10, 34], sway: 26 },
   /** The menu column, its gradient, the logo and the corner info. */
