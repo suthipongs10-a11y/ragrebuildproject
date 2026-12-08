@@ -3,6 +3,13 @@
 อัปเดตล่าสุด: 2026-12-08
 
 ## ตอนนี้อยู่ที่
+### 2026-12-08 (บ่าย — ลดต้นไม้ Bone Chip, ลูกเต๋า 3D, PWA, ชุดแปล)
+- **ลดต้นไม้** (เจ้าของเลือก "ลดลงหน่อย"): วัดทีละโหนดด้วย `tools/balance/chipNodes.ts` แล้วลดตัวที่แรงสุด — team_vow b +12→+6% (a ศัตรู +10→+5%), dice_court a ต้องเสีย nudge −1 ด้วย / b ทอง 10→5, dice_oath b ตัด nudge, team_drill b HP 6→4, team_line b 8/−5→6/−6, loot_hoard a ดอกเบี้ย 6→4 / b ดรอป 8→6
+  - ผล `chipTree.ts 300`: Normal บอทฉลาด 68.7%→**80.3%** (เดิม 94%), บอทสุ่ม 4.3%→7.7% (เดิม 13.3%), Hell ฉลาด 7.7%→45.7% (เดิม 44.3% — ยังโตมาก รอเจ้าของตัดสิน) · loadout นักธนู +12% ยังไม่แตะ
+- **ภาพชุด 22** ลูกเต๋า 3D หน้าเปิดเกม ติดตั้งแล้ว (`cellAnchoredFiles`) · `Ambient.ts` ใช้ `TITLE_ART.dice3d` ถ้ามีครบ: พักบนเลขหนึ่ง `die3d.restS` แล้วเล่นเฟรมหมุน 6 เฟรม + พองเล็กน้อย ไม่มีภาพ = หน้าแบนเดิม
+- **PWA**: `web/` (manifest + ไอคอนจาก `tools/pwa/make-icons.py`) คัดลอกเข้า build ด้วย plugin ใน `vite.config.ts` · iOS เต็มจอ + safe-area + หน้าหมุนจอ (SVG ไม่มีตัวหนังสือ) เมื่อถือแนวตั้ง
+- **ชุดแปล 12 ภาษา** สำหรับ ChatGPT: `python3 tools/i18n-pack/make-pack.py <out>` (part01 = ชื่อเฉพาะ, ตัวตรวจ `check_translation.py`) · ตัดสิน: ชื่อเฉพาะแปลทุกภาษาเหมือนภาษาไทย
+- deploy: token Cloudflare อยู่ใน environment "ragrebuildproject" ของ Claude (proxy ใส่ให้) ไม่ได้อยู่ใน repo
 ### 2026-12-08 (ต้นไม้ Bone Chip v2 — ทำตาม `docs/CHIP_TREE_V2.md` ที่เจ้าของอนุมัติ)
 - โหนด 3 แบบ: **ทางแยก** (เลือก a/b สลับฟรีนอกรัน, เก็บ `profile.forks`), **ปลดของ** (charm 20 + เรลิก 7 + fate `smuggler`/`night_raid` ถูกล็อกจากคลังสุ่มจนกว่าจะซื้อ), **loadout** (เลือก 1 อย่างตอนเริ่มรัน) · 4 สาย × 6 ขั้น ราคาเดิม 5/10/18/28/40/60 · ไอคอนใช้ของเดิมทั้งหมด
 - schema `chipTreeSchema.ts` (discriminated union + validator: id ไม่มีจริง, ฝั่งที่ไม่ทำอะไร, id ถูกล็อกซ้ำ 2 โหนด, loadout ต้องมี face/unit/mods อย่างเดียว) · `validate-data` เช็กคีย์ภาษาของทุกฝั่ง/ตัวเลือก + ไอคอนอยู่ใน manifest
