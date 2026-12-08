@@ -306,6 +306,7 @@
   "chiptree.options": "Options: {list}",
   "chiptree.side_active": "In use",
   "chiptree.side_use": "Use this side",
+  "chiptree.switch": "Switch side",
   "chiptree.side_hint": "Switch sides for free between runs. A run keeps the sides it started with.",
   "chiptree.side_locked": "Buy the node to choose a side.",
   "chiptree.loadout_hint": "Pick one loadout at the start of each run.",

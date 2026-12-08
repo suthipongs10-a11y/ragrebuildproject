@@ -38,6 +38,8 @@ export class CharmOffer extends Container {
   private skipGold = 0;
   /** Cards take taps only once they have landed. */
   private armed = false;
+  /** Card scale: 1, or less when an offer has more cards than fit across the screen (a widened offer). */
+  private fit = 1;
 
   constructor(private readonly content: Content, private readonly assets: GameAssets, private readonly tweener: Tweener) {
     super();
@@ -58,7 +60,7 @@ export class CharmOffer extends Container {
   /** Scene position of the picked card's icon, for the flight into the charm bar. */
   get pickedAt(): { x: number; y: number } | null {
     const card = this.picked;
-    return card ? { x: this.x + card.view.x, y: this.y + card.view.y - CHARM.offer.card.h / 2 + this.iconY() } : null;
+    return card ? { x: this.x + card.view.x, y: this.y + card.view.y + (this.iconY() - CHARM.offer.card.h / 2) * this.fit } : null;
   }
 
   private iconY(): number {
@@ -81,10 +83,15 @@ export class CharmOffer extends Container {
 
     const { card } = CHARM.offer;
     const count = state.charmOffer.length;
-    const total = count * card.w + (count - 1) * card.gap;
+    const full = count * card.w + (count - 1) * card.gap;
+    this.fit = Math.min(1, (DESIGN_WIDTH - card.gap * 2) / full);
+    const w = card.w * this.fit;
+    const gap = card.gap * this.fit;
+    const total = count * w + (count - 1) * gap;
     state.charmOffer.forEach((id, index) => {
       const view = this.buildCard(id, index);
-      view.view.position.set((DESIGN_WIDTH - total) / 2 + index * (card.w + card.gap) + card.w / 2, CHARM.offer.cardsY + card.h / 2);
+      view.view.scale.set(this.fit);
+      view.view.position.set((DESIGN_WIDTH - total) / 2 + index * (w + gap) + w / 2, CHARM.offer.cardsY + (card.h * this.fit) / 2);
       this.cards.push(view);
       this.addChild(view.view);
     });
@@ -174,14 +181,14 @@ export class CharmOffer extends Container {
         if (run !== this.token) return;
         card.view.alpha = Math.min(1, v * 2);
         card.view.y = rest + reveal.rise * (1 - v);
-        card.view.scale.set(reveal.startScale + (1 - reveal.startScale) * v);
+        card.view.scale.set((reveal.startScale + (1 - reveal.startScale) * v) * this.fit);
       },
       backOut,
     );
     if (run !== this.token) return;
     card.view.alpha = 1;
     card.view.y = rest;
-    card.view.scale.set(1);
+    card.view.scale.set(this.fit);
     await reel;
   }
 
@@ -250,9 +257,11 @@ export class CharmOffer extends Container {
     const { focus, card } = CHARM.offer;
     const target = this.focus < this.cards.length ? this.cards[this.focus] : null;
     if (target) {
-      const x = target.view.x - card.w / 2;
-      const y = target.view.y - card.h / 2;
-      this.ring.roundRect(x - focus.pad, y - focus.pad, card.w + focus.pad * 2, card.h + focus.pad * 2, card.radius + focus.pad).stroke({ width: focus.line, color: UI_COLOR.text });
+      const w = card.w * this.fit;
+      const h = card.h * this.fit;
+      const x = target.view.x - w / 2;
+      const y = target.view.y - h / 2;
+      this.ring.roundRect(x - focus.pad, y - focus.pad, w + focus.pad * 2, h + focus.pad * 2, card.radius + focus.pad).stroke({ width: focus.line, color: UI_COLOR.text });
     } else if (this.skip) {
       const { skip } = CHARM.offer;
       this.ring.roundRect(this.skip.x - focus.pad, this.skip.y - focus.pad, skip.w + focus.pad * 2, skip.h + focus.pad * 2, 20).stroke({ width: focus.line, color: UI_COLOR.text });
