@@ -95,8 +95,8 @@ describe('forks', () => {
     expect(start({ perks: branch('team') }).hearts).toBe(plain.hearts + 1);
     const b = start({ perks: branch('team'), forks: { team_vow: 'b' } });
     expect(b.hearts).toBe(plain.hearts - 1);
-    // team_line plays its side a (ATK +8) alongside the vow's +12.
-    expect(mod(content, b, 'teamAtkPct')).toBe(20);
+    // team_line plays its side a (ATK +8) alongside the vow's +6.
+    expect(mod(content, b, 'teamAtkPct')).toBe(14);
   });
 
   it("the gambler's oath fits two faces and bans rerolls; the calm oath empties the face pool", () => {

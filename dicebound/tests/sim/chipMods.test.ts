@@ -22,7 +22,7 @@ describe('haunted die (rerollEchoGold)', () => {
       const { state, events } = play(rolled, [{ type: 'reroll' }]);
       const echo = eventsOf(events, 'GoldChanged').filter((e) => e.reason === 'effect');
       if (state.turnState.roll === before) {
-        expect(echo.map((e) => e.delta)).toEqual([10]);
+        expect(echo.map((e) => e.delta)).toEqual([5]);
         paid++;
       } else {
         expect(echo).toEqual([]);
