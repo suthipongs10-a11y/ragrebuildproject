@@ -20,5 +20,10 @@ export default defineConfig({
   publicDir: 'assets',
   plugins: [webFiles()],
   server: { port: 5173, strictPort: true },
-  build: { outDir: 'dist', target: 'es2022' },
+  build: {
+    outDir: 'dist',
+    target: 'es2022',
+    // The Pixel Lab prototype page ships with the site (served at /pixellab.html) so it can be checked on the deploy.
+    rolldownOptions: { input: { main: 'index.html', pixellab: 'pixellab.html' } },
+  },
 });
