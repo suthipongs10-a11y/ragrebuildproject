@@ -133,6 +133,7 @@ export class PathCues {
         return true;
       case 'PathStatusTicked':
       case 'EnemyBurned':
+      case 'PoisonBloomed': // Bramble's Bloom: no cue of its own yet, it reads as a burn so the bar drops.
         this.burned(event.uid, event.damage);
         return true;
       case 'BrandInverted':

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { liftRarity } from '../../src/sim/items';
 import { listedMaps, mapDef, mapUnlocked } from '../../src/sim/maps';
 import { nudgeOptions } from '../../src/sim/nudge';
+import { offeredPaths } from '../../src/sim/paths';
 import { landingDrop, omenLevel, omenRarity } from '../../src/sim/rarity';
 import { createRng, type Rng } from '../../src/sim/rng';
 import { createRun } from '../../src/sim/run';
@@ -53,8 +54,9 @@ function turn(state: RunState, face: number, omens: (s: RunState) => void = () =
   const moved = play(rolled.state, [{ type: 'forceDie', face }]);
   const events = [...rolled.events, ...moved.events];
   let current = moved.state;
-  for (let i = 0; i < 4 && (current.phase === 'shop' || current.phase === 'upgrade'); i++) {
-    const action: Action = current.phase === 'shop' ? { type: 'leaveShop' } : { type: 'skipUpgrade' };
+  // A skill level a landing gives can open a path choice too: take the first path on offer.
+  for (let i = 0; i < 6 && (current.phase === 'shop' || current.phase === 'upgrade' || current.phase === 'path'); i++) {
+    const action: Action = current.phase === 'shop' ? { type: 'leaveShop' } : current.phase === 'path' ? { type: 'choosePath', pathId: offeredPaths(content, current)[0] ?? '' } : { type: 'skipUpgrade' };
     const step = play(current, [action]);
     current = step.state;
     events.push(...step.events);

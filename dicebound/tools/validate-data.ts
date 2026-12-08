@@ -163,7 +163,7 @@ try {
     placed(`pathsynergy.${path.synergy.id}.desc`, synergyNumbers(path));
     placed(`pathtrigger.${path.trigger}`, {});
   }
-  for (const key of [...PATH_ROLES.map((r) => `pathrole.${r}`), ...PATH_TIERS.map((t) => `path.tier.${t}`), ...['scorch', 'chill', 'mark', 'brand', 'frozen', 'surge'].flatMap((s) => [`status.${s}.name`, `status.${s}.desc`])]) placed(key, {});
+  for (const key of [...PATH_ROLES.map((r) => `pathrole.${r}`), ...PATH_TIERS.map((t) => `path.tier.${t}`), ...['scorch', 'chill', 'mark', 'brand', 'frozen', 'surge', 'thorns', 'guard'].flatMap((s) => [`status.${s}.name`, `status.${s}.desc`])]) placed(key, {});
   gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers, ${content.chipTree.order.length} chip nodes (${content.chipTree.gated.charms.length} charms, ${content.chipTree.gated.relics.length} relics, ${content.chipTree.gated.fates.length} fates gated)`;
   const spire = loadSpireContent();
   for (const item of Object.values(spire.items)) {

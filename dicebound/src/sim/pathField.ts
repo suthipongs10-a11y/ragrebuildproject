@@ -5,7 +5,9 @@ import { brandEnemy, burnEnemy, chillEnemy, isBossOrElite, scorch } from './path
 import { gainGauge, pathTrigger } from './pathGauge';
 import { learnedPaths, primedPathOf } from './pathLearn';
 import { heroPath, heroTrait, pathDef, pathsOn } from './paths';
-import type { PathField } from './pathTypes';
+import { classRoundEnd, classSynergyStart, classSynergyValue } from './pathClasses';
+import { poisonedDeath } from './pathArcher';
+import { emptyClassPathField, type PathField } from './pathTypes';
 import { livingEnemies, targetableEnemies, woundEnemy } from './strike';
 import { formation, maxHp } from './team';
 import type { Combo, EnemyState, GameEvent, RunState, UnitState } from './types';
@@ -45,6 +47,7 @@ export function primePathSynergies(content: Content, state: RunState, value: num
     else if (syn.kind === 'gauge' && rolled) prime(path.id, syn.pips);
     else if (syn.kind === 'crit' && doubled) prime(path.id, syn.critPct);
     else if (syn.kind === 'sun' && rolled) prime(path.id, syn.damagePct);
+    else if (rolled && classSynergyValue(syn) !== undefined) prime(path.id, classSynergyValue(syn) ?? 0);
     else if (syn.kind === 'lantern' && rolled) prime(`${path.id}.lanterns`, Math.min(syn.max, (primed[`${path.id}.lanterns`] ?? 0) + 1));
     if (syn.kind === 'lantern' && doubled) prime(`${path.id}.pair`, syn.pairCharge);
     if (syn.kind === 'sun' && combo === 'triple') prime(`${path.id}.triple`, syn.tripleBrandRounds);
@@ -64,7 +67,7 @@ export function pathsFightStart(content: Content, state: RunState, gate: boolean
   if (pathsOn(content)) dropInactivePrimed(content, state);
   const paths = walkedPaths(content, state);
   if (paths.length === 0) return;
-  const field: PathField = { fired: [], critBonus: {}, echo: [], sun: [], vigils: [], action: null, castCrit: null, noCrit: false };
+  const field: PathField = { fired: [], critBonus: {}, echo: [], sun: [], vigils: [], action: null, castCrit: null, noCrit: false, kwa: emptyClassPathField() };
   state.pathField = field;
   const primed = (state.pathPrimed ??= {});
   for (const path of paths) {
@@ -83,6 +86,7 @@ export function pathsFightStart(content: Content, state: RunState, gate: boolean
       else fired(value);
       if (syn.kind === 'crit') for (const uid of uids) field.critBonus[String(uid)] = value;
       else if (syn.kind === 'gauge') for (const hero of heroes) gainGauge(content, state, hero, value, 'synergy', events);
+      else classSynergyStart(content, state, path, heroes, value, gate, events);
     }
     if (syn.kind === 'lantern' && heroes.length > 0) lanterns(content, state, primed, path, syn.shieldPct, fired, events);
     const triple = primed[`${path.id}.triple`];
@@ -116,6 +120,7 @@ function lanterns(content: Content, state: RunState, primed: Record<string, numb
 /** The fight is over: the field goes, and so does any surge on the team. */
 export function pathsFightEnd(state: RunState, events: GameEvent[]): void {
   if (!state.pathField) return;
+  classRoundEnd(state, events, true);
   delete state.pathField;
   for (const unit of state.team) {
     if (!unit.surge) continue;
@@ -149,6 +154,7 @@ export function pathDamageAmp(content: Content, state: RunState, unit: UnitState
   if (!skill && state.pathField) {
     if (target.chill) pct += heroTrait(content, state, unit, 'rimekiss')?.bonusPct ?? 0;
     if (target.brand) pct += heroTrait(content, state, unit, 'tithe')?.brandedBonusPct ?? 0;
+    if (content.monsters[target.monsterId]?.traits.includes('flying')) pct += heroTrait(content, state, unit, 'watchlight')?.flyerBonusPct ?? 0;
   }
   return pct;
 }
@@ -192,6 +198,7 @@ export function pathOnDeath(content: Content, state: RunState, enemy: EnemyState
     if (hero && next && heroTrait(content, state, hero, 'wildfire')) scorch(next, burning.pct, burning.rounds, burning.source, events, enemy.uid);
   }
   if (enemy.brand) pathTrigger(content, state, enemy.brand.source, 'branded_death', events);
+  poisonedDeath(content, state, enemy, events);
 }
 
 /** A Frozen monster's turn is lost (and gives no charge); it is immune to Frozen for a while after. True when skipped. */
@@ -228,6 +235,7 @@ export function pathRoundEnd(content: Content, state: RunState, events: GameEven
     for (const status of ['scorch', 'chill', 'mark', 'brand'] as const) expire(enemy, status);
     if (enemy.freezeImmune !== undefined && --enemy.freezeImmune <= 0) delete enemy.freezeImmune;
   }
+  classRoundEnd(state, events);
   for (const unit of state.team) {
     if (!unit.surge || --unit.surge.rounds > 0) continue;
     delete unit.surge;

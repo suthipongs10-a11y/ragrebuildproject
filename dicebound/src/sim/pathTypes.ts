@@ -5,8 +5,8 @@ import type { Phase } from './types';
 export type PathTier = 'skill' | 'trait' | 'empowered' | 'ultimate';
 export const PATH_TIERS: readonly PathTier[] = ['skill', 'trait', 'empowered', 'ultimate'];
 
-/** Statuses the paths lay: on monsters scorch, chill, mark, brand, frozen; on heroes surge. */
-export type PathStatus = 'scorch' | 'chill' | 'mark' | 'brand' | 'frozen' | 'surge';
+/** Statuses the paths lay: on monsters scorch, chill, mark, brand, frozen; on heroes surge, thorns and guard (The Last Gate). */
+export type PathStatus = 'scorch' | 'chill' | 'mark' | 'brand' | 'frozen' | 'surge' | 'thorns' | 'guard';
 
 /**
  * One row of a path card, fully worked out: `id` is the skill / trait / ultimate id (locale keys `skill.<id>`,
@@ -45,11 +45,43 @@ export interface PathField {
   echo: number[];
   sun: number[];
   vigils: string[];
-  action: { uid: number; crit: boolean } | null;
+  action: { uid: number; crit: boolean; fateCounted?: boolean; sureFate?: boolean } | null;
   castCrit: { uid: number; pct: number } | null;
   /** A fork arc is landing: it cannot crit. */
   noCrit: boolean;
+  /** The knight, warrior and archer paths' fight state (pathKnight.ts, pathWarrior.ts, pathArcher.ts). */
+  kwa: ClassPathField;
 }
+
+/**
+ * By hero uid unless said: `guard` Intercept pips (and a mythic chill on whoever they catch); `gate` The Last Gate (rounds
+ * left, damage cut); `thorns` active Thorns; `thornProcs` thorn payouts this round by `<hero>:<monster>`; `redirected`
+ * the hero who took the monster action in progress in someone's place, and the cut it gets; `rally` rally stacks;
+ * `taken` damage taken this fight (HP and shield) and `debtPaid` the 'debt' pips it paid; `bloodied` heroes whose
+ * Bloodied pip paid; `fate` Fate Die faces; `forceFate` a hero whose every hit is Fated right now (its ultimate);
+ * `counters` archers that shot back this round (one entry per shot); `counterQueue` shots waiting for the monster's
+ * action to end; `tailwind` heroes whose first path cast pays extra pips.
+ */
+export interface ClassPathField {
+  guard: Record<string, { pips: number; chillPct: number; chillRounds: number }>;
+  gate: Record<string, { rounds: number; cutPct: number }>;
+  thorns: Record<string, { atkPct: number; rounds: number; shielded: boolean; poison: number; burn: boolean }>;
+  thornProcs: Record<string, number>;
+  redirected: { uid: number; cutPct: number } | null;
+  rally: Record<string, number>;
+  taken: Record<string, number>;
+  debtPaid: Record<string, number>;
+  bloodied: number[];
+  fate: Record<string, number>;
+  forceFate: number | null;
+  counters: number[];
+  counterQueue: Array<{ uid: number; target: number }>;
+  tailwind: number[];
+}
+
+export const emptyClassPathField = (): ClassPathField => ({
+  guard: {}, gate: {}, thorns: {}, thornProcs: {}, redirected: null, rally: {}, taken: {}, debtPaid: {}, bloodied: [], fate: {}, forceFate: null, counters: [], counterQueue: [], tailwind: [],
+});
 
 /** Where a finished path choice hands the turn back: 'continue' goes on with the landing (shop, upgrade, fight). */
 export type PathResume = 'continue' | Phase;
@@ -109,4 +141,10 @@ export type PathEvent =
   /** A trait changed a plain action: `targets` it reached, `amount` the number it showed (burn, chill %, shield, heal, charge). */
   | { type: 'PathTraitTriggered'; uid: number; pathId: string; traitId: string; targets: number[]; amount: number }
   /** A dice synergy: 'primed' on the board (for the next fight), 'fired' when it pays; `value` its number, `uids` the heroes. */
-  | { type: 'PathSynergy'; pathId: string; synergyId: string; stage: 'primed' | 'fired'; value: number; uids: number[] };
+  | { type: 'PathSynergy'; pathId: string; synergyId: string; stage: 'primed' | 'fired'; value: number; uids: number[] }
+  /** Intercept: hero `uid` took monster `source`'s single-target attack meant for `ally`; `pips` left (null: The Last Gate, no pip spent). */
+  | { type: 'Intercepted'; uid: number; ally: number; source: number; pips: number | null }
+  /** A hero's path counter changed: Intercept pips, rally stacks, the Fate Die face. */
+  | { type: 'PathCounter'; uid: number; pathId: string; counter: 'pips' | 'rally' | 'fate'; value: number }
+  /** Bloom: monster `uid` took `damage` (past armor; `absorbed` by its shield) for its `stacks` poison stacks, from hero `source`. */
+  | { type: 'PoisonBloomed'; uid: number; source: number; stacks: number; damage: number; absorbed: number };

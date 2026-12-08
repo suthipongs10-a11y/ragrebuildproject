@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { legalActions } from '../../src/sim/apply';
 import type { EnemyState, GameEvent, RunState, UnitState } from '../../src/sim/types';
-import { content, contentWith, eventsOf, forceMove, play, start } from './helpers';
+import { content, contentWith, eventsOf, forceMove, noPaths, PATHS_OFF, play, start } from './helpers';
 import { RAW_CONTENT } from '../../src/data/content';
 
 const WARRIOR_TILE = 1;
@@ -19,6 +19,8 @@ const veteran = (uid: number, unitId: string, tier = maxTier): UnitState => ({ u
 const fullTeam = (): UnitState[] => [veteran(1, 'warrior'), veteran(2, 'warrior'), veteran(3, 'knight'), veteran(4, 'knight'), veteran(5, 'archer'), veteran(6, 'mage')];
 
 const levelUps = (events: GameEvent[]) => eventsOf(events, 'SkillLevelUp');
+/** Paths off: a level that makes a path due would stop the move at a path choice (pathChoice.test covers that). */
+const plain = noPaths();
 
 describe('skill levels', () => {
   it('every class starts the run at level 1', () => {
@@ -40,7 +42,7 @@ describe('skill levels', () => {
 
   it('stops at the top level', () => {
     const base = calm({ ...start(), team: fullTeam(), position: WARRIOR_TILE - 1 });
-    const { state, events } = forceMove({ ...base, skillLevels: { ...base.skillLevels, warrior: maxLevel } }, 1);
+    const { state, events } = forceMove({ ...base, skillLevels: { ...base.skillLevels, warrior: maxLevel } }, 1, plain);
     expect(levelUps(events)).toHaveLength(0);
     expect(state.skillLevels.warrior).toBe(maxLevel);
   });
@@ -60,17 +62,17 @@ describe('skill levels', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const base = calm({ ...start(seed), team, rollHistory: [2, 2] });
       const maxed = { ...base, skillLevels: { ...base.skillLevels, knight: maxLevel } };
-      const up = levelUps(forceMove(maxed, 2).events)[0];
+      const up = levelUps(forceMove(maxed, 2, plain).events)[0];
       if (up) picked.add(up.unitId);
       // Same seed, same pick.
-      expect(levelUps(forceMove(maxed, 2).events)[0]?.unitId).toBe(up?.unitId);
+      expect(levelUps(forceMove(maxed, 2, plain).events)[0]?.unitId).toBe(up?.unitId);
     }
     expect(picked).toEqual(new Set(['warrior', 'archer']));
   });
 });
 
 describe('skill scroll', () => {
-  const scrollOnly = contentWith({ shop: (RAW_CONTENT.shop as Array<{ id: string }>).filter((item) => item.id === 'skill_scroll') });
+  const scrollOnly = contentWith({ ...PATHS_OFF, shop: (RAW_CONTENT.shop as Array<{ id: string }>).filter((item) => item.id === 'skill_scroll') });
 
   it('the bazaar sells a scroll for a class on the team, and buying it raises that skill', () => {
     const base = warriorOnly(calm({ ...start(), gold: 500, position: BAZAAR_TILE - 1 }));

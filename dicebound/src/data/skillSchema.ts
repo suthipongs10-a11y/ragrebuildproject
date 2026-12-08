@@ -23,6 +23,31 @@ export const healFx = z.object({ kind: z.literal('heal'), target: allyTarget, ma
 export const poisonFx = z.object({ kind: z.literal('poison'), target: foeTarget, stacks: z.number().int().positive() });
 /** A shield on the allies reached, worth a share of each one's max HP (it soaks damage before HP does). */
 export const shieldFx = z.object({ kind: z.literal('shield'), target: allyTarget, maxHpPct: z.number().positive() });
+const count = z.number().int().positive();
+const share = z.number().positive().max(100);
+/**
+ * Blocks of the knight, warrior and archer paths. intercept: the caster holds `pips` (guard_chill, a weapon add-on,
+ * Chills each attacker it catches); gate: for `rounds` every single-target monster attack lands on the caster at
+ * `cutPct`% less; thorns: for `rounds` each direct monster attack on the caster costs the attacker `atkPct`% of the
+ * caster's attack (`shielded`: a hit the shield took whole counts too, `poison` stacks on the attacker, `burn`: past armor
+ * and shields); debt: hits each foe reached for `pct`% of the damage the caster took this fight (at most `capAtkPct`% of
+ * its attack); leech: heals the caster `maxHpPct`% for each foe reached (at most `maxHits`); bloodied_spin: damage that
+ * only lands while the caster is Bloodied; fate_advance: the caster's Fate Die steps `steps` faces; fated_first (an
+ * add-on): the cast's first hit is Fated; bloom: each poisoned foe reached takes `atkPct`% attack per poison stack (up
+ * to `maxStacks`) past armor, then keeps `keepPct`% of its stacks.
+ */
+const classPathEffects = [
+  z.object({ kind: z.literal('intercept'), pips: count }),
+  z.object({ kind: z.literal('guard_chill'), pct: share, rounds: count }),
+  z.object({ kind: z.literal('gate'), rounds: count, cutPct: share }),
+  z.object({ kind: z.literal('thorns'), atkPct: z.number().positive(), rounds: count, shielded: z.boolean().optional(), poison: count.optional(), burn: z.boolean().optional() }),
+  z.object({ kind: z.literal('debt'), target: foeTarget, pct: share, capAtkPct: z.number().positive() }),
+  z.object({ kind: z.literal('leech'), target: foeTarget, maxHpPct: z.number().positive(), maxHits: count }),
+  z.object({ kind: z.literal('bloodied_spin'), target: foeTarget, atkPct: z.number().positive() }),
+  z.object({ kind: z.literal('fate_advance'), steps: count }),
+  z.object({ kind: z.literal('fated_first') }),
+  z.object({ kind: z.literal('bloom'), target: foeTarget, atkPct: z.number().positive(), maxStacks: count, keepPct: z.number().min(0).max(100) }),
+] as const;
 /**
  * Blocks opened to heroes for skill paths (paths.json); the monster blocks of the same name stay as they were.
  * Chill, mark and drain_charge work on monsters as they do on units; burn takes `bossMaxHpPct` off a boss or elite
@@ -32,7 +57,8 @@ export const shieldFx = z.object({ kind: z.literal('shield'), target: allyTarget
  * hits down the line or at random foes.
  */
 const heroEffects = [
-  z.object({ kind: z.literal('chill'), target: foeTarget, pct: z.number().positive().max(100), rounds: z.number().int().positive() }),
+  /** `bossPct`: a boss or elite is Chilled by this much instead. */
+  z.object({ kind: z.literal('chill'), target: foeTarget, pct: z.number().positive().max(100), rounds: z.number().int().positive(), bossPct: z.number().positive().max(100).optional() }),
   z.object({ kind: z.literal('mark'), target: foeTarget, pct: z.number().positive(), rounds: z.number().int().positive() }),
   z.object({ kind: z.literal('burn'), target: foeTarget, maxHpPct: z.number().positive(), bossMaxHpPct: z.number().positive().optional() }),
   z.object({ kind: z.literal('surge'), target: allyTarget, atkPct: z.number().positive(), rounds: z.number().int().positive() }),
@@ -52,10 +78,13 @@ const heroEffects = [
     kind: z.literal('barrage'),
     hits: z.number().int().positive(),
     atkPct: z.number().positive(),
-    pick: z.enum(['line', 'random']),
+    pick: z.enum(['line', 'random', 'top']),
     critPct: z.number().min(0).max(100).optional(),
     loneFoePct: z.number().positive().max(100).optional(),
+    /** Every hit is a Fated Strike of the caster's Fate Die (the die does not move). */
+    fated: z.boolean().optional(),
   }),
+  ...classPathEffects,
 ] as const;
 /** Skill building blocks, each one an existing battle mechanic; percentages scale with the skill level. Units and monsters own different ones. */
 const unitSkillEffect = z.discriminatedUnion('kind', [

@@ -3,6 +3,32 @@
 อัปเดตล่าสุด: 2026-12-08
 
 ## ตอนนี้อยู่ที่
+### 2026-12-08 (สายสกิลอัศวิน/นักดาบ/นักธนู — D14 phase A: sim, data, tests, bot, locale)
+- 6 สายใหม่บนกรอบเดิมของเมจ/นักบวช (สกิล Lv2, trait Lv3, ultimate Lv3, empowered Lv4, สายที่สอง Lv5, เกจ 3 ขีดเดียว): อัศวิน **Gatewarden** (ผู้เฝ้าประตู — D14 "Lanternkeep" เปลี่ยนชื่อเพราะชนกับ Lanternkeeper ของนักบวช, Lantern Wall → Gate Wall) / **Thornoath** · นักดาบ **Bloodroar** / **Fateblade** · นักธนู **Bramble** / **Gale**
+- sim ใหม่: `pathKnight.ts` (Intercept, Gate, Thorns, Debt), `pathWarrior.ts` (Grudge/Fury stack, Bloodied, leech, Fate Die), `pathArcher.ts` (Briar, Bloom, Crosswind), `pathClasses.ts` (ตัวกระจาย hook) · สถานะทั้งหมดอยู่ใน `pathField.kwa` (ระหว่างศึก ไม่ถูกเซฟ) → **ไม่เปลี่ยนรูปเซฟ ไม่ bump RUN_SAVE_VERSION** (เซฟเก่าได้ offer สายใหม่ผ่าน `sweepPaths` เอง)
+- ข้อมูลทั้งหมดใน `paths.json` + schema ใหม่ (`classPathEffects`, trait/synergy/trigger ใหม่) · ซินเนอร์จีลูกเต๋า 6 อันใช้ hook เดียวกับเมจ/นักบวช · บอทไม่ต้องแก้ (`pathSense` อ่าน strong/weak)
+- locale เพิ่ม **90 คีย์** (th แปลจริง, อีก 12 ภาษาใส่อังกฤษ, ต่อท้าย `tools/i18n-pack/pending.json`) · เทสต์ `tests/sim/pathClasses.test.ts` · เทสต์เดิมที่เดินผ่านช่องนักดาบ/triple (battle, charms, skillLevels) ใช้ paths off แล้ว, tide เลือกสายแรก
+- golden pin ย้าย: ถอด 6 สายใหม่ออกจาก paths.json แล้ว pin เดิมยังตรงทุกตัว (ยืนยันแล้ว) → ผลต่างมาจากสายใหม่เท่านั้น
+- เครื่องมือบาลานซ์: แถว `only:<id>` (สายนั้นสายเดียว คลาสอื่นไม่มีสาย) + `PATHS_FILE` (วัด paths.json ตัวแปรหลายชุดพร้อมกัน)
+- **บาลานซ์ (บอทฉลาด classic 1,000 รัน Normal / Hard):**
+  | แถว | ก่อนจูน | หลังจูน |
+  |---|---|---|
+  | off | 74.1 / 54.6 | 74.1 / 54.6 |
+  | on (บอทเลือกเอง ทุกสาย) | 87.6 / 64.2 | **83.3 / 60.0** |
+  | เฉพาะสายเมจ+นักบวช (= on แบบเดิม) | 75.0 / 45.5 | — |
+  | only:gatewarden | 85.8 / 70.1 | **80.9 / 64.4** |
+  | only:thornoath | 77.6 / 53.9 | 77.6 / 53.9 (ไม่แตะ) |
+  | only:bloodroar | 80.9 / 62.7 | **78.4 / 59.2** |
+  | only:fateblade | 84.8 / 65.1 | **81.4 / 62.4** |
+  | only:bramble | 80.7 / 63.5 | **80.6 / 60.2** |
+  | only:gale | 79.9 / 60.4 | **78.2 / 58.2** |
+  | สายเดิม only: cinderseer / rimeweaver / thunderwright / sunbrand | 78.5/57.6 · 79.1/61.0 · 75.9/53.3 · 70.1/42.3 | — |
+  - บังคับสาย (สายอื่นบอทเลือก) หลังจูน: gatewarden 88.2/68.6 · thornoath 83.6/59.8 · bloodroar 82.2/59.2 · fateblade 83.2/59.8 · bramble 83.4/59.5 · gale 83.5/59.8
+  - จูน (ตัวแปรเดียวต่อสาย ≤20% ต่อขั้น): ultimate power ×0.8 → charge 5→6 → skill power ×0.8 (สายดาเมจ 4 สาย) · Gatewarden: ultimate ×0.8 → charge 6 → โล่ ×0.8 สองขั้น + โล่ The Last Gate 35→28 · ลองแล้วไม่ขยับ (คืนค่า): Bloom 30→24, Crosswind 40→32, Six-Faced 6→5 ฟัน
+  - **ยังไม่ถึงเป้า ±3 จาก off:** ผ่านแค่ thornoath (+3.5/−0.7) และ gale ใกล้ (+4.1/+3.6) ที่เหลือ +4~+8 · เทียบสายเดิมที่ดีที่สุด (rimeweaver 79.1/61.0, +3 = 82.1/64.0) ทุกสายอยู่ในกรอบ ยกเว้น gatewarden Hard 64.4 (+0.4 ระดับ noise) · หมายเหตุ: สายเดิมเองวัดแบบ only ก็ +4~5 จาก off บน Normal
+  - ablation (Hard 600 รัน): ถอด ultimate = −5~−8 จุด (ตัวหลักของความแรง) · ถอด mark / legendary+mythic ≈ 0 · ปรับตัวเลข 20% ขยับแค่ ~1 จุด → ถ้าจะลดอีกต้องคันโยกเชิงกติกา (เช่น ultimate Lv4 หรือ trigger ให้เกจช้าลง) รอเจ้าของตัดสิน
+- **ต่างจาก D14 / ทำให้ง่ายลง:** รายการเต็มที่ `docs/forge/D14/IMPLEMENTED_NOTES.md` — ultimate Lv3 + เกจ 3 ขีด (เกจเฉพาะสายของ D14 → trigger +1) · การโจมตีที่โดน taunt ดึงไม่ถูก Intercept · Kindled เป็น trait · Debt เป็นการตีครั้งที่สอง (เกราะนับสองครั้ง) · Blood Up ประตู = +1 pip · Rolled Six ไม่มีโบนัส triple · fate_advance หยุดที่ 5 · Crosswind ยิงหลังมอนจบ action · Bloom ทะลุเกราะแต่เข้าโล่ · พิษไม่นับเป็น debt · สกิล Lv1 ไม่เปลี่ยน
+- **ยังไม่ได้ทำ/ทดสอบ:** ชั้นแสดงผล (cut-in, ไอคอน, cue ของ `Intercepted` / `PathCounter` / `PoisonBloomed` — Bloom ใช้ cue แบบ burn ไปก่อน, สถานะ thorns/guard ใช้สัญลักษณ์แทน) · หน้าเลือกสาย/หน้าฮีโร่ผ่าน typecheck แต่ยังไม่ได้เปิดดูด้วยตา · ตัวเลข Kindled/legendary/mythic ยังไม่ได้วัดแยก · แผนที่อื่นนอก classic ยังไม่ได้วัด
 ### 2026-12-08 (ค่ำ — เปลี่ยนชื่อเกมเป็น PIPBOUND)
 - ชื่อ DICEBOUND ซ้ำเกมบน Steam (Farkle roguelike, app 5321090/5381480) → เจ้าของเลือก **PIPBOUND** (ค้นเว็บแล้วไม่เจอชื่อซ้ำ/ใกล้ · ยังไม่ได้ค้นในร้าน Steam และยังไม่เช็กเครื่องหมายการค้า)
 - เปลี่ยนเฉพาะชื่อที่คนเห็น: `app.title`/`menu.title`/`credits.body` 14 ภาษา, `<title>`, manifest PWA, `productName`, หัวรายงาน · **ไม่เปลี่ยน** ชื่อโฟลเดอร์ `dicebound/`, package name, `appId`, prefix เซฟ `dicebound:`, bridge `window.dicebound`, URL Cloudflare (เซฟเดิมยังอยู่ครบ)

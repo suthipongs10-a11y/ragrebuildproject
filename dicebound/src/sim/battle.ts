@@ -9,6 +9,7 @@ import type { Rng } from './rng';
 import { tryTeamCast } from './skills';
 import { pathAction, pathRoundEnd } from './pathField';
 import { titheAttack, tryUltimate, vigilWatch, wickShield } from './pathCast';
+import { pathEnemyAction, pathPlainFollowUp, pathPlainTarget, pathRoundStart } from './pathClasses';
 import { affixTotal, unitStats } from './stats';
 import { hitEnemy, livingEnemies, targetableEnemies, teamAttack, woundEnemy } from './strike';
 import { formation, maxHp, tierStats, unitDef } from './team';
@@ -44,8 +45,11 @@ function normalAction(content: Content, state: RunState, unit: UnitState, events
     for (const target of targets) if (target.hp > 0) hitEnemy(content, state, unit, target, atk * (def.aoeShare ?? 1), true, events, rng);
     return;
   }
-  const target = def.role === 'backline' ? targets[targets.length - 1] : targets[0];
-  if (target) hitEnemy(content, state, unit, target, atk, false, events, rng);
+  // A path may pick the target (a flyer, a marked foe) and add to the hit (spill, cleave, poison).
+  const target = pathPlainTarget(content, state, unit) ?? (def.role === 'backline' ? targets[targets.length - 1] : targets[0]);
+  if (!target) return;
+  hitEnemy(content, state, unit, target, atk, false, events, rng);
+  pathPlainFollowUp(content, state, unit, target, events, rng);
 }
 
 /** A full gauge fires the skill in place of the plain action; a plain action fills the gauge (more with focus gear). */
@@ -119,6 +123,7 @@ export function playRound(content: Content, state: RunState, round: number, even
   if (round === 1) battleShields(content, state, events);
   poolTick(content, state, events);
   vigilWatch(content, state, events, rng);
+  pathRoundStart(content, state, events);
   for (const unit of formation(content, state)) {
     if (unit.hp <= 0) continue;
     unitActs(content, state, unit, events, rng);
@@ -129,7 +134,7 @@ export function playRound(content: Content, state: RunState, round: number, even
   if (livingEnemies(state).length === 0) return 'enemiesDead';
   for (const enemy of livingEnemies(state)) {
     // Thorns or an ally's explosion can drop an enemy that was alive when the round's list was made.
-    if (enemy.hp > 0) enemyActs(content, state, enemy, events);
+    if (enemy.hp > 0) pathEnemyAction(content, state, events, rng, () => enemyActs(content, state, enemy, events));
     resolveHelperDeaths(content, state, events, rng);
   }
   tickPoison(content, state, events);

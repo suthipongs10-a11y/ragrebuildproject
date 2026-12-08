@@ -186,7 +186,7 @@ export function synergyNumbers(path: PathDef): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [key, value] of Object.entries(numbers)) {
     if (Array.isArray(value)) value.forEach((face, i) => (out[i === 0 ? 'face' : `face${i + 1}`] = face));
-    else out[key] = value;
+    else if (value !== undefined) out[key] = value;
   }
   return out;
 }
@@ -252,6 +252,16 @@ export function effectNumbers(effects: UnitSkillEffect[], power: number): Record
       case 'mark':
         put(e.kind, e.pct);
         put(`${e.kind}Rounds`, e.rounds);
+        if (e.kind === 'chill' && e.bossPct !== undefined) put('bossChill', e.bossPct);
+        break;
+      case 'taunt':
+        put('taunt', e.attacks);
+        break;
+      case 'poison':
+        put('poison', e.stacks);
+        break;
+      default:
+        classNumbers(e, power, put);
         break;
       case 'burn':
         put('burn', e.maxHpPct);
@@ -283,9 +293,45 @@ export function effectNumbers(effects: UnitSkillEffect[], power: number): Record
         if (e.critPct !== undefined) put('crit', e.critPct);
         if (e.loneFoePct !== undefined) put('lone', e.loneFoePct);
         break;
-      default:
-        break;
     }
   }
   return out;
+}
+
+/** The numbers of the knight, warrior and archer blocks (thorns, leech, spin and bloom scale with power). */
+function classNumbers(e: UnitSkillEffect, power: number, put: (key: string, value: number) => void): void {
+  switch (e.kind) {
+    case 'intercept':
+      put('pips', e.pips);
+      break;
+    case 'gate':
+      put('gateRounds', e.rounds);
+      put('cut', e.cutPct);
+      break;
+    case 'thorns':
+      put('thorns', e.atkPct * power);
+      put('thornsRounds', e.rounds);
+      break;
+    case 'debt':
+      put('debt', e.pct);
+      put('debtCap', e.capAtkPct);
+      break;
+    case 'leech':
+      put('leech', e.maxHpPct * power);
+      put('leechHits', e.maxHits);
+      break;
+    case 'bloodied_spin':
+      put('spin', e.atkPct * power);
+      break;
+    case 'fate_advance':
+      put('fateSteps', e.steps);
+      break;
+    case 'bloom':
+      put('bloom', e.atkPct * power);
+      put('bloomStacks', e.maxStacks);
+      put('bloomKeep', e.keepPct);
+      break;
+    default:
+      break;
+  }
 }
