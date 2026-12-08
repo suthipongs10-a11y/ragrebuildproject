@@ -1,8 +1,35 @@
 # STATUS — DICEBOUND
 
-อัปเดตล่าสุด: 2026-12-07
+อัปเดตล่าสุด: 2026-12-08
 
 ## ตอนนี้อยู่ที่
+### 2026-12-08 (ต้นไม้ Bone Chip v2 — ทำตาม `docs/CHIP_TREE_V2.md` ที่เจ้าของอนุมัติ)
+- โหนด 3 แบบ: **ทางแยก** (เลือก a/b สลับฟรีนอกรัน, เก็บ `profile.forks`), **ปลดของ** (charm 20 + เรลิก 7 + fate `smuggler`/`night_raid` ถูกล็อกจากคลังสุ่มจนกว่าจะซื้อ), **loadout** (เลือก 1 อย่างตอนเริ่มรัน) · 4 สาย × 6 ขั้น ราคาเดิม 5/10/18/28/40/60 · ไอคอนใช้ของเดิมทั้งหมด
+- schema `chipTreeSchema.ts` (discriminated union + validator: id ไม่มีจริง, ฝั่งที่ไม่ทำอะไร, id ถูกล็อกซ้ำ 2 โหนด, loadout ต้องมี face/unit/mods อย่างเดียว) · `validate-data` เช็กคีย์ภาษาของทุกฝั่ง/ตัวเลือก + ไอคอนอยู่ใน manifest
+- sim: `state.chip` (mods/forks/loadout/locked) แช่แข็งตอนเริ่มรัน · mod ใหม่ 12 ตัว (`noRerolls noFaceDrops rerollEchoGold goldCap noInterest hazardGold straightShieldPct bossPowerPct bossRelic extraChoices startOfferExtra spiritHeadStart`) · `RunOptions.forks/loadout` ไม่ใส่ก็ได้ · เซฟรัน 14 → 15 (รันค้างแปลงโหนดเดิมเป็น mod ผ่านตาราง v1 แช่แข็ง `src/data/legacy/chip_tree_v1.json` คลังไม่ล็อก)
+- โปรไฟล์ 3 → 4: คืนชิปทั้งหมด ล้าง perks ตั้ง `forks {}` และ `chipRefund` → เมนูหลักโชว์ข้อความครั้งเดียวแล้วตั้งเป็น 0
+- view: `ChipTreeView` + `ChipDetail` (การ์ด A/B คลิกสลับ / ปุ่ม "สลับฝั่ง", แถวไอคอน "ปลด:", "ตัวเลือก:"), `LoadoutView` (กริดการ์ด เมาส์/คีย์บอร์ด/จอย, มีตัวเลือก "ตัวเปล่า"), `app/chipScreens.ts` · `CharmOffer` ย่อการ์ดให้พอดีเมื่อมี 4+ ใบ
+- golden pins ใหม่ (คลังถูกล็อก) พร้อมคอมเมนต์ · `chipTreeRuns.test.ts` พิสูจน์ว่าซื้อโหนดปลดของครบ + ไม่มีทางแยก = เล่นตรงกับ pin ก่อน v2 ทุก event
+- บาลานซ์: `npx tsx tools/balance/chipTree.ts [runs]` — ไม่มีต้นไม้ vs ต้นไม้เต็ม+ฝั่งดีสุด (300 รัน/แถว, ค้นฝั่งแบบ greedy ทีละโหนด 100 รัน):
+  | ความยาก | บอท | ไม่มีต้นไม้ | ต้นไม้เต็ม |
+  |---|---|---|---|
+  | normal | สุ่ม | 4.3% | 13.3% |
+  | normal | ฉลาด | 68.7% | 94.0% |
+  | hell | สุ่ม | 0.0% | 0.0% |
+  | hell | ฉลาด | 7.7% | 44.3% |
+  - ฝั่งที่ดีสุด normal: dice_hands:b team_vow:b loot_hoard:b ที่เหลือ a, loadout = ไม่เลือก · hell: dice_oath:b team_drill:b team_line:b loot_trade:b fort_last:b ที่เหลือ a, loadout = face_double
+  - ⚠️ ต้นไม้เต็มทำให้บอทสุ่มบน normal ชนะ 13% (เป้า < 5% คือของรันไม่มี meta) และบอทฉลาด normal 94% — **ต้นไม้เต็มแรงเกินไป ต้องรอเจ้าของตัดสิน** ว่าจะลดตัวเลขหรือยอมรับเพราะต้นไม้เต็มคือปลายเกม (644 ชิป) · ยังไม่ได้เทียบกับต้นไม้ v1 เต็ม
+- ภาพ: scratchpad `chip/` (tree_owned_fork / tree_unlock / tree_loadout / tree_unowned_fork / loadout / loadout_focus / refund / charm_offer_4 × en, th)
+- **ยังไม่ได้ทดสอบ:** จอยจริง, Steam Deck/1280×800, การเล่นจริงทั้งรันด้วยมือ, ความรู้สึกของตัวเลข (ร่างแรกทั้งหมด)
+
+**การตัดสินใจ + เหตุผล**
+- รันแช่แข็ง mod/ฝั่ง/loadout ไว้ใน `state.chip` → แก้ข้อมูลต้นไม้หรือสลับฝั่งกลางทางไม่ทำให้รันที่ค้างเปลี่ยน และ replay จาก seed ได้ผลเดิม
+- เก็บตาราง v1 แบบแช่แข็งไว้ใช้เฉพาะ migration แทนการอ่าน `chip_tree.json` ปัจจุบัน → แก้ต้นไม้ใหม่ได้โดยไม่ทำให้ migration เพี้ยน
+- fork ที่ซื้อเริ่มฝั่ง a และเขียนลง `forks` ทันที → ค่าในเซฟชัดเจน ไม่พึ่งค่า default
+- หน้าเต๋าจาก loadout วางอัตโนมัติที่หน้าว่างต่ำสุดที่ไม่ใช่คริ → ไม่ต้องมีหน้าจอเลือกหน้าเพิ่มตอนเริ่มรัน
+- "ตัวเปล่า" อยู่ในหน้าเลือก loadout เสมอ → เล่นแบบไม่มี loadout ได้ (ใช้เทียบ/ท้าทายตัวเอง) · ไม่มี loadout ที่ซื้อ = ข้ามหน้านี้
+- รายการที่ทำง่ายลงจากร่างอยู่ใน `docs/CHIP_TREE_V2.md` ข้อ 7
+
 ### 2026-12-07 (ความลึกฉากต่อสู้)
 - เงาใต้ตัวละคร + ยืนเฉียง: `TUNING.shadow` (contact / cast / flyer, มี `enabled` แยกแต่ละชิ้น) และ `TUNING.depth` (`enabled`, ยืนเฉียง ตัวหลังสูงขึ้น+เล็กลง+เทาเข้ม) อยู่ใน `anim/depthTuning.ts` · ค่าเริ่มต้น = เปิดทั้งหมด
 - เงาติดตัว (วงรีนุ่ม texture เดียวใช้ร่วม), เงาทอดจากแสงซ้ายบน (ซิลูเอตต์ดำแบนเอียงไปขวา) เปลี่ยนเฟรมตาม `Actor.setBodyTexture` จุดเดียว, มังกร/ตัวบินมีวงรีจางๆ บนเส้นพื้น หดและจางเมื่อลอยสูง · ไฟล์ `views/ActorShadow.ts`, `views/formation.ts` (ตำแหน่ง/สเกล/haze ของแถว)
