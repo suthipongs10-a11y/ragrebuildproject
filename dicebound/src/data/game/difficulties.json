@@ -57,9 +57,9 @@
     },
     {
       "id": "hell", "laps": "hell", "unlockedBy": "hard", "shardMultiplier": 3,
-      "mods": {"hazardCount": 1, "hearts": -1}, "rules": {"enemyChargeCut": 1, "riskHarmPct": 50, "bossHealPct": 3, "enemyShieldPct": 10},
+      "mods": {"hazardCount": 1, "hearts": -1}, "rules": {"enemyChargeCut": 1, "riskHarmPct": 50, "bossHealPct": 3, "enemyShieldPct": 10, "eliteChancePct": 12},
       "grantSkills": true, "bossPhases": true,
-      "modifierCount": [1, 2],
+      "modifierCount": [2, 3],
       "dropWeightsByStars": [
         {"common": 50, "advanced": 30, "rare": 14, "legendary": 5.2, "mythic": 0.8},
         {"common": 40, "advanced": 33, "rare": 18, "legendary": 7.6, "mythic": 1.4},

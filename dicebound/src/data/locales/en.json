@@ -1037,7 +1037,7 @@
   "difficulty.hard.desc": "15 laps. Elite monsters, more bosses with a second phase, every monster has a skill. Better loot and one more charm.",
   "difficulty.hard.unlock": "Win a run on Normal to unlock.",
   "difficulty.hell.name": "Hell",
-  "difficulty.hell.desc": "20 laps. Monster skills charge faster, hazards hit harder and every run rolls 1-2 curses. The best loot.",
+  "difficulty.hell.desc": "20 laps. Monster skills charge faster, hazards hit harder, elites show up more and every run rolls 2-3 curses. The best loot.",
   "difficulty.hell.unlock": "Win a run on Hard to unlock.",
   "difficulty.unlocked": "{name} difficulty unlocked!",
   "elite.tag": "Elite",

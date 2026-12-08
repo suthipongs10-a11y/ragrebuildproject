@@ -121,11 +121,11 @@ describe('difficulty levels', () => {
     expect(reward[0]).toEqual({ type: 'RunReward', ...runReward(content, summary.state) });
   });
 
-  it('rolls 1-2 distinct run modifiers on Hell only, announced at the start', () => {
+  it('rolls 2-3 distinct run modifiers on Hell only, announced at the start', () => {
     for (let seed = 1; seed <= 30; seed++) {
       const { state, events } = createRun(content, seed, { difficulty: 'hell' });
-      expect(state.modifiers.length).toBeGreaterThanOrEqual(1);
-      expect(state.modifiers.length).toBeLessThanOrEqual(2);
+      expect(state.modifiers.length).toBeGreaterThanOrEqual(2);
+      expect(state.modifiers.length).toBeLessThanOrEqual(3);
       expect(new Set(state.modifiers).size).toBe(state.modifiers.length);
       expect(state.modifiers.every((id) => id in content.difficulty.modifiers)).toBe(true);
       expect(events[1]).toEqual({ type: 'RunModifiers', ids: state.modifiers });
