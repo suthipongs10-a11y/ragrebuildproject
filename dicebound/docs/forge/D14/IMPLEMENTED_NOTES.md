@@ -19,8 +19,9 @@ STATUS.md (2026-12-07, "ต่างจาก D14"). Where D14 and the shipped p
   - Bramble `poisoned_death`: a foe dies while it still carries poison (pays every Bramble archer; poison has no owner).
     A foe killed by the poison tick that took its last stack does not count.
   - Gale `counter_shot`: each Crosswind shot.
-- Level power: `powerByLevel` [1, 1.1, 1.2, 1.3, 1.4] (cleric curve) on damage, heal, shield, thorns, leech, spin and
-  bloom. Counts, rounds, pips, stacks and caps never scale.
+- Level power: `powerByLevel` on damage, heal, shield, thorns, leech, spin and bloom; counts, rounds, pips, stacks and
+  caps never scale. Thornoath keeps the cleric curve [1, 1.1, 1.2, 1.3, 1.4] everywhere; the other five were toned down
+  in the balance pass (below).
 - Lv1 starters are untouched (D14 retires `arrow_rain` and `shield_wall` and fixes a starter; the Lv1 `chooseSkill`
   stays as it is).
 
@@ -95,6 +96,23 @@ STATUS.md (2026-12-07, "ต่างจาก D14"). Where D14 and the shipped p
   (D14: at once, before its follow-up hits), because the monster turn has no rng and a hero hit may crit.
 - Six-Winds Barrage: 6 × 35% to all, 150% on the toughest, surge 25% for 2 rounds.
 - Tailwind: a 6 gives +2 skill charge next fight, and the first path cast there gives +1 pip on top.
+
+## Balance pass (numbers that differ from D14)
+
+Measured with `tools/balance/paths.ts` rows `only:<path>` (that path alone in paths.json, every other class without
+paths, smart bot, classic, 1,000 runs, Normal and Hard). One variable per path per step, ≤20% each:
+
+| path | step 1 | step 2 | step 3 | step 4 |
+|---|---|---|---|---|
+| Gatewarden | ultimate `powerByLevel` ×0.8 | Gate Wall charge 5→6 (Kindled stays 4) | skill + empowered shields ×0.8 | shields ×0.8 again, The Last Gate shield 35→28 |
+| Bloodroar, Fateblade, Bramble, Gale | ultimate `powerByLevel` ×0.8 | skill + empowered charge 5→6 | skill + empowered `powerByLevel` ×0.8 | — |
+
+Result: Gate Wall 8% team / 6% self (D14 12 / 10), Kindled 10 / 13 (16 / 20), The Last Gate 28% (35%) on a 0.8–1.12
+curve; the four damage paths cast at 6 charge on a 0.8–1.12 curve for skill, empowered and ultimate. Tried and
+reverted (no measurable effect at 1,000 runs): Bloom 30→24%, Crosswind 40→32%, Six-Faced Judgment 6→5 slashes,
+Bloodroar ultimate ×0.85 again. Ablations showed the ultimate is most of each path's edge (removing it: −5 to −8 points
+on Hard) and that marks and the legendary / mythic add-ons barely register; the win rate moves only ~1 point per 20%
+step, so the paths still sit above `off` (see STATUS.md 2026-12-08).
 
 ## Not built / left for later
 

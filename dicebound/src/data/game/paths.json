@@ -220,10 +220,10 @@
       "class": "knight",
       "color": "#E8B64C",
       "skill": {
-        "id": "gate_wall", "charge": 5,
+        "id": "gate_wall", "charge": 6,
         "effects": [
-          { "kind": "shield", "target": "ally_all", "maxHpPct": 12 },
-          { "kind": "shield", "target": "self", "maxHpPct": 10 },
+          { "kind": "shield", "target": "ally_all", "maxHpPct": 8 },
+          { "kind": "shield", "target": "self", "maxHpPct": 6 },
           { "kind": "intercept", "pips": 2 }
         ],
         "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
@@ -233,8 +233,8 @@
       "empowered": {
         "id": "gate_wall_kindled", "charge": 4,
         "effects": [
-          { "kind": "shield", "target": "ally_all", "maxHpPct": 16 },
-          { "kind": "shield", "target": "self", "maxHpPct": 20 },
+          { "kind": "shield", "target": "ally_all", "maxHpPct": 10 },
+          { "kind": "shield", "target": "self", "maxHpPct": 13 },
           { "kind": "intercept", "pips": 3 }
         ],
         "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
@@ -248,11 +248,11 @@
       "ultimate": {
         "id": "the_last_gate",
         "effects": [
-          { "kind": "shield", "target": "ally_all", "maxHpPct": 35 },
+          { "kind": "shield", "target": "ally_all", "maxHpPct": 28 },
           { "kind": "cleanse" },
           { "kind": "gate", "rounds": 2, "cutPct": 50 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12]
       },
       "trigger": "intercept",
       "synergy": { "id": "steady_footing", "kind": "footing", "faces": [1, 2], "pips": 2, "charge": 2 },
@@ -308,25 +308,25 @@
       "class": "warrior",
       "color": "#C8102E",
       "skill": {
-        "id": "reckless_whirl", "charge": 5,
+        "id": "reckless_whirl", "charge": 6,
         "effects": [
           { "kind": "damage", "target": "foe_all", "atkPct": 75 },
           { "kind": "leech", "target": "foe_all", "maxHpPct": 4, "maxHits": 5 },
           { "kind": "taunt", "attacks": 1 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12],
         "legendary": [{ "kind": "leech", "target": "foe_all", "maxHpPct": 2, "maxHits": 5 }],
         "mythic": [{ "kind": "surge", "target": "self", "atkPct": 20, "rounds": 2 }]
       },
       "empowered": {
-        "id": "crimson_maelstrom", "charge": 5,
+        "id": "crimson_maelstrom", "charge": 6,
         "effects": [
           { "kind": "damage", "target": "foe_all", "atkPct": 95 },
           { "kind": "leech", "target": "foe_all", "maxHpPct": 5, "maxHits": 6 },
           { "kind": "taunt", "attacks": 2 },
           { "kind": "bloodied_spin", "target": "foe_all", "atkPct": 50 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12],
         "legendary": [{ "kind": "leech", "target": "foe_all", "maxHpPct": 2, "maxHits": 6 }],
         "mythic": [
           { "kind": "surge", "target": "self", "atkPct": 20, "rounds": 2 },
@@ -343,7 +343,7 @@
           { "kind": "heal", "target": "self", "maxHpPct": 25 },
           { "kind": "surge", "target": "self", "atkPct": 30, "rounds": 3 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12]
       },
       "trigger": "bloodied",
       "synergy": { "id": "bad_luck_makes_it_angry", "kind": "grudge", "faces": [1], "stacks": 2 },
@@ -355,24 +355,24 @@
       "class": "warrior",
       "color": "#E8C547",
       "skill": {
-        "id": "thread_cutter", "charge": 5,
+        "id": "thread_cutter", "charge": 6,
         "effects": [
           { "kind": "damage", "target": "foe_least_hp", "atkPct": 230 },
           { "kind": "mark", "target": "foe_most_hp", "pct": 15, "rounds": 2 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12],
         "legendary": [{ "kind": "mark", "target": "foe_most_hp", "pct": 25, "rounds": 2 }, { "kind": "fate_advance", "steps": 1 }],
         "mythic": [{ "kind": "fated_first" }]
       },
       "empowered": {
-        "id": "sever_the_last_thread", "charge": 5,
+        "id": "sever_the_last_thread", "charge": 6,
         "effects": [
           { "kind": "damage", "target": "foe_least_hp", "atkPct": 280 },
           { "kind": "damage", "target": "foe_most_hp", "atkPct": 140 },
           { "kind": "mark", "target": "foe_most_hp", "pct": 25, "rounds": 2 },
           { "kind": "fate_advance", "steps": 2 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12],
         "legendary": [{ "kind": "mark", "target": "foe_most_hp", "pct": 35, "rounds": 2 }, { "kind": "fate_advance", "steps": 1 }],
         "mythic": [{ "kind": "fated_first" }]
       },
@@ -380,7 +380,7 @@
       "ultimate": {
         "id": "six_faced_judgment",
         "effects": [{ "kind": "barrage", "hits": 6, "atkPct": 70, "pick": "top", "fated": true }],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12]
       },
       "trigger": "fated",
       "synergy": { "id": "rolled_six", "kind": "fate", "faces": [6], "dieFace": 5 },
@@ -392,13 +392,13 @@
       "class": "archer",
       "color": "#4E8A3A",
       "skill": {
-        "id": "thornseed_shot", "charge": 5,
+        "id": "thornseed_shot", "charge": 6,
         "effects": [
           { "kind": "damage", "target": "foe_back", "atkPct": 150 },
           { "kind": "poison", "target": "foe_back", "stacks": 4 },
           { "kind": "mark", "target": "foe_back", "pct": 20, "rounds": 2 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12],
         "legendary": [{ "kind": "poison", "target": "foe_back", "stacks": 2 }],
         "mythic": [
           { "kind": "damage", "target": "foe_most_charge", "atkPct": 80 },
@@ -406,14 +406,14 @@
         ]
       },
       "empowered": {
-        "id": "thornseed_snare", "charge": 5,
+        "id": "thornseed_snare", "charge": 6,
         "effects": [
           { "kind": "damage", "target": "foe_back", "atkPct": 170 },
           { "kind": "poison", "target": "foe_back", "stacks": 5 },
           { "kind": "mark", "target": "foe_back", "pct": 25, "rounds": 3 },
           { "kind": "chill", "target": "foe_back", "pct": 50, "rounds": 2, "bossPct": 25 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12],
         "legendary": [{ "kind": "poison", "target": "foe_back", "stacks": 2 }],
         "mythic": [
           { "kind": "damage", "target": "foe_most_charge", "atkPct": 80 },
@@ -428,7 +428,7 @@
           { "kind": "mark", "target": "foe_all", "pct": 20, "rounds": 2 },
           { "kind": "bloom", "target": "foe_all", "atkPct": 30, "maxStacks": 10, "keepPct": 50 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12]
       },
       "trigger": "poisoned_death",
       "synergy": { "id": "the_snake_bites_first", "kind": "venom", "faces": [1], "stacks": 2 },
@@ -440,24 +440,24 @@
       "class": "archer",
       "color": "#7FD4E8",
       "skill": {
-        "id": "featherfall_volley", "charge": 5,
+        "id": "featherfall_volley", "charge": 6,
         "effects": [
           { "kind": "damage", "target": "foe_all", "atkPct": 50 },
           { "kind": "damage", "target": "foe_least_hp", "atkPct": 60 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12],
         "legendary": [{ "kind": "damage", "target": "foe_least_hp", "atkPct": 50 }],
         "mythic": [{ "kind": "surge", "target": "self", "atkPct": 25, "rounds": 2 }]
       },
       "empowered": {
-        "id": "spearwind_volley", "charge": 5,
+        "id": "spearwind_volley", "charge": 6,
         "effects": [
           { "kind": "damage", "target": "foe_front", "atkPct": 120 },
           { "kind": "damage", "target": "foe_rest", "atkPct": 90, "maxTargets": 2 },
           { "kind": "damage", "target": "foe_all", "atkPct": 60 },
           { "kind": "damage", "target": "foe_least_hp", "atkPct": 60 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4],
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12],
         "legendary": [{ "kind": "damage", "target": "foe_least_hp", "atkPct": 50 }],
         "mythic": [{ "kind": "surge", "target": "self", "atkPct": 25, "rounds": 2 }]
       },
@@ -474,7 +474,7 @@
           { "kind": "damage", "target": "foe_most_hp", "atkPct": 150 },
           { "kind": "surge", "target": "self", "atkPct": 25, "rounds": 2 }
         ],
-        "powerByLevel": [1, 1.1, 1.2, 1.3, 1.4]
+        "powerByLevel": [0.8, 0.88, 0.96, 1.04, 1.12]
       },
       "trigger": "counter_shot",
       "synergy": { "id": "tailwind", "kind": "tailwind", "faces": [6], "charge": 2, "pips": 1 },
