@@ -40,12 +40,12 @@ export const REACH_TUNING = {
     slide: { step: 150, splashScale: 0.55, lift: 0.36 },
     pearl: { popLift: 46, hold: 420, clamFx: 0.9 },
   },
-  /** Forecast strip at the battle panel's top-left corner (the wind indicator's place; no map has both). */
+  /** Forecast strip at the battle panel's top-left, under the held-charm row (the wind indicator's place; no map has both). */
   forecast: {
     /** Rolls shown: the coming one and the two after it. */
     rolls: 3,
     x: 836,
-    y: 40,
+    y: 186,
     token: 64,
     first: 84,
     gap: 12,
