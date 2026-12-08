@@ -1,4 +1,4 @@
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', webp: 'image/webp', png: 'image/png', wav: 'audio/wav', css: 'text/css', svg: 'image/svg+xml' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript', json: 'application/json', webp: 'image/webp', png: 'image/png', wav: 'audio/wav', css: 'text/css', svg: 'image/svg+xml', webmanifest: 'application/manifest+json' };
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
