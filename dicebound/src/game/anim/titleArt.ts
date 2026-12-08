@@ -3,7 +3,7 @@
  * so the scene looks right today and picks the real picture up the day it lands (art request 19).
  */
 export const TITLE_ART = {
-  logo: 'logo_dicebound',
+  logo: 'logo_pipbound',
   /** 1536x1024 painted map of the five realms. Without it the realm stops are a Ken Burns pan over each realm's battle backdrop. */
   worldMap: 'title_world_map',
   clouds: ['title_cloud_a', 'title_cloud_b', 'title_cloud_c'],

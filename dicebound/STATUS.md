@@ -1,8 +1,13 @@
-# STATUS — DICEBOUND
+# STATUS — PIPBOUND (เดิม DICEBOUND)
 
 อัปเดตล่าสุด: 2026-12-08
 
 ## ตอนนี้อยู่ที่
+### 2026-12-08 (ค่ำ — เปลี่ยนชื่อเกมเป็น PIPBOUND)
+- ชื่อ DICEBOUND ซ้ำเกมบน Steam (Farkle roguelike, app 5321090/5381480) → เจ้าของเลือก **PIPBOUND** (ค้นเว็บแล้วไม่เจอชื่อซ้ำ/ใกล้ · ยังไม่ได้ค้นในร้าน Steam และยังไม่เช็กเครื่องหมายการค้า)
+- เปลี่ยนเฉพาะชื่อที่คนเห็น: `app.title`/`menu.title`/`credits.body` 14 ภาษา, `<title>`, manifest PWA, `productName`, หัวรายงาน · **ไม่เปลี่ยน** ชื่อโฟลเดอร์ `dicebound/`, package name, `appId`, prefix เซฟ `dicebound:`, bridge `window.dicebound`, URL Cloudflare (เซฟเดิมยังอยู่ครบ)
+- โลโก้: `TITLE_ART.logo` → `logo_pipbound` (ยังไม่มีภาพ → แสดงตัวหนังสือทองแทน) · คำสั่งสร้างภาพ `docs/ART_REQUEST_23.md` (แนบโลโก้เดิมเป็นแบบ) · ไอคอนแอป/ภาพปกไม่มีตัวหนังสือ ใช้ต่อได้
+- เริ่มสายสกิล knight/warrior/archer (subagent, ตามร่าง `docs/forge/D14/`) · สาย LANTERNKEEP ของ knight เปลี่ยนชื่อเป็น **Gatewarden / ผู้เฝ้าประตู** เพราะชนกับ Lanternkeeper ของ cleric
 ### 2026-12-08 (เย็น — 12 ภาษาเข้าเกม)
 - ใส่ fr it de es ru pl pt-br tr ko ja zh-hans zh-hant (ChatGPT แปลจากชุดฉบับแรก 1,594 ข้อ) → รวม 14 ภาษา · `resolveLocale` แมป zh-CN/zh-TW/pt-PT ฯลฯ
 - ข้อความที่ยังไม่ได้แปล 134 ข้อ (ต้นไม้ใหม่ + 2 ข้อที่อังกฤษเปลี่ยน) ใส่อังกฤษไว้ก่อน รายการอยู่ `tools/i18n-pack/pending.json` · ชุดแปลเพิ่ม: `python3 tools/i18n-pack/make-delta.py <out>` (แนบ glossary ของแต่ละภาษาจาก `glossaries/`) → ได้ `<id>.update.json` กลับมาแล้วล้าง pending.json

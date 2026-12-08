@@ -43,7 +43,7 @@ const byId = new Map(scenarios.map((s) => [s.id, s]));
 const results = new Map<string, Result[]>(scenarios.map((s) => [s.id, bots.map(([id, label, bot]) => ({ id, label, ...measure(content, bot, s, RUNS) }))]));
 const lapsOf = (id: string): ReturnType<typeof scenarioLaps> => scenarioLaps(content, byId.get(id) ?? { id, difficulty: 'normal' });
 
-const out: string[] = ['# BALANCE REPORT — DICEBOUND', '', `> สร้างโดย \`npm run balance\` · บอทละ ${RUNS} รันต่อระดับความยาก หมุนผู้นำทีม 3 คน · ห้ามแก้มือ`, ''];
+const out: string[] = ['# BALANCE REPORT — PIPBOUND', '', `> สร้างโดย \`npm run balance\` · บอทละ ${RUNS} รันต่อระดับความยาก หมุนผู้นำทีม 3 คน · ห้ามแก้มือ`, ''];
 out.push('## เทียบกับเป้า', '', 'แถว normal/hard/hell = แมพเดิม · แถวชื่อแมพ (เช่น gale_road) = แมพนั้นระดับ normal', '', '| ระดับ | เป้าบอทสุ่ม | วัดได้ | เป้าบอทฉลาด | วัดได้ (โลภ / ซินเนอร์จี) | ผล |', '|---|---|---|---|---|---|');
 for (const [id, rs] of results) {
   const goal = MAP_TARGETS[id] ?? WIN_TARGETS[byId.get(id)?.difficulty ?? 'normal'];

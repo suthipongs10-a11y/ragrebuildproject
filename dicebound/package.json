@@ -2,8 +2,8 @@
   "name": "dicebound",
   "version": "0.0.0",
   "private": true,
-  "description": "DICEBOUND \u2014 dice-board roguelike auto-battler",
-  "author": "DICEBOUND",
+  "description": "PIPBOUND \u2014 dice-board roguelike auto-battler",
+  "author": "PIPBOUND",
   "type": "module",
   "main": "dist-electron/main.js",
   "scripts": {
@@ -28,7 +28,7 @@
   },
   "build": {
     "appId": "com.dicebound.game",
-    "productName": "DICEBOUND",
+    "productName": "PIPBOUND",
     "directories": {
       "output": "release"
     },

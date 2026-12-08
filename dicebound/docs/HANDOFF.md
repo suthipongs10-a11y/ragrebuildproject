@@ -8,6 +8,7 @@
 
 ## 0. สรุป 30 วินาที
 
+- **ชื่อเกมตอนนี้คือ PIPBOUND** (เปลี่ยนจาก DICEBOUND 2026-12-08 เพราะชื่อซ้ำเกมบน Steam) ชื่อโฟลเดอร์/รหัสภายใน/prefix เซฟ ยังเป็น `dicebound` ตั้งใจไม่เปลี่ยน · โลโก้ใหม่รอภาพชุด 23
 - **DICEBOUND** = roguelike auto-battler บนกระดานวนรอบแบบเกมเศรษฐี ทอยเต๋า เดิน ตกช่อง ทีมสู้อัตโนมัติ เป้าหมายขายบน **Steam** (จ่ายครั้งเดียว)
 - โค้ดอยู่ที่ `dicebound/` ใน repo `suthipongs10-a11y/ragrebuildproject` (โฟลเดอร์อื่นใน repo เป็นโปรเจกต์ Ragnarok คนละเรื่อง — **ไม่เกี่ยว** CLAUDE.md ที่ root ของ repo เป็นของ Ragnarok)
 - เล่นได้ที่ **https://dicebound-9z4.pages.dev** (Cloudflare Pages) — เจ้าของทดสอบบนมือถือ iPhone + PC

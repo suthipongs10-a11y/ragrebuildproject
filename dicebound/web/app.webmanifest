@@ -1,6 +1,6 @@
 {
-  "name": "DICEBOUND",
-  "short_name": "DICEBOUND",
+  "name": "PIPBOUND",
+  "short_name": "PIPBOUND",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
