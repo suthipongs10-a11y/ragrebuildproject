@@ -39,7 +39,9 @@ export const WOLF_RIG = {
   hipR: 4.8,
   neckR: 3.6,
   farBias: -0.35,
-  tail: { length: 10, rootR: 2.7, tipR: 1.1, lift: 9 },
+  tail: { length: 10.5, rootR: 3, tipR: 1.3, lift: 9 },
+  /** Where the spine tufts sit along the torso (0 hip .. 1 chest). */
+  spine: [0.12, 0.3, 0.48, 0.66, 0.84],
 } as const;
 
 function fresh(): Grid {
@@ -95,6 +97,15 @@ function torso(pose: WolfPose): Grid {
     if (up > 0.5 && t < 0.85) g.set(x, y, code('furDark', up > 0.8 ? 0 : 1));
     else if (up < -0.62) g.set(x, y, code('fur', 3));
   }
+  // Shaggy back: tufts along the spine, leaning back like wind-blown fur.
+  const nx = dy / len;
+  const ny = -dx / len;
+  for (const t of WOLF_RIG.spine) {
+    const r = R.hipR + (R.chestR - R.hipR) * t;
+    const bx = pose.hip[0] + dx * t + nx * (r - 0.8);
+    const by = pose.hip[1] + dy * t + ny * (r - 0.8);
+    capsule(g, bx, by, bx - 1.8, by - 1.6, 1.1, 0.35, 'furDark', { ...L, max: 1 });
+  }
   return g;
 }
 
@@ -128,7 +139,7 @@ function tail(pose: WolfPose): Grid {
   for (let k = 0; k <= steps; k++) {
     const t = k / steps;
     const [x, y] = bezier(root, ctrl, tip, t);
-    const r = T.rootR + (T.tipR - T.rootR) * t + Math.sin(t * Math.PI) * 0.6;
+    const r = T.rootR + (T.tipR - T.rootR) * t + Math.sin(t * Math.PI) * 1.1;
     for (let yy = Math.floor(y - r); yy <= Math.ceil(y + r); yy++) for (let xx = Math.floor(x - r); xx <= Math.ceil(x + r); xx++) {
       const nx = (xx + 0.5 - x) / r;
       const ny = (yy + 0.5 - y) / r;

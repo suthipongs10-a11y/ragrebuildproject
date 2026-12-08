@@ -113,16 +113,12 @@ function under(stack: Grid[]): Grid {
   return g;
 }
 
-/** Feather strands fanning back from the crown, drawn lowest first: [length share, droop, thickness]. */
-const PLUME_STRANDS: ReadonlyArray<readonly [number, number, number]> = [
-  [0.62, 3.5, 1.7],
-  [0.85, 1.6, 2.1],
-  [1, 0, 2.5],
-];
+/** Plume shape (art px at plume scale 1): sweep back, rise, thickness at root and tip, serrations along the tail. */
+const PLUME = { back: 11, rise: 5.5, rootR: 3, tipR: 1.3, notchFrom: 0.55, notchEvery: 3 } as const;
 
 /**
- * The plume: strands are filled flat, then shaded as one mass (lit top edge, dark underside) with a dark line under
- * each upper strand so the feathers separate. Tips lag behind with `pose.wave` (secondary motion).
+ * One sweeping plume: filled as a single mass, then shaded (lit top edge, dark underside) with a serrated underside on
+ * its tail so it reads as feathers. The tip lags with `pose.wave` (secondary motion).
  */
 function plume(sk: Sk, pose: KnightPose, look: KnightLook): Grid {
   const g = fresh();
@@ -130,33 +126,36 @@ function plume(sk: Sk, pose: KnightPose, look: KnightLook): Grid {
   const root = add(sk.neck, rot([0, -13.5], head));
   const deg = head + (pose.plumeDroop ?? 0);
   const s = look.plumeScale;
+  const sway = Math.sin(pose.wave) * 0.9;
+  const ctrl = add(root, rot([-2.5 * s, (-PLUME.rise - pose.plume) * s], deg));
+  const tip = add(root, rot([-PLUME.back * s - pose.plume * 3, -1 + pose.plume * 3 + sway], deg));
   const mid = code('plume', 1);
-  PLUME_STRANDS.forEach(([len, droop, r], i) => {
-    const strand = fresh();
-    const sway = Math.sin(pose.wave - (PLUME_STRANDS.length - i) * 0.9) * 0.9;
-    const ctrl = add(root, rot([-1.5 * s, (-6.5 - pose.plume) * s + droop * 0.5], deg));
-    const tip = add(root, rot([(-10 * s - pose.plume * 3) * len, (-3.5 + droop + pose.plume * 3 + sway) * len], deg));
-    const steps = 12;
-    for (let k = 0; k <= steps; k++) {
-      const t = k / steps;
-      const [x, y] = bezier(root, ctrl, tip, t);
-      const rad = Math.max(0.95, (r - 1.5 * t) * Math.sqrt(s));
-      for (let yy = Math.floor(y - rad); yy <= Math.ceil(y + rad); yy++) for (let xx = Math.floor(x - rad); xx <= Math.ceil(x + rad); xx++) {
-        if (Math.hypot(xx + 0.5 - x, yy + 0.5 - y) <= rad) strand.set(xx, yy, mid);
-      }
+  const steps = 16;
+  const tail: Array<[number, number]> = [];
+  for (let k = 0; k <= steps; k++) {
+    const t = k / steps;
+    const [x, y] = bezier(root, ctrl, tip, t);
+    const rad = Math.max(0.8, (PLUME.rootR + (PLUME.tipR - PLUME.rootR) * t) * Math.sqrt(s));
+    for (let yy = Math.floor(y - rad); yy <= Math.ceil(y + rad); yy++) for (let xx = Math.floor(x - rad); xx <= Math.ceil(x + rad); xx++) {
+      if (Math.hypot(xx + 0.5 - x, yy + 0.5 - y) <= rad) g.set(xx, yy, mid);
     }
-    for (let y = 0; y < strand.h; y++) for (let x = 0; x < strand.w; x++) {
-      if (!strand.get(x, y)) continue;
-      const shade = !strand.get(x, y - 1) ? 2 : !strand.get(x, y + 1) ? 0 : 1;
-      g.set(x, y, code('plume', shade));
+    if (t >= PLUME.notchFrom) tail.push([Math.floor(x), Math.floor(y + rad)]);
+  }
+  // Feather notches: nick the underside of the tail every few pixels.
+  tail.forEach(([x, y], i) => {
+    if (i % PLUME.notchEvery === 0) for (let yy = y + 1; yy >= y - 1; yy--) if (g.get(x, yy)) {
+      g.set(x, yy, 0);
+      break;
     }
   });
-  // A glint where the light hits the curl.
+  const out = fresh();
   for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
-    if (g.get(x, y) === code('plume', 2) && !g.get(x, y - 1) && !g.get(x - 1, y) && x < root[0]) g.set(x, y, code('plume', 3));
+    if (!g.get(x, y)) continue;
+    const shade = !g.get(x, y - 1) ? (!g.get(x - 1, y) && x < root[0] ? 3 : 2) : !g.get(x, y + 1) ? 0 : 1;
+    out.set(x, y, code('plume', shade));
   }
-  disc(g, root[0], root[1] + 0.5, 1.3, 'trim', {});
-  return g;
+  disc(out, root[0], root[1] + 0.5, 1.3, 'trim', {});
+  return out;
 }
 
 export interface KnightFrameLayers {
@@ -203,7 +202,7 @@ export function drawKnight(pose: KnightPose, look: KnightLook): KnightFrameLayer
     stack,
   );
   stack = under([stack, armour]);
-  const helmet = layerOf([piece(look.helmet === 't2' ? HELMET_T2 : HELMET, sk.neck, head), plume(sk, pose, look)], stack);
+  const helmet = layerOf([[piece(look.helmet === 't2' ? HELMET_T2 : HELMET, sk.neck, head), 'plum'], plume(sk, pose, look)], stack);
   stack = under([stack, helmet]);
   const arm = layerOf([limb(sk.shoulderS, sk.elbowS, pose.handS, R.armR, 'steel')], stack);
   stack = under([stack, arm]);

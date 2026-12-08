@@ -40,41 +40,41 @@ function part(rows: readonly string[], pivot: readonly [number, number]): Part {
   return { grid: fromRows(rows, L), pivot };
 }
 
-/** Rounded great helm, visor plate to the front; pivot = bottom of the neck opening. */
+/** Rounded great helm: lit dome, hinged visor plate to the front (slit + breaths); pivot = bottom of the neck opening. */
 export const HELMET = part(
   [
     '....bccbb....',
     '..bcdddccbb..',
-    '.bcddccccbba.',
+    '.bcddcccccba.',
     '.cdcccccccbba',
     'bcdccccccbbba',
-    'bccccccbcccba',
-    'tuvvvvvbddddb',
-    'bccccccbooooo',
-    'bcccccbbbbbba',
-    'bccccbbbobobo',
-    '.bcccbbbbbbba',
-    '..bbbbabbbaa.',
+    'bccccccadddda',
+    'tuvvvvvaooooo',
+    'bccccccabbbba',
+    'bcccccbaobobo',
+    '.bcccbbabbbba',
+    '.abbbbbbbbaa.',
+    '..aaaaaaaaa..',
   ],
   [6, 13.5],
 );
 
-/** Tier 2 helm: the same shape with a raised crest ridge and a trimmed visor (a part swap). */
+/** Tier 2 helm: the same shape with a raised crest ridge and a gold brow (a part swap on top of the palette swap). */
 export const HELMET_T2 = part(
   [
-    '...tvvut.....',
-    '..bcvdut.....',
-    '.bcdvcuccbb..',
-    '.bcdvcucccba.',
-    '.cdcccccccbba',
+    '.....tvt.....',
+    '....tuvut....',
+    '..bcdtvucbb..',
+    '.bcddtvucba..',
+    '.cdccuvucbba.',
     'bcdccccccbbba',
-    'bccccccvuuuut',
-    'tuvvvvvvddddv',
-    'bccccccuooooo',
-    'bcccccbubbbbu',
-    'bccccbbuobobo',
-    '.bcccbbbuuuut',
-    '..bbbbabbbaa.',
+    'tuvvvvvvdddda',
+    'tuvvvvvaooooo',
+    'bccccccabbbba',
+    'bcccccbaobobo',
+    '.bcccbbabbbba',
+    '.abbbbbbbbaa.',
+    '..tuuuuuuut..',
   ],
   [6, 14.5],
 );
@@ -98,14 +98,15 @@ export const BREASTPLATE = part(
 /** Round shoulder plate in two lames; pivot = the shoulder joint. */
 export const PAULDRON = part(
   [
-    '..bccbb.',
-    '.cddccbb',
-    'bcdcccba',
-    'tuvvvvut',
-    '.bcccba.',
-    '.tuuuut.',
+    '...bccbb..',
+    '.bcddccbba',
+    'bcddcccbba',
+    'bcdccccbba',
+    'tuvvvvvvut',
+    '.bcccccba.',
+    '.tuuuuuut.',
   ],
-  [4, 2],
+  [5, 2.5],
 );
 
 /** Heater shield, red face, gold rim and cross; pivot = the grip behind it. */
@@ -131,6 +132,7 @@ export const SHIELD = part(
 export const SWORD = part(
   [
     '..d..',
+    '.ddb.',
     '.dcb.',
     '.dcb.',
     '.dcb.',
@@ -142,12 +144,13 @@ export const SWORD = part(
     '.dca.',
     '.dca.',
     'JHGHK',
+    'KJHJK',
     '..n..',
     '..m..',
     '..l..',
-    '..H..',
+    '.JHK.',
   ],
-  [2.5, 13.5],
+  [2.5, 15.5],
 );
 
 /** Flanged mace pointing up; pivot = the grip. */

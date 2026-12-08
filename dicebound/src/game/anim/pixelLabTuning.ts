@@ -8,13 +8,13 @@ export const PIXEL_LAB = {
   /** Canvas sections stacked under each other. */
   arena: { width: 1096, height: 660 },
   compare: { height: 360, groundY: 330, painterly: [150, 400], pixel: [700, 950], labelY: 16 },
-  viewer: { cellW: 274, cellH: 260, scale: 5, perRow: 4, labelY: 6, footY: 236 },
+  viewer: { cellW: 274, cellH: 270, scale: 5, perRow: 4, labelY: 6, footY: 246 },
   /** Wolves on the first three enemy spots. */
   wolves: 3,
   /** Contact shadow under a pixel fighter: width share of the 48 px frame, height share of the width, alpha. */
   shadow: { width: 0.62, aspect: 0.28, alpha: 0.32, drop: 2 },
-  /** Knight aura: an existing looping effect, size in px, lift above the feet, frame time (ms). */
-  aura: { fx: 'fx_aura_def', size: 230, lift: 70, frameMs: 90, alpha: 0.85 },
+  /** Knight aura: an existing looping effect (rising flames over a ground ring); px at the sheet's display scale, lift = its centre above the feet. */
+  aura: { fx: 'fx_boss_aura', size: 280, lift: 84, alpha: 0.9 },
   duel: {
     /** Pause before each round, and between beats. */
     rest: 900,
@@ -22,7 +22,7 @@ export const PIXEL_LAB = {
     /** Px per second while running in and back. */
     runSpeed: 520,
     /** Where the knight stops: this far in front of the target's feet (scaled frame px). */
-    reach: 125,
+    reach: 165,
     /** Wolf lunge: how far it springs at the knight and how long the jump takes. */
     lunge: { distance: 70, out: 140, back: 220 },
     /** Knockback of a hit fighter (px) and its time out/back (ms). */

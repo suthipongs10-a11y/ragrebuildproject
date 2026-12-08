@@ -18,6 +18,9 @@ interface LabApi {
   /** Freezes the page `afterMs` of animation time after the duel enters `phase` (for screenshots); '' resumes. */
   pauseAt(phase: string, afterMs?: number): void;
   paused: boolean;
+  /** Recording mode: the clock only moves through step(), so frame captures are evenly spaced. */
+  manual: boolean;
+  step(ms: number): void;
   setLook(look: Partial<Look>): void;
   setSpeed(speed: number): void;
   ready: boolean;
@@ -69,6 +72,8 @@ async function boot(): Promise<void> {
     setSpeed,
     ready: true,
     paused: false,
+    manual: false,
+    step: (ms) => tick(ms),
     pauseAt(phase, afterMs = 0) {
       Object.assign(hold, { phase, after: afterMs, seen: 0 });
       api.paused = false;
@@ -76,8 +81,10 @@ async function boot(): Promise<void> {
   };
   void duel.run();
   pixi.ticker.add((ticker) => {
+    if (!api.manual) tick(ticker.deltaMS);
+  });
+  function tick(dt: number): void {
     if (api.paused) return;
-    const dt = ticker.deltaMS;
     if (hold.phase && duel.phase === hold.phase) {
       hold.seen += dt * tweener.speed;
       if (hold.seen >= hold.after) {
@@ -95,7 +102,7 @@ async function boot(): Promise<void> {
     if (arenaOnly) return;
     for (const f of compare.fighters) f.update(scaled);
     viewer.update(scaled, (ms) => tweener.wait(ms));
-  });
+  }
 
   // Controls (plain DOM buttons above the canvas).
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-set]'));

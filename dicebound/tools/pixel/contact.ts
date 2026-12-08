@@ -7,7 +7,7 @@ import type { TierId } from './palette';
 
 /** Contact sheet for the owner: every frame, x6, one labelled row per animation and look. */
 const SCALE = 6;
-const LABEL_W = 300;
+const LABEL_W = 470;
 const GAP = 8;
 const BG: readonly [number, number, number, number] = [214, 196, 160, 255];
 const CELL: readonly [number, number, number, number] = [226, 210, 178, 255];
