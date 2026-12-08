@@ -1,6 +1,7 @@
 import type { Content } from '../data/content';
 import type { Rng } from './rng';
 import type { GameEvent, RunState, SkillLevelSource } from './types';
+import { pathsOnLevelUp } from './paths';
 
 /** Every class with a skill starts the run at level 1. */
 export function startingSkillLevels(content: Content): Record<string, number> {
@@ -33,4 +34,5 @@ export function raiseSkill(content: Content, state: RunState, unitId: string, so
   const level = skillLevel(state, unitId) + 1;
   state.skillLevels[unitId] = level;
   events.push({ type: 'SkillLevelUp', unitId, level, source });
+  pathsOnLevelUp(content, state, unitId, level, events);
 }

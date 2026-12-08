@@ -1,0 +1,71 @@
+{
+  "maxActive": 2,
+  "maxStars": 3,
+  "starBonusPct": 25,
+  "tiers": {
+    "small": {},
+    "dragon": { "requires": "smelt_legendary", "maxOwned": 1 }
+  },
+  "helpers": [
+    {
+      "id": "stone_pup",
+      "tier": "small",
+      "cost": { "hide": 6 },
+      "hpPct": 90,
+      "atkPct": 30,
+      "flying": false,
+      "frontline": true,
+      "effects": [{ "kind": "damage", "target": "foe_front", "atkPct": 100 }]
+    },
+    {
+      "id": "grave_imp",
+      "tier": "small",
+      "cost": { "hide": 3, "gem": 3 },
+      "hpPct": 50,
+      "atkPct": 70,
+      "flying": false,
+      "effects": [{ "kind": "damage", "target": "foe_front", "atkPct": 100 }],
+      "onDeath": { "atkPct": 80 }
+    },
+    {
+      "id": "ashmaw",
+      "tier": "dragon",
+      "cost": { "iron": 10, "hide": 10, "gem": 10 },
+      "hpPct": 120,
+      "atkPct": 80,
+      "flying": true,
+      "effects": [{ "kind": "damage", "target": "foe_front", "atkPct": 100 }],
+      "special": { "every": 2, "effects": [{ "kind": "damage", "target": "foe_all", "atkPct": 60 }] }
+    },
+    {
+      "id": "moonscale",
+      "tier": "dragon",
+      "cost": { "iron": 10, "hide": 10, "gem": 10 },
+      "hpPct": 140,
+      "atkPct": 40,
+      "flying": true,
+      "effects": [{ "kind": "damage", "target": "foe_least_hp", "atkPct": 100 }],
+      "special": { "every": 2, "effects": [{ "kind": "shield", "target": "ally_all", "maxHpPct": 5 }] }
+    }
+  ],
+  "familiars": [
+    {
+      "id": "ember_wisp",
+      "kind": "ember",
+      "cost": { "iron": 6 },
+      "stars": [{ "poisonStacks": 1, "firePct": 10 }, { "poisonStacks": 1, "firePct": 15 }, { "poisonStacks": 2, "firePct": 20 }]
+    },
+    {
+      "id": "dew_sprite",
+      "kind": "dew",
+      "cost": { "gem": 6 },
+      "stars": [{ "healPct": 3.2 }, { "healPct": 5 }, { "healPct": 7 }]
+    },
+    {
+      "id": "gale_hawk",
+      "kind": "hawk",
+      "cost": { "iron": 3, "gem": 3 },
+      "stars": [{ "critDmgPct": 10 }, { "critDmgPct": 20 }, { "critDmgPct": 30 }]
+    }
+  ]
+}

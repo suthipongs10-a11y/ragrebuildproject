@@ -1,0 +1,11 @@
+### 8. ตราสายอาชีพ (Path Emblems) 5 แบบ
+
+**ไฟล์:** `ui_path_emblems.png` · **ผืนผ้าใบ:** 1536x512 · **พื้นหลัง:** magenta · **ตัด:** slice 5x1 เป็น `path_emblem_fire`, `path_emblem_frost`, `path_emblem_storm`, `path_emblem_lantern`, `path_emblem_sun`
+
+**ใช้ทำอะไร:** แสดงข้างแถบ HP ของฮีโร่และบนการ์ดเลือกเส้นทาง โดยย่อเหลือเล็กสุดราว 32 px จึงวาดเป็นตราวงกลมขอบทองที่มีสัญลักษณ์เรียบ หนา และอ่านง่าย
+
+```
+Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark outline, soft top-left light, matching the attached style reference. Icon sheet of exactly 5 path emblems in one row, 1536x512, equal cells, same size and outline weight, each centred, clear gaps between them. Each emblem is a round badge with a gold rim and a thick dark outline, a bold simple silhouette that stays readable when shrunk to 32 pixels, minimal fine detail, strong contrast between symbol and badge face. Emblem 1, fire: a single bold flame whose tongues each hold a round dice-pip dot, ember orange and warm yellow on a deep brown-red badge face. Emblem 2, frost: a six-arm snowflake with a round pip dot at the tip of every arm, glacier blue and pale ice-white on a deep navy badge face. Emblem 3, storm: a bold forked lightning bolt with small spark dots around it, storm gold bolt on a deep indigo-violet badge face (a blue-leaning violet, not pink). Emblem 4, lantern: a small paper lantern with a lit candle glow inside and a few pip-dot sparks of light, amber and cream on a dark warm brown badge face. Emblem 5, sun: a sun-sigil seal with a round centre and short bold triangular rays, noon gold on the face with a crimson (red, not pink) outer rim. Background pure flat magenta #FF00FF, no gradient, no shadow on the background, no magenta anywhere in the subject. No text, letters or numbers.
+```
+
+**ตรวจหลังได้ภาพ:** นับตราให้ครบ 5 วงเรียงแถวเดียว ขนาดเท่ากัน ห่างกันชัดเจน เพราะต้องตัดเป็น 5 ช่องเท่าๆ กัน (ช่องละประมาณ 307 px) ย่อภาพเหลือ 32 px แล้วยังต้องแยกไฟ น้ำแข็ง สายฟ้า โคมไฟ และดวงอาทิตย์ออกจากกันได้ทันที ตรวจว่าไม่มีสีชมพูหรือ magenta ในตัวตรา โดยเฉพาะม่วงของพายุและขอบแดงของตราดวงอาทิตย์ ถ้าไม่ผ่านข้อใดให้สร้างใหม่

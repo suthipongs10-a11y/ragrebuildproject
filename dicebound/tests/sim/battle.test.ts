@@ -145,6 +145,24 @@ describe('wipes and gates', () => {
     expect(state.forceDice).toBe(strong.forceDice + content.rules.forceDicePerGateWon);
   });
 
+  it('losing the last gate with hearts left costs a heart and fights the guardian again', () => {
+    const base = start();
+    const weak: RunState = { ...base, lap: content.laps.length, position: base.board.length - 1, hearts: 3, team: base.team.map((u) => ({ ...u, hp: 1 })) };
+    const { state, events } = forceMove(weak, GOLD_TILE);
+    expect(eventsOf(events, 'GateFightStarted')).toHaveLength(3);
+    expect(eventsOf(events, 'FinalGateRetry').map((e) => e.hearts)).toEqual([2, 1]);
+    expect(state).toMatchObject({ phase: 'ended', result: 'lost', hearts: 0 });
+  });
+
+  it('a Phoenix Feather on the last gate is a free second try', () => {
+    const base = start();
+    const weak: RunState = { ...base, lap: content.laps.length, position: base.board.length - 1, hearts: 1, wipeShields: 1, team: base.team.map((u) => ({ ...u, hp: 1 })) };
+    const { state, events } = forceMove(weak, GOLD_TILE);
+    expect(eventsOf(events, 'WipePrevented')).toHaveLength(1);
+    expect(eventsOf(events, 'GateFightStarted')).toHaveLength(2);
+    expect(state).toMatchObject({ phase: 'ended', result: 'lost', hearts: 0 });
+  });
+
   it('beating the last gate wins the run, through both forms of the final boss', () => {
     const base = start();
     const army = ['knight', 'warrior', 'warrior', 'archer', 'archer', 'mage'].map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } }));

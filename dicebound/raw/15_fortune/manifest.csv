@@ -1,0 +1,11 @@
+﻿pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+15_fortune,F01-portrait_spirit_triple,ข้อ 1: ภาพคัตอิน ภูตสามใบ,portrait_spirit_triple.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_15.md#1
+15_fortune,F02-portrait_spirit_straight,ข้อ 2: ภาพคัตอิน ภูตทางลัด,portrait_spirit_straight.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_15.md#2
+15_fortune,F03-portrait_spirit_jackpot,ข้อ 3: ภาพคัตอิน ป้าหกทบ,portrait_spirit_jackpot.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_15.md#3
+15_fortune,F04-spirit_triple,ข้อ 4: ตัวเต็ม ภูตสามใบ,spirit_triple.png,1536x512,magenta,"slice 3x1: spirit_triple_idle_a, spirit_triple_cast, spirit_triple_bless",320x320 each,docs/ART_REQUEST_15.md#4
+15_fortune,F05-spirit_straight,ข้อ 5: ตัวเต็ม ภูตทางลัด,spirit_straight.png,1536x512,magenta,"slice 3x1: spirit_straight_idle_a, spirit_straight_cast, spirit_straight_bless",320x320 each,docs/ART_REQUEST_15.md#5
+15_fortune,F06-spirit_jackpot,ข้อ 6: ตัวเต็ม ป้าหกทบ,spirit_jackpot.png,1536x512,magenta,"slice 3x1: spirit_jackpot_idle_a, spirit_jackpot_cast, spirit_jackpot_bless",320x320 each,docs/ART_REQUEST_15.md#6
+15_fortune,F07-fx_spirit_summon,ข้อ 7: เอฟเฟกต์อัญเชิญภูต (6 เฟรม),fx_spirit_summon.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_15.md#7
+15_fortune,F08-fx_combo_jackpot,ข้อ 8: ระเบิดแจ็กพอต (6 เฟรม),fx_combo_jackpot.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_15.md#8
+15_fortune,F09-fx_blessing_shower,ข้อ 9: ฝนพร (6 เฟรม),fx_blessing_shower.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_15.md#9
+15_fortune,F10-ui_combo_plate,ข้อ 10: ป้ายริบบิ้นคอมโบ,ui_combo_plate.png,1536x512,magenta,single image,1024 wide,docs/ART_REQUEST_15.md#10

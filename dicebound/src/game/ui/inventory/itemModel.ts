@@ -1,6 +1,8 @@
 import { t } from '../../../app/i18n';
 import type { Content } from '../../../data/content';
-import { ITEM_STATS } from '../../../data/itemSchema';
+import type { Rarity } from '../../../data/gameSchema';
+import { ITEM_STATS, type DustId } from '../../../data/itemSchema';
+import { canUpgrade, dustKind, dustOf, nextRarity, smeltYield, upgradeCost } from '../../../sim/forge';
 import { canUse, itemBase, itemValueFor } from '../../../sim/items';
 import { affixTotal, unitStats, type UnitStats } from '../../../sim/stats';
 import type { ItemInstance, ItemStat, RunState, UnitState } from '../../../sim/types';
@@ -68,3 +70,18 @@ export const masteryOf = (content: Content, unit: UnitState): number => affixTot
 
 /** Numbers shown with at most one decimal and no trailing zero. */
 export const num = (value: number): string => String(Math.round(value * 10) / 10);
+
+/** What the forge offers for one item: the dust it smelts into and what raising it would cost. */
+export interface ForgeInfo {
+  dust: DustId;
+  yield: number;
+  next: Rarity | null;
+  cost: number | null;
+  have: number;
+  canUpgrade: boolean;
+}
+
+export function forgeInfo(content: Content, state: RunState, item: ItemInstance): ForgeInfo {
+  const dust = dustKind(content, item);
+  return { dust, yield: smeltYield(content, item), next: nextRarity(item.rarity), cost: upgradeCost(content, item), have: dustOf(state)[dust], canUpgrade: canUpgrade(content, state, item.id) };
+}

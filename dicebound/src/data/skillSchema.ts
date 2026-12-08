@@ -8,19 +8,62 @@ const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
  * `ally_weakest`: the living ally with the lowest share of its max HP.
  */
 const allyTarget = z.enum(['self', 'ally_all', 'ally_weakest']);
-const foeTarget = z.enum(['foe_front', 'foe_back', 'foe_all', 'foe_most_hp', 'foe_least_hp', 'foe_rest']);
+/**
+ * `foe_most_charge`: the foe with the fullest skill gauge (helpers have none). `foe_last`: the rearmost foe (a taunt
+ * does not pull it); `foe_rear`: every foe, back to front (pair it with `maxTargets`); `foe_most_atk`: the hardest hitter;
+ * `foe_other_atk`: the hardest hitter the first damage missed, else the rearmost foe (a second comet).
+ */
+const foeTarget = z.enum(['foe_front', 'foe_back', 'foe_all', 'foe_most_hp', 'foe_least_hp', 'foe_rest', 'foe_most_charge', 'foe_last', 'foe_rear', 'foe_most_atk', 'foe_other_atk']);
+/** Monsters may also reach `ally_boss`: the living boss on their side (healers that tend their master). */
+const monsterAllyTarget = z.enum(['self', 'ally_all', 'ally_weakest', 'ally_boss']);
 /** `maxTargets` keeps only the first N foes the target reaches (front to back), e.g. a chain that jumps three times. */
-const damageFx = z.object({ kind: z.literal('damage'), target: foeTarget, atkPct: z.number().positive(), maxTargets: z.number().int().positive().optional() });
-const healFx = z.object({ kind: z.literal('heal'), target: allyTarget, maxHpPct: z.number().positive() });
+export const damageFx = z.object({ kind: z.literal('damage'), target: foeTarget, atkPct: z.number().positive(), maxTargets: z.number().int().positive().optional() });
+export const healFx = z.object({ kind: z.literal('heal'), target: allyTarget, maxHpPct: z.number().positive() });
 /** Poison stacks on the foes reached (units poison monsters too: a stack deals 1 damage a round, then fades by one). */
-const poisonFx = z.object({ kind: z.literal('poison'), target: foeTarget, stacks: z.number().int().positive() });
+export const poisonFx = z.object({ kind: z.literal('poison'), target: foeTarget, stacks: z.number().int().positive() });
+/** A shield on the allies reached, worth a share of each one's max HP (it soaks damage before HP does). */
+export const shieldFx = z.object({ kind: z.literal('shield'), target: allyTarget, maxHpPct: z.number().positive() });
+/**
+ * Blocks opened to heroes for skill paths (paths.json); the monster blocks of the same name stay as they were.
+ * Chill, mark and drain_charge work on monsters as they do on units; burn takes `bossMaxHpPct` off a boss or elite
+ * instead; surge raises the allies' attack. Scorch (a burn that ticks at round ends), freeze (Frozen: the next action
+ * is skipped, bosses and elites take the `boss*` stand-ins) and brand (heals turn into damage) are new. A bolt jumps
+ * across distinct foes from the front (bolt_jumps / bolt_charge are weapon add-ons to it); a barrage throws `hits`
+ * hits down the line or at random foes.
+ */
+const heroEffects = [
+  z.object({ kind: z.literal('chill'), target: foeTarget, pct: z.number().positive().max(100), rounds: z.number().int().positive() }),
+  z.object({ kind: z.literal('mark'), target: foeTarget, pct: z.number().positive(), rounds: z.number().int().positive() }),
+  z.object({ kind: z.literal('burn'), target: foeTarget, maxHpPct: z.number().positive(), bossMaxHpPct: z.number().positive().optional() }),
+  z.object({ kind: z.literal('surge'), target: allyTarget, atkPct: z.number().positive(), rounds: z.number().int().positive() }),
+  z.object({ kind: z.literal('drain_charge'), target: foeTarget, bossCharge: z.number().int().positive().optional(), bossPct: z.number().positive().max(100).optional() }),
+  z.object({ kind: z.literal('scorch'), target: foeTarget, pct: z.number().positive(), rounds: z.number().int().positive() }),
+  z.object({
+    kind: z.literal('freeze'),
+    target: foeTarget,
+    bossDrain: z.number().int().positive().optional(),
+    bossChill: z.object({ pct: z.number().positive().max(100), rounds: z.number().int().positive() }).optional(),
+  }),
+  z.object({ kind: z.literal('brand'), target: foeTarget, rounds: z.number().int().positive() }),
+  z.object({ kind: z.literal('bolt'), jumps: z.number().int().positive(), atkPct: z.number().positive(), critPct: z.number().min(0).max(100), forkAtkPct: z.number().positive().optional() }),
+  z.object({ kind: z.literal('bolt_jumps'), jumps: z.number().int().positive() }),
+  z.object({ kind: z.literal('bolt_charge'), perCrit: z.number().int().positive(), max: z.number().int().positive() }),
+  z.object({
+    kind: z.literal('barrage'),
+    hits: z.number().int().positive(),
+    atkPct: z.number().positive(),
+    pick: z.enum(['line', 'random']),
+    critPct: z.number().min(0).max(100).optional(),
+    loneFoePct: z.number().positive().max(100).optional(),
+  }),
+] as const;
 /** Skill building blocks, each one an existing battle mechanic; percentages scale with the skill level. Units and monsters own different ones. */
 const unitSkillEffect = z.discriminatedUnion('kind', [
-  damageFx, healFx, poisonFx,
-  z.object({ kind: z.literal('shield'), target: allyTarget, maxHpPct: z.number().positive() }),
+  damageFx, healFx, poisonFx, shieldFx,
   /** Cleanse washes poison off every living ally; taunt draws the next `attacks` single-target enemy attacks this turn. */
   z.object({ kind: z.literal('cleanse') }),
   z.object({ kind: z.literal('taunt'), attacks: z.number().int().positive() }),
+  ...heroEffects,
 ]);
 /**
  * Enrage is the existing once-per-monster enrage, at this attack bonus; empower raises attack again on every
@@ -29,14 +72,41 @@ const unitSkillEffect = z.discriminatedUnion('kind', [
  * that kind are alive (the field cap still applies).
  */
 const monsterSkillEffect = z.discriminatedUnion('kind', [
-  damageFx, healFx, poisonFx,
+  damageFx, poisonFx,
+  z.object({ kind: z.literal('heal'), target: monsterAllyTarget, maxHpPct: z.number().positive() }),
   z.object({ kind: z.literal('enrage'), target: allyTarget, atkPct: z.number().positive() }),
+  /** Chill: the foes reached gain `pct`% less skill charge for the rest of this round and the next `rounds`. */
+  z.object({ kind: z.literal('chill'), target: foeTarget, pct: z.number().positive().max(100), rounds: z.number().int().positive() }),
+  /** Rally: an additive attack bonus on the allies reached, `atkPct` per cast, never above `maxPct` in all. */
+  z.object({ kind: z.literal('rally'), target: monsterAllyTarget, atkPct: z.number().positive(), maxPct: z.number().positive() }),
+  /** Burn: the foes reached lose `maxHpPct`% of their max HP, past armor and shields. */
+  z.object({ kind: z.literal('burn'), target: foeTarget, maxHpPct: z.number().positive() }),
+  /**
+   * Blast: a damage hit that grows `perMoltenPct`% for every unused molten tile counted as the gate fight began
+   * (never past `maxBonusPct`), and lands at `shieldedPct`% on a unit that has any shield up.
+   */
+  z.object({ kind: z.literal('blast'), target: foeTarget, atkPct: z.number().positive(), perMoltenPct: z.number().nonnegative(), maxBonusPct: z.number().nonnegative(), shieldedPct: z.number().positive().max(100) }),
   z.object({ kind: z.literal('empower'), target: allyTarget, atkPct: z.number().positive() }),
+  /** Mark: the foes reached take `pct`% more damage from hits for the rest of this round and the next `rounds`. */
+  z.object({ kind: z.literal('mark'), target: foeTarget, pct: z.number().positive(), rounds: z.number().int().positive() }),
+  /**
+   * Surge: the allies reached hit `atkPct`% harder for the rest of this round and the next `rounds` (refreshed, never
+   * stacked); `floodAtkPct` instead when the fight is fought at flood (tide maps).
+   */
+  z.object({ kind: z.literal('surge'), target: monsterAllyTarget, atkPct: z.number().positive(), floodAtkPct: z.number().positive().optional(), rounds: z.number().int().positive() }),
+  /** Reorder the foes' line for the rest of the fight: swap the first and the last, or pull the last to the front. */
+  z.object({ kind: z.literal('reorder'), mode: z.enum(['swap_ends', 'last_to_front']) }),
   z.object({ kind: z.literal('flip_wind') }),
   z.object({ kind: z.literal('drain_charge'), target: foeTarget }),
   z.object({ kind: z.literal('summon'), monsters: z.array(id).min(1), max: z.number().int().positive() }),
+  /** Ward: a shield on the monsters reached, `maxHpPct`% of each one's max HP; it tops a shield up to that size, never stacks past it. */
+  z.object({ kind: z.literal('ward'), target: monsterAllyTarget, maxHpPct: z.number().positive() }),
 ]);
 export type SkillEffect = z.infer<typeof unitSkillEffect> | z.infer<typeof monsterSkillEffect>;
+export type UnitSkillEffect = z.infer<typeof unitSkillEffect>;
+export { unitSkillEffect };
+export type MonsterSkillEffect = z.infer<typeof monsterSkillEffect>;
+export { monsterSkillEffect };
 const skillBase = {
   /** Locale key stem: `skill.<id>.name` / `.desc`. Monsters may share an id (each keeps its own numbers). */
   id,

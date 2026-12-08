@@ -3,10 +3,11 @@ import { gearOffers } from './drops';
 import { applyInstant, changeGold } from './instant';
 import { gainItem } from './inventory';
 import { discounted, maxHearts, mod } from './mods';
+import { openPool } from './chipTree';
 import type { Rng } from './rng';
 import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { keepHpShare } from './team';
-import type { GameEvent, RewardOption, RunState } from './types';
+import type { GameEvent, RewardOption, RunState, ShopOffer } from './types';
 
 /** Random pick without replacement. */
 function draw<T>(rng: Rng, pool: T[], count: number): T[] {
@@ -16,7 +17,8 @@ function draw<T>(rng: Rng, pool: T[], count: number): T[] {
   return out;
 }
 
-const unownedRelics = (content: Content, state: RunState): string[] => Object.keys(content.relics).filter((id) => !state.relics.includes(id));
+/** Relics a draw may still give: not held, and not gated by the Bone Chip tree. */
+export const unownedRelics = (content: Content, state: RunState): string[] => openPool(state, 'relics', Object.keys(content.relics)).filter((id) => !state.relics.includes(id));
 
 export function gainRelic(content: Content, state: RunState, relicId: string, events: GameEvent[]): void {
   const relic = content.relics[relicId];
@@ -28,25 +30,34 @@ export function gainRelic(content: Content, state: RunState, relicId: string, ev
   for (const instant of relic.onPickup ?? []) applyInstant(content, state, instant, 'effect', events);
 }
 
+/** The boss oath (Bone Chip tree, bossRelic): a won boss gate that is not the last one leaves a relic behind. */
+export function bossRelic(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  if (mod(content, state, 'bossRelic') <= 0) return;
+  const pool = unownedRelics(content, state);
+  const relicId = pool[rng.int(0, Math.max(0, pool.length - 1))];
+  if (relicId) gainRelic(content, state, relicId, events);
+}
+
 /** A fate card: good or bad, weighted by the deck's stars and the player's luck. */
 export function drawFate(content: Content, state: RunState, rng: Rng, stars: number, events: GameEvent[]): void {
   const chance = (content.rules.fateGoodChanceByStars[stars - 1] ?? 0) + mod(content, state, 'luckPct');
   const good = rng.next() * 100 < chance;
-  const pool = content.fates.filter((fate) => fate.good === good);
+  const open = openPool(state, 'fates', content.fates.map((fate) => fate.id));
+  const pool = content.fates.filter((fate) => fate.good === good && open.includes(fate.id));
   const fate = pool[rng.int(0, pool.length - 1)];
   if (!fate) return;
   events.push({ type: 'FateDrawn', fateId: fate.id, good });
   applyInstant(content, state, fate.instant, 'effect', events);
 }
 
-export function openShop(content: Content, state: RunState, rng: Rng, stars: number, events: GameEvent[]): void {
-  const discount = (content.rules.shopDiscountByStars[stars - 1] ?? 0) + mod(content, state, 'shopDiscountPct');
+/** `count` shop items drawn for a shelf at `discount` percent off (relic crates and scrolls filled in, no equipment). */
+export function drawShopOffers(content: Content, state: RunState, rng: Rng, count: number, discount: number): ShopOffer[] {
   const relicPool = unownedRelics(content, state);
   const classes = raisableClasses(content, state);
   // Equipment has its own shelf (gearOffers), never one of the drawn offers.
   const stocked = (kind: string): boolean => (kind === 'relic' ? relicPool.length > 0 : kind === 'skill_scroll' ? classes.length > 0 : kind !== 'gear');
   const items = Object.values(content.shopItems).filter((item) => stocked(item.effect.kind));
-  state.shop = draw(rng, items, content.rules.shopOffers).map((item) => ({
+  return draw(rng, items, count).map((item) => ({
     itemId: item.id,
     relicId: item.effect.kind === 'relic' ? (relicPool[rng.int(0, relicPool.length - 1)] ?? null) : null,
     unitId: item.effect.kind === 'skill_scroll' ? pickClass(rng, classes) : null,
@@ -54,6 +65,11 @@ export function openShop(content: Content, state: RunState, rng: Rng, stars: num
     cost: discounted(content, item.cost, discount),
     sold: false,
   }));
+}
+
+export function openShop(content: Content, state: RunState, rng: Rng, stars: number, events: GameEvent[]): void {
+  const discount = (content.rules.shopDiscountByStars[stars - 1] ?? 0) + mod(content, state, 'shopDiscountPct');
+  state.shop = drawShopOffers(content, state, rng, content.rules.shopOffers, discount);
   state.shop.push(...gearOffers(content, state, rng, stars, discount));
   events.push({ type: 'ShopOpened', offers: structuredClone(state.shop) });
 }
@@ -84,11 +100,18 @@ function drawRewards(content: Content, state: RunState, rng: Rng): RewardOption[
   const options: RewardOption[] = [];
   const tileId = pick(state.rewardTiles);
   if (tileId) options.push({ kind: 'tile', tileId });
-  const relicId = pick(unownedRelics(content, state));
+  const relics = unownedRelics(content, state);
+  const relicId = pick(relics);
   if (relicId) options.push({ kind: 'relic', relicId });
   const faceId = pick(state.rewardFaces);
   if (faceId) options.push({ kind: 'face', faceId });
-  return options.slice(0, content.rules.rewardOptions);
+  // extraChoices (Bone Chip tree): each extra card is one more relic, drawn only when the mod is on so other runs replay as before.
+  const extra = Math.max(0, mod(content, state, 'extraChoices'));
+  for (let i = 0; i < extra; i++) {
+    const more = pick(relics.filter((id) => !options.some((o) => o.kind === 'relic' && o.relicId === id)));
+    if (more) options.push({ kind: 'relic', relicId: more });
+  }
+  return options.slice(0, content.rules.rewardOptions + extra);
 }
 
 /** After a gate is won: make camp. One reward is free; gold buys more choice. */

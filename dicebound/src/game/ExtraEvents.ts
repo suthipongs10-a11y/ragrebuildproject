@@ -1,8 +1,10 @@
+import { TITLE_IMAGES } from './anim/titleArt';
 import { LEVEL_UP_BANNERS } from './views/LevelUpBanner';
 import { t } from '../app/i18n';
 import type { Content } from '../data/content';
 import type { LapDef } from '../data/gameSchema';
 import { difficultyOrder, lapsFor, runLaps } from '../sim/difficulty';
+import { mapDef } from '../sim/maps';
 import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
@@ -12,11 +14,21 @@ import { LandingCues } from './LandingCues';
 import { RarityCues } from './RarityCues';
 import { WindCues } from './WindCues';
 import { tileName } from './describe';
-import { TEXT } from './layout';
+import { LAYOUT, TEXT } from './layout';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
+import type { DragonCutIn } from './views/DragonCutIn';
+import { FrostCues } from './FrostCues';
+import { TideCues } from './TideCues';
+import { LIVING_IMAGES } from './anim/livingBoardArt';
+import { SPIRIT_IMAGES } from './anim/spiritArt';
+import { PATH_IMAGES } from './anim/pathArt';
+import { SpiritCues } from './SpiritCues';
 import type { HudView } from './views/HudView';
+
+/** Standalone UI pictures: the forge dust plate and the altar and codex backdrops. */
+export const UI_IMAGES = ['ui_dust_counter', 'bg_summon_altar', 'bg_codex'] as const;
 
 const HEAD_OFFSET = 150;
 const BOSS_HEAD_OFFSET = 300;
@@ -45,7 +57,14 @@ export function requiredImages(content: Content): string[] {
     if (lap.gate.kind === 'boss' && lead) for (const id of bossIntroImages(content, lead)) ids.add(id);
   }
   for (const id of LEVEL_UP_BANNERS) ids.add(id);
+  // Map art: picker cards and board frames; boss portraits for the intro cut-in.
+  for (const map of Object.values(content.maps.byId)) for (const id of [map.art?.card, map.art?.frame]) if (id) ids.add(id);
+  for (const monster of Object.values(content.monsters)) if (monster.art?.portrait) ids.add(monster.art.portrait);
   ids.add('bg_chip_tree');
+  for (const id of TITLE_IMAGES) ids.add(id);
+  for (const id of [...UI_IMAGES, ...LIVING_IMAGES, ...SPIRIT_IMAGES, ...PATH_IMAGES]) ids.add(id);
+  // Dragon portraits: the altar's dragon cards and the awakening cut-in.
+  for (const id of content.helpers.order) if (content.helpers.byId[id]?.tier === 'dragon') ids.add(`summon_dragon_${id}_portrait`);
   return [...ids];
 }
 
@@ -58,6 +77,10 @@ export class ExtraEvents {
   readonly combos: ComboCues;
   readonly landing: LandingCues;
   private readonly difficulty: DifficultyCues;
+  readonly frost: FrostCues;
+  readonly tide: TideCues;
+  /** The fortune spirits' show (slot lights, slam word, cut-in, the spirit and its gift). */
+  readonly spirits: SpiritCues;
 
   constructor(
     private readonly content: Content,
@@ -65,10 +88,14 @@ export class ExtraEvents {
     private readonly board: BoardView,
     private readonly battle: BattleView,
     private readonly hud: HudView,
-    cue: (id: string) => void,
+    cue: (id: string, rate?: number) => void,
+    cutIn: () => DragonCutIn,
   ) {
+    this.spirits = new SpiritCues(content, tweener, board, hud, battle.assets, cue, cutIn);
     this.rarity = new RarityCues(content, tweener, board, battle, hud, cue);
     this.difficulty = new DifficultyCues(content, tweener, battle, hud);
+    this.frost = new FrostCues(content, tweener, board, battle, hud);
+    this.tide = new TideCues(content, tweener, board, battle, hud);
     this.landing = new LandingCues(content, board);
     this.wind = new WindCues(content, tweener, hud);
     this.combos = new ComboCues(content, tweener, board, battle, hud, cue, this.landing);
@@ -82,8 +109,22 @@ export class ExtraEvents {
     this.theme = def.theme;
     this.backdrop = backdropOf(def);
     this.board.setBoardImage(`board_${def.theme}`);
+    this.board.setFrameImage(mapDef(this.content, state.map).art?.frame ?? null);
     this.battle.setBackdrop(`bg_${this.backdrop}`);
     if (!quiet) this.hud.log(lap === laps.length ? t('ui.final') : t('log.act', { act: def.act }));
+  }
+
+  /** A boss with a portrait steps out on the cut-in with its name and title (in its map's colour); the others get their splash picture. */
+  async bossIntro(monsterId: string, cutIn: DragonCutIn, state: RunState): Promise<void> {
+    const portrait = this.content.monsters[monsterId]?.art?.portrait;
+    if (!portrait) return this.hud.splash(bossIntroImages(this.content, monsterId));
+    const card = { portrait, kicker: t('boss_intro.kicker'), name: t(`boss_intro.${monsterId}.name`), title: t(`boss_intro.${monsterId}.title`) };
+    await cutIn.show({ ...card, accent: state.tide ? TUNING.reach.intro.accent : TUNING.cinder.intro.accent });
+  }
+
+  /** Map cues that see every event before the usual playback; true when one of them played it. */
+  async before(event: GameEvent, after: RunState): Promise<boolean> {
+    return (await this.spirits.play(event, after)) || (await this.frost.before(event, after)) || this.tide.before(event, after);
   }
 
   /** Bosses stand taller than the rest: numbers go above their heads. */
@@ -101,6 +142,8 @@ export class ExtraEvents {
     const { hud, board, battle, tweener } = this;
     if (await this.difficulty.play(event)) return;
     if (await this.wind.play(event, after)) return;
+    if (await this.tide.play(event, after)) return;
+    if (await this.frost.play(event, after)) return;
     switch (event.type) {
       case 'RollCombo':
         return this.combos.combo(event);
@@ -108,6 +151,19 @@ export class ExtraEvents {
         return this.combos.shielded(event);
       case 'TileChained':
         return this.combos.chained(event, after);
+      case 'BuffApplied':
+        if (event.kind === 'enemy_atk_pct') hud.log(t('log.ambush'));
+        else {
+          hud.log(t(event.kind === 'team_atk_pct' ? 'log.buff_atk' : 'log.buff_shield'));
+          for (const unit of after.team) {
+            const actor = battle.actor(unit.uid);
+            if (!actor || actor.dead) continue;
+            void battle.fx.play(event.kind === 'team_atk_pct' ? 'fx_crit_flash' : 'fx_holy_heal', actor.x, actor.y - 90, 0.8);
+            if (event.kind === 'team_shield') actor.changeHp(0, event.value);
+          }
+        }
+        await tweener.wait(TUNING.fx.frame * 4);
+        return;
       case 'ForceDiceChanged':
         if (event.delta > 0) hud.log(t('log.force_dice', { n: event.total }));
         return;
@@ -138,6 +194,11 @@ export class ExtraEvents {
         return;
       case 'WipePrevented':
         hud.log(t('log.wipe_prevented'));
+        return;
+      case 'FinalGateRetry':
+        hud.log(t('log.final_retry', { n: event.hearts, pct: event.hpPct }));
+        battle.fx.float(t('float.final_retry', { pct: event.hpPct }), LAYOUT.battle.centerX, LAYOUT.banner.y, UI_COLOR.warn, TEXT.big);
+        await tweener.wait(TUNING.banner.hold);
         return;
       case 'ThornsDamage': {
         const actor = battle.actor(event.target);

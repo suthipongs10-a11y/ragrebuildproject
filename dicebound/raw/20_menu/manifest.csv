@@ -1,0 +1,9 @@
+﻿pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+20_menu,P01-bg_classic_map_card,ข้อ 1: การ์ดแมพถนนเก่า,bg_classic_map_card.png,1024x1024,scene,single image,1024x1024,docs/ART_REQUEST_20.md#1
+20_menu,P02-ui_classic_emblem,ข้อ 2: ตราแมพถนนเก่า,ui_classic_emblem.png,1024x1024,magenta,single image,256x256,docs/ART_REQUEST_20.md#2
+20_menu,P03-bg_gale_map_card,ข้อ 3: การ์ดแมพลม,bg_gale_map_card.png,1024x1024,scene,single image,1024x1024,docs/ART_REQUEST_20.md#3
+20_menu,P04-ui_gale_emblem,ข้อ 4: ตราแมพลม,ui_gale_emblem.png,1024x1024,magenta,single image,256x256,docs/ART_REQUEST_20.md#4
+20_menu,P05-bg_ashen_map_card,ข้อ 5: การ์ดหุบเถ้าอเวจี,bg_ashen_map_card.png,1024x1024,scene,single image,1024x1024,docs/ART_REQUEST_20.md#5
+20_menu,P06-ui_ashen_emblem,ข้อ 6: ตราหุบเถ้าอเวจี,ui_ashen_emblem.png,1024x1024,magenta,single image,256x256,docs/ART_REQUEST_20.md#6
+20_menu,P07-ui_lock_badge,ข้อ 7: ไอคอนกุญแจล็อก,ui_lock_badge.png,1024x1024,magenta,single image,256x256,docs/ART_REQUEST_20.md#7
+20_menu,P08-ui_panel_plate,ข้อ 8: กรอบแผงเมนู,ui_panel_plate.png,1024x1024,magenta,single image,512x512,docs/ART_REQUEST_20.md#8

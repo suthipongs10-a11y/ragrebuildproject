@@ -4,8 +4,13 @@ import { campPrices, paidRerollCost } from '../extras';
 import { itemValueFor } from '../items';
 import { maxHp } from '../team';
 import type { Action, Combo, RunState } from '../types';
-import { moveSteps } from '../wind';
+import { landingIndex, passesGate } from '../wind';
+import { currentTide } from '../tide';
 import type { Bot } from './randomBot';
+import { pickGift, roamerScore, spendBeforePest } from './roamerSense';
+import { pickBlessing } from './spiritSense';
+import { placeFamiliars } from './familiarSense';
+import { pickActivePath, pickPath } from './pathSense';
 
 /** How much the bot wants to land on a tile right now. Hand-tuned, only meant to be sensible. */
 const WANT = { recruitNew: 5, recruitGrow: 3, gold: 2, buff: 2, shop: 2, fate: 1, gamble: 1, heal: 6, trap: -3, ambush: -2, gateWhenHurt: -3 };
@@ -37,12 +42,11 @@ function teamHealth(content: Content, state: RunState): number {
 
 /** `roll` is the die value; the wind (if any) decides how far it actually carries. */
 function landingScore(content: Content, state: RunState, roll: number): number {
-  const landing = state.position + moveSteps(content, state, roll);
-  const tile = state.board[landing % state.board.length];
+  const tile = state.board[landingIndex(content, state, roll)];
   const effect = tile ? content.tiles[tile.tileId]?.effect : undefined;
   if (!tile || !effect) return 0;
   const health = teamHealth(content, state);
-  let score = landing >= state.board.length && health < HURT_SHARE ? WANT.gateWhenHurt : 0;
+  let score = passesGate(content, state, roll) && health < HURT_SHARE ? WANT.gateWhenHurt : 0;
   switch (effect.kind) {
     case 'recruit': {
       const owned = state.team.some((u) => u.unitId === effect.unit);
@@ -80,10 +84,19 @@ function landingScore(content: Content, state: RunState, roll: number): number {
     case 'enemy_atk_pct':
       score += WANT.ambush;
       break;
+    case 'pearl_bed':
+      score += currentTide(content, state) === 'ebb' ? WANT.gold : 0;
+      break;
+    case 'lantern_buoy':
+      score += WANT.fate;
+      break;
+    case 'undertow_drain':
+      score += currentTide(content, state) === 'ebb' ? WANT.gold : WANT.ambush;
+      break;
     case 'none':
       break;
   }
-  return score;
+  return score + roamerScore(content, state, roll);
 }
 
 /** The nudge that beats moving as rolled by NUDGE_GAIN or more (a better tile, or a combo it completes), else null. */
@@ -124,6 +137,12 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
     actions.filter((a): a is Extract<Action, { type: T }> => a.type === type);
   const gear = manageGear(content, state, actions);
   if (gear) return gear;
+  // Familiars it was given (it never crafts) go on the heroes that use them best.
+  const perch = placeFamiliars(content, state, actions);
+  if (perch) return perch;
+  // With two learned paths, the one that reads best against this lap's gate goes in first.
+  const swap = pickActivePath(content, state, of('setActivePath'));
+  if (swap) return swap;
 
   switch (state.phase) {
     case 'decide': {
@@ -149,7 +168,7 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
         const buy = of('buy').find((a) => state.shop[a.index]?.itemId === itemId);
         if (buy) return buy;
       }
-      return { type: 'leaveShop' };
+      return spendBeforePest(state, of('buy')) ?? { type: 'leaveShop' };
     }
     case 'upgrade': {
       const here = state.board[state.position]?.tileId;
@@ -183,6 +202,10 @@ export const makeSmartBot = (style: BotStyle): Bot => (content, state, actions) 
       };
       return of('placeTile').sort((a, b) => rank(b.index) - rank(a.index))[0] ?? first;
     }
+    case 'gift':
+      return (state.giftSource && state.giftSource !== 'hare' ? pickBlessing(content, state, of('chooseReward')) : pickGift(state, of('chooseReward'))) ?? first;
+    case 'path':
+      return pickPath(content, state, of('choosePath')) ?? first;
     case 'placeFace':
       // Keep the natural six (the crit); fill empty sides from the lowest number up.
       return of('placeFace').find((a) => a.face !== content.rules.die.critFace && state.dieFaces[a.face - content.rules.die.min] === null) ?? first;

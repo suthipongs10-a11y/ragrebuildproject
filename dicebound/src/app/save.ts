@@ -4,16 +4,90 @@ import type { SpireContent } from '../data/spireContent';
 import type { SpireState } from '../sim/spire/types';
 import { parseSpireSave, serializeSpireSave, SPIRE_RUN_FILE } from './spireSave';
 import { defaultProfile, migrateProfile, type Profile } from './profile';
+import { legacyPerkMods } from './legacyChipTree';
 
 const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
 
-/** Runs are short, so a run saved with an older state shape is dropped rather than migrated. Bump on any RunState change. */
-const RUN_SAVE_VERSION = 8;
+/** Bump on any RunState change, and add a step to RUN_MIGRATIONS that brings the previous version's runs up to it. */
+export const RUN_SAVE_VERSION = 15;
+
+/** Helper ids that were small flyers up to run save 11 and are familiars (same ids) since 12. */
+const FORMER_FLYERS = ['ember_wisp', 'dew_sprite', 'gale_hawk'];
+
+/** The oldest run save that can still be brought up to date; anything older is dropped. */
+const OLDEST_MIGRATABLE_RUN = 9;
 
 interface RunFile {
   saveVersion: number;
   state: RunState;
+}
+
+/** One step per version: RUN_MIGRATIONS[v] turns a version-v run into a version v+1 run (in place). */
+const RUN_MIGRATIONS: Record<number, (state: Record<string, unknown>) => void> = {
+  // 9 -> 10: the Gadabout Purse and the board wanderers. An old run starts with neither; the purse appears at its next lap.
+  9: (state) => {
+    state['bounty'] ??= null;
+    state['wanderers'] ??= [];
+    state['hareLap'] ??= 0;
+    state['giftOffer'] ??= [];
+    state['giftPicks'] ??= 0;
+  },
+  // 10 -> 11: fortune spirits. An open gift phase can only be a hare's; the spirit state is made at the next combo.
+  10: (state) => {
+    const offer = state['giftOffer'];
+    state['giftSource'] ??= Array.isArray(offer) && offer.length > 0 ? 'hare' : null;
+    state['spirits'] ??= null;
+  },
+  // 11 -> 12: the three small flyers became familiars. Each one owned keeps its stars and perches on the first hero
+  // (team order) that holds none, so the run keeps what it paid for; with no hero free it waits at the altar.
+  11: (state) => {
+    const owned = Array.isArray(state['helpers']) ? (state['helpers'] as Array<{ helperId: string; stars: number }>) : [];
+    const team = Array.isArray(state['team']) ? (state['team'] as Array<{ uid: number }>) : [];
+    const familiars = Array.isArray(state['familiars']) ? (state['familiars'] as Array<{ familiarId: string; stars: number; host: number | null }>) : [];
+    for (const helper of owned) {
+      if (!FORMER_FLYERS.includes(helper.helperId)) continue;
+      const host = team.find((unit) => !familiars.some((f) => f.host === unit.uid))?.uid ?? null;
+      familiars.push({ familiarId: helper.helperId, stars: helper.stars, host });
+    }
+    state['helpers'] = owned.filter((helper) => !FORMER_FLYERS.includes(helper.helperId));
+    state['familiars'] = familiars;
+  },
+  // 12 -> 13: skill paths. No class walks one yet; a class already at the path level is offered its choice after the
+  // next action (paths.sweepPaths), and every gauge starts empty.
+  12: (state) => {
+    state['pathByClass'] ??= {};
+    state['pendingPathChoices'] ??= [];
+    state['pathResume'] ??= null;
+    state['ultGauge'] ??= {};
+    state['pathPrimed'] ??= {};
+  },
+  // 13 -> 14: second paths. Each class keeps the one path it walked, as its only learned path and its active one.
+  13: (state) => {
+    const walks = (state['pathByClass'] ?? {}) as Record<string, string>;
+    state['learnedPaths'] ??= Object.fromEntries(Object.entries(walks).map(([unitId, pathId]) => [unitId, [pathId]]));
+  },
+  // 14 -> 15: Bone Chip tree v2. A run in progress keeps exactly what the old tree gave it: its v1 perks become frozen
+  // numbers, nothing is gated (its pools were never gated), and it has no forks or loadout. Its old perk ids are dropped
+  // because v2 node ids mean something else.
+  14: (state) => {
+    if (state['chip']) return;
+    state['chip'] = { mods: legacyPerkMods(state['perks']), forks: {}, loadout: null, locked: { charms: [], relics: [], fates: [] } };
+    state['perks'] = [];
+  },
+};
+
+/** A run file brought up to RUN_SAVE_VERSION, or null when it is too old, from a newer build, or not a run at all. */
+export function migrateRun(file: Partial<RunFile>): RunState | null {
+  const version = file.saveVersion;
+  if (typeof version !== 'number' || version < OLDEST_MIGRATABLE_RUN || version > RUN_SAVE_VERSION || !file.state || typeof file.state !== 'object') return null;
+  const state = file.state as unknown as Record<string, unknown>;
+  for (let v = version; v < RUN_SAVE_VERSION; v++) {
+    const step = RUN_MIGRATIONS[v];
+    if (!step) return null;
+    step(state);
+  }
+  return state as unknown as RunState;
 }
 
 /**
@@ -46,10 +120,9 @@ export class SaveService {
     try {
       const text = await this.store.read(RUN_FILE);
       if (text === null) return null;
-      const file = JSON.parse(text) as Partial<RunFile>;
-      // A run saved by a different build is dropped rather than risked: runs are short, profiles are not.
-      if (file.saveVersion !== RUN_SAVE_VERSION || !file.state || file.state.phase === 'ended') return null;
-      return file.state;
+      // A run from an older build is migrated; one too old or from a newer build is dropped rather than risked.
+      const state = migrateRun(JSON.parse(text) as Partial<RunFile>);
+      return state && state.phase !== 'ended' ? state : null;
     } catch {
       return null;
     }

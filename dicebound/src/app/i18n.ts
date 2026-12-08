@@ -14,11 +14,18 @@ export function listLocales(): LocaleDef[] {
   return LOCALES;
 }
 
+/** Browser tags whose shipped language is not their first subtag: Chinese goes by script or region, any Portuguese gets the Brazilian file. */
+function regionalAlias(tag: string): string | undefined {
+  if (tag.startsWith('zh')) return /hant|-tw|-hk|-mo/.test(tag) ? 'zh-hant' : 'zh-hans';
+  if (tag.startsWith('pt')) return 'pt-br';
+  return undefined;
+}
+
 /** Picks a shipped language for a browser tag ("th-TH"), a Steam code ("thai") or a saved setting. */
 export function resolveLocale(tag: string): string {
   const wanted = tag.toLowerCase();
   if (wanted === PSEUDO_LOCALE) return PSEUDO_LOCALE;
-  const match = LOCALES.find((l) => l.id === wanted || l.steam === wanted) ?? LOCALES.find((l) => l.id === wanted.split('-')[0]);
+  const match = LOCALES.find((l) => l.id === wanted || l.steam === wanted) ?? LOCALES.find((l) => l.id === regionalAlias(wanted)) ?? LOCALES.find((l) => l.id === wanted.split('-')[0]);
   return match?.id ?? DEFAULT_LOCALE;
 }
 

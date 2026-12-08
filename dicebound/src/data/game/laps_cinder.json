@@ -1,0 +1,12 @@
+[
+  {"lap": 1, "act": 1, "theme": "act1_desert", "backdrop": "cinder_act1", "wavePool": "cinder_act1", "enemyScale": 0.7, "gate": {"kind": "elite", "monsters": ["pit_boss"]}},
+  {"lap": 2, "act": 1, "theme": "act1_desert", "backdrop": "cinder_act1", "wavePool": "cinder_act1", "enemyScale": 0.85, "gate": {"kind": "elite", "monsters": ["pit_boss", "frostrivet_imp", "frostrivet_imp"]}},
+  {"lap": 3, "act": 1, "theme": "act1_desert", "backdrop": "cinder_act1", "wavePool": "cinder_act1", "enemyScale": 1.0, "gate": {"kind": "elite", "monsters": ["pit_boss", "rime_hound", "rime_hound", "frostmote_magpie"]}},
+  {"lap": 4, "act": 2, "theme": "act2_swamp", "backdrop": "cinder_act2", "wavePool": "cinder_act2", "enemyScale": 0.75, "gate": {"kind": "elite", "monsters": ["cog_warden", "magma_cask_walker"]}},
+  {"lap": 5, "act": 2, "theme": "act2_swamp", "backdrop": "cinder_act2", "wavePool": "cinder_act2", "enemyScale": 0.9, "gate": {"kind": "boss", "monsters": ["brannoch"]}},
+  {"lap": 6, "act": 2, "theme": "act2_swamp", "backdrop": "cinder_act2", "wavePool": "cinder_act2", "enemyScale": 1.05, "gate": {"kind": "elite", "monsters": ["cog_warden", "slagback_crawler", "bellowsmith_golem"]}},
+  {"lap": 7, "act": 3, "theme": "act3_castle", "backdrop": "cinder_act3", "wavePool": "cinder_act3", "enemyScale": 0.8, "gate": {"kind": "elite", "monsters": ["seraph_dealer"]}},
+  {"lap": 8, "act": 3, "theme": "act3_castle", "backdrop": "cinder_act3", "wavePool": "cinder_act3", "enemyScale": 0.95, "gate": {"kind": "elite", "monsters": ["seraph_dealer", "magma_cask_walker", "magma_cask_walker"]}},
+  {"lap": 9, "act": 3, "theme": "act3_castle", "backdrop": "cinder_act3", "wavePool": "cinder_act3", "enemyScale": 1.1, "gate": {"kind": "elite", "monsters": ["seraph_dealer", "slagback_crawler", "bellowsmith_golem"]}},
+  {"lap": 10, "act": 4, "theme": "final_void", "backdrop": "cinder_final", "wavePool": "cinder_final", "enemyScale": 1.2, "gate": {"kind": "boss", "monsters": ["kaldrith", "rime_pillar", "rime_pillar", "rime_pillar"]}}
+]

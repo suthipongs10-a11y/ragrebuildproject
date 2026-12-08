@@ -2,7 +2,7 @@
 export type ResizeKernel = 'nearest' | 'lanczos';
 
 export const CONFIG = {
-  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra', '09_gear_fx', '10_summons_arts'] as const,
+  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra', '09_gear_fx', '10_summons_arts', '11_ui_polish', '12_cinderfrost', '13_ebbing_reach', '14_living_board', '15_fortune', '16_paths', '17_ashen_abyss', '18_skill_icons', '19_title', '20_menu', '21_dragon_motion', '22_title_dice'] as const,
   rawDir: 'raw',
   outDir: 'assets',
   reportPath: 'docs/ASSET_REPORT.md',
@@ -15,6 +15,29 @@ export const CONFIG = {
   alphaOpaqueMin: 128,
   /** Effects sit on black: a pixel counts as "lit" above this max(r,g,b). */
   blackLitMin: 20,
+
+  /**
+   * Multi-row creature sheets are cut as grids (a row cut only handles one row), and grids centre their pieces.
+   * Creatures must stand on a common ground line, so these sheets are bottom-anchored like the one-row ones.
+   */
+  bottomAnchorGridFiles: [
+    'boss_kaldrith_frozen.png', 'boss_kaldrith_sun.png', 'boss_kaldrith_pillars.png', 'boss_brannoch.png', 'boss_brannoch_molten.png',
+    'monsters_cinderfrost_a.png', 'monsters_cinderfrost_b.png', 'monsters_cinderfrost_extra.png',
+    'boss_hollow_bell.png', 'boss_hollow_bell_dive.png', 'boss_brinegrave.png',
+    'monster_barnacle_gunner.png', 'monsters_ebbing_a.png', 'monsters_ebbing_b.png',
+    'bounty_purse.png', 'wanderer_mossbell.png', 'wanderer_tollgnaw.png', 'wanderer_glimmerhare.png',
+    'spirit_triple.png', 'spirit_straight.png', 'spirit_jackpot.png',
+    'monsters_ashen_a.png', 'monsters_ashen_b.png', 'monsters_ashen_c.png',
+  ] as string[],
+
+  /**
+   * Animation-in-place sheets: each piece keeps its position inside its grid cell (the whole cell is scaled to final_size)
+   * instead of being trimmed and re-anchored. Flapping wings or a fire jet change the trimmed box, which would make the body jump.
+   */
+  cellAnchoredFiles: [
+    'summon_dragon_ashmaw_fly.png', 'summon_dragon_ashmaw_strike.png', 'summon_dragon_moonscale_fly.png', 'summon_dragon_moonscale_cast.png',
+    'title_die_tumble.png', 'title_die_poses.png',
+  ] as string[],
 
   /** A component is a "body" (its own pose) if it is at least this share of the largest one. */
   bodyAreaShare: 0.2,

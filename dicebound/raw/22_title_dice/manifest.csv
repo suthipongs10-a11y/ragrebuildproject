@@ -1,0 +1,3 @@
+﻿pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+22_title_dice,D01-title_die_tumble,ข้อ 1: ลูกเต๋าหมุน (6 เฟรม),title_die_tumble.png,1536x1024,magenta,"slice 3x2: title_die_tumble_0, title_die_tumble_1, title_die_tumble_2, title_die_tumble_3, title_die_tumble_4, title_die_tumble_5",256x256 per cell,docs/ART_REQUEST_22.md#1
+22_title_dice,D02-title_die_poses,ข้อ 2: ลูกเต๋า 6 ท่าทาง,title_die_poses.png,1536x1024,magenta,"slice 3x2: title_die_pose_1, title_die_pose_2, title_die_pose_3, title_die_pose_4, title_die_pose_5, title_die_pose_6",256x256 per cell,docs/ART_REQUEST_22.md#2

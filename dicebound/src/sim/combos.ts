@@ -2,10 +2,14 @@ import type { Content } from '../data/content';
 import { hasRule, useRule } from './charmRules';
 import { fireCharms } from './charms';
 import { changeGold } from './instant';
+import { mod, scaled } from './mods';
 import type { Rng } from './rng';
 import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { maxHp } from './team';
 import type { Combo, GameEvent, RunState } from './types';
+import { payFortuneCombo, type ComboPayouts } from './fortuneCombo';
+import type { ClaimVia } from './roamerTypes';
+import { completedBy, spiritsOn } from './spirits';
 
 /** A pair is two equal values by definition; only the longer patterns take their length from the data. */
 const PAIR_SIZE = 2;
@@ -49,9 +53,10 @@ function naturalCombo(content: Content, state: RunState, value: number | null): 
 /**
  * Records a move with `value` (null = a warp, which leaves the history alone), fires the combo it
  * completes and returns it. Triple and straight pay out here; a pair is left for the tile to apply.
- * A triple also raises the skill of a class on the team, picked with the run's rng.
+ * A triple also raises the skill of a class on the team, picked with the run's rng. With fortune spirits on
+ * (fortune_spirits.json) the payouts go through fortuneCombo.ts; `via` says how the move's die was made.
  */
-export function resolveCombo(content: Content, state: RunState, value: number | null, events: GameEvent[], rng: Rng): Combo | null {
+export function resolveCombo(content: Content, state: RunState, value: number | null, events: GameEvent[], rng: Rng, via: ClaimVia = 'roll'): Combo | null {
   if (value === null) return null;
   const natural = naturalCombo(content, state, value);
   const combo = comboPreview(content, state, value);
@@ -61,25 +66,38 @@ export function resolveCombo(content: Content, state: RunState, value: number | 
   state.rollHistory = combo === 'triple' || combo === 'straight' ? [] : history;
   if (!combo) return null;
   // The values shown are the ones the dice made (a charmed pair shows its two).
-  events.push({ type: 'RollCombo', kind: combo, values: comboValues(content, history, natural ?? combo) });
-  const rules = content.rules.rollCombos;
-  if (combo === 'triple') {
-    changeGold(content, state, rules.tripleGold, 'tile', events);
-    const unitId = pickClass(rng, raisableClasses(content, state));
-    if (unitId) raiseSkill(content, state, unitId, 'triple', events);
-  }
-  if (combo === 'straight') {
-    const amounts: Array<{ uid: number; amount: number }> = [];
-    for (const unit of state.team) {
-      if (unit.hp <= 0) continue;
-      const amount = Math.round(maxHp(content, state, unit) * rules.straightShieldShare);
-      unit.shield += amount;
-      amounts.push({ uid: unit.uid, amount });
+  const values = comboValues(content, history, natural ?? combo);
+  events.push({ type: 'RollCombo', kind: combo, values });
+  const pay = payouts(content, state);
+  if (spiritsOn(content)) payFortuneCombo(content, state, rng, { combo, charmed: combo !== natural, values, by: completedBy(via) }, pay, events);
+  else {
+    if (combo === 'triple') {
+      pay.tripleGold(events);
+      const unitId = pickClass(rng, raisableClasses(content, state));
+      if (unitId) raiseSkill(content, state, unitId, 'triple', events);
     }
-    events.push({ type: 'TeamShielded', amounts });
+    if (combo === 'straight') pay.straightShield(events);
   }
   fireCharms(content, state, rng, 'combo', { combo, value }, events);
   return combo;
+}
+
+/** The triple's gold and the straight's team shield, the same with spirits on or off. */
+function payouts(content: Content, state: RunState): ComboPayouts {
+  const rules = content.rules.rollCombos;
+  return {
+    tripleGold: (events) => changeGold(content, state, rules.tripleGold, 'tile', events),
+    straightShield: (events) => {
+      const amounts: Array<{ uid: number; amount: number }> = [];
+      for (const unit of state.team) {
+        if (unit.hp <= 0) continue;
+        const amount = Math.round(scaled(maxHp(content, state, unit) * rules.straightShieldShare, mod(content, state, 'straightShieldPct')));
+        unit.shield += amount;
+        amounts.push({ uid: unit.uid, amount });
+      }
+      events.push({ type: 'TeamShielded', amounts });
+    },
+  };
 }
 
 /** What a combo multiplies the landed tile's gifts by. */

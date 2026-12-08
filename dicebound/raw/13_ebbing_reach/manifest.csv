@@ -1,0 +1,27 @@
+pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+13_ebbing_reach,E01-boss_hollow_bell,ข้อ 1: บอสเดอะฮอลโลว์เบลล์ (ชีตหลัก),boss_hollow_bell.png,1536x1024,magenta,"slice 3x2: boss_hollow_bell_idle, boss_hollow_bell_windup, boss_hollow_bell_special, boss_hollow_bell_attack, boss_hollow_bell_hurt, boss_hollow_bell_defeated",512x512 per cell,docs/ART_REQUEST_13.md#1
+13_ebbing_reach,E02-boss_hollow_bell_dive,ข้อ 2: บอสดำน้ำและโผล่ (ชีตท่าทางพิเศษ),boss_hollow_bell_dive.png,1536x1024,magenta,"slice 3x2: boss_hollow_bell_intro, boss_hollow_bell_dive, boss_hollow_bell_submerged, boss_hollow_bell_resurface, boss_hollow_bell_stunned, boss_hollow_bell_pull",512x512 per cell,docs/ART_REQUEST_13.md#2
+13_ebbing_reach,E03-boss_hollow_bell_portrait,ข้อ 3: พอร์เทรตบอส,boss_hollow_bell_portrait.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_13.md#3
+13_ebbing_reach,E04-ui_toll_pips,ข้อ 4: ไอคอนระฆังนับถอยหลัง,ui_toll_pips.png,1536x512,magenta,"slice 4x1: ui_toll_pip_unlit, ui_toll_pip_dim, ui_toll_pip_bright, ui_toll_pip_cracked",128x128 each,docs/ART_REQUEST_13.md#4
+13_ebbing_reach,E05-fx_bell_toll,ข้อ 5: ระฆังตีประจำรอบ,fx_bell_toll.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_13.md#5
+13_ebbing_reach,E06-fx_bell_great_toll,ข้อ 6: ระฆังคำรามใหญ่,fx_bell_great_toll.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_13.md#6
+13_ebbing_reach,E07-fx_bell_dive_splash,ข้อ 7: ระฆังดิ่งน้ำกระเซ็น,fx_bell_dive_splash.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_13.md#7
+13_ebbing_reach,E08-fx_bell_undertow,ข้อ 8: กระแสน้ำลากถอยหลัง,fx_bell_undertow.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_13.md#8
+13_ebbing_reach,E09-fx_brinegrave_broadside,ข้อ 9: กระสุนปืนใหญ่ของ Brinegrave,fx_brinegrave_broadside.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_13.md#9
+13_ebbing_reach,E10-boss_brinegrave,ข้อ 10: ชีทบอส พลเรือเอกไบรน์เกรฟ,boss_brinegrave.png,1536x1024,magenta,"slice 3x2: boss_brinegrave_idle, boss_brinegrave_windup, boss_brinegrave_attack, boss_brinegrave_special, boss_brinegrave_hurt, boss_brinegrave_defeated",512x512 per cell,docs/ART_REQUEST_13.md#10
+13_ebbing_reach,E11-boss_brinegrave_portrait,ข้อ 11: ภาพพอร์เทรตบอส,boss_brinegrave_portrait.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_13.md#11
+13_ebbing_reach,E12-monster_barnacle_gunner,ข้อ 12: ลูกเรือโครงกระดูกปืนใหญ่,monster_barnacle_gunner.png,1536x512,magenta,"slice 3x1: mon_barnacle_gunner_idle, mon_barnacle_gunner_attack, mon_barnacle_gunner_hurt",256x256 per cell,docs/ART_REQUEST_13.md#12
+13_ebbing_reach,E13-monsters_ebbing_a,ข้อ 13: มอนสเตอร์ชุดน้ำลง A (ปูเกลือ / ปลาไหลตะเกียง / คีลป์รัดคอ),monsters_ebbing_a.png,1536x1536,magenta,"slice 3x3: mon_brine_crab_idle, mon_brine_crab_attack, mon_brine_crab_hurt, mon_lantern_eel_idle, mon_lantern_eel_attack, mon_lantern_eel_hurt, mon_kelp_strangler_idle, mon_kelp_strangler_attack, mon_kelp_strangler_hurt",256x256 per cell,docs/ART_REQUEST_13.md#13
+13_ebbing_reach,E14-monsters_ebbing_b,ข้อ 14: มอนสเตอร์ชุดน้ำลง B (หอยแมลงภู่ / นักบวชสังข์ / กระเบนน้ำวน),monsters_ebbing_b.png,1536x1536,magenta,"slice 3x3: mon_siphon_mussel_idle, mon_siphon_mussel_attack, mon_siphon_mussel_hurt, mon_conch_priest_idle, mon_conch_priest_attack, mon_conch_priest_hurt, mon_riptide_ray_idle, mon_riptide_ray_attack, mon_riptide_ray_hurt",256x256 per cell,docs/ART_REQUEST_13.md#14
+13_ebbing_reach,E15-icons_ebbing_status,ข้อ 15: ไอคอนสถานะน้ำลง,icons_ebbing_status.png,1536x512,magenta,"slice 4x1: icon_status_mark, icon_status_entangle, icon_status_surge, icon_status_shell_guard",128x128 each,docs/ART_REQUEST_13.md#15
+13_ebbing_reach,E16-bg_ebbing_act1,ข้อ 16: ตื้นน้ำกระจก,bg_ebbing_act1.png,1536x1024,scene,single image,1536x1024,docs/ART_REQUEST_13.md#16
+13_ebbing_reach,E17-bg_ebbing_act2,ข้อ 17: มหาวิหารสาหร่าย,bg_ebbing_act2.png,1536x1024,scene,single image,1536x1024,docs/ART_REQUEST_13.md#17
+13_ebbing_reach,E18-bg_ebbing_act3,ข้อ 18: ประตูร่องลึก,bg_ebbing_act3.png,1536x1024,scene,single image,1536x1024,docs/ART_REQUEST_13.md#18
+13_ebbing_reach,E19-bg_ebbing_final,ข้อ 19: สังเวียนบอส,bg_ebbing_final.png,1536x1024,scene,single image,1536x1024,docs/ART_REQUEST_13.md#19
+13_ebbing_reach,E20-bg_ebbing_map_card,ข้อ 20: การ์ดแผนที่,bg_ebbing_map_card.png,1024x1024,scene,single image,1024x1024,docs/ART_REQUEST_13.md#20
+13_ebbing_reach,E21-tiles_ebbing,ข้อ 21: ไทล์กระดานแห่งชายน้ำลด,tiles_ebbing.png,1536x512,magenta,"slice 3x1: tile_pearl_bed, tile_lantern_buoy, tile_undertow_drain",256x256 each,docs/ART_REQUEST_13.md#21
+13_ebbing_reach,E22-tile_overlays_ebbing,ข้อ 22: เลเยอร์ซ้อนทับไทล์,tile_overlays_ebbing.png,1536x512,magenta,"slice 3x1: tile_overlay_shoal_glow, tile_overlay_submerged, tile_overlay_receding",256x256 each,docs/ART_REQUEST_13.md#22
+13_ebbing_reach,E23-ui_tide_forecast,ข้อ 23: โทเคนพยากรณ์น้ำขึ้นลง,ui_tide_forecast.png,1536x512,magenta,"slice 4x1: ui_tide_ebb, ui_tide_flood, ui_tide_frozen, ui_tide_socket",128x128 each,docs/ART_REQUEST_13.md#23
+13_ebbing_reach,E24-fx_tide_turn,ข้อ 24: เอฟเฟกต์คลื่นเปลี่ยนรอบ,fx_tide_turn.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_13.md#24
+13_ebbing_reach,E25-board_frame_ebbing,ข้อ 25: กรอบกระดานชายน้ำลด,board_frame_ebbing.png,1536x1536,magenta,single image,1024x1024,docs/ART_REQUEST_13.md#25
+13_ebbing_reach,E26-ui_ebbing_emblem,ข้อ 26: ตราแผนที่ชายน้ำลด,ui_ebbing_emblem.png,1024x1024,magenta,single image,256x256,docs/ART_REQUEST_13.md#26

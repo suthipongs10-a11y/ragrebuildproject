@@ -16,6 +16,11 @@ export function mapDef(content: Content, id: string): MapDef {
   return map;
 }
 
+/** Maps a player may pick (and be told about), in maps.json order: hidden ones (art not made yet) stay off. */
+export function listedMaps(content: Content): string[] {
+  return content.maps.order.filter((id) => mapDef(content, id).hidden !== true);
+}
+
 /** The lap list a map brings, or null when it plays its difficulty level's laps. */
 export function mapLaps(content: Content, id: string): LapDef[] | null {
   const set = mapDef(content, id).laps;
@@ -41,4 +46,18 @@ export function mapAllows(content: Content, id: string, difficulty: DifficultyId
 /** Boards a map fixes for itself: they are not offered in the board picker of the other maps. */
 export function mapOwnedBoards(content: Content): Set<string> {
   return new Set(Object.values(content.maps.byId).flatMap((map) => (map.board === null ? [] : [map.board])));
+}
+
+/**
+ * The map the result screen offers next, or null when there is none. Playable means listed, unlocked and open at Normal.
+ * The first playable map never won at Normal comes first; with every one won, the next playable map after the one just
+ * played (wrapping around). The map just played is never offered.
+ */
+export function nextMapId(content: Content, progress: MapProgress, playedId: string): string | null {
+  const playable = listedMaps(content).filter((id) => id !== playedId && mapUnlocked(content, progress, id) && mapAllows(content, id, 'normal'));
+  const fresh = playable.find((id) => !progress.mapWins[id]?.normal);
+  if (fresh !== undefined) return fresh;
+  const order = listedMaps(content);
+  const at = order.indexOf(playedId);
+  return order.map((_, i) => order[(at + 1 + i) % order.length]).find((id) => id !== undefined && playable.includes(id)) ?? null;
 }

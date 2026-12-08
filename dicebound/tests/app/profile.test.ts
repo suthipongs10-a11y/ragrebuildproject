@@ -106,13 +106,63 @@ describe('save files', () => {
 });
 
 describe('chip tree perks', () => {
-  it('a save from before the tree gets an empty perk list, and the array is copied', () => {
+  it('a current save missing the tree fields gets empty ones, and the arrays are copied', () => {
     const old = { ...defaultProfile(), saveVersion: SAVE_VERSION } as Record<string, unknown>;
     delete old['perks'];
+    delete old['forks'];
     expect(migrateProfile(old).perks).toEqual([]);
-    const source = { ...defaultProfile(), perks: ['dice_1'] };
+    expect(migrateProfile(old).forks).toEqual({});
+    const source = { ...defaultProfile(), perks: ['dice_hands'], forks: { dice_hands: 'b' as const } };
     const copy = migrateProfile(source);
-    expect(copy.perks).toEqual(['dice_1']);
+    expect(copy.perks).toEqual(['dice_hands']);
     expect(copy.perks).not.toBe(source.perks);
+    expect(copy.forks).toEqual({ dice_hands: 'b' });
+    expect(copy.forks).not.toBe(source.forks);
+  });
+});
+
+describe('profile v3 -> v4: the rebuilt Bone Chip tree', () => {
+  const v3 = (perks: unknown, shards = 7): Record<string, unknown> => ({ saveVersion: 3, runs: 5, wins: 1, bestLap: 9, shards, perks, mapWins: { classic: { normal: 1 } }, seen: { monsters: [], relics: [], tiles: [], faces: [] }, tips: [], settings: {} });
+
+  it('refunds the full cost of every old perk, clears them and sets up forks', () => {
+    // dice_1 5 + dice_2 10 + dice_3 18 + team_1 5 + fort_6 60 = 98
+    const profile = migrateProfile(v3(['dice_1', 'dice_2', 'dice_3', 'team_1', 'fort_6']));
+    expect(profile.saveVersion).toBe(SAVE_VERSION);
+    expect(profile.shards).toBe(7 + 98);
+    expect(profile.chipRefund).toBe(98);
+    expect(profile.perks).toEqual([]);
+    expect(profile.forks).toEqual({});
+    expect(profile.mapWins).toEqual({ classic: { normal: 1 } });
+  });
+
+  it('a full v1 tree refunds all 644 chips', () => {
+    const all = ['dice', 'team', 'loot', 'fort'].flatMap((b) => [1, 2, 3, 4, 5, 6].map((n) => `${b}_${n}`));
+    expect(migrateProfile(v3(all, 0)).shards).toBe(644);
+  });
+
+  it('nothing bought: no refund and no notice', () => {
+    const profile = migrateProfile(v3([]));
+    expect(profile.shards).toBe(7);
+    expect(profile.chipRefund).toBe(0);
+    expect(migrateProfile(v3(undefined)).chipRefund).toBe(0);
+  });
+
+  it('ignores ids it does not know and junk in the list', () => {
+    expect(migrateProfile(v3(['dice_1', 'nope', 42])).chipRefund).toBe(5);
+  });
+
+  it('an older save walks through every step and lands on v4 with no refund', () => {
+    const v2 = { saveVersion: 2, runs: 1, wins: 0, bestLap: 3, shards: 12, seen: { monsters: [], relics: [], tiles: [], faces: [] }, tips: [], settings: {} };
+    const profile = migrateProfile(v2);
+    expect(profile.shards).toBe(12);
+    expect(profile.chipRefund).toBe(0);
+    expect(profile.forks).toEqual({});
+  });
+
+  it('a v4 save is not refunded twice', () => {
+    const once = migrateProfile(v3(['dice_1']));
+    const again = migrateProfile(JSON.parse(JSON.stringify({ ...once, chipRefund: 0 })));
+    expect(again.shards).toBe(once.shards);
+    expect(again.chipRefund).toBe(0);
   });
 });

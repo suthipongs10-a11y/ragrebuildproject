@@ -84,8 +84,8 @@ describe('Hell run modifiers', () => {
     spawnNextWave(content, state, createRng(3), events);
     const shields = eventsOf(events, 'EnemyShielded')[0];
     expect(shields?.amounts.length).toBe(state.enemies.length);
-    // An elite drawn for the wave grows and may add its own shield afterwards; the rest keep the entry shield.
-    const plain = state.enemies.filter((enemy) => enemy.elite === undefined);
+    // An elite drawn for the wave grows (its shield stays what it entered with); the rest keep the entry shield.
+    const plain = state.enemies.filter((enemy) => enemy.affixes === undefined);
     expect(plain.length).toBeGreaterThan(0);
     expect(runRule(content, state, 'enemyShieldPct')).toBe(runRule(content, hell([]), 'enemyShieldPct') + 12);
     for (const enemy of plain) expect(enemy.shield).toBe(Math.round((enemy.maxHp * runRule(content, state, 'enemyShieldPct')) / 100));

@@ -1,8 +1,10 @@
 import { z } from 'zod';
+import { deathDustSchema, deathPoolSchema, mechanicsSchema } from './mechanicSchema';
 import { monsterSkillSchema, unitSkillSchema } from './skillSchema';
 
 export { monsterSkillSchema, unitSkillSchema } from './skillSchema';
-export type { MonsterSkillDef, SkillDef, SkillEffect, UnitSkillDef } from './skillSchema';
+export type { MonsterSkillDef, MonsterSkillEffect, SkillDef, SkillEffect, UnitSkillDef } from './skillSchema';
+export type { MechanicsDef, PeriodicDef } from './mechanicSchema';
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
 
@@ -16,6 +18,9 @@ export const modsSchema = z
     // Charm numbers (charms.json), open to relics and leaders too.
     nudgesPerLap: z.number(), chainReach: z.number(), chainSharePct: z.number(), inventorySlots: z.number(), sellPct: z.number(),
     dropChancePct: z.number(), battleChargePct: z.number(), tripleOmenSteps: z.number(), topStarRarity: z.number(),
+    // Bone Chip tree numbers (chip_tree.json); flags read as "on" when above 0.
+    noRerolls: z.number(), noFaceDrops: z.number(), rerollEchoGold: z.number(), goldCap: z.number(), noInterest: z.number(), hazardGold: z.number(),
+    straightShieldPct: z.number(), bossPowerPct: z.number(), bossRelic: z.number(), extraChoices: z.number(), startOfferExtra: z.number(), spiritHeadStart: z.number(),
   })
   .partial()
   .strict();
@@ -110,6 +115,8 @@ export const rulesSchema = z.object({
   startGold: z.number().int().nonnegative(),
   battleRoundsPerTurn: z.number().int().positive(),
   gateMaxRounds: z.number().int().positive(),
+  /** Each retry of the final gate adds n times these percentages to the guardian (and its forms) ATK and HP. */
+  finalGateRetry: z.object({ atkPctPerRetry: z.number().nonnegative(), hpPctPerRetry: z.number().nonnegative() }),
   maxStars: z.number().int().positive(),
   /** Cost to go from star n to n+1; length = maxStars - 1. */
   upgradeCosts: z.array(z.number().int().positive()),
@@ -155,43 +162,30 @@ export const monsterSchema = z.object({
   healAllies: z.number().positive().optional(),
   /** Calls a helper every `every` rounds while fewer than `max` of them are alive. */
   summon: z.object({ monster: id, every: z.number().int().positive(), max: z.number().int().positive() }).optional(),
-  onDeath: z.object({ spawn: z.array(id).optional(), explode: z.number().positive().optional() }).optional(),
+  onDeath: z.object({ spawn: z.array(id).optional(), explode: z.number().positive().optional(), dust: deathDustSchema.optional(), pool: deathPoolSchema.optional() }).optional(),
   /** Hits harder once its HP drops below a share. */
   enrage: z.object({ belowPct: z.number().min(1).max(99), atkPct: z.number().positive() }).optional(),
   /** Cast when its gauge is full; a boss's special still runs on its own cycle. */
   skill: monsterSkillSchema.optional(),
+  mechanics: mechanicsSchema.optional(),
+  /** Display only (the sim never reads it): extra art the battle view uses for this monster. */
+  art: z
+    .object({
+      /** Frame prefix the battle draws instead of `sprite` (a prop whose poses are not idle / attack). */
+      sprite: id.optional(),
+      /** Pose drawn at rest instead of `idle`, with `sprite`'s frames. */
+      basePose: id.optional(),
+      /** Frame prefix drawn once the boss enters phase 2 (mechanics.phase2BelowPct). */
+      phase2: id.optional(),
+      /** Standalone image of the boss intro cut-in (shown with its name and title). */
+      portrait: id.optional(),
+    })
+    .strict()
+    .optional(),
 });
 
-const values = z.array(z.number().nonnegative());
-export const tileEffectSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('none') }),
-  z.object({ kind: z.literal('recruit'), unit: id, values }),
-  z.object({ kind: z.literal('team_atk_pct'), values }),
-  z.object({ kind: z.literal('team_shield'), values }),
-  z.object({ kind: z.literal('gold'), values }),
-  z.object({ kind: z.literal('heal_pct'), values }),
-  z.object({ kind: z.literal('damage_pct'), values }),
-  z.object({ kind: z.literal('enemy_atk_pct'), values }),
-  z.object({ kind: z.literal('xp_all'), values }),
-  z.object({ kind: z.literal('force_die'), values }),
-  z.object({ kind: z.literal('shop'), values }),
-  z.object({ kind: z.literal('fate'), values }),
-  z.object({ kind: z.literal('gamble'), winChance: z.number().min(0).max(1), values, loseGold: z.number().int().nonnegative() }),
-  /** Flips the wind (maps.json `wind`); `values` = rerolls and `nudges` = nudges granted, by stars. */
-  z.object({ kind: z.literal('wind_vane'), values, nudges: values }),
-]);
-export const tileSchema = z.object({
-  id,
-  /** Asset id of the tile picture (assets/manifest.json). */
-  icon: id,
-  type: z.enum(['gate', 'recruit', 'buff', 'economy', 'heal', 'risk']),
-  upgradable: z.boolean(),
-  /** Can be offered as a gate reward. */
-  reward: z.boolean(),
-  effect: tileEffectSchema,
-});
-
-export const boardSchema = z.object({ id, tiles: z.array(id).min(2) });
+export { boardSchema, tileEffectSchema, tileSchema } from './tileSchema';
+export type { BoardDef, TileDef, TileEffect } from './tileSchema';
 
 export const synergySchema = z.object({
   id,
@@ -287,9 +281,6 @@ export type FateDef = z.infer<typeof fateSchema>;
 export type Rules = z.infer<typeof rulesSchema>;
 export type UnitDef = z.infer<typeof unitSchema>;
 export type MonsterDef = z.infer<typeof monsterSchema>;
-export type TileDef = z.infer<typeof tileSchema>;
-export type TileEffect = z.infer<typeof tileEffectSchema>;
-export type BoardDef = z.infer<typeof boardSchema>;
 export type SynergyDef = z.infer<typeof synergySchema>;
 export type WavePoolDef = z.infer<typeof wavePoolSchema>;
 export type LapDef = z.infer<typeof lapSchema>;

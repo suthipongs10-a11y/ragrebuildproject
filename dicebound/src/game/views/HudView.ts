@@ -1,8 +1,8 @@
 import { Container, Graphics, Sprite, Text } from 'pixi.js';
 import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
-import type { RunState } from '../../sim/types';
-import { prefersReducedMotion, TUNING } from '../anim/tuning';
+import type { ElitePlan, RunState } from '../../sim/types';
+import { TUNING } from '../anim/tuning';
 import { easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../app/viewport';
@@ -11,8 +11,11 @@ import { maxHearts } from '../../sim/mods';
 import { LAYOUT, TEXT } from '../layout';
 import { UI_COLOR } from '../theme';
 import { modsText, relicText } from '../describe';
-import { NUDGE } from '../ui/charms/tuning';
 import { label, panel } from '../ui/widgets';
+import { DiePromise } from './DiePromise';
+import { dieMood, DieView } from './DieView';
+import { NextWavePanel } from './NextWavePanel';
+import type { Rarity } from '../../data/gameSchema';
 
 const BANNER_SCALE = 1.4;
 const DIM_ALPHA = 0.6;
@@ -23,16 +26,28 @@ export class HudView extends Container {
   private readonly hearts: Sprite[] = [];
   private readonly gold: Text;
   private readonly lap: Text;
-  private readonly waveIcons = new Container();
+  private readonly waveIcons: NextWavePanel;
   private readonly statusIcons = new Container();
   private readonly counts: Text;
   private readonly logText: Text;
   private readonly logLines: string[] = [];
-  private readonly die = new Sprite();
+  /** The die in the middle of the board, resting, begging, rolling. */
+  readonly die: DieView;
+  private readonly promise = new DiePromise();
   private readonly dim = new Graphics();
   private readonly bannerSprite = new Sprite();
   private shownGold = 0;
   private heartMax = 0;
+  /** The hint a tap pinned on screen (touch has no hover); null when nothing is pinned. */
+  private pinnedHint: string | null = null;
+  /** What was pinned when the current press began, so a second tap on the same icon can unpin it. */
+  private pinnedAtPress: string | null = null;
+  private readonly onPressAnywhere = (): void => {
+    this.pinnedAtPress = this.pinnedHint;
+    if (this.pinnedHint === null) return;
+    this.pinnedHint = null;
+    this.onHint(null);
+  };
 
   constructor(
     private readonly content: Content,
@@ -44,6 +59,8 @@ export class HudView extends Container {
     super();
     const top = LAYOUT.topBar;
     this.fitHearts(content.rules.hearts);
+    // A press anywhere clears a pinned hint; a tap that lands on an icon pins it again (or toggles it off).
+    window.addEventListener('pointerdown', this.onPressAnywhere, true);
     const coin = new Sprite(assets.frame('icon_gold'));
     coin.width = top.iconSize;
     coin.height = top.iconSize;
@@ -59,6 +76,7 @@ export class HudView extends Container {
     wavePanel.position.set(wave.x, wave.y);
     const waveTitle = label(t('ui.next_wave'), TEXT.small, UI_COLOR.dim, true);
     waveTitle.position.set(wave.x + LAYOUT.panelPad, wave.y + 10);
+    this.waveIcons = new NextWavePanel(content, assets, (node, hint) => this.bindHint(node, hint));
     this.waveIcons.position.set(wave.x + LAYOUT.panelPad, wave.y + 44);
 
     const status = LAYOUT.status;
@@ -75,16 +93,16 @@ export class HudView extends Container {
     this.logText.style.lineHeight = log.lineHeight;
     this.logText.position.set(log.x + LAYOUT.panelPad, log.y + 12);
 
-    this.die.anchor.set(0.5);
+    this.die = new DieView(assets, tweener);
     this.die.position.set(LAYOUT.board.x + LAYOUT.board.size / 2, LAYOUT.board.y + LAYOUT.board.size / 2);
-    this.die.visible = false;
+    for (const layer of [this.die.aura.back, this.die.aura.front, this.promise, this.promise.front]) layer.position.copyFrom(this.die.position);
 
     this.dim.rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT).fill({ color: UI_COLOR.black, alpha: DIM_ALPHA });
     this.dim.visible = false;
     this.bannerSprite.anchor.set(0.5);
     this.bannerSprite.position.set(DESIGN_WIDTH / 2, LAYOUT.banner.y);
     this.bannerSprite.visible = false;
-    this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.die, this.dim, this.bannerSprite);
+    this.addChild(wavePanel, waveTitle, this.waveIcons, statusPanel, this.counts, this.statusIcons, logPanel, this.logText, this.die.aura.back, this.promise, this.die, this.die.aura.front, this.promise.front, this.dim, this.bannerSprite);
   }
 
   /** One heart per place the run can hold (charms and ascension change it); they squeeze to stay clear of the gold. */
@@ -113,8 +131,9 @@ export class HudView extends Container {
     this.gold.text = String(state.gold);
     this.lap.text = `${t('ui.lap', { lap: state.lap, total: runLaps(this.content, state).length })}   ${t('ui.turn', { turn: state.turn })}`;
     this.counts.text = `${t('ui.rerolls', { n: state.rerollsLeft })}    ${t('ui.force_dice', { n: state.forceDice })}`;
-    this.setNextWave(state.nextWave);
+    this.setNextWave(state.nextWave, state.nextElites);
     this.statusIcons.removeChildren();
+    this.pinnedHint = null;
     const { faceSize, faceGap, iconSize, iconGap, rowGap } = LAYOUT.status;
     // Row 1: the six sides of the die, special faces shown in place of their pips.
     state.dieFaces.forEach((faceId, i) => {
@@ -139,30 +158,38 @@ export class HudView extends Container {
     }
   }
 
+  override destroy(options?: Parameters<Container['destroy']>[0]): void {
+    window.removeEventListener('pointerdown', this.onPressAnywhere, true);
+    super.destroy(options);
+  }
+
   private addStatusIcon(frameId: string, x: number, y: number, size: number, hint: string | null): void {
     const icon = new Sprite(this.assets.frame(frameId));
     icon.width = size;
     icon.height = size;
     icon.position.set(x, y);
-    if (hint) {
-      icon.eventMode = 'static';
-      icon.on('pointerover', () => this.onHint(hint));
-      icon.on('pointerout', () => this.onHint(null));
-    }
+    if (hint) this.bindHint(icon, hint);
     this.statusIcons.addChild(icon);
   }
 
-  setNextWave(monsterIds: string[]): void {
-    this.waveIcons.removeChildren();
-    monsterIds.forEach((monsterId, i) => {
-      const def = this.content.monsters[monsterId];
-      if (!def) return;
-      const icon = new Sprite(this.assets.frame(`${def.sprite}_idle`));
-      icon.width = LAYOUT.nextWave.iconSize;
-      icon.height = LAYOUT.nextWave.iconSize;
-      icon.x = i * LAYOUT.nextWave.iconGap;
-      this.waveIcons.addChild(icon);
+  /** Hover shows the hint; a tap pins it (touch has no hover). */
+  private bindHint(node: Container, hint: string): void {
+    node.eventMode = 'static';
+    node.on('pointerover', () => this.onHint(hint));
+    node.on('pointerout', () => {
+      if (this.pinnedHint !== hint) this.onHint(null);
     });
+    node.on('pointertap', () => {
+      // Same icon tapped twice: the press handler already unpinned it, so just leave it hidden.
+      if (this.pinnedAtPress === hint) return this.onHint(null);
+      this.pinnedHint = hint;
+      this.onHint(hint);
+    });
+  }
+
+  /** The NEXT WAVE icons, its elites ringed in their affix colour. */
+  setNextWave(monsterIds: string[], elites?: ElitePlan[]): void {
+    this.waveIcons.set(monsterIds, elites);
   }
 
   /** Counts the gold number up or down instead of snapping. */
@@ -191,50 +218,36 @@ export class HudView extends Container {
     this.logText.text = '';
   }
 
-  /** The die tumbles in the middle of the board, then settles on its face. */
-  async rollDie(value: number): Promise<void> {
-    const art = this.assets.sequence('dice_tumble');
-    const frames = art.length > 0 ? art.map((_, i) => `dice_tumble_${i}`) : ['dice3d_tilt', 'dice3d_spin', 'dice3d_normal', 'dice3d_spin'];
-    // Size is set after the texture: frames differ in pixel size, the die on screen must not.
-    const show = (id: string, zoom: number): void => {
-      this.die.texture = this.assets.frame(id);
-      this.die.width = LAYOUT.die.size * zoom;
-      this.die.height = LAYOUT.die.size * zoom;
-    };
-    show(frames[0] ?? 'dice3d_normal', 1);
-    this.die.visible = true;
-    await this.tweener.run(TUNING.dice.tumble, (v) => {
-      const index = Math.floor((v * TUNING.dice.tumble) / TUNING.dice.tumbleFrame) % frames.length;
-      show(frames[index] ?? 'dice3d_normal', 1);
-      // The tumble art is already mid-spin; only the old placeholder frames need the extra turn.
-      this.die.rotation = art.length > 0 ? 0 : v * Math.PI * 2;
-    });
-    this.die.rotation = 0;
-    await this.tweener.run(TUNING.dice.settle, (v) => show(this.faceId(value), 1.25 - 0.25 * v), easeOut);
-  }
-
-  /** The settled die: pack 09 face art when it exists, else the older pip sprite. */
-  private faceId(value: number): string {
-    return this.assets.has(`dice_face_${value}`) ? `dice_face_${value}` : `die_${value}`;
+  /** Launch, tumble, slam: `chip` is where the number drops into the roll strip (relative to the die), `onImpact` the moment it lands. */
+  rollDie(value: number, crit: boolean, chip: { x: number; y: number } | null, onImpact: () => void): Promise<void> {
+    return this.die.roll(value, dieMood(value, crit, this.content.rules.die.min), chip, onImpact);
   }
 
   /** A nudge changed the pending roll: the new face slides in from the side the push came from. */
-  async nudgeDie(value: number, dir: number): Promise<void> {
-    this.die.texture = this.assets.frame(this.faceId(value));
-    this.die.width = LAYOUT.die.size;
-    this.die.height = LAYOUT.die.size;
-    if (prefersReducedMotion()) return;
-    const home = this.die.x;
-    await this.tweener.run(NUDGE.slide.duration, (v) => {
-      this.die.x = home - dir * NUDGE.slide.distance * (1 - v);
-      this.die.alpha = v;
-    }, easeOut);
-    this.die.x = home;
-    this.die.alpha = 1;
+  nudgeDie(value: number, crit: boolean, dir: number): Promise<void> {
+    return this.die.nudge(value, dieMood(value, crit, this.content.rules.die.min), dir);
   }
 
-  hideDie(): void {
-    this.die.visible = false;
+  /** A roll waiting for the move, shown without animation (a resumed save). */
+  showDie(value: number, crit: boolean): void {
+    this.die.show(value, dieMood(value, crit, this.content.rules.die.min));
+  }
+
+  /** The move is made: the die shrinks back to rest on its face, and the promise glow goes out. */
+  restDie(value: number | null): void {
+    this.die.rest(value);
+    this.promise.clear();
+  }
+
+  /** The die announces a rare or better drop in reach (null / lower clears it); stays until the die is hidden or rolled again. */
+  announceRoll(rarity: Rarity | null): void {
+    this.promise.show(rarity);
+  }
+
+  /** `speed` is the game speed: the die's idle motion runs on the game clock. */
+  update(deltaMs: number, speed = 1): void {
+    this.promise.update(deltaMs);
+    this.die.update(deltaMs * speed);
   }
 
   /** A big word across the screen: slams in, holds, fades. */

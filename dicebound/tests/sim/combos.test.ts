@@ -4,13 +4,14 @@ import { comboPreview } from '../../src/sim/combos';
 import { omenRarity } from '../../src/sim/rarity';
 import { maxHp } from '../../src/sim/team';
 import type { Combo, GameEvent, RunState } from '../../src/sim/types';
-import { content, eventsOf, forceMove, play, start } from './helpers';
+import { content, eventsOf, forceMove, noSpirits, play, start } from './helpers';
+import type { Content } from '../../src/data/content';
 
 const { rollCombos } = content.rules;
 
 /** Plants a move history, then moves with a force die showing `face`. */
-function moveWith(state: RunState, history: number[], face: number): { state: RunState; events: GameEvent[] } {
-  return forceMove({ ...state, rollHistory: history }, face);
+function moveWith(state: RunState, history: number[], face: number, using: Content = content): { state: RunState; events: GameEvent[] } {
+  return forceMove({ ...state, rollHistory: history }, face, using);
 }
 
 /** Several force-die moves in a row, putting the run back in the roll phase between them. */
@@ -89,7 +90,8 @@ describe('roll combos', () => {
   });
 
   it('triple: pays the jackpot gold before the tile, does not double the tile, and resets', () => {
-    const { state, events } = moveWith(start(1), [GOLD_STEPS, GOLD_STEPS], GOLD_STEPS);
+    // Spirits off: with them on, the fanfare and the spirit check come between the combo and its gold (spirits.test.ts).
+    const { state, events } = moveWith(start(1), [GOLD_STEPS, GOLD_STEPS], GOLD_STEPS, noSpirits());
     const at = events.findIndex((e) => e.type === 'RollCombo');
     expect(events[at]).toEqual({ type: 'RollCombo', kind: 'triple', values: [GOLD_STEPS, GOLD_STEPS, GOLD_STEPS] });
     expect(events[at + 1]).toMatchObject({ type: 'GoldChanged', delta: rollCombos.tripleGold });
@@ -160,10 +162,10 @@ describe('a triple lifts the drop', () => {
     expect(omenRarity(content, top, KNIGHT, KNIGHT)).toBe('mythic');
   });
 
-  it('a pair adds its bonus chance on any tile', () => {
+  it('a pair adds its bonus chance on any tile (past the plain-find band)', () => {
     const base = start(7);
     const chance = content.items.drops.tiles.recruit_knight?.[0] ?? 0;
-    const justOver = { ...base, omen: 0, dropOmen: chance + content.items.drops.pairBonus / 2, rollHistory: [KNIGHT] };
+    const justOver = { ...base, omen: 0, dropOmen: chance + (content.items.drops.pairBonus + content.items.drops.plainFindChance) / 2, rollHistory: [KNIGHT] };
     expect(omenRarity(content, justOver, KNIGHT, KNIGHT - 1)).toBeNull();
     expect(omenRarity(content, justOver, KNIGHT, KNIGHT)).toBe('common');
   });

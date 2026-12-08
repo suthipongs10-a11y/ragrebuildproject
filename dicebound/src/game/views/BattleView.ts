@@ -1,5 +1,4 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
-import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
 import { formation, maxHp } from '../../sim/team';
 import type { RunState, SpawnedEnemy } from '../../sim/types';
@@ -8,10 +7,14 @@ import { arc, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
 import { UI_COLOR } from '../theme';
-import { unitPrefix } from '../unitLook';
+import { eliteLook } from '../eliteLook';
+import { monsterPrefix, monsterRestPose, unitPrefix } from '../unitLook';
 import { fighterInfo, unitSkillOf } from '../skillText';
 import { Actor } from './Actor';
+import { enemySpot, teamSpot, type Spot } from './formation';
 import { FxLayer } from './FxLayer';
+import { HelperSquad } from './HelperSquad';
+import { FamiliarPerches } from './FamiliarPerches';
 import { UnitInfoPanel } from './UnitInfoPanel';
 
 const FRAME_LINE = 4;
@@ -20,12 +23,17 @@ const BOSS_Z = 5;
 export const DIM_Z = 10000;
 /** Spots on the enemy side before newcomers start doubling up. */
 const MAX_SLOTS = 4;
+/** Below every fighter (their zIndex is their y): pools and marks on the ground. */
+const GROUND_Z = -1;
+const WHITE = 0xffffff;
 
 /** The right-hand battlefield: backdrop, both lines of fighters, effects. */
 export class BattleView extends Container {
   readonly fx: FxLayer;
   private readonly world = new Container();
   private readonly actorLayer = new Container();
+  /** Elite badges, above every fighter so a monster in front never covers one. */
+  readonly tagLayer = new Container();
   private readonly actors = new Map<number, Actor>();
   private readonly enemyIds = new Map<number, string>();
   private elapsed = 0;
@@ -34,14 +42,21 @@ export class BattleView extends Container {
   readonly dim = new Graphics();
   private enemyCount = 0;
   private info: UnitInfoPanel | null = null;
+  /** A cue may bring an enemy on in its own way (rising out of the water); null walks it in from the right. */
+  entrance: ((actor: Actor, monsterId: string) => Promise<void> | null) | null = null;
   /** Taps on a team unit go here (the character sheet) instead of the skill card. */
   onTeamTap: ((uid: number) => void) | null = null;
   private lastState: RunState | null = null;
   private bossFight = false;
+  /** Summoned helpers: ground ones join the team line, flyers hover above it. */
+  readonly squad: HelperSquad;
+  /** Familiars on their heroes' shoulders. */
+  readonly perches: FamiliarPerches;
 
   constructor(
     private readonly content: Content,
-    private readonly assets: GameAssets,
+    /** Shared with the cues that draw over the battle (the dragon cut-in). */
+    readonly assets: GameAssets,
     private readonly tweener: Tweener,
     backdropId: string,
   ) {
@@ -57,10 +72,25 @@ export class BattleView extends Container {
     this.dim.zIndex = DIM_Z;
     this.actorLayer.sortableChildren = true;
     this.actorLayer.addChild(this.dim);
-    this.world.addChild(backdrop, this.actorLayer, this.fx);
+    this.world.addChild(backdrop, this.actorLayer, this.tagLayer, this.fx);
     this.world.mask = mask;
     const frame = new Graphics().rect(0, 0, width, height).stroke({ width: FRAME_LINE, color: UI_COLOR.panelLine });
     this.addChild(this.world, mask, frame);
+    this.perches = new FamiliarPerches(content, assets, tweener);
+    this.squad = new HelperSquad(content, assets, tweener, this.fx, {
+      addActor: (uid, actor) => {
+        this.actors.set(uid, actor);
+        this.actorLayer.addChild(actor);
+      },
+      removeActor: (uid) => {
+        const actor = this.actors.get(uid);
+        if (actor) this.actorLayer.removeChild(actor);
+        this.actors.delete(uid);
+      },
+      relayout: () => {
+        if (this.lastState) this.placeTeam(this.lastState);
+      },
+    });
   }
 
   /** Each act has its own painting. */
@@ -72,6 +102,18 @@ export class BattleView extends Container {
     const scale = Math.max(width / backdrop.texture.width, height / backdrop.texture.height);
     backdrop.scale.set(scale);
     backdrop.position.set((width - backdrop.texture.width * scale) / 2, height - backdrop.texture.height * scale);
+    backdrop.tint = WHITE;
+  }
+
+  /** Washes the painting with a colour (a boss changing the mood); the next backdrop starts clean. */
+  tintBackdrop(color: number): void {
+    this.backdrop.tint = color;
+  }
+
+  /** Lays something on the ground under every fighter (a burning pool). */
+  addGround(node: Container): void {
+    node.zIndex = GROUND_Z;
+    this.actorLayer.addChild(node);
   }
 
   actor(uid: number): Actor | undefined {
@@ -91,31 +133,40 @@ export class BattleView extends Container {
   update(deltaMs: number): void {
     this.elapsed += deltaMs;
     for (const actor of this.actors.values()) actor.breathe(this.elapsed);
+    this.squad.update(this.elapsed);
+    this.perches.update(this.elapsed);
   }
 
-  /** A big team closes ranks so the rear unit stays inside the left edge of the battle panel. */
-  private teamSpot(slot: number, count: number): { x: number; y: number } {
-    const { centerX, frontOffset, teamGap, teamMinX, ground, depthStep } = LAYOUT.battle;
-    const front = centerX - frontOffset;
-    const gap = count > 1 ? Math.min(teamGap, (front - teamMinX) / (count - 1)) : teamGap;
-    return { x: front - slot * gap, y: ground + (slot % 2) * depthStep };
+  /**
+   * The team line, front to back: frontline helpers, the living units, the other ground helpers; each closes ranks
+   * through teamSpot. Flying helpers hover over the front of it.
+   */
+  private placeTeam(state: RunState): void {
+    for (const spot of this.lineSpots(formation(this.content, state).map((unit) => unit.uid))) {
+      const actor = this.actors.get(spot.uid);
+      if (actor) this.place(actor, spot);
+    }
+    this.squad.placeFlyers(teamSpot(0, 1).x);
   }
 
-  private enemySpot(slot: number, count: number, boss: boolean): { x: number; y: number } {
-    const { centerX, frontOffset, enemyGap, ground, depthStep, bossOffset } = LAYOUT.battle;
-    if (boss && slot === 0) return { x: centerX + bossOffset, y: ground + depthStep };
-    void count;
-    // In a boss fight the helpers stand in front of the boss, between it and the team.
-    return { x: centerX + frontOffset + (boss ? (slot - 1) * enemyGap * 0.7 : slot * enemyGap * 0.9), y: ground + (slot % 2) * depthStep };
+  /** Where everyone in the team line stands when its units (uids, front first) are `units`; helpers keep their places. */
+  lineSpots(units: number[]): Array<Spot & { uid: number }> {
+    const line = [...this.squad.groundUids(true), ...units, ...this.squad.groundUids(false)];
+    return line.map((uid, slot) => ({ uid, ...teamSpot(slot, line.length) }));
   }
 
-  private place(actor: Actor, spot: { x: number; y: number }): void {
+  /** Puts a fighter on its spot: position, depth order (zIndex = y), perspective scale and rear haze. */
+  place(actor: Actor, spot: Spot): void {
     actor.position.set(spot.x, spot.y);
     actor.zIndex = spot.y;
+    actor.scale.set(actor.layoutScale * spot.scale);
+    actor.setDepth(spot.depth);
   }
 
   /** Removes every fighter: a new run starts from an empty field. */
   clear(): void {
+    this.squad.clear();
+    this.perches.clear();
     for (const actor of this.actors.values()) this.actorLayer.removeChild(actor);
     this.actors.clear();
     this.enemyIds.clear();
@@ -136,15 +187,11 @@ export class BattleView extends Container {
     if (skill) actor.setCharge(0, skill.charge, false);
     this.actors.set(uid, actor);
     this.actorLayer.addChild(actor);
-    formation(this.content, state).forEach((member, slot, line) => {
-      const existing = this.actors.get(member.uid);
-      if (existing) this.place(existing, this.teamSpot(slot, line.length));
-    });
+    this.placeTeam(state);
   }
 
   /** Rebuilds the team from the authoritative state (called after every action has played out). */
   syncTeam(state: RunState): void {
-    const line = formation(this.content, state);
     for (const unit of state.team) {
       const def = this.content.units[unit.unitId];
       if (!def) continue;
@@ -156,8 +203,6 @@ export class BattleView extends Container {
         this.actorLayer.addChild(actor);
       }
       if (unit.hp > 0 && actor.dead) actor.revive();
-      const slot = line.findIndex((u) => u.uid === unit.uid);
-      if (slot >= 0) this.place(actor, this.teamSpot(slot, line.length));
       actor.setHp(unit.hp, maxHp(this.content, state, unit), unit.shield, false);
       actor.setLook(def.sprite, unit.tier);
       actor.setWeaponGlow(unit.equipment.weapon?.rarity ?? null);
@@ -165,8 +210,15 @@ export class BattleView extends Container {
       if (skill) actor.setCharge(unit.charge, skill.charge, false);
       actor.setTaunt(unit.taunt);
     }
+    this.placeTeam(state);
+    this.syncFamiliars(state);
     this.lastState = state;
     this.refreshInfo();
+  }
+
+  /** Familiars onto their heroes as the state has them (also mid-playback, after a craft or a move). */
+  syncFamiliars(state: RunState): void {
+    this.perches.sync(state, (uid) => this.actors.get(uid));
   }
 
   private watch(actor: Actor, uid: number): void {
@@ -226,16 +278,24 @@ export class BattleView extends Container {
     if (!def || this.actors.has(enemy.uid)) return;
     const big = this.isBig(enemy.monsterId);
     const slot = this.enemyCount++ % MAX_SLOTS;
-    const actor = new Actor(this.assets, this.tweener, def.sprite, -1, big ? LAYOUT.hpBar.bossWidth : LAYOUT.hpBar.width, UI_COLOR.hpEnemy);
+    const actor = new Actor(this.assets, this.tweener, monsterPrefix(def), -1, big ? LAYOUT.hpBar.bossWidth : LAYOUT.hpBar.width, UI_COLOR.hpEnemy);
+    actor.setBasePose(monsterRestPose(def));
     this.watch(actor, enemy.uid);
     if (def.skill) actor.setCharge(0, def.skill.charge, false);
     this.actors.set(enemy.uid, actor);
     this.enemyIds.set(enemy.uid, enemy.monsterId);
     this.actorLayer.addChild(actor);
-    this.place(actor, this.enemySpot(slot, slot + 1, this.bossFight));
-    if (big) actor.zIndex += BOSS_Z;
+    this.place(actor, enemySpot(slot, this.bossFight, MAX_SLOTS));
+    if (big) {
+      actor.zIndex += BOSS_Z;
+      actor.shadowGrow = TUNING.shadow.contact.bossGrow;
+    }
+    if (def.traits.includes('flying')) {
+      actor.flyer = true;
+      actor.groundY = actor.y;
+    }
     actor.setHp(enemy.hp, enemy.hp, 0, false);
-    await actor.enter(LAYOUT.battle.width + 140);
+    await (this.entrance?.(actor, enemy.monsterId) ?? actor.enter(LAYOUT.battle.width + 140));
   }
 
   /** Brings every fighter's HP bar in line with the state; puts back enemies a loaded run already had on the field. */
@@ -244,10 +304,12 @@ export class BattleView extends Container {
       if (enemy.hp > 0 && !this.actors.has(enemy.uid)) void this.addEnemy({ uid: enemy.uid, monsterId: enemy.monsterId, hp: enemy.hp });
       const actor = this.actors.get(enemy.uid);
       actor?.setHp(enemy.hp, enemy.maxHp, enemy.shield ?? 0, false);
-      if (enemy.elite && enemy.hp > 0) actor?.markElite(`${t('elite.tag')}: ${t(`elite.${enemy.elite}.name`)}`);
+      if (enemy.affixes && enemy.hp > 0) actor?.markElite(eliteLook(this.content, enemy.affixes), undefined, this.tagLayer);
       const skill = this.content.monsters[enemy.monsterId]?.skill;
       if (skill) actor?.setCharge(enemy.charge, skill.charge, false);
       if (enemy.enraged) actor?.setBasePose('enraged');
+      const def = this.content.monsters[enemy.monsterId];
+      if (def && enemy.phase2 && actor && actor.prefix !== monsterPrefix(def, true)) actor.setPrefix(monsterPrefix(def, true));
     }
     this.lastState = state;
     this.refreshInfo();

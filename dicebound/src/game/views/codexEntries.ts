@@ -46,6 +46,6 @@ function itemDetail(content: Content, item: ItemInstance): string {
     `${t(`slot.${item.slot}`)} · ${classText(content, item)}`,
     t('codex.item_main', { stat: t(`stat.${base.main}`), min: range.min, max: range.max, pct: rules.budgetPerLapPct }),
     t('codex.item_extras', { n: rules.extraStats[item.rarity], affix }),
-    t('codex.item_drops'),
+    t('codex.item_drops', { slot: t(`slot.${item.slot}`) }),
   ].join('\n');
 }

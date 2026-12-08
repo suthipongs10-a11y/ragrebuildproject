@@ -18,6 +18,7 @@
   "startGold": 30,
   "battleRoundsPerTurn": 4,
   "gateMaxRounds": 40,
+  "finalGateRetry": {"atkPctPerRetry": 20, "hpPctPerRetry": 20},
   "maxStars": 3,
   "upgradeCosts": [
     40,

@@ -1,0 +1,13 @@
+### 6. ภาพคัตอิน Hexweaver (นักเวทหญิง)
+
+**ไฟล์:** `portrait_mage.png` · **ผืนผ้าใบ:** 1024x1024 · **พื้นหลัง:** magenta · **ตัด:** ภาพเดี่ยวภาพเดียว ลบพื้นหลังด้วย chroma key สีม่วงแดง #FF00FF แล้วครอปตามตัวละคร
+
+**ใช้ทำอะไร:** แสดงเป็นภาพครึ่งตัวสไลด์เข้ามาตอนใช้อัลติเมตของทุกเส้นทางนักเวท โดยโค้ดจะใส่สีประจำเส้นทางทับเพิ่มเอง ภาพนี้จึงต้องเป็นแสงโทนอุ่นกลางๆ
+
+**แนบรูปอ้างอิง:** `char_mage_t1_sheet.png` (สไปรต์ฮีโร่ Hexweaver) พร้อมรูปสไตล์เกม เพื่อให้หน้าตาและชุดตรงกับในเกม
+
+```
+Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark outline, soft top-left light, matching the attached style reference. Cut-in bust portrait of the game's mage hero "Hexweaver", matching the attached character sprite sheet exactly in face, hair and outfit: a young witch with a wide purple pointed hat with a gold band studded with tiny round dice-pip dots, long flowing purple hair, a purple-and-gold robe with a high collar and a billowing cape, holding a wooden staff topped with a glowing blue-violet orb that has a warm white-gold core. Dynamic three-quarter view, waist-up, casting pose: one hand thrust forward toward the viewer with the palm open and fingers spread, the other hand gripping the staff, a determined confident smile, bright eyes. Warm white-gold magic light rises from below and softly lights her chin, cheeks and the underside of the hat brim, balanced by the soft top-left key light. The lighting is neutral-warm and not tinted toward any single element. Her cape, hair and hat tip are blown sideways by a magical wind, with a few small gold sparkles and tiny dice-pip dots drifting around the open hand. Strong readable silhouette, expressive face, bold dark outline, rich shading, the whole figure fully inside the frame with a little empty space around it. Keep the subject's colours to purples, violets, golds, warm skin tones and browns, with no pink. Background pure flat magenta #FF00FF, no gradient, no shadow on the background, no magenta anywhere in the subject. No text, letters or numbers.
+```
+
+**ตรวจหลังได้ภาพ:** (1) เทียบหน้า ทรงผม สีผม และหมวกกับสไปรต์ในเกมว่าเป็นคนเดียวกัน ถ้าต่างมากให้สร้างใหม่โดยย้ำการแนบ `char_mage_t1_sheet.png` (2) ลูกแก้วบนไม้เท้าต้องเป็นม่วงน้ำเงินกับแกนทองขาว ไม่เอนไปทางชมพู และต้องไม่มีสีชมพูหรือม่วงแดงในตัวละคร ไม่งั้นตอนลบพื้นหลังจะกินเนื้อภาพ (3) แสงต้องเป็นโทนอุ่นกลางๆ ไม่ติดสีธาตุใดธาตุหนึ่ง (4) มือที่ยื่น ไม้เท้า และปลายหมวกต้องอยู่ในกรอบครบ และพื้นหลังต้องเป็นสีเรียบสีเดียว ไม่มีเงาหรือไล่เฉด ถ้าไม่ผ่านให้สร้างใหม่

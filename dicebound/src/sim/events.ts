@@ -1,15 +1,23 @@
 import type { CharmHook, CharmRule } from '../data/charmSchema';
 import type { Rarity } from '../data/gameSchema';
-import type { Combo, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
+import type { Combo, DustId, ElitePlan, ItemInstance, ItemSlot, RewardOption, ShopOffer, Wind } from './types';
+import type { TideEvent } from './tideEvents';
+import type { RoamerEvent } from './roamerEvents';
+import type { SpiritEvent } from './spiritEvents';
+import type { FamiliarEvent } from './familiarTypes';
+import type { PathEvent } from './pathTypes';
 
-/** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, or the bazaar. */
-export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm';
+/** Where an item came from: a landing (its tile chance, or a combo), a won wave or gate, the bazaar, a charm, or a Glimmerhare gift. */
+export type DropSource = 'tile' | 'combo' | 'wave' | 'gate' | 'shop' | 'charm' | 'gift';
 
 export type Side = 'team' | 'enemy';
 
+/** Where dust found off the forge came from. */
+export type DustGainSource = 'shatter' | 'slag_vent' | 'kill' | 'pearl_bed' | 'elite' | 'bounty' | 'spirit';
+
 /** Which version of a skill went off: a caster with a legendary weapon adds an extra effect, a mythic weapon casts the ultimate. */
 export type SkillTier = 'normal' | 'legendary' | 'mythic';
-export type SkillLevelSource = 'recruit_tile' | 'triple' | 'shop' | 'charm';
+export type SkillLevelSource = 'recruit_tile' | 'triple' | 'shop' | 'charm' | 'spirit';
 
 /** Enough for a view to put the enemy on screen without reading the state. */
 export interface SpawnedEnemy {
@@ -19,6 +27,11 @@ export interface SpawnedEnemy {
 }
 
 export type GameEvent =
+  | TideEvent
+  | RoamerEvent
+  | SpiritEvent
+  | FamiliarEvent
+  | PathEvent
   | { type: 'RunStarted'; seed: number }
   | { type: 'DiceRolled'; value: number; crit: boolean; source: 'roll' | 'reroll' | 'forced' | 'warp'; face: string | null }
   | { type: 'ForceDiceChanged'; delta: number; total: number }
@@ -44,6 +57,8 @@ export type GameEvent =
   | { type: 'TilePlaced'; index: number; tileId: string }
   | { type: 'FacePlaced'; face: number; faceId: string }
   | { type: 'WipePrevented'; shieldsLeft: number }
+  /** The final gate was lost with a heart to spare: its guardian is fought again at once. */
+  | { type: 'FinalGateRetry'; hearts: number; retry: number; atkPct: number; hpPct: number }
   | { type: 'PoisonApplied'; uid: number; stacks: number }
   | { type: 'PoisonTick'; uid: number; damage: number }
   | { type: 'MonsterSummoned'; source: number; enemy: SpawnedEnemy }
@@ -58,7 +73,7 @@ export type GameEvent =
   | { type: 'RollCombo'; kind: Combo; values: number[] }
   | { type: 'TeamShielded'; amounts: Array<{ uid: number; amount: number }> }
   | { type: 'TileChained'; from: number; to: number; share: number }
-  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' | 'sell' }
+  | { type: 'GoldChanged'; delta: number; total: number; reason: 'tile' | 'gamble' | 'kill' | 'stolen' | 'upgrade' | 'shop' | 'interest' | 'effect' | 'reroll' | 'camp' | 'jackpot' | 'sell' | 'bounty' | 'wanderer' }
   | { type: 'UnitRecruited'; uid: number; unitId: string; hp: number }
   | { type: 'UnitXpGained'; uid: number; xp: number }
   | { type: 'UnitTierUp'; uid: number; tier: number }
@@ -69,7 +84,8 @@ export type GameEvent =
   | { type: 'GambleResolved'; won: boolean }
   | { type: 'TileUpgraded'; index: number; stars: number }
   | { type: 'SynergyActivated'; id: string; tier: number }
-  | { type: 'WaveSpawned'; enemies: SpawnedEnemy[]; nextWave: string[] }
+  /** `nextElites`: only present when the announced wave carries elites. */
+  | { type: 'WaveSpawned'; enemies: SpawnedEnemy[]; nextWave: string[]; nextElites?: ElitePlan[] }
   | { type: 'GateFightStarted'; kind: 'elite' | 'boss'; enemies: SpawnedEnemy[] }
   | { type: 'RoundStarted'; round: number }
   /** `crit`: a critical hit from a unit's crit stat (only set when true). */
@@ -82,6 +98,19 @@ export type GameEvent =
   | { type: 'ItemUnequipped'; uid: number; slot: ItemSlot; item: ItemInstance }
   /** `auto`: sold because the inventory overflowed. */
   | { type: 'ItemSold'; item: ItemInstance; gold: number; auto: boolean }
+  /** An item was melted down into `amount` dust of kind `dust`. */
+  | { type: 'ItemSmelted'; item: ItemInstance; dust: DustId; amount: number }
+  /** `uid`: the unit wearing the item, null when it was in the bag; `spent`: dust paid (of the item's slot kind). */
+  | { type: 'ItemUpgraded'; before: ItemInstance; after: ItemInstance; uid: number | null; dust: DustId; spent: number }
+  /** A helper was crafted (`stars` 1) or starred up; `spent`: the dust paid. */
+  | { type: 'HelperCrafted'; helperId: string; stars: number; spent: Partial<Record<DustId, number>> }
+  | { type: 'HelperDismissed'; helperId: string }
+  /** Helpers take the field at a fight's start, at full HP; their hits, heals and deaths use the unit events. */
+  | { type: 'HelpersSummoned'; helpers: Array<{ uid: number; helperId: string; hp: number; stars: number }> }
+  /** The fight was lost: the helpers still standing leave the field. */
+  | { type: 'HelpersLeft'; uids: number[] }
+  /** A helper uses its `special` this round; the hits, shields or heals of it follow as their own events. */
+  | { type: 'HelperSpecial'; uid: number; helperId: string; round: number }
   | { type: 'SkillChosen'; uid: number; skillId: string }
   | { type: 'UnitHealed'; source: number; target: number; amount: number }
   | { type: 'UnitDied'; side: Side; uid: number }
@@ -103,12 +132,42 @@ export type GameEvent =
   | { type: 'RunEnded'; result: 'won' | 'lost' }
   /** Hell: the run modifiers rolled for this run, right after RunStarted. */
   | { type: 'RunModifiers'; ids: string[] }
-  /** A wave monster turned elite (after its WaveSpawned); `shield`: what its trait put up (0 = none), `hp`: its HP with the elite bonus. */
-  | { type: 'EliteAppeared'; uid: number; trait: string; hp: number; shield: number }
+  /** A wave monster came as an elite (after its WaveSpawned): its affixes, and its HP and attack with the elite bonus. */
+  | { type: 'EliteAppeared'; uid: number; affixes: string[]; hp: number; atk: number }
+  /** An elite affix went off (`warn`: a summoner announcing its call for next round). The effect's own events follow. */
+  | { type: 'EliteAffixTriggered'; uid: number; affix: string; warn?: true }
+  /** An elite died: the dust and gold it paid on top of its bounty. */
+  | { type: 'EliteSlain'; uid: number; affixes: string[]; dust: DustId; amount: number; gold: number }
   /** Monsters entering the field behind a shield (run modifier), after their spawn event. */
   | { type: 'EnemyShielded'; amounts: Array<{ uid: number; amount: number }> }
   /** A boss dropped below its phase threshold: from now on it casts `skillId` with a smaller gauge. */
   | { type: 'BossPhaseShift'; uid: number; skillId: string; charge: number }
+  /** Frostcrust: these tiles froze as the lap began (`faded`: molten tiles left unused from the lap before, now gone). */
+  | { type: 'TilesFrozen'; indices: number[]; faded: number[] }
+  /** A frozen tile was landed on: its effect and drop were skipped, it shattered for dust and turned molten. */
+  | { type: 'TileShattered'; index: number; dust: DustId; amount: number }
+  /** A molten tile was landed on: its gifts and drops came `multiplier` times; it is plain again. */
+  | { type: 'TileMoltenUsed'; index: number; multiplier: number }
+  /** Board burn (molten landing or a slag vent); never lethal, capped per lap. */
+  | { type: 'BoardBurn'; source: 'molten' | 'slag_vent'; amounts: Array<{ uid: number; amount: number }> }
+  | { type: 'SlagVentResolved'; won: boolean }
+  /** Dust found off the forge: a shattered tile, a slag vent, or a monster that drops it when killed. */
+  | { type: 'DustGained'; dust: DustId; amount: number; source: DustGainSource }
+  /** A monster made off with dust (`uid`: the thief). */
+  | { type: 'DustStolen'; uid: number; dust: DustId; amount: number }
+  /** A monster left the field alive (no bounty, no death). */
+  | { type: 'MonsterFled'; uid: number }
+  | { type: 'UnitChilled'; uid: number; pct: number; rounds: number }
+  /** A rally raised a monster's attack bonus to `atkBonusPct`. */
+  | { type: 'EnemyRallied'; uid: number; atkBonusPct: number }
+  /** Burn damage past armor and shields: a monster's burn skill or a burning pool. */
+  | { type: 'UnitBurned'; uid: number; damage: number; source: 'skill' | 'pool' }
+  /** A burning pool now lies on the field (laid or refreshed by the dead monster `uid`). */
+  | { type: 'PoolLaid'; uid: number; maxHpPct: number; rounds: number }
+  /** A monster's plates changed: one swallowed a hit, one grew back, or all broke in its phase change. */
+  | { type: 'PlatesChanged'; uid: number; plates: number; reason: 'block' | 'regen' | 'break' }
+  /** A boss (mechanics.phase2BelowPct) entered phase 2: the view's awakening moment. */
+  | { type: 'BossPhaseChanged'; uid: number; monsterId: string; phase: 2 }
   /** After RunEnded, for every finished run: the currency it banks (the app layer adds it to the profile). */
   | { type: 'RunReward'; shards: number; breakdown: RunRewardBreakdown };
 

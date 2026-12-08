@@ -1,4 +1,5 @@
-import { Container, Graphics, type Text } from 'pixi.js';
+import { Container, Graphics, NineSliceSprite, Rectangle, Texture, type Text } from 'pixi.js';
+import { realFrame } from '../../artStore';
 import { prefersReducedMotion } from '../../anim/tuning';
 import { backOut, easeIn, easeOut, type Tweener } from '../../anim/tween';
 import { UI_COLOR } from '../../theme';
@@ -24,6 +25,9 @@ interface Line {
  */
 export class StatToast extends Container {
   private readonly back = new Graphics();
+  /** `ui_stat_toast_gain` / `_loss` behind the lines; the drawn box above is the fallback. */
+  private plate: NineSliceSprite | null = null;
+  private plateTex: Texture | null = null;
   private readonly lines: Line[] = [];
   private readonly sparks: Graphics[] = [];
   private nextSpark = 0;
@@ -53,16 +57,26 @@ export class StatToast extends Container {
     const calm = prefersReducedMotion();
     const allUp = changes.every((c) => c.diff > 0);
     const allDown = changes.every((c) => c.diff < 0);
-    let width: number = T.w;
+    let textW = 0;
     changes.forEach((c, i) => {
       const line = this.lineAt(i);
       const up = c.diff > 0;
       line.text.text = `${up ? '▲' : '▼'} ${c.label} ${up ? '+' : ''}${num(c.diff)}${c.suffix}`;
       line.text.style.fill = up ? INV.statAnim.up : INV.statAnim.down;
-      width = Math.max(width, line.text.width + T.pad * 2);
+      textW = Math.max(textW, line.text.width);
     });
-    const height = T.pad * 2 + changes.length * T.lineH;
-    this.back.clear().roundRect(0, 0, width, height, T.radius).fill({ color: T.back, alpha: T.backAlpha }).stroke({ width: 5, color: allUp ? INV.statAnim.up : allDown ? INV.statAnim.down : UI_COLOR.panelLine });
+    // Mixed changes take the plate of the first line (the net direction); the lines keep their own colours.
+    const art = realFrame(changes[0] && changes[0].diff > 0 ? 'ui_stat_toast_gain' : 'ui_stat_toast_loss');
+    const P = T.plate;
+    const k = art ? Math.max(P.scale, textW / (P.w - P.left - P.right)) : 1;
+    const width = art ? P.w * k : Math.max(T.w, textW + T.pad * 2);
+    const inset = art ? P.left * k : T.pad;
+    const top = art ? P.top * k + P.gap : T.pad;
+    const height = art ? top + changes.length * T.lineH + P.bottom * k : T.pad * 2 + changes.length * T.lineH;
+    this.back.clear();
+    if (art) this.showPlate(art, k, height / k);
+    else this.back.roundRect(0, 0, width, height, T.radius).fill({ color: T.back, alpha: T.backAlpha }).stroke({ width: 5, color: allUp ? INV.statAnim.up : allDown ? INV.statAnim.down : UI_COLOR.panelLine });
+    if (this.plate) this.plate.visible = !!art;
     this.lines.forEach((line, i) => (line.box.visible = i < changes.length));
     for (const s of this.sparks) s.visible = false;
     this.position.set(T.x, T.y);
@@ -71,10 +85,10 @@ export class StatToast extends Container {
     changes.forEach((c, i) => {
       const line = this.lineAt(i);
       const up = c.diff > 0;
-      const y = T.pad + i * T.lineH;
-      line.glow.clear().roundRect(-8, 2, width - T.pad * 2 + 16, T.lineH - 6, 10).fill(up ? T.fx.gold : INV.statAnim.down);
+      const y = top + i * T.lineH;
+      line.glow.clear().roundRect(-8, 2, width - inset * 2 + 16, T.lineH - 6, 10).fill(up ? T.fx.gold : INV.statAnim.down);
       line.glow.alpha = 0;
-      line.box.position.set(T.pad, y);
+      line.box.position.set(inset, y);
       line.box.alpha = 1;
       if (calm) return;
       line.box.alpha = 0;
@@ -82,11 +96,11 @@ export class StatToast extends Container {
         if (run !== this.run) return;
         void this.tweener.run(T.fx.slide, (v) => {
           if (run !== this.run) return;
-          line.box.x = T.pad - T.fx.from * (1 - v);
+          line.box.x = inset - T.fx.from * (1 - v);
           line.box.alpha = Math.min(1, v * 2);
         }, backOut);
         void this.tweener.run(T.fx.flash, (v) => run === this.run && (line.glow.alpha = T.fx.flashAlpha * (1 - v)), easeOut);
-        for (let k = 0; k < T.fx.perLine; k++) this.spark(run, up, T.pad + ((k + 0.5) / T.fx.perLine) * (width - T.pad * 2), y + T.lineH / 2, k);
+        for (let n = 0; n < T.fx.perLine; n++) this.spark(run, up, inset + ((n + 0.5) / T.fx.perLine) * (width - inset * 2), y + T.lineH / 2, n);
       });
     });
     const drift = allDown ? T.fx.drift : -T.fx.drift;
@@ -100,6 +114,21 @@ export class StatToast extends Container {
       .then(() => {
         if (run === this.run) this.visible = false;
       });
+  }
+
+  /** Lays the plate behind the lines: scaled uniformly by `k`, with only its middle stretching down to `rows` texture rows. */
+  private showPlate(art: Texture, k: number, rows: number): void {
+    const P = INV.statToast.plate;
+    if (this.plateTex !== art || !this.plate) {
+      this.plate?.destroy();
+      const cut = new Texture({ source: art.source, frame: new Rectangle(art.frame.x + P.x, art.frame.y, P.w, art.height) });
+      this.plate = new NineSliceSprite({ texture: cut, leftWidth: P.left, rightWidth: P.right, topHeight: P.top, bottomHeight: P.bottom });
+      this.plateTex = art;
+      this.addChildAt(this.plate, 1);
+    }
+    this.plate.scale.set(k);
+    this.plate.width = P.w;
+    this.plate.height = Math.max(P.top + P.bottom + 1, rows);
   }
 
   private lineAt(i: number): Line {

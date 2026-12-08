@@ -3,20 +3,30 @@ import { playRound } from './battle';
 import { applyTile, placeHazards, upgradeCost } from './board';
 import { resolveCombo } from './combos';
 import { gateDrop, waveDrop } from './drops';
-import { offerReward } from './extras';
+import { bossRelic, offerReward } from './extras';
 import { applyInstant, changeGold } from './instant';
-import { critMultiplier, mod, rerollsPerLap } from './mods';
+import { critMultiplier, flag, mod, rerollsPerLap } from './mods';
 import type { Rng } from './rng';
 import { freshTurn } from './run';
 import { drawOmen } from './rarity';
 import { reviveTeam } from './team';
+import { clearField, fieldHelpers, helpersLeave } from './helperField';
+import { clearFamiliars, fieldFamiliars } from './familiarField';
 import { offerCharm, offersAfterGate } from './charmOffer';
 import { charmLaps, runLaps, runReward } from './difficulty';
 import { flashRule, ruleValue } from './charmRules';
 import { fireCharms, startLapCharms } from './charms';
 import type { GameEvent, Phase, RunState } from './types';
-import { drawWave, lapDef, spawnGate, spawnNextWave } from './waves';
+import { drawNextWave, lapDef, retryPct, spawnGate, spawnNextWave } from './waves';
 import { moveSteps, startLapWind } from './wind';
+import { countMoltenAtGate, startLapFrost } from './frostcrust';
+import { drawTideOmen, walk } from './tide';
+import { startLapTide, sweepTarget, tideAfterTurn } from './tideBoard';
+import { roamersAfterTurn, roamersBeforeFight, roamersLanded, roamersPassed, roamersStartLap, type PawnMove } from './roamers';
+import type { ClaimVia } from './roamerTypes';
+import { openSpiritGift } from './gifts';
+import { pathsFightEnd, pathsFightStart, primePathSynergies } from './pathField';
+import { openPathChoice } from './paths';
 
 const PERCENT = 100;
 
@@ -45,6 +55,7 @@ export function rollDie(content: Content, state: RunState, rng: Rng, source: 'ro
   if (value !== natural) flashRule(content, state, 'roll_shift', events);
   setRoll(content, state, value, source, events);
   drawOmen(state, rng);
+  drawTideOmen(content, state, rng);
 }
 
 /** Ends the run and books its currency (RunReward follows RunEnded for every finished run). */
@@ -69,10 +80,12 @@ function loseHeart(content: Content, state: RunState, events: GameEvent[]): void
   else reviveTeam(content, state, events);
 }
 
-/** The fight at the gate runs to a result: this is the lap's exam. */
-function fightGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
-  spawnGate(content, state, rng, events);
-  const kind = lapDef(content, state).gate.kind;
+/** One fight against the lap's guardian, from spawn to clean-up; true when the team won it. */
+function gateBattle(content: Content, state: RunState, rng: Rng, events: GameEvent[]): boolean {
+  spawnGate(content, state, events);
+  fieldHelpers(content, state, events);
+  fieldFamiliars(content, state, events);
+  pathsFightStart(content, state, true, events);
   let won = false;
   for (let round = 1; round <= content.rules.gateMaxRounds; round++) {
     const outcome = playRound(content, state, round, events, rng);
@@ -81,29 +94,55 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
     break;
   }
   events.push({ type: 'GateFightEnded', won });
+  if (!won) helpersLeave(state, events);
+  clearField(state);
+  clearFamiliars(state);
+  pathsFightEnd(state, events);
+  return won;
+}
+
+/** The fight at the gate runs to a result: this is the lap's exam. */
+function fightGate(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  countMoltenAtGate(content, state);
+  const kind = lapDef(content, state).gate.kind;
+  const finalGate = state.lap >= runLaps(content, state).length;
+  let won = gateBattle(content, state, rng, events);
+  // The final gate has no lap after it to recover in, so each heart left buys another go at its guardian.
+  while (!won) {
+    loseHeart(content, state, events);
+    if (state.phase === 'ended') {
+      delete state.gateRetry;
+      return;
+    }
+    if (!finalGate) break;
+    state.gateRetry = (state.gateRetry ?? 0) + 1;
+    events.push({ type: 'FinalGateRetry', hearts: state.hearts, retry: state.gateRetry, ...retryPct(content, state) });
+    won = gateBattle(content, state, rng, events);
+  }
+  delete state.gateRetry;
   if (won) fireCharms(content, state, rng, 'gateWon', {}, events);
   if (won) applyInstant(content, state, { kind: 'force_die', value: content.rules.forceDicePerGateWon + mod(content, state, 'forceDicePerGate') }, 'effect', events);
-  else {
-    loseHeart(content, state, events);
-    if (state.phase === 'ended') return;
-  }
-  if (state.lap >= runLaps(content, state).length) {
-    // A lost final gate still ends the run: there is no lap left to recover in.
-    endRun(content, state, won ? 'won' : 'lost', events);
+  if (finalGate) {
+    endRun(content, state, 'won', events);
     return;
   }
   // The guardian's treasure is rolled at the strength of the lap it guarded.
   if (won) gateDrop(content, state, rng, kind, events);
+  if (won && kind === 'boss') bossRelic(content, state, rng, events);
   state.lap++;
-  state.rerollsLeft = rerollsPerLap(content, state);
+  // Rerolls the purse paid on the move that passed the gate are kept: the claim would otherwise be wasted.
+  state.rerollsLeft = rerollsPerLap(content, state) + (state.turnState.bountyRerolls ?? 0);
   state.paidRerolls = 0;
   events.push({ type: 'LapStarted', lap: state.lap });
   startLapWind(content, state, rng, events);
   startLapCharms(content, state, rng, events);
   placeHazards(content, state, rng, events);
-  const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
+  startLapFrost(content, state, rng, events);
+  startLapTide(content, state, events);
+  roamersStartLap(content, state, rng, true, events);
+  const interest = flag(content, state, 'noInterest') ? 0 : Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
   changeGold(content, state, interest, 'interest', events, false);
-  state.nextWave = drawWave(content, state, rng);
+  drawNextWave(content, state, rng);
   spawnNextWave(content, state, rng, events);
   if (won) offerReward(content, state, rng, events);
   // The charm is picked first; the camp drawn above waits for it (see charmOffer.closeOffer).
@@ -112,6 +151,16 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
 
 /** The auto-battle that closes every turn. */
 function fightWave(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  fieldHelpers(content, state, events);
+  fieldFamiliars(content, state, events);
+  pathsFightStart(content, state, false, events);
+  waveRounds(content, state, rng, events);
+  clearField(state);
+  clearFamiliars(state);
+  pathsFightEnd(state, events);
+}
+
+function waveRounds(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   for (let round = 1; round <= content.rules.battleRoundsPerTurn; round++) {
     const outcome = playRound(content, state, round, events, rng);
     if (outcome === 'enemiesDead') {
@@ -121,6 +170,7 @@ function fightWave(content: Content, state: RunState, rng: Rng, events: GameEven
       return;
     }
     if (outcome === 'teamDead') {
+      helpersLeave(state, events);
       loseHeart(content, state, events);
       return;
     }
@@ -130,6 +180,7 @@ function fightWave(content: Content, state: RunState, rng: Rng, events: GameEven
 /** Fight, clean up the turn, and hand control back (to the next roll, or to a reward choice). */
 export function finishTurn(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   state.phase = 'roll';
+  roamersBeforeFight(content, state, rng, events);
   if (state.turnState.passedGate) fightGate(content, state, rng, events);
   else fightWave(content, state, rng, events);
   for (const unit of state.team) {
@@ -141,6 +192,29 @@ export function finishTurn(content: Content, state: RunState, rng: Rng, events: 
   if ((state.phase as Phase) === 'ended') return;
   state.turnState = freshTurn();
   state.turn++;
+  if (tideAfterTurn(content, state, events)) sweepPawn(content, state, rng, events);
+  roamersAfterTurn(content, state, rng, events);
+}
+
+/** The flood came in under the pawn: it is carried ahead (see sweepTarget) and that tile resolves, with no fight after. */
+function sweepPawn(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  const to = sweepTarget(content, state);
+  if (to === null) return;
+  events.push({ type: 'PawnSwept', from: state.position, to });
+  state.position = to;
+  applyTile(content, state, rng, events, null, 'swept');
+}
+
+/** After the landing (and a hare's or a spirit's gifts): the bazaar if one opened, otherwise on to the upgrade or the fight. */
+export function continueTurn(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+  if (state.shop.length > 0) state.phase = 'shop';
+  else afterTile(content, state, rng, events);
+}
+
+/** How the roll in effect was come by, when the move itself does not say (a plain move: rolled or rerolled). */
+function rollVia(state: RunState): ClaimVia {
+  const rerolled = state.turnState.rerolled;
+  return rerolled === 'free' ? 'reroll' : rerolled === 'paid' ? 'paidReroll' : 'roll';
 }
 
 /** After the tile (and any shopping): offer the upgrade if it is affordable, otherwise fight. */
@@ -154,18 +228,25 @@ export function afterTile(content: Content, state: RunState, rng: Rng, events: G
  * Moves by the roll in effect (a nudge or force die has already set it) plus the wind. `counts` is false for a
  * warp, which neither makes nor breaks a roll combo. Combos and charms read the die value, not the steps walked.
  */
-export function movePawn(content: Content, state: RunState, rng: Rng, events: GameEvent[], counts = true): void {
+export function movePawn(content: Content, state: RunState, rng: Rng, events: GameEvent[], counts = true, via: ClaimVia = rollVia(state)): void {
   const roll = state.turnState.roll;
   if (roll === null) throw new Error('no roll to move with');
   const steps = moveSteps(content, state, roll);
   const from = state.position;
-  const size = state.board.length;
-  state.turnState.passedGate = from + steps >= size;
-  state.position = (from + steps) % size;
+  // Over the tiles above water (a tide map's flood skips its shoals); elsewhere plain steps.
+  const route = walk(content, state, from, steps);
+  state.turnState.passedGate = route.passedGate;
+  state.position = route.to;
   events.push({ type: 'PawnMoved', from, to: state.position, steps, passedGate: state.turnState.passedGate });
+  const move: PawnMove = { route, roll, steps, via };
+  roamersPassed(content, state, rng, move, events);
   fireCharms(content, state, rng, 'move', { value: counts ? roll : null }, events);
-  const combo = resolveCombo(content, state, counts ? roll : null, events, rng);
+  const combo = resolveCombo(content, state, counts ? roll : null, events, rng, via);
+  primePathSynergies(content, state, counts ? roll : null, combo, events);
+  const molten = state.board[state.position]?.frost === 'molten';
   applyTile(content, state, rng, events, combo);
-  if (state.shop.length > 0) state.phase = 'shop';
-  else afterTile(content, state, rng, events);
+  roamersLanded(content, state, rng, move, molten, events);
+  // A caught hare's gifts are picked first, then a spirit's blessings, then a path that came due (apply.ts goes on
+  // with the turn after the last pick).
+  if (state.phase !== 'gift' && !openSpiritGift(content, state, events) && !openPathChoice(content, state, 'continue', events)) continueTurn(content, state, rng, events);
 }

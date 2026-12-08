@@ -1,10 +1,16 @@
 import type { Content } from '../data/content';
 import { chargeEnemy } from './charge';
+import { affixSummon } from './eliteAffixes';
 import { bossRegen, extraPoison } from './elites';
 import { changeGold } from './instant';
 import { tryEnemyCast } from './skills';
-import { enemyAttack, enemyTarget, hitUnit, livingEnemies, monsterDef, summon } from './strike';
+import { mechanicsTurn } from './mechanics';
+import { reachTurn } from './reachMechanics';
+import { enemyPick, hitHelper, isFieldHelper, livingHelpers } from './helperField';
+import { enemyAttack, hitUnit, livingEnemies, monsterDef, summon } from './strike';
 import { formation, poisonUnit } from './team';
+import { mendEnemy } from './pathEffects';
+import { frozenSkip } from './pathField';
 import type { EnemyState, GameEvent, RunState } from './types';
 
 export { hitUnit, livingEnemies, woundEnemy } from './strike';
@@ -19,6 +25,26 @@ function trySummon(content: Content, state: RunState, enemy: EnemyState, events:
   return true;
 }
 
+/**
+ * A summoner elite: the round before its call it announces it (while there is room for a minion), then on its beat
+ * calls copies of its minion up to the affix's cap. Returns true when the call used its turn.
+ */
+function eliteSummon(content: Content, state: RunState, enemy: EnemyState, events: GameEvent[]): boolean {
+  const call = affixSummon(content, enemy);
+  if (!call) return false;
+  const { affix, rule, minion } = call;
+  const alive = (): number => livingEnemies(state).filter((e) => e.monsterId === minion).length;
+  const room = (): boolean => alive() < rule.max && livingEnemies(state).length < content.rules.maxEnemies;
+  if (enemy.age % rule.every === rule.every - 1) {
+    if (room()) events.push({ type: 'EliteAffixTriggered', uid: enemy.uid, affix: affix.id, warn: true });
+    return false;
+  }
+  if (enemy.age % rule.every !== 0 || !room()) return false;
+  events.push({ type: 'EliteAffixTriggered', uid: enemy.uid, affix: affix.id });
+  for (let i = 0; i < rule.count && room(); i++) summon(content, state, enemy, minion, events);
+  return true;
+}
+
 /** Heal an ally or attack — whichever its kind does this round. */
 function normalAction(content: Content, state: RunState, enemy: EnemyState, atk: number, events: GameEvent[]): void {
   const def = monsterDef(content, enemy);
@@ -29,15 +55,18 @@ function normalAction(content: Content, state: RunState, enemy: EnemyState, atk:
       .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp || a.uid - b.uid)[0];
     if (hurt) {
       const amount = Math.min(hurt.maxHp - hurt.hp, Math.round(def.healAllies));
-      hurt.hp += amount;
-      events.push({ type: 'EnemyHealed', source: enemy.uid, target: hurt.uid, amount });
+      mendEnemy(content, state, enemy, hurt, amount, events);
       return;
     }
   }
-  const target = enemyTarget(line, def.traits.includes('flying'), true);
+  const target = enemyPick(content, state, line, def.traits.includes('flying'), true);
   if (!target) return;
-  hitUnit(content, state, enemy, target, atk, false, events);
-  poisonUnit(content, target, (def.poison ?? 0) + extraPoison(content, state, enemy), events);
+  // Helpers take the blow but no poison.
+  if (isFieldHelper(target)) hitHelper(content, enemy, target, atk, false, events);
+  else {
+    hitUnit(content, state, enemy, target, atk, false, events);
+    poisonUnit(content, target, (def.poison ?? 0) + extraPoison(content, state), events);
+  }
   if (def.stealGold !== undefined) changeGold(content, state, -def.stealGold, 'stolen', events);
 }
 
@@ -46,18 +75,32 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
   const def = monsterDef(content, enemy);
   const line = formation(content, state);
   if (line.length === 0) return;
+  // A Frozen monster (paths) loses the whole turn, its clock included.
+  if (frozenSkip(content, state, enemy, events)) return;
   bossRegen(content, state, enemy, events);
   const atk = enemyAttack(content, state, enemy);
   enemy.age++;
+  // Stuns, the toll and the dive come first (reachMechanics.ts); a stunned or surfacing monster does nothing else.
+  const reach = reachTurn(content, state, enemy, events);
+  if (reach === 'lost') return;
+  // Periodic moves (monster mechanics) keep their own beat; a boss busy with its special only makes the free ones.
+  const specialDue = def.special !== undefined && (enemy.windingUp || enemy.age % def.special.period === def.special.period - 1);
+  const turnUsed = mechanicsTurn(content, state, enemy, events, specialDue || reach === 'dived');
+  if (reach === 'dived') return;
 
   if (def.special) {
     if (enemy.windingUp) {
       enemy.windingUp = false;
       events.push({ type: 'BossSpecial', uid: enemy.uid });
       // A front special lands where a plain attack would (a taunt still pulls it).
-      const front = def.special.target === 'front' ? enemyTarget(line, false, true) : undefined;
-      for (const target of front ? [front] : line) {
-        hitUnit(content, state, enemy, target, atk * def.special.damageMultiplier, true, events);
+      const front = def.special.target === 'front' ? enemyPick(content, state, line, false, true) : undefined;
+      const raw = atk * def.special.damageMultiplier;
+      for (const target of front ? [front] : [...line, ...livingHelpers(state)]) {
+        if (isFieldHelper(target)) {
+          hitHelper(content, enemy, target, raw, true, events);
+          continue;
+        }
+        hitUnit(content, state, enemy, target, raw, true, events);
         poisonUnit(content, target, def.special.poison ?? 0, events);
       }
       return;
@@ -69,8 +112,9 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
       return;
     }
   }
+  if (turnUsed || enemy.hp <= 0) return;
   // A summon keeps its beat; the skill waits for the next turn.
-  if (!trySummon(content, state, enemy, events)) {
+  if (!trySummon(content, state, enemy, events) && !eliteSummon(content, state, enemy, events)) {
     if (tryEnemyCast(content, state, enemy, events)) return;
     normalAction(content, state, enemy, atk, events);
   }

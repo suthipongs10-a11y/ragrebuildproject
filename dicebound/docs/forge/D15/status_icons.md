@@ -1,0 +1,11 @@
+### 9. ไอคอนสถานะ (Scorch / Frozen / Brand / Vigil / Chill)
+
+**ไฟล์:** `ui_status_icons_paths.png` · **ผืนผ้าใบ:** 1536x512 · **พื้นหลัง:** magenta · **ตัด:** slice 5x1 เป็น status_scorch, status_frozen, status_brand, status_vigil, status_chill (ซ้ายไปขวา)
+
+**ใช้ทำอะไร:** ไอคอนสถานะดวงเล็กที่ลอยอยู่เหนือศัตรูหรือพันธมิตร แสดงเล็กสุดประมาณ 28 px จึงต้องเป็นรูปทรงหนา ตัดเส้นขอบชัด และอ่านออกในพริบตา
+
+```
+Chunky high-detail 16-bit style pixel art, warm storybook fantasy, clean dark outline, soft top-left light, matching the attached style reference. A sheet of exactly 5 status icons in one row, equal cells, same size and outline weight, each centred, clear gaps between them, each icon bold and chunky with a thick dark outline and a simple strong silhouette that stays readable when shrunk to 28 pixels. From left to right: 1) scorch, a bright orange flame with a yellow core and a small glowing smouldering ember at its base, with two tiny ember dots drifting up beside it; 2) frozen, a faceted block of pale cyan ice crystal with clear bright highlight facets and a white glint on its top-left edge, with a faint pattern of three round dice pips frozen inside; 3) brand, a round wax seal in deep crimson red with a gold rim, stamped with a simple golden sun of short rays at its centre, small molten wax edges at the bottom; 4) vigil, a small lit candle of cream wax in a tiny brass dish, with a warm yellow flame and a soft round golden halo of light around it; 5) chill, a pale icy blue snowflake with six sturdy arms and a small downward arrow of frost beneath it, in white and light blue. Keep the five icons clearly different in colour and shape: orange, cyan, crimson and gold, warm yellow, pale blue. Background pure flat magenta #FF00FF, no gradient, no shadow on the background, no magenta anywhere in the subject. No text, letters or numbers.
+```
+
+**ตรวจหลังได้ภาพ:** 1) ต้องมีไอคอนครบ 5 ดวงเรียงแถวเดียว ขนาดเท่ากัน มีช่องว่างพอให้ตัดแบบ 5x1 โดยไม่ล้ำเซลล์ข้างเคียง 2) ย่อลงเหลือ 28 px แล้วยังแยกออกว่าเป็นไฟ น้ำแข็ง ตราผนึก เทียน และเกล็ดหิมะ ถ้าเล็กแล้วเบลอหรือรายละเอียดเยอะเกินให้สร้างใหม่ 3) ตราผนึกต้องเป็นสีแดงเข้มกับทอง ไม่ออกชมพู และในตัวไอคอนไม่มีสีม่วงแดงหรือชมพูที่จะกลืนกับพื้น 4) ห้ามมีตัวอักษรหรือตัวเลข จุดบนก้อนน้ำแข็งต้องเป็นแต้มลูกเต๋าเท่านั้น

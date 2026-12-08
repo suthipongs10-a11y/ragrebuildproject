@@ -18,6 +18,8 @@ import { stars, tileEffectText, tileHoverText, tileName } from './describe';
 import { EventPlayer } from './EventPlayer';
 import { LAYOUT } from './layout';
 import { phaseChoice } from './phaseChoice';
+import { pathCards } from '../sim/paths';
+import { classPaths } from '../sim/pathSwitch';
 import { COLOR } from './theme';
 import { setArtStore } from './artStore';
 import { InventoryUi } from './ui/inventory/InventoryUi';
@@ -29,6 +31,7 @@ import { BattleView } from './views/BattleView';
 import { BoardView } from './views/BoardView';
 import { ChoiceOverlay } from './views/ChoiceOverlay';
 import { ControlsView } from './views/ControlsView';
+import { PathChoiceView } from './views/PathChoiceView';
 import { HudView } from './views/HudView';
 
 const SPEED_WIDTH = 190;
@@ -42,8 +45,8 @@ export interface GameHooks {
   onStable(state: RunState): void;
   onEnded(state: RunState): void;
   onSpeed(speed: number): void;
-  /** A sound the animation wants at this exact moment (an audio id). */
-  onCue(id: string): void;
+  /** A sound the animation wants at this exact moment (an audio id), optionally at a playback rate (pitch). */
+  onCue(id: string, rate?: number): void;
 }
 
 /** The playable screen: owns the run state, sends actions to the sim and plays back what happened. */
@@ -54,6 +57,8 @@ export class GameScene extends Container {
   private readonly hud: HudView;
   private readonly controls: ControlsView;
   private readonly overlay: ChoiceOverlay;
+  /** The skill path choice (phase 'path'). */
+  private readonly pathChoice = new PathChoiceView();
   /** Held charms along the top of the battle panel, the charm pick screen and the nudge row under the roll info. */
   private readonly charmBar: CharmBar;
   private readonly charmOffer: CharmOffer;
@@ -93,11 +98,12 @@ export class GameScene extends Container {
     this.charmOffer = new CharmOffer(content, assets, this.tweener);
     this.nudge = new NudgeDock(content, assets, this.board, (action) => void this.tryAction(action));
     this.controls.addChild(this.nudge);
-    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id) => this.hooks.onCue(id), { bar: this.charmBar, offer: this.charmOffer });
+    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id, rate) => this.hooks.onCue(id, rate), { bar: this.charmBar, offer: this.charmOffer });
+    this.hud.die.onBeg = (pulse) => this.controls.pulsePrimary(pulse);
 
     this.speedButton = new Button(assets.frame('btn_green'), assets.frame('btn_green_pressed'), SPEED_WIDTH, SPEED_HEIGHT, '', () => this.cycleSpeed());
     this.speedButton.position.set(LAYOUT.status.x + LAYOUT.status.width - SPEED_WIDTH - LAYOUT.panelPad, LAYOUT.status.y + LAYOUT.panelPad / 2);
-    this.addChild(this.battle, this.board, this.controls, this.hud, this.charmBar, this.speedButton, this.inventory, this.overlay, this.charmOffer);
+    this.addChild(this.battle, this.board, this.controls, this.hud, this.charmBar, this.speedButton, this.inventory, this.overlay, this.pathChoice, this.charmOffer, this.player.spiritStage, this.player.dragonCutIn, this.player.pathCutIn);
     this.setSpeed(1);
   }
 
@@ -115,7 +121,8 @@ export class GameScene extends Container {
     this.tweener.tick(deltaMs);
     this.battle.update(deltaMs * this.tweener.speed);
     this.board.update(deltaMs);
-    this.player.combos.update(deltaMs);
+    this.hud.update(deltaMs, this.tweener.speed);
+    this.player.update(deltaMs, this.tweener.speed);
   }
 
   setSpeed(speed: number): void {
@@ -139,6 +146,7 @@ export class GameScene extends Container {
   async startRun(seed: number, options: RunOptions): Promise<void> {
     if (this.busy) return;
     this.overlay.hide();
+    this.pathChoice.hide();
     this.charmOffer.hide();
     this.hud.hideResult();
     this.board.setPawn(this.content.leaders[options.leaderId ?? this.content.rules.startingLeader]?.pawn ?? '');
@@ -149,6 +157,7 @@ export class GameScene extends Container {
   /** Picks a saved run back up exactly where it was left. */
   resume(state: RunState): void {
     this.overlay.hide();
+    this.pathChoice.hide();
     this.charmOffer.hide();
     this.charmBar.clear();
     this.hud.hideResult();
@@ -158,6 +167,7 @@ export class GameScene extends Container {
     this.battle.clear();
     this.hud.clearLog();
     this.syncAll(state);
+    this.player.living.reset(state);
     this.refreshControls();
     this.showPhaseOverlay();
     this.hooks.onStable(state);
@@ -170,6 +180,7 @@ export class GameScene extends Container {
     const state = this.state;
     if (this.busy || !state || state.phase === 'ended') return;
     if (this.charmOffer.visible) return this.charmOffer.handle(action);
+    if (this.pathChoice.visible) return this.pathChoice.handle(action);
     if (this.overlay.visible) return this.overlay.handle(action);
     if (state.phase === 'placeTile') return this.handlePlacement(action, state);
     const digit = /^digit(\d)$/.exec(action);
@@ -196,6 +207,7 @@ export class GameScene extends Container {
     if (!action || !this.state || this.busy) return;
     if (!legalActions(this.content, this.state).some((a) => JSON.stringify(a) === JSON.stringify(action))) return;
     this.overlay.hide();
+    this.pathChoice.hide();
     const { state, events } = applyAction(this.content, this.state, action);
     await this.present(state, events);
   }
@@ -205,6 +217,9 @@ export class GameScene extends Container {
     this.battle.syncTeam(state);
     this.battle.syncEnemies(state);
     this.hud.sync(state);
+    this.player.paths.sync(state);
+    this.player.frost.sync(state);
+    this.player.tide.sync(state);
   }
 
   private async present(state: RunState, events: GameEvent[]): Promise<void> {
@@ -216,7 +231,9 @@ export class GameScene extends Container {
       this.hud.sync({ ...state, nextWave: [] });
       this.battle.clear();
       this.hud.clearLog();
+      this.player.living.reset(state);
     }
+    this.inventory.onEvents(events);
     this.refreshControls();
     await this.player.play(events, state);
     // The state is the truth: whatever the animations showed, end on exactly what the sim says.
@@ -235,10 +252,24 @@ export class GameScene extends Container {
     const state = this.state;
     if (!state) return;
     const send = (action: Action): void => void this.tryAction(action);
+    if (state.phase === 'path') return this.showPathChoice(state, send);
     if (state.phase !== 'charm') this.charmOffer.hide();
     else return this.charmOffer.show(state, send);
     const choice = phaseChoice(this.content, this.assets, state, send);
-    if (choice) this.overlay.show(choice.title, choice.cards, choice.buttons);
+    if (choice) this.overlay.show(choice.title, choice.cards, choice.buttons, choice.subtitle, choice.mascot ?? null, choice.titleColor);
+  }
+
+  /** Rebuilt from the state alone (the cards are a read-only sim view), so a saved run in phase 'path' shows the choice again. */
+  private showPathChoice(state: RunState, send: (action: Action) => void): void {
+    const [unitId, ...queued] = state.pendingPathChoices;
+    if (unitId === undefined) return;
+    this.pathChoice.show({
+      className: t(`unit.${unitId}.name`),
+      cards: pathCards(this.content, state, unitId),
+      next: queued.map((id) => t(`unit.${id}.name`)),
+      second: classPaths(this.content, state, unitId).learned.length > 0,
+      onPick: (pathId) => send({ type: 'choosePath', pathId }),
+    });
   }
 
   private hoverTile(index: number | null): void {
@@ -270,7 +301,7 @@ export class GameScene extends Container {
     this.charmBar.sync(state, this.busy);
     this.controls.setDock(this.nudge.sync(state, this.busy));
     this.board.setTarget(null);
-    this.player.combos.sync(state, this.busy);
+    this.player.syncBoard(state, this.busy);
     this.player.wind.sync(state);
     if (!here) return;
     switch (state.phase) {
@@ -282,6 +313,9 @@ export class GameScene extends Container {
         return this.setInfo(t('info.shop'));
       case 'charm':
         return this.setInfo(t('info.charm'));
+      case 'gift':
+        // Blank while the move plays, so the line never gives away a spirit before its cut-in.
+        return this.setInfo(this.busy ? '' : state.giftSource && state.giftSource !== 'hare' ? t('info.gift_spirit', { name: t(`spirit.${state.giftSource}.name`) }) : t('info.gift'));
       case 'reward':
         return this.setInfo(t(state.rewardsTaken === 0 ? 'info.reward' : 'info.camp_more'));
       case 'placeTile': {

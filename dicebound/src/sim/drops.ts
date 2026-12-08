@@ -7,16 +7,23 @@ import { dropWeights } from './difficulty';
 import type { Rng } from './rng';
 import type { GameEvent, RunState, ShopOffer } from './types';
 
+const PERCENT = 100;
+
 /** Gives what a landing promised (see landingDrop); its stats are rolled now. */
 export function grantLandingDrop(content: Content, state: RunState, rng: Rng, drop: LandingDrop, index: number, events: GameEvent[]): void {
-  gainItem(content, state, rollItem(content, state, rng, drop.rarity), drop.source, events, index);
+  gainItem(content, state, rollItem(content, state, rng, drop.rarity, drop.slot), drop.source, events, index);
 }
 
-/** A won wave may leave something behind. */
+/** A won wave may leave something behind; one whose elite was slain is likelier to, and lifted (elites.json spoils). */
 export function waveDrop(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
   const { chance, stars } = content.items.drops.wave;
-  if (rng.next() >= chance * dropChanceFactor(content, state)) return;
-  gainItem(content, state, rollItem(content, state, rng, dropRarity(content, state, stars, rng.next())), 'wave', events);
+  const spoils = (state.eliteSpoils ?? 0) > 0 ? content.elites.spoils : null;
+  delete state.eliteSpoils;
+  const factor = dropChanceFactor(content, state);
+  const odds = Math.max(chance * factor, spoils ? (spoils.chancePct / PERCENT) * factor : 0);
+  if (rng.next() >= odds) return;
+  const rarity = dropRarity(content, state, stars, rng.next());
+  gainItem(content, state, rollItem(content, state, rng, spoils ? liftRarity(rarity, spoils.lift) : rarity), 'wave', events);
 }
 
 /** A won gate always drops, on a better row and lifted. */

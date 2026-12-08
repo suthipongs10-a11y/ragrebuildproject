@@ -77,6 +77,11 @@ export class GameAssets {
     return this.images.get(id) ?? Texture.WHITE;
   }
 
+  /** How a frame is drawn: black-backed effects are added to the scene, keyed art is drawn normally. Images count as added. */
+  blendOf(id: string): 'normal' | 'add' {
+    return this.manifest.frames[id]?.blend ?? 'add';
+  }
+
   /** Textures of a numbered sequence: `prefix_0`, `prefix_1`, ... */
   sequence(prefix: string): Texture[] {
     const frames: Texture[] = [];

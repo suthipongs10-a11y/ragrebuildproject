@@ -287,6 +287,81 @@
         0.25,
         0.3,
         0.4
+      ],
+      "buff_attack": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "mana_crystal": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "risk_ambush": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "buff_shield": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "heal_campfire": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "moonwell": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "risk_trap": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "supply_cache": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "fate_deck": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "risk_gamble": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "wind_vane": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "anvil": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "slag_vent": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "lantern_buoy": [
+        0.15,
+        0.2,
+        0.25
+      ],
+      "undertow_drain": [
+        0.15,
+        0.2,
+        0.25
       ]
     },
     "pairBonus": 0.15,
@@ -315,6 +390,38 @@
       "rare": 60,
       "legendary": 110,
       "mythic": 180
+    },
+    "plainFindChance": 0.08,
+    "tileSlots": {
+      "buff_attack": "weapon",
+      "mana_crystal": "weapon",
+      "recruit_warrior": "weapon",
+      "recruit_archer": "weapon",
+      "recruit_mage": "weapon",
+      "risk_ambush": "weapon",
+      "buff_shield": "armor",
+      "heal_campfire": "armor",
+      "moonwell": "armor",
+      "recruit_knight": "armor",
+      "recruit_cleric": "armor",
+      "risk_trap": "armor",
+      "gold_mine": "accessory",
+      "treasure_vault": "accessory",
+      "grimoire": "accessory",
+      "supply_cache": "accessory",
+      "fate_deck": "accessory",
+      "risk_gamble": "accessory",
+      "wind_vane": "accessory",
+      "anvil": "weapon",
+      "slag_vent": "accessory",
+      "pearl_bed": "accessory",
+      "lantern_buoy": "accessory",
+      "undertow_drain": "accessory"
     }
+  },
+  "forge": {
+    "dustBySlot": { "weapon": "iron", "armor": "hide", "accessory": "gem" },
+    "smeltYield": { "common": 1, "advanced": 2, "rare": 4, "legendary": 8, "mythic": 16 },
+    "upgradeCost": { "common": 3, "advanced": 6, "rare": 12, "legendary": 24 }
   }
 }

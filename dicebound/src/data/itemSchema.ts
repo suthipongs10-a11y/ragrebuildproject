@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { dustIdSchema } from './dustIds';
 import { raritySchema } from './gameSchema';
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, 'ids are snake_case');
@@ -16,6 +17,9 @@ export type ItemSlot = z.infer<typeof itemSlotSchema>;
 export const ITEM_STATS = ['atk', 'def', 'hp', 'speed', 'magic', 'crit'] as const;
 export const itemStatSchema = z.enum(ITEM_STATS);
 export type ItemStat = z.infer<typeof itemStatSchema>;
+
+// The dust ids live in their own file so the monster schema can use them without an import cycle.
+export { DUST_IDS, dustIdSchema, type DustId } from './dustIds';
 
 /** Special powers of legendary and mythic items, each one an existing battle mechanic. */
 export const AFFIX_KINDS = ['lifesteal', 'battle_shield', 'poison_on_hit', 'charge_on_act', 'thorns', 'skill_level'] as const;
@@ -40,6 +44,10 @@ const dropsSchema = z.object({
   weightsByStars: z.array(byRarity(z.number().nonnegative())).min(1),
   /** Landing on one of these tiles drops an item with this chance, by the tile's stars. */
   tiles: z.record(id, z.array(chance)),
+  /** The item family each tile drops (tile and combo drops only; waves, gates and the bazaar drop any slot). */
+  tileSlots: z.record(id, itemSlotSchema),
+  /** A landing where the normal drop missed still finds a common item of the tile's slot with this chance (a band of the drop omen just above the tile's chance). */
+  plainFindChance: chance,
   /** A pair adds this much to the landing's drop chance (on any tile). A triple always drops (see rules.rollCombos.tripleOmenSteps). */
   pairBonus: chance,
   /** Winning a normal wave: chance of a drop, rolled on this star row. */
@@ -49,6 +57,15 @@ const dropsSchema = z.object({
   /** The bazaar adds this many items to its offers, by its stars (rarity rolled on the same star row). */
   bazaarCountByStars: z.array(z.number().int().nonnegative()),
   bazaarPrice: byRarity(z.number().int().positive()),
+});
+
+/** Smelting and upgrading: which dust each slot makes, what a smelt yields, and what a rarity step costs. */
+const forgeSchema = z.object({
+  dustBySlot: z.record(itemSlotSchema, dustIdSchema),
+  /** Dust an item of each rarity gives when smelted. */
+  smeltYield: byRarity(z.number().int().positive()),
+  /** Dust (of the item's own slot) to raise an item one rarity, by its CURRENT rarity; the top rarity has no entry. */
+  upgradeCost: z.partialRecord(raritySchema, z.number().int().positive()),
 });
 
 export const itemsSchema = z.object({
@@ -78,6 +95,7 @@ export const itemsSchema = z.object({
   bases: z.array(itemBaseSchema).min(1),
   affixes: z.array(affixSchema),
   drops: dropsSchema,
+  forge: forgeSchema,
 });
 
 export type ItemBaseDef = z.infer<typeof itemBaseSchema>;

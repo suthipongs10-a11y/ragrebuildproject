@@ -1,6 +1,7 @@
 import { t } from '../../app/i18n';
 import type { Content } from '../../data/content';
 import type { GameEvent, ItemInstance, RunState } from '../../sim/types';
+import { TUNING } from '../anim/tuning';
 import type { Tweener } from '../anim/tween';
 import { LAYOUT } from '../layout';
 import type { BattleView } from '../views/BattleView';
@@ -9,6 +10,9 @@ import type { HudView } from '../views/HudView';
 import { bagArrived, bagPosition, type Anchor } from './dropAnchors';
 import { EquipFx } from './EquipFx';
 import { ItemDropFx } from './ItemDropFx';
+
+/** Existing audio id for melting an item down (the coin pop the drop moment uses for small finds). */
+const SMELT_CUE = 'coin';
 
 /** Cards land on the unit's chest, not at its feet. */
 const DEST_LIFT = 100;
@@ -28,9 +32,9 @@ export class ItemCues {
     board: BoardView,
     private readonly battle: BattleView,
     private readonly hud: HudView,
-    cue: (id: string) => void,
+    private readonly cue: (id: string) => void,
   ) {
-    this.drop = new ItemDropFx(content, tweener, board, battle, cue);
+    this.drop = new ItemDropFx(content, tweener, board, battle, this.cue);
     this.equip = new EquipFx(content, tweener, board, battle);
   }
 
@@ -81,6 +85,17 @@ export class ItemCues {
         this.hud.log(t(event.auto ? 'log.item_autosold' : 'log.item_sold', { item: this.itemName(event.item), n: event.gold }));
         this.equip.sold(event.gold);
         return true;
+      case 'ItemSmelted':
+        this.hud.log(t('log.item_smelted', { item: this.itemName(event.item), n: event.amount, dust: t(`dust.${event.dust}`) }));
+        this.cue(SMELT_CUE);
+        return true;
+      case 'ItemUpgraded': {
+        this.hud.log(t('log.item_upgraded', { item: this.itemName(event.after), rarity: t(`rarity.${event.after.rarity}`) }));
+        // The reveal sound of the new rarity: the same cue the drop moment uses.
+        const cue = TUNING.drop.tiers[event.after.rarity].revealSound ?? TUNING.drop.tiers[event.after.rarity].popSound;
+        if (cue) this.cue(cue);
+        return true;
+      }
       default:
         return false;
     }

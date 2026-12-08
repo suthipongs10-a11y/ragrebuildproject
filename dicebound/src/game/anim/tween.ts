@@ -3,6 +3,8 @@ export type Ease = (t: number) => number;
 export const linear: Ease = (t) => t;
 export const easeOut: Ease = (t) => 1 - (1 - t) * (1 - t);
 export const easeIn: Ease = (t) => t * t;
+/** Slow start and slow end (smoothstep). */
+export const easeInOut: Ease = (t) => t * t * (3 - 2 * t);
 const BACK_SLACK = 1.70158;
 /** Overshoots the end value a little, then settles: wings snapping open. */
 export const backOut: Ease = (t) => 1 + (BACK_SLACK + 1) * (t - 1) ** 3 + BACK_SLACK * (t - 1) ** 2;

@@ -3,14 +3,22 @@ import ascensionsJson from './game/ascensions.json';
 import boardsJson from './game/boards.json';
 import charmsJson from './game/charms.json';
 import difficultiesJson from './game/difficulties.json';
+import elitesJson from './game/elites.json';
+import bountyJson from './game/bounty.json';
+import wanderersJson from './game/wanderers.json';
+import spiritsJson from './game/fortune_spirits.json';
+import pathsJson from './game/paths.json';
 import chipTreeJson from './game/chip_tree.json';
 import lapsHardJson from './game/laps_hard.json';
 import lapsHellJson from './game/laps_hell.json';
 import lapsGaleJson from './game/laps_gale.json';
+import lapsCinderJson from './game/laps_cinder.json';
+import lapsEbbingJson from './game/laps_ebbing.json';
 import mapsJson from './game/maps.json';
 import facesJson from './game/faces.json';
 import fatesJson from './game/fates.json';
 import hazardsJson from './game/hazards.json';
+import helpersJson from './game/helpers.json';
 import itemsJson from './game/items.json';
 import leadersJson from './game/leaders.json';
 import relicsJson from './game/relics.json';
@@ -29,10 +37,16 @@ import {
 } from './gameSchema';
 import { charmsFileSchema, validateCharms, type CharmDef, type CharmOfferDef, type CharmsFile } from './charmSchema';
 import { difficultiesFileSchema, lapListSchema, validateDifficulties, type DifficultiesFile, type DifficultyContent, type DifficultyId } from './difficultySchema';
+import { elitesFileSchema, indexElites, validateElites, type EliteContent, type ElitesFile } from './eliteSchema';
 import { validateItems } from './itemRefs';
 import { itemsSchema, type AffixDef, type ItemBaseDef, type ItemsDef } from './itemSchema';
-import { chipTreeFileSchema, validateChipTree, type ChipTreeContent, type ChipTreeFile } from './chipTreeSchema';
+import { chipTreeFileSchema, indexChipTree, validateChipTree, type ChipTreeContent, type ChipTreeFile } from './chipTreeSchema';
+import { helpersFileSchema, indexHelpers, validateHelpers, type HelperContent, type HelpersFile } from './helperSchema';
+import { bountyFileSchema, validateBounty, type BountyDef } from './bountySchema';
+import { validateWanderers, wanderersFileSchema, type WanderersDef } from './wandererSchema';
+import { spiritsFileSchema, validateSpirits, type SpiritsDef } from './spiritSchema';
 import { mapLapListSchema, mapSchema, validateMaps, type MapContent, type MapDef } from './mapSchema';
+import { indexPaths, pathsFileSchema, validatePaths, type PathsDef, type PathsFile } from './pathSchema';
 
 /** Everything the sim needs to know about the game, validated and indexed by id. */
 export interface Content {
@@ -62,12 +76,24 @@ export interface Content {
   charms: Record<string, CharmDef>;
   /** When and how charms are offered. */
   charmOffer: CharmOfferDef;
-  /** Difficulty levels, their lap lists, elite traits, run modifiers and the run-end currency (difficulties.json). */
+  /** Difficulty levels, their lap lists, run modifiers and the run-end currency (difficulties.json). */
   difficulty: DifficultyContent;
+  /** Elite affixes, when they appear and what they pay (elites.json). */
+  elites: EliteContent;
   /** The roads a run can be played on (maps.json) and the lap lists they bring. */
   maps: MapContent;
   /** Permanent perks bought with Bone Chips (chip_tree.json). */
   chipTree: ChipTreeContent;
+  /** Summoned allies crafted at the altar (helpers.json). */
+  helpers: HelperContent;
+  /** The Gadabout Purse, a moving bounty on the board (bounty.json). */
+  bounty: BountyDef;
+  /** Board wanderers: Mossbell, Tollgnaw and the Glimmerhare (wanderers.json). */
+  wanderers: WanderersDef;
+  /** Fortune spirits that may follow a triple, a straight or a 6-6-6 (fortune_spirits.json). */
+  spirits: SpiritsDef;
+  /** Skill paths a class picks once its skill reaches the path level (paths.json). */
+  paths: PathsDef;
 }
 
 export interface RawContent {
@@ -75,12 +101,18 @@ export interface RawContent {
   boards: unknown; synergies: unknown; waves: unknown; laps: unknown;
   leaders: unknown; relics: unknown; faces: unknown; shop: unknown; fates: unknown; hazards: unknown; ascensions: unknown; unlocks: unknown; items: unknown; charms: unknown;
   difficulties: unknown;
+  elites: unknown;
   /** Lap lists beyond laps.json, by lap-set id (difficulties.json `laps`). */
   extraLaps: Record<string, unknown>;
   maps: unknown;
   /** Lap lists supplied by maps, by lap-set id (maps.json `laps`). */
   mapLaps: Record<string, unknown>;
   chipTree: unknown;
+  helpers: unknown;
+  bounty: unknown;
+  wanderers: unknown;
+  spirits: unknown;
+  paths: unknown;
 }
 
 export class ContentError extends Error {
@@ -126,11 +158,17 @@ export function parseContent(raw: RawContent): Content {
   const items = parse('items.json', itemsSchema, raw.items, null as unknown as ItemsDef);
   const charmsFile = parse('charms.json', charmsFileSchema, raw.charms, null as unknown as CharmsFile);
   const difficultyFile = parse('difficulties.json', difficultiesFileSchema, raw.difficulties, null as unknown as DifficultiesFile);
+  const elitesFile = parse('elites.json', elitesFileSchema, raw.elites, null as unknown as ElitesFile);
   const extraLaps = Object.fromEntries(Object.entries(raw.extraLaps).map(([set, list]) => [set, parse(`laps_${set}.json`, lapListSchema, list, [])]));
   const maps = parse('maps.json', z.array(mapSchema), raw.maps, [] as MapDef[]);
   const mapLaps = Object.fromEntries(Object.entries(raw.mapLaps).map(([set, list]) => [set, parse(`laps_${set}.json`, mapLapListSchema, list, [])]));
   const chipTreeFile = parse('chip_tree.json', chipTreeFileSchema, raw.chipTree, null as unknown as ChipTreeFile);
-  if (problems.length > 0 || !rules || !items || !charmsFile || !difficultyFile || !chipTreeFile) throw new ContentError(problems);
+  const helpersFile = parse('helpers.json', helpersFileSchema, raw.helpers, null as unknown as HelpersFile);
+  const bounty = parse('bounty.json', bountyFileSchema, raw.bounty, null as unknown as BountyDef);
+  const wanderers = parse('wanderers.json', wanderersFileSchema, raw.wanderers, null as unknown as WanderersDef);
+  const spirits = parse('fortune_spirits.json', spiritsFileSchema, raw.spirits, null as unknown as SpiritsDef);
+  const pathsFile = parse('paths.json', pathsFileSchema, raw.paths, null as unknown as PathsFile);
+  if (problems.length > 0 || !rules || !items || !charmsFile || !difficultyFile || !elitesFile || !chipTreeFile || !helpersFile || !bounty || !wanderers || !spirits || !pathsFile) throw new ContentError(problems);
   const itemBases = index('items.json', items.bases);
   const affixes = index('items.json', items.affixes);
 
@@ -156,7 +194,9 @@ export function parseContent(raw: RawContent): Content {
   }
   for (const monster of Object.values(monsters)) {
     if (monster.traits.includes('thief') && monster.stealGold === undefined) problems.push(`monsters.json: thief ${monster.id} needs "stealGold"`);
-    const skillSummons = (monster.skill?.effects ?? []).flatMap((e) => (e.kind === 'summon' ? e.monsters : []));
+    const moves = [...(monster.skill?.effects ?? []), ...(monster.mechanics?.periodic ?? []).flatMap((p) => p.effects)];
+    const skillSummons = moves.flatMap((e) => (e.kind === 'summon' ? e.monsters : []));
+    if (monster.mechanics?.shelter) need('monsters.json', 'monster', monsters, monster.mechanics.shelter.monster);
     for (const ref of [...(monster.onDeath?.spawn ?? []), ...(monster.summon ? [monster.summon.monster] : []), ...skillSummons]) need('monsters.json', 'monster', monsters, ref);
   }
   for (const tile of Object.values(tiles)) {
@@ -192,12 +232,23 @@ export function parseContent(raw: RawContent): Content {
   problems.push(...validateItems(items, rules, units, tiles));
   problems.push(...validateCharms(charmsFile, rules, laps.length));
   problems.push(...validateDifficulties(difficultyFile, extraLaps, { monsters, wavePools, hazards, normalLaps: laps, weightRows: items.drops.weightsByStars.length }));
-  problems.push(...validateMaps(maps, mapLaps, { boards, monsters, wavePools, hazards, normalLaps: laps }));
-  problems.push(...validateChipTree(chipTreeFile));
+  problems.push(...validateElites(elitesFile, monsters));
+  problems.push(...validateMaps(maps, mapLaps, { boards, tiles, monsters, wavePools, hazards, normalLaps: laps }));
+  problems.push(...validateChipTree(chipTreeFile, { charms: Object.fromEntries(charmsFile.charms.map((c) => [c.id, c])), relics, fates: fates.map((f) => f.id), faces, units }));
+  // A gated fate deck must still hold a good and a bad card before anything is unlocked.
+  const gatedFates = new Set(chipTreeFile.nodes.flatMap((n) => (n.kind === 'unlock' ? n.fates : [])));
+  const openFates = fates.filter((f) => !gatedFates.has(f.id));
+  if (!openFates.some((f) => f.good) || !openFates.some((f) => !f.good)) problems.push('chip_tree.json: gating leaves the fate deck without a good or a bad card');
+  problems.push(...validateHelpers(helpersFile));
+  problems.push(...validateBounty(bounty, boards));
+  problems.push(...validateWanderers(wanderers));
+  problems.push(...validateSpirits(spirits, { faces, dieMax: rules.die.max }));
+  problems.push(...validatePaths(pathsFile, units, rules.skills.maxLevel));
   if (problems.length > 0) throw new ContentError(problems);
   const charms = Object.fromEntries(charmsFile.charms.map((charm) => [charm.id, charm]));
-  const difficulty = indexDifficulties(difficultyFile, laps, extraLaps);
-  return { rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes, charms, charmOffer: charmsFile.offer, difficulty, maps: { order: maps.map((m) => m.id), byId: Object.fromEntries(maps.map((m) => [m.id, m])), laps: mapLaps }, chipTree: { branches: chipTreeFile.branches, order: chipTreeFile.nodes.map((n) => n.id), byId: Object.fromEntries(chipTreeFile.nodes.map((n) => [n.id, n])) } };
+  const elites = indexElites(elitesFile);
+  const difficulty = { ...indexDifficulties(difficultyFile, laps, extraLaps), eliteTraits: elites.affixes };
+  return { elites, rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes, charms, charmOffer: charmsFile.offer, difficulty, maps: { order: maps.map((m) => m.id), byId: Object.fromEntries(maps.map((m) => [m.id, m])), laps: mapLaps }, chipTree: indexChipTree(chipTreeFile), helpers: indexHelpers(helpersFile), bounty, wanderers, spirits, paths: indexPaths(pathsFile) };
 }
 
 function indexDifficulties(file: DifficultiesFile, normalLaps: LapDef[], extraLaps: Record<string, LapDef[]>): DifficultyContent {
@@ -210,7 +261,7 @@ function indexDifficulties(file: DifficultiesFile, normalLaps: LapDef[], extraLa
     skills: file.skills,
     grantedSkills: file.grantedSkills,
     bossPhases: file.bossPhases,
-    eliteTraits: byId(file.eliteTraits),
+    eliteTraits: {},
     modifiers: byId(file.modifiers),
     levels,
     laps: { normal: lapsOf('normal'), hard: lapsOf('hard'), hell: lapsOf('hell') },
@@ -221,8 +272,8 @@ export const RAW_CONTENT: RawContent = {
   rules: rulesJson, units: unitsJson, monsters: monstersJson, tiles: tilesJson,
   boards: boardsJson, synergies: synergiesJson, waves: wavesJson, laps: lapsJson,
   leaders: leadersJson, relics: relicsJson, faces: facesJson, shop: shopJson, fates: fatesJson, hazards: hazardsJson, ascensions: ascensionsJson, unlocks: unlocksJson, items: itemsJson, charms: charmsJson,
-  difficulties: difficultiesJson, extraLaps: { hard: lapsHardJson, hell: lapsHellJson },
-  maps: mapsJson, mapLaps: { gale: lapsGaleJson }, chipTree: chipTreeJson,
+  difficulties: difficultiesJson, elites: elitesJson, extraLaps: { hard: lapsHardJson, hell: lapsHellJson },
+  maps: mapsJson, mapLaps: { gale: lapsGaleJson, cinder: lapsCinderJson, ebbing: lapsEbbingJson }, chipTree: chipTreeJson, helpers: helpersJson, bounty: bountyJson, wanderers: wanderersJson, spirits: spiritsJson, paths: pathsJson,
 };
 
 export function loadContent(): Content {

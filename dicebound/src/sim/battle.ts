@@ -1,11 +1,16 @@
 import type { Content } from '../data/content';
 import { chargeUnit } from './charge';
 import { enemyActs } from './enemyTurn';
+import { helpersTurn, resolveHelperDeaths } from './helperField';
+import { hostAction } from './familiarField';
+import { endOfRound, poolTick } from './mechanics';
 import { mod } from './mods';
 import type { Rng } from './rng';
 import { tryTeamCast } from './skills';
+import { pathAction, pathRoundEnd } from './pathField';
+import { titheAttack, tryUltimate, vigilWatch, wickShield } from './pathCast';
 import { affixTotal, unitStats } from './stats';
-import { hitEnemy, livingEnemies, teamAttack, woundEnemy } from './strike';
+import { hitEnemy, livingEnemies, targetableEnemies, teamAttack, woundEnemy } from './strike';
 import { formation, maxHp, tierStats, unitDef } from './team';
 import type { GameEvent, RunState, UnitState } from './types';
 
@@ -18,7 +23,8 @@ function normalAction(content: Content, state: RunState, unit: UnitState, events
   const def = unitDef(content, unit);
   const stats = tierStats(content, unit);
   const atk = teamAttack(content, state, unit);
-  const targets = livingEnemies(state);
+  const targets = targetableEnemies(state);
+  if (titheAttack(content, state, unit, events, rng)) return;
 
   if (def.role === 'healer' && stats.heal !== undefined) {
     const hurt = formation(content, state)
@@ -44,19 +50,29 @@ function normalAction(content: Content, state: RunState, unit: UnitState, events
 
 /** A full gauge fires the skill in place of the plain action; a plain action fills the gauge (more with focus gear). */
 function unitActs(content: Content, state: RunState, unit: UnitState, events: GameEvent[], rng: Rng): void {
-  if (livingEnemies(state).length === 0) return;
-  if (tryTeamCast(content, state, unit, events, rng)) return;
-  normalAction(content, state, unit, events, rng);
-  chargeUnit(content, unit, content.rules.skills.chargeOnAct + affixTotal(content, unit, 'charge_on_act'), events);
+  // Nothing in reach (the last foe dived): the unit holds.
+  if (targetableEnemies(state).length === 0) return;
+  // A familiar on the unit watches the whole action as one attack (familiarField.ts).
+  // A path hero's full ultimate gauge comes before everything else.
+  hostAction(content, state, unit, events, () => pathAction(state, unit, () => {
+    if (tryUltimate(content, state, unit, events, rng)) return;
+    if (tryTeamCast(content, state, unit, events, rng)) return;
+    normalAction(content, state, unit, events, rng);
+    wickShield(content, state, unit, events);
+    chargeUnit(content, unit, content.rules.skills.chargeOnAct + affixTotal(content, unit, 'charge_on_act'), events);
+  }));
 }
 
 /** Speed gives a chance of one more plain action (one rng draw, only for units with speed). */
 function maybeExtraAction(content: Content, state: RunState, unit: UnitState, events: GameEvent[], rng: Rng): void {
   const speed = unitStats(content, state, unit).speed;
-  if (speed <= 0 || unit.hp <= 0 || livingEnemies(state).length === 0) return;
+  if (speed <= 0 || unit.hp <= 0 || targetableEnemies(state).length === 0) return;
   if (rng.next() * PERCENT >= speed) return;
   events.push({ type: 'ExtraAction', uid: unit.uid });
-  normalAction(content, state, unit, events, rng);
+  hostAction(content, state, unit, events, () => pathAction(state, unit, () => {
+    normalAction(content, state, unit, events, rng);
+    wickShield(content, state, unit, events);
+  }));
 }
 
 /** Gear that shields its wearer as each battle opens. */
@@ -94,21 +110,31 @@ function tickPoison(content: Content, state: RunState, events: GameEvent[]): voi
   }
 }
 
-/** One combat round: the whole team acts front to back, then every surviving enemy, then poison. */
+/**
+ * One combat round: the whole team acts front to back, then the helpers (in the order the run gained them),
+ * then every surviving enemy, then poison. A fallen helper's on-death effect goes off after the action that felled it.
+ */
 export function playRound(content: Content, state: RunState, round: number, events: GameEvent[], rng: Rng): RoundOutcome {
   events.push({ type: 'RoundStarted', round });
   if (round === 1) battleShields(content, state, events);
+  poolTick(content, state, events);
+  vigilWatch(content, state, events, rng);
   for (const unit of formation(content, state)) {
     if (unit.hp <= 0) continue;
     unitActs(content, state, unit, events, rng);
     maybeExtraAction(content, state, unit, events, rng);
+    resolveHelperDeaths(content, state, events, rng);
   }
+  helpersTurn(content, state, round, events, rng);
   if (livingEnemies(state).length === 0) return 'enemiesDead';
   for (const enemy of livingEnemies(state)) {
     // Thorns or an ally's explosion can drop an enemy that was alive when the round's list was made.
     if (enemy.hp > 0) enemyActs(content, state, enemy, events);
+    resolveHelperDeaths(content, state, events, rng);
   }
   tickPoison(content, state, events);
+  pathRoundEnd(content, state, events);
+  endOfRound(content, state, events);
   if (formation(content, state).length === 0) return 'teamDead';
   if (livingEnemies(state).length === 0) return 'enemiesDead';
   return 'ongoing';

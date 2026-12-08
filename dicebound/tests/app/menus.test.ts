@@ -14,6 +14,9 @@ describe('tutorial tips', () => {
     expect(tipFor('decide', false, false, 3, profile)).toBe('decide');
     profile.tips.push('battle');
     expect(tipFor('roll', false, true, 9, profile)).toBe('hazard');
+    expect(tipFor('roll', false, false, 9, profile, false, false, true)).toBe('elite');
+    profile.tips.push('elite');
+    expect(tipFor('roll', false, false, 9, profile, false, false, true)).toBeNull();
   });
 });
 
@@ -23,6 +26,18 @@ describe('languages', () => {
     expect(resolveLocale('thai')).toBe('th');
     expect(resolveLocale('english')).toBe('en');
     expect(resolveLocale('xx-YY')).toBe('en');
+  });
+
+  it('maps Chinese by script or region and any Portuguese to the shipped files', () => {
+    expect(resolveLocale('zh-CN')).toBe('zh-hans');
+    expect(resolveLocale('zh-Hans-SG')).toBe('zh-hans');
+    expect(resolveLocale('zh-TW')).toBe('zh-hant');
+    expect(resolveLocale('zh-Hant-HK')).toBe('zh-hant');
+    expect(resolveLocale('schinese')).toBe('zh-hans');
+    expect(resolveLocale('tchinese')).toBe('zh-hant');
+    expect(resolveLocale('pt-PT')).toBe('pt-br');
+    expect(resolveLocale('de-AT')).toBe('de');
+    expect(resolveLocale('koreana')).toBe('ko');
   });
 
   it('falls back to English for a missing key and keeps placeholders in the test language', () => {

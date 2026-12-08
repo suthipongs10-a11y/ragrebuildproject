@@ -20,6 +20,8 @@ export const FONT_FAMILY = 'system-ui, "Segoe UI", "Noto Sans Thai", sans-serif'
 export const UI_COLOR = {
   panel: 0x2a1a35,
   panelLine: 0x6b4a86,
+  /** Fill of a menu's primary button. */
+  primaryFill: 0x6a4210,
   hpBack: 0x24101c,
   hpTeam: 0x56c26a,
   hpEnemy: 0xd9534f,

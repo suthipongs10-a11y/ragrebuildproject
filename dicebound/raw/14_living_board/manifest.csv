@@ -1,0 +1,20 @@
+pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+14_living_board,L01-fx_die_idle_motes,ข้อ 1: ประกายรอทอย (วนลูป),fx_die_idle_motes.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#1
+14_living_board,L02-ui_board_rune_circle,ข้อ 2: วงเวทใต้ลูกเต๋า,ui_board_rune_circle.png,1024x1024,black,single image,512x512,docs/ART_REQUEST_14.md#2
+14_living_board,L03-fx_die_launch,ข้อ 3: ทอยพุ่งขึ้น,fx_die_launch.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#3
+14_living_board,L04-fx_die_slam,ข้อ 4: ลูกเต๋ากระแทกพื้น,fx_die_slam.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#4
+14_living_board,L05-fx_die_low_fizzle,ข้อ 5: ทอยได้ 1 แป้ก,fx_die_low_fizzle.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#5
+14_living_board,L06-fx_step_puff,ข้อ 6: ฝุ่นก้าวกระโดด,fx_step_puff.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#6
+14_living_board,L07-fx_target_beacon,ข้อ 7: เสาแสงช่องปลายทาง (วนลูป),fx_target_beacon.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#7
+14_living_board,L08-fx_land_gold,ข้อ 8: น้ำพุเหรียญทอง,fx_land_gold.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#8
+14_living_board,L09-fx_land_recruit,ข้อ 9: เสาแสงเรียกฮีโร่,fx_land_recruit.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#9
+14_living_board,L10-fx_land_power,ข้อ 10: เปลวพลังโจมตี,fx_land_power.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#10
+14_living_board,L11-fx_land_shield,ข้อ 11: โดมโล่หกเหลี่ยม,fx_land_shield.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#11
+14_living_board,L12-fx_land_heal,ข้อ 12: ดอกไม้รักษา,fx_land_heal.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#12
+14_living_board,L13-fx_land_trap,ข้อ 13: กับดักเหล็กงับ,fx_land_trap.png,1536x1024,magenta,"slice 3x2: fx_land_trap_0, fx_land_trap_1, fx_land_trap_2, fx_land_trap_3, fx_land_trap_4, fx_land_trap_5",256x256 per frame,docs/ART_REQUEST_14.md#13
+14_living_board,L14-fx_land_fate,ข้อ 14: ไพ่ชะตาคลี่พัด,fx_land_fate.png,1536x1024,black,slice 3x2,256x256 per frame,docs/ART_REQUEST_14.md#14
+14_living_board,L15-fx_lap_confetti,ข้อ 15: พลุกระดาษผ่านประตู,fx_lap_confetti.png,1536x1024,magenta,"slice 3x2: fx_lap_confetti_0, fx_lap_confetti_1, fx_lap_confetti_2, fx_lap_confetti_3, fx_lap_confetti_4, fx_lap_confetti_5",256x256 per frame,docs/ART_REQUEST_14.md#15
+14_living_board,L16-bounty_purse,ข้อ 16: กระเป๋าเงินเร่ร่อน,bounty_purse.png,1536x512,magenta,"slice 3x1: bounty_purse_idle_a, bounty_purse_idle_b, bounty_purse_caught",256x256 each,docs/ART_REQUEST_14.md#16
+14_living_board,L17-wanderer_mossbell,ข้อ 17: มอสเบลล์ พ่อค้าเร่,wanderer_mossbell.png,1536x512,magenta,"slice 3x1: wanderer_mossbell_idle_a, wanderer_mossbell_idle_b, wanderer_mossbell_react",256x256 each,docs/ART_REQUEST_14.md#17
+14_living_board,L18-wanderer_tollgnaw,ข้อ 18: ทอลล์นอว์ หนูขโมยทอง,wanderer_tollgnaw.png,1536x512,magenta,"slice 3x1: wanderer_tollgnaw_idle_a, wanderer_tollgnaw_idle_b, wanderer_tollgnaw_react",256x256 each,docs/ART_REQUEST_14.md#18
+14_living_board,L19-wanderer_glimmerhare,ข้อ 19: กระต่ายกลิมเมอร์,wanderer_glimmerhare.png,1536x512,magenta,"slice 3x1: wanderer_glimmerhare_idle_a, wanderer_glimmerhare_idle_b, wanderer_glimmerhare_react",256x256 each,docs/ART_REQUEST_14.md#19

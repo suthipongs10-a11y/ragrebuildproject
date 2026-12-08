@@ -2,13 +2,16 @@ import type { Content } from '../data/content';
 import { refreshSynergies, tileDef, upgradeTile } from './board';
 import { buy, buyHeart, campPrices, canBuy, gainRelic, paidRerollCost, rerollReward } from './extras';
 import { chooseCharm, skipCharm } from './charmOffer';
-import { hasRule } from './charmRules';
+import { mod, rerollsBanned } from './mods';
 import { changeGold } from './instant';
 import { applyNudge, nudgeOptions } from './nudge';
 import { applyManage, canManage, isManageAction, manageActions } from './manage';
 import { createRng } from './rng';
 import type { Action, GameEvent, RunState, StepResult } from './types';
-import { afterTile, finishTurn, movePawn, rollDie, setRoll } from './turn';
+import { afterTile, continueTurn, finishTurn, movePawn, rollDie, setRoll } from './turn';
+import { bountyReach } from './bounty';
+import { chooseGift, openSpiritGift } from './gifts';
+import { choosePath, offeredPaths, openPathChoice, sweepPaths } from './paths';
 
 export class IllegalActionError extends Error {}
 
@@ -26,7 +29,7 @@ function phaseActions(content: Content, state: RunState): Action[] {
     case 'decide': {
       const actions: Action[] = [{ type: 'move' }];
       // Free rerolls first; after that each one is bought, dearer every time.
-      const canReroll = !hasRule(content, state, 'no_rerolls') && (state.rerollsLeft > 0 || state.gold >= paidRerollCost(content, state));
+      const canReroll = !rerollsBanned(content, state) && (state.rerollsLeft > 0 || state.gold >= paidRerollCost(content, state));
       if (canReroll) actions.push({ type: 'reroll' });
       for (const option of nudgeOptions(content, state)) actions.push({ type: 'nudge', dir: option.dir });
       if (state.turnState.warp) for (const face of faces) actions.push({ type: 'warp', face });
@@ -51,8 +54,12 @@ function phaseActions(content: Content, state: RunState): Action[] {
       return state.board.flatMap((tile, index): Action[] => (tileDef(content, tile).type === 'gate' ? [] : [{ type: 'placeTile', index }]));
     case 'placeFace':
       return faces.map((face): Action => ({ type: 'placeFace', face }));
+    case 'gift':
+      return state.giftOffer.map((_, index): Action => ({ type: 'chooseReward', index }));
     case 'charm':
       return [...state.charmOffer.map((_, index): Action => ({ type: 'chooseReward', index })), { type: 'skipCharm' }];
+    case 'path':
+      return offeredPaths(content, state).map((pathId): Action => ({ type: 'choosePath', pathId }));
     case 'ended':
       return [];
   }
@@ -96,38 +103,47 @@ export function applyAction(content: Content, state: RunState, action: Action): 
   const rng = createRng(next.rng);
   const events: GameEvent[] = [];
   if (isManageAction(action)) {
-    applyManage(content, next, action, events);
+    applyManage(content, next, rng, action, events);
+    next.rng = rng.getState();
     return { state: next, events };
   }
   switch (action.type) {
     case 'roll':
       rollDie(content, next, rng, 'roll', events);
       next.phase = 'decide';
+      bountyReach(content, next, events);
       break;
-    case 'reroll':
-      if (next.rerollsLeft > 0) next.rerollsLeft--;
+    case 'reroll': {
+      const before = next.turnState.roll;
+      const free = next.rerollsLeft > 0;
+      if (free) next.rerollsLeft--;
       else {
         changeGold(content, next, -paidRerollCost(content, next), 'reroll', events);
         next.paidRerolls++;
       }
       rollDie(content, next, rng, 'reroll', events);
+      next.turnState.rerolled = free ? 'free' : 'paid';
+      // The haunted die (Bone Chip tree) pays when a reroll comes up the number it threw away.
+      if (next.turnState.roll === before) changeGold(content, next, mod(content, next, 'rerollEchoGold'), 'effect', events);
+      bountyReach(content, next, events);
       break;
+    }
     case 'forceDie':
       next.forceDice--;
       events.push({ type: 'ForceDiceChanged', delta: -1, total: next.forceDice });
       setRoll(content, next, action.face, 'forced', events);
-      movePawn(content, next, rng, events);
+      movePawn(content, next, rng, events, true, 'force');
       break;
     case 'warp':
       setRoll(content, next, action.face, 'warp', events);
-      movePawn(content, next, rng, events, false);
+      movePawn(content, next, rng, events, false, 'warp');
       break;
     case 'move':
       movePawn(content, next, rng, events);
       break;
     case 'nudge':
       applyNudge(content, next, action.dir, events);
-      movePawn(content, next, rng, events);
+      movePawn(content, next, rng, events, true, 'nudge');
       break;
     case 'skipCharm':
       skipCharm(content, next, events);
@@ -147,9 +163,12 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       finishTurn(content, next, rng, events);
       break;
     case 'chooseReward':
-      // The same pick action answers a charm offer and a camp.
+      // The same pick action answers a charm offer, a camp, and a hare's or a spirit's gifts.
       if (next.phase === 'charm') chooseCharm(content, next, action.index, events);
-      else chooseReward(content, next, action.index, events);
+      else if (next.phase === 'gift') {
+        // A hare's last pick may be followed by a spirit that arrived on the same move.
+        if (chooseGift(content, next, rng, action.index, events) && !openSpiritGift(content, next, events) && !openPathChoice(content, next, 'continue', events)) continueTurn(content, next, rng, events);
+      } else chooseReward(content, next, action.index, events);
       break;
     case 'rerollReward':
       rerollReward(content, next, rng, events);
@@ -180,7 +199,15 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       events.push({ type: 'FacePlaced', face: action.face, faceId });
       break;
     }
+    case 'choosePath': {
+      const resume = choosePath(content, next, action.pathId, events);
+      if (resume === 'continue') continueTurn(content, next, rng, events);
+      else if (resume !== null) next.phase = resume;
+      break;
+    }
   }
+  // A class that reached its path level during the action (a scroll, a charm, a recruit) chooses now.
+  sweepPaths(content, next, events);
   next.rng = rng.getState();
   return { state: next, events };
 }

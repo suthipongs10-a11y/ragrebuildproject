@@ -6,6 +6,7 @@ import type { Tweener } from './anim/tween';
 import { RARITY_COLOR, UI_COLOR } from './theme';
 import { artStore } from './artStore';
 import { LAYOUT, TEXT } from './layout';
+import { rollPromise } from '../sim/promise';
 import { pathPlan } from './views/pathPlan';
 import { LevelUpBanner } from './views/LevelUpBanner';
 import { Wings } from './views/Wings';
@@ -42,6 +43,8 @@ export class RarityCues {
   /** Once the die settles the light runs from the pawn to the target tile and ends on its glow; a rare omen adds a burst. */
   async sting(event: Extract<GameEvent, { type: 'DiceRolled' }>, after: RunState): Promise<void> {
     if (after.phase !== 'decide' || after.turnState.roll !== event.value) return;
+    // The die itself lights up for the best rare-or-better drop in reach (this roll's tile or a nudge), until the pawn lands.
+    this.hud.announceRoll(rollPromise(this.content, after));
     const plan = pathPlan(this.content, after, event.value, (index) => this.board.center(index));
     await this.board.path.chase(plan.points, plan.color, plan.key);
     const rarity = plan.rarity;

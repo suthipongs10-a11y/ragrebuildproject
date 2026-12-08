@@ -1,13 +1,15 @@
 import type { Content } from '../data/content';
 import type { Rarity } from '../data/gameSchema';
+import type { ItemSlot } from '../data/itemSchema';
 import { comboPreview } from './combos';
 import { liftRarity, rarityForRoll } from './items';
 import { dropWeights, runRule } from './difficulty';
 import { mod } from './mods';
 import type { Rng } from './rng';
+import { shoalBonus } from './tide';
+import type { Combo, RunState, TileState } from './types';
 
 const PERCENT = 100;
-import type { Combo, RunState, TileState } from './types';
 
 /** Rarity an omen in [0, 1) stands for on a tile of the given stars (items.json drops.weightsByStars). */
 export function rarityForOmen(content: Content, stars: number, omen: number, table = content.items.drops.weightsByStars): Rarity {
@@ -35,22 +37,39 @@ export function dropChanceFactor(content: Content, state: RunState): number {
   return Math.max(0, 1 + mod(content, state, 'dropChancePct') / PERCENT);
 }
 
+/** True while a hazard covers the tile (or frost seals it) and swallows what it would drop. */
+function tileBlocked(content: Content, tile: TileState): boolean {
+  // A frozen tile shatters instead of dropping (frostcrust).
+  return tile.frost === 'frozen' || (!!tile.hazard && !!content.hazards[tile.hazard]?.blocksTile);
+}
+
 /** The tile's own drop chance at its stars; a hazard that blocks the tile swallows it. */
 export function tileDropChance(content: Content, tile: TileState): number {
-  if (tile.hazard && content.hazards[tile.hazard]?.blocksTile) return 0;
+  if (tileBlocked(content, tile)) return 0;
   return content.items.drops.tiles[tile.tileId]?.[tile.stars - 1] ?? 0;
+}
+
+/** The item family a tile drops (tile and combo drops only), or null for a tile that drops any type or nothing. */
+export function tileDropSlot(content: Content, tileId: string): ItemSlot | null {
+  return content.items.drops.tileSlots[tileId] ?? null;
 }
 
 export interface LandingDrop {
   rarity: Rarity;
   /** 'combo' when only the combo made it drop (a triple always counts as the combo's). */
   source: 'tile' | 'combo';
+  /** The item family the drop is rolled from (null = any). */
+  slot: ItemSlot | null;
+  /** True for a plain find: the normal drop missed and the tile still turned up a common item. */
+  plain: boolean;
 }
 
 /**
  * What landing on `index` with `combo` drops, read from the omens drawn with the roll: an item when the
  * drop omen is under the tile's chance (plus a pair's bonus; a triple always drops), of the omen's rarity
- * on the tile's star row (a triple lifts it). Null = nothing. The landing itself uses this, so the glow never lies.
+ * on the tile's star row (a triple lifts it). Just above that chance, the band `drops.plainFindChance` wide
+ * gives a plain find instead: a common item of the tile's slot, from the very same drop omen (no extra draw).
+ * Null = nothing. The landing itself uses this, so the glow never lies.
  */
 export function landingDrop(content: Content, state: RunState, index: number, combo: Combo | null): LandingDrop | null {
   const tile = state.board[index];
@@ -59,8 +78,15 @@ export function landingDrop(content: Content, state: RunState, index: number, co
   const base = tileDropChance(content, tile) * factor;
   const triple = combo === 'triple';
   const chance = base + (combo === 'pair' ? content.items.drops.pairBonus * factor : 0);
-  if (!triple && state.dropOmen >= chance) return null;
-  return { rarity: omenLevel(content, state, tile.stars, combo), source: triple || state.dropOmen >= base ? 'combo' : 'tile' };
+  const slot = tileDropSlot(content, tile.tileId);
+  // A shoal at ebb (tide maps): the drop may be lifted, and the pity makes it sure.
+  const shoal = shoalBonus(content, state, index);
+  if (!triple && state.dropOmen >= chance && !shoal.sure) {
+    const found = slot !== null && !tileBlocked(content, tile) && state.dropOmen < chance + content.items.drops.plainFindChance * factor;
+    return found ? { rarity: 'common', source: 'tile', slot, plain: true } : null;
+  }
+  const rarity = liftRarity(omenLevel(content, state, tile.stars, combo), shoal.lift);
+  return { rarity, source: triple || (state.dropOmen >= base && !shoal.sure) ? 'combo' : 'tile', slot, plain: false };
 }
 
 /**

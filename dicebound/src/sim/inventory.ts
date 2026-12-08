@@ -8,7 +8,7 @@ import { keepUnitHp, unitDef } from './stats';
 import type { DropSource, GameEvent, ItemInstance, RunState, UnitState } from './types';
 
 /** Puts `item` in `slot` of `unit`, keeping its HP sane, and returns what was there. */
-function wear(content: Content, state: RunState, unit: UnitState, item: ItemInstance | null, slot: ItemSlot): ItemInstance | null {
+export function wear(content: Content, state: RunState, unit: UnitState, item: ItemInstance | null, slot: ItemSlot): ItemInstance | null {
   const old = unit.equipment[slot];
   keepUnitHp(content, state, unit, () => {
     unit.equipment[slot] = item;

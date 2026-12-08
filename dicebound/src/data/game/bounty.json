@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "placeMinDist": 4,
+  "placeMaxDist": 9,
+  "expireTurns": 7,
+  "growth": { "dustPerStack": 1, "maxStacks": 3 },
+  "byLap": [
+    { "lap": 1, "gold": 0, "dust": 0, "rerolls": 1 },
+    { "lap": 2, "gold": 0, "dust": 1, "rerolls": 1 },
+    { "lap": 3, "gold": 0, "dust": 2, "rerolls": 1 },
+    { "lap": 4, "gold": 0, "dust": 3, "rerolls": 1 }
+  ],
+  "force": { "goldPct": 50, "dustPct": 50, "rerolls": 0 },
+  "windClaims": true
+}

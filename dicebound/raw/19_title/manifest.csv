@@ -1,0 +1,5 @@
+﻿pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+19_title,T01-title_world_map,ข้อ 1: แผนที่โลกห้าดินแดน,title_world_map.png,1536x1024,scene,single image,1536x1024,docs/ART_REQUEST_19.md#1
+19_title,T02-title_clouds,ข้อ 2: เมฆลอยผ่านแผนที่,title_clouds.png,1536x512,magenta,"slice 3x1: title_cloud_a, title_cloud_b, title_cloud_c",512x512 each,docs/ART_REQUEST_19.md#2
+19_title,T03-title_realm_markers,ข้อ 3: หมุดแดนบนแผนที่,title_realm_markers.png,1536x512,magenta,"slice 3x1: title_marker_open, title_marker_locked, title_marker_abyss",256x256 each,docs/ART_REQUEST_19.md#3
+19_title,T04-fx_title_boss_reveal,ข้อ 4: เอฟเฟกต์บอสปรากฏตัว (6 เฟรม),fx_title_boss_reveal.png,1536x1024,black,slice 3x2,512x512 per frame,docs/ART_REQUEST_19.md#4

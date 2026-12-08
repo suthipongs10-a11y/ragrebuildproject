@@ -2,21 +2,24 @@ import { Container, Graphics, Rectangle, Sprite, type Text } from 'pixi.js';
 import { t } from '../../../app/i18n';
 import type { InputAction } from '../../../app/input';
 import { DESIGN_HEIGHT, DESIGN_WIDTH } from '../../../app/viewport';
+import type { ForkSideId } from '../../../data/chipTreeSchema';
 import type { Content } from '../../../data/content';
-import { nodeStatus, type NodeStatus } from '../../../sim/chipTree';
+import { activeSide, nodeStatus, type ForkChoices, type NodeStatus } from '../../../sim/chipTree';
 import { arc, backOut, Tweener } from '../../anim/tween';
 import { prefersReducedMotion } from '../../anim/tuning';
 import type { GameAssets } from '../../assets';
 import { TEXT } from '../../layout';
 import { UI_COLOR } from '../../theme';
 import { boneChipFrame } from '../emblems';
-import { Button, label, panel } from '../widgets';
+import { Button, label } from '../widgets';
+import { ChipDetail } from './ChipDetail';
 import { CHIP_TREE as K } from './tuning';
 
-/** What a purchase hands back so the view can redraw: the new perk list and chip balance. */
+/** What a purchase or a fork switch hands back so the view can redraw: owned nodes, chip balance and fork sides. */
 export interface ChipTreeState {
   perks: string[];
   shards: number;
+  forks: ForkChoices;
 }
 
 interface NodeView {
@@ -25,41 +28,42 @@ interface NodeView {
   row: number;
   box: Container;
   art: Sprite;
+  icon: Sprite;
   cost: Text;
   pill: Graphics;
 }
 
 const ART: Record<NodeStatus, string> = { owned: 'ui_chip_node_owned', available: 'ui_chip_node_available', too_poor: 'ui_chip_node_available', locked: 'ui_chip_node_locked' };
 
-/** The Bone Chip tree: four branch columns of perks climbing upward, a detail panel and a buy button. Works with mouse, touch, keyboard and pad. */
+/**
+ * The Bone Chip tree: four branch columns of nodes climbing upward and a detail panel. Forks show their two sides as
+ * cards and switch for free once owned; unlock and loadout nodes list what they add. Works with mouse, touch, keyboard
+ * and pad (arrows move between nodes, confirm buys or switches the fork side).
+ */
 export class ChipTreeView extends Container {
   private focus = 0;
-  private owned: string[];
-  private shards: number;
+  private state: ChipTreeState;
   private readonly nodes: NodeView[] = [];
   private readonly lines = new Graphics();
   private readonly ring = new Graphics();
   private readonly flash = new Graphics();
   private readonly chipIcon = new Sprite();
   private readonly chipText: Text;
-  private readonly perkName: Text;
-  private readonly desc: Text;
-  private readonly status: Text;
-  private readonly buy: Button;
+  private readonly detail: ChipDetail;
   private readonly tweener = new Tweener();
 
   constructor(
     private readonly content: Content,
     private readonly assets: GameAssets,
-    owned: readonly string[],
-    shards: number,
+    initial: ChipTreeState,
     /** Tries to buy; returns the new state, or null when the purchase was refused. */
     private readonly onBuy: (id: string) => ChipTreeState | null,
+    /** Switches an owned fork to `side`; returns the new state, or null when refused. */
+    private readonly onFork: (id: string, side: ForkSideId) => ChipTreeState | null,
     private readonly onBack: () => void,
   ) {
     super();
-    this.owned = [...owned];
-    this.shards = shards;
+    this.state = { perks: [...initial.perks], shards: initial.shards, forks: { ...initial.forks } };
     this.addChild(this.backdrop());
 
     const title = label(t('chiptree.title'), TEXT.title, UI_COLOR.gold, true);
@@ -74,29 +78,17 @@ export class ChipTreeView extends Container {
     this.addChild(title, this.chipIcon, this.chipText, back, this.lines);
 
     content.chipTree.branches.forEach((branch, col) => {
-      const x = K.columns.firstX + col * K.columns.pitch;
       const head = label(t(`chip.branch.${branch}`), TEXT.label, UI_COLOR.gold, true);
       head.anchor.set(0.5);
-      head.position.set(x, K.columns.labelY);
+      head.position.set(K.columns.firstX + col * K.columns.pitch, K.columns.labelY);
       this.addChild(head);
     });
     for (const id of content.chipTree.order) this.addNode(id);
     this.addChild(this.ring, this.flash);
+    this.detail = new ChipDetail(content, assets, () => this.act(), (side) => this.switchTo(side));
+    this.addChild(this.detail);
 
-    const box = panel(K.panel.width, K.panel.height);
-    box.position.set(K.panel.x, K.panel.y);
-    this.perkName = label('', TEXT.title, UI_COLOR.gold, true);
-    this.desc = this.wrapped(TEXT.body, UI_COLOR.text);
-    this.status = this.wrapped(TEXT.label, UI_COLOR.dim);
-    const textX = K.panel.x + K.panel.pad;
-    this.perkName.position.set(textX, K.panel.y + K.panelText.nameY);
-    this.desc.position.set(textX, K.panel.y + K.panelText.descY);
-    this.status.position.set(textX, K.panel.y + K.panelText.statusY);
-    this.buy = new Button(assets.frame('btn_purple'), assets.frame('btn_purple_pressed'), K.panel.buy.width, K.panel.buy.height, '', () => this.tryBuy());
-    this.buy.position.set(K.panel.x + K.panel.width - K.panel.pad - K.panel.buy.width, K.panel.y + (K.panel.height - K.panel.buy.height) / 2);
-    this.addChild(box, this.perkName, this.desc, this.status, this.buy);
-
-    const firstOpen = content.chipTree.order.findIndex((id) => nodeStatus(content, this.owned, this.shards, id) === 'available');
+    const firstOpen = content.chipTree.order.findIndex((id) => this.statusOf(id) === 'available');
     this.focus = Math.max(0, firstOpen);
     this.refresh();
   }
@@ -120,13 +112,6 @@ export class ChipTreeView extends Container {
     return back;
   }
 
-  private wrapped(size: number, color: number): Text {
-    const text = label('', size, color);
-    text.style.wordWrap = true;
-    text.style.wordWrapWidth = K.panel.textWidth;
-    return text;
-  }
-
   private addNode(id: string): void {
     const def = this.content.chipTree.byId[id];
     if (!def) return;
@@ -140,6 +125,8 @@ export class ChipTreeView extends Container {
     box.cursor = 'pointer';
     const art = new Sprite();
     art.anchor.set(0.5);
+    const icon = new Sprite();
+    icon.anchor.set(0.5);
     const cost = label('', TEXT.small, UI_COLOR.gold, true);
     cost.anchor.set(0.5, 0);
     cost.position.set(0, K.nodes.costOffsetY);
@@ -147,15 +134,15 @@ export class ChipTreeView extends Container {
     const pill = new Graphics()
       .roundRect(-K.nodes.pillWidth / 2, K.nodes.costOffsetY, K.nodes.pillWidth, K.nodes.pillHeight, K.nodes.pillHeight / 2)
       .fill({ color: UI_COLOR.black, alpha: K.nodes.pillAlpha });
-    box.addChild(art, pill, cost);
+    box.addChild(art, icon, pill, cost);
     box.on('pointerover', () => this.setFocus(index));
     box.on('pointertap', () => this.setFocus(index));
-    this.nodes.push({ id, col, row, box, art, cost, pill });
+    this.nodes.push({ id, col, row, box, art, icon, cost, pill });
     this.addChild(box);
   }
 
   private statusOf(id: string): NodeStatus {
-    return nodeStatus(this.content, this.owned, this.shards, id);
+    return nodeStatus(this.content, this.state.perks, this.state.shards, id);
   }
 
   private setFocus(index: number): void {
@@ -164,18 +151,34 @@ export class ChipTreeView extends Container {
     this.refresh();
   }
 
-  private tryBuy(): void {
+  /** The panel button: buy the node, or on an owned fork switch to the other side. */
+  private act(): void {
     const node = this.nodes[this.focus];
-    if (!node || this.statusOf(node.id) !== 'available') return;
+    if (!node) return;
+    const status = this.statusOf(node.id);
+    if (status === 'owned' && this.content.chipTree.byId[node.id]?.kind === 'fork') {
+      this.switchTo(activeSide(this.state.forks, node.id) === 'a' ? 'b' : 'a');
+      return;
+    }
+    if (status !== 'available') return;
     const next = this.onBuy(node.id);
     if (!next) return;
-    this.owned = [...next.perks];
-    this.shards = next.shards;
+    this.state = next;
     this.refresh();
     this.celebrate(node);
   }
 
-  /** A short pop and a fading ring on the bought node; skipped for players who asked for less motion. */
+  private switchTo(side: ForkSideId): void {
+    const node = this.nodes[this.focus];
+    if (!node || activeSide(this.state.forks, node.id) === side) return;
+    const next = this.onFork(node.id, side);
+    if (!next) return;
+    this.state = next;
+    this.refresh();
+    this.celebrate(node);
+  }
+
+  /** A short pop and a fading ring on the node; skipped for players who asked for less motion. */
   private celebrate(node: NodeView): void {
     if (prefersReducedMotion()) return;
     const { x, y } = node.box.position;
@@ -192,13 +195,18 @@ export class ChipTreeView extends Container {
     this.lines.clear();
     for (const node of this.nodes) {
       const status = this.statusOf(node.id);
+      const def = this.content.chipTree.byId[node.id];
       const keystone = node.row === keystoneRow && status !== 'locked';
       const frame = keystone ? 'ui_chip_node_keystone' : ART[status];
       node.art.texture = this.assets.frame(frame);
       node.art.width = node.art.height = K.nodes.art;
       node.art.tint = this.assets.has(frame) ? 0xffffff : K.fallbackTint[status];
       node.art.alpha = status === 'too_poor' ? K.dimNodeAlpha : status === 'locked' ? K.lockedAlpha : 1;
-      const def = this.content.chipTree.byId[node.id];
+      // An owned fork shows the side in use; every other node its own picture.
+      const iconId = def?.kind === 'fork' && status === 'owned' ? def[activeSide(this.state.forks, def.id)].icon : (def?.icon ?? '');
+      node.icon.texture = this.assets.frame(iconId);
+      node.icon.width = node.icon.height = K.nodes.icon;
+      node.icon.alpha = status === 'owned' ? 1 : status === 'locked' ? K.dimNodeAlpha : K.iconUnownedAlpha;
       node.cost.visible = node.pill.visible = status !== 'owned';
       node.cost.text = String(def?.cost ?? '');
       node.cost.style.fill = status === 'available' ? UI_COLOR.gold : UI_COLOR.dim;
@@ -208,9 +216,9 @@ export class ChipTreeView extends Container {
         this.lines.moveTo(node.box.x, node.box.y).lineTo(above.box.x, above.box.y).stroke({ width: K.line.width, color: bright ? K.line.bright : K.line.dim, alpha: bright ? 1 : K.line.dimAlpha });
       }
     }
-    this.chipIcon.texture = this.assets.frame(boneChipFrame(this.shards));
+    this.chipIcon.texture = this.assets.frame(boneChipFrame(this.state.shards));
     this.chipIcon.width = this.chipIcon.height = K.chips.icon;
-    this.chipText.text = t('chiptree.have', { n: this.shards });
+    this.chipText.text = t('chiptree.have', { n: this.state.shards });
     this.chipIcon.position.set(K.chips.right - this.chipText.width - K.chips.gap - K.chips.icon / 2, K.chips.y);
     this.showFocus();
   }
@@ -222,19 +230,13 @@ export class ChipTreeView extends Container {
     if (!node || !def) return;
     const half = K.nodes.hit / 2 - K.ring.pad / 2;
     this.ring.roundRect(node.box.x - half, node.box.y - half, half * 2, half * 2, K.ring.radius).stroke({ width: K.ring.width, color: UI_COLOR.gold });
-    const status = this.statusOf(node.id);
-    this.perkName.text = t(`chip.${def.id}.name`);
-    this.desc.text = t(`chip.${def.id}.desc`);
-    this.status.text = status === 'owned' ? t('chiptree.owned') : status === 'locked' ? t('chiptree.locked') : status === 'too_poor' ? t('chiptree.too_poor', { need: def.cost - this.shards }) : '';
-    this.status.style.fill = status === 'available' || status === 'owned' ? UI_COLOR.heal : UI_COLOR.warn;
-    this.buy.setText(status === 'owned' ? t('chiptree.owned') : t('chiptree.buy', { cost: def.cost }));
-    this.buy.setEnabled(status === 'available');
+    this.detail.show(def, this.statusOf(node.id), this.state.shards, activeSide(this.state.forks, def.id));
   }
 
-  /** Arrows step between nodes (left/right across branches, up/down along one), confirm buys, cancel closes. */
+  /** Arrows step between nodes (left/right across branches, up/down along one), confirm presses the panel button, cancel closes. */
   handle(action: InputAction): void {
     if (action === 'cancel' || action === 'pause') return this.onBack();
-    if (action === 'confirm') return this.tryBuy();
+    if (action === 'confirm') return this.act();
     const node = this.nodes[this.focus];
     if (!node) return;
     const columns = this.content.chipTree.branches.length;

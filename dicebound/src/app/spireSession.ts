@@ -103,7 +103,7 @@ export class SpireSession {
         reopen();
       },
     }));
-    rows.push({ label: t('spire.start'), enabled: this.team.length === need, activate: () => this.begin() }, { label: t('spire.back'), activate: () => this.host.pop() });
+    rows.push({ label: t('spire.start'), primary: true, enabled: this.team.length === need, activate: () => this.begin() }, { label: t('spire.back'), back: true, activate: () => this.host.pop() });
     const view = new MenuView(t('spire.pick_team', { n: need }), rows, () => this.host.pop());
     const logo = spireLogo(this.host.assets);
     if (logo) view.addChild(logo);

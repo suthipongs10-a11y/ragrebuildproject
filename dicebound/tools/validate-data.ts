@@ -8,6 +8,9 @@ import { localeSchema, type LocaleTable } from '../src/data/schema';
 import { RARITIES } from '../src/data/gameSchema';
 import { ITEM_SLOTS, ITEM_STATS } from '../src/data/itemSchema';
 import { charmParams } from '../src/data/charmSchema';
+import { PATH_ROLES } from '../src/data/pathSchema';
+import { synergyNumbers, tierCard, traitNumbers } from '../src/sim/paths';
+import { PATH_TIERS } from '../src/sim/pathTypes';
 
 const errors: string[] = [];
 
@@ -90,6 +93,9 @@ try {
     'currency.shards.name',
     ...content.chipTree.branches.map((b) => `chip.branch.${b}`),
     ...content.chipTree.order.flatMap((id) => [`chip.${id}.name`, `chip.${id}.desc`]),
+    // Fork sides and loadout options are named and described too.
+    ...content.chipTree.order.flatMap((id) => (content.chipTree.byId[id]?.kind === 'fork' ? ['a', 'b'].flatMap((side) => [`chip.${id}.${side}.name`, `chip.${id}.${side}.desc`]) : [])),
+    ...Object.keys(content.chipTree.loadouts).flatMap((id) => [`loadout.${id}.name`, `loadout.${id}.desc`]),
     ...content.maps.order.flatMap((id) => [`map.${id}.name`, `map.${id}.desc`, `map.${id}.unlock`]),
     ...Object.keys(content.boards).map((id) => `board.${id}.name`),
   ];
@@ -98,6 +104,11 @@ try {
   const imageIds = new Set(Object.keys((JSON.parse(readFileSync(fileURLToPath(new URL('../assets/manifest.json', import.meta.url)), 'utf8')) as { images: object }).images));
   for (const [set, laps] of Object.entries(content.maps.laps)) {
     for (const lap of laps) if (lap.backdrop && !imageIds.has(`bg_${lap.backdrop}`)) errors.push(`laps_${set}.json: lap ${lap.lap} backdrop "bg_${lap.backdrop}" is not in assets/manifest.json`);
+  }
+  // Bone Chip nodes reuse existing pictures: every node, fork side and loadout option icon must be a real frame.
+  for (const node of Object.values(content.chipTree.byId)) {
+    const icons = [node.icon, ...(node.kind === 'fork' ? [node.a.icon, node.b.icon] : node.kind === 'loadout' ? node.options.map((o) => o.icon) : [])];
+    for (const icon of icons) if (!assetIds.has(icon)) errors.push(`chip node ${node.id}: icon "${icon}" is not in assets/manifest.json`);
   }
   for (const modifier of Object.values(content.difficulty.modifiers)) if (!assetIds.has(modifier.icon)) errors.push(`modifier ${modifier.id}: icon "${modifier.icon}" is not in assets/manifest.json`);
   const tierCount = content.rules.unitXpForTier.length;
@@ -114,7 +125,46 @@ try {
       if (!assetIds.has(`${monster.sprite}_${pose}`)) errors.push(`${monster.id}: missing frame ${monster.sprite}_${pose}`);
     }
   }
-  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers, ${content.chipTree.order.length} chip perks`;
+  // Familiars: name, description, and the small idle / attack art drawn on the hero's shoulder.
+  for (const familiar of Object.values(content.helpers.familiars.byId)) {
+    for (const part of ['name', 'desc']) if (reference && !(`helper.${familiar.id}.${part}` in reference)) errors.push(`locales: missing "helper.${familiar.id}.${part}"`);
+    for (const pose of ['idle', 'attack']) if (!assetIds.has(`summon_small_${familiar.id}_${pose}`)) errors.push(`familiar ${familiar.id}: missing frame summon_small_${familiar.id}_${pose}`);
+  }
+  // Helpers: name, description, and the idle / attack art the altar and the battle draw.
+  for (const helper of Object.values(content.helpers.byId)) {
+    for (const part of ['name', 'desc']) if (reference && !(`helper.${helper.id}.${part}` in reference)) errors.push(`locales: missing "helper.${helper.id}.${part}"`);
+    const frame = (pose: string): boolean => assetIds.has(`summon_${helper.tier}_${helper.id}_${pose}`);
+    // A strike may be drawn with an attack or a cast frame; dragons also swoop in and flinch on their own frames.
+    const poses = helper.tier === 'dragon' ? ['idle', 'enter', 'hurt'] : ['idle'];
+    for (const pose of poses) if (!frame(pose)) errors.push(`helper ${helper.id}: missing frame summon_${helper.tier}_${helper.id}_${pose}`);
+    if (!frame('attack') && !frame('cast')) errors.push(`helper ${helper.id}: missing frame summon_${helper.tier}_${helper.id}_attack (or _cast)`);
+  }
+  // Skill paths: every name, line and rule text, each {placeholder} filled from the numbers the sim sends with it.
+  const placed = (key: string, numbers: Record<string, number>): void => {
+    if (!reference) return;
+    if (!(key in reference)) errors.push(`locales: missing "${key}"`);
+    for (const [, name] of (reference[key] ?? '').matchAll(/\{(\w+)\}/g)) {
+      if (name !== undefined && !(name in numbers)) errors.push(`locales: "${key}" uses {${name}} but paths.json gives no such number`);
+    }
+  };
+  for (const path of Object.values(content.paths.byId)) {
+    for (const part of ['name', 'tagline', 'tip']) placed(`path.${path.id}.${part}`, {});
+    for (const [skill, level] of [[path.skill, content.paths.tiers.skill], [path.empowered, content.paths.tiers.empowered]] as const) {
+      placed(`skill.${skill.id}.name`, {});
+      placed(`skill.${skill.id}.desc`, tierCard(content, path, skill === path.skill ? 'skill' : 'empowered', level).numbers);
+    }
+    placed(`ultimate.${path.ultimate.id}.name`, {});
+    placed(`ultimate.${path.ultimate.id}.desc`, tierCard(content, path, 'ultimate', content.paths.tiers.ultimate).numbers);
+    for (const { trait } of path.traits) {
+      placed(`pathtrait.${trait.id}.name`, {});
+      placed(`pathtrait.${trait.id}.desc`, traitNumbers(trait));
+    }
+    placed(`pathsynergy.${path.synergy.id}.name`, {});
+    placed(`pathsynergy.${path.synergy.id}.desc`, synergyNumbers(path));
+    placed(`pathtrigger.${path.trigger}`, {});
+  }
+  for (const key of [...PATH_ROLES.map((r) => `pathrole.${r}`), ...PATH_TIERS.map((t) => `path.tier.${t}`), ...['scorch', 'chill', 'mark', 'brand', 'frozen', 'surge'].flatMap((s) => [`status.${s}.name`, `status.${s}.desc`])]) placed(key, {});
+  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers, ${content.chipTree.order.length} chip nodes (${content.chipTree.gated.charms.length} charms, ${content.chipTree.gated.relics.length} relics, ${content.chipTree.gated.fates.length} fates gated)`;
   const spire = loadSpireContent();
   for (const item of Object.values(spire.items)) {
     if (!assetIds.has(item.icon)) errors.push(`spire item ${item.id}: icon "${item.icon}" is not in assets/manifest.json`);
