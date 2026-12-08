@@ -11,7 +11,10 @@ import { discounted, maxHearts, mod, nudgesPerLap, rerollsPerLap, scaled } from 
 import { dropChanceFactor, omenLevel } from '../../src/sim/rarity';
 import { createRng } from '../../src/sim/rng';
 import type { GameEvent, ItemInstance, RunState } from '../../src/sim/types';
-import { content, contentWith, eventsOf, forceMove, phaseActions, play, start } from './helpers';
+import { content, contentWith, eventsOf, forceMove, noPaths, phaseActions, play, start } from './helpers';
+
+/** Paths off where a test chains moves: a triple's skill level would stop a move at a path choice. */
+const plain = noPaths();
 
 const holding = (state: RunState, ...charms: string[]): RunState => ({ ...state, charms });
 const rngOf = (state: RunState) => createRng(state.rng);
@@ -60,7 +63,7 @@ describe('charm effect kinds', () => {
     const every = charmProgress(content, state, 'tally_stone')?.every ?? 0;
     let drops = 0;
     for (let move = 1; move <= every; move++) {
-      const step = forceMove({ ...state, phase: 'roll', hearts: 3 }, 1);
+      const step = forceMove({ ...state, phase: 'roll', hearts: 3 }, 1, plain);
       state = step.state;
       drops += eventsOf(step.events, 'ItemDropped').filter((e) => e.source === 'charm').length;
       expect(charmProgress(content, state, 'tally_stone')?.count).toBe(move % every);
@@ -85,12 +88,12 @@ describe('charm effect kinds', () => {
   it('rule with a per-lap use: echo bell rings one pair a lap as a triple', () => {
     const state = holding({ ...start(), rollHistory: [3] }, 'echo_bell');
     expect(comboPreview(content, state, 3)).toBe('triple');
-    const first = forceMove(state, 3);
+    const first = forceMove(state, 3, plain);
     expect(eventsOf(first.events, 'RollCombo').map((e) => e.kind)).toEqual(['triple']);
     expect(flashed(first.events, 'echo_bell')).toBe(true);
     const again = { ...first.state, phase: 'roll' as const, rollHistory: [5] };
     expect(comboPreview(content, again, 5)).toBe('pair');
-    expect(eventsOf(forceMove(again, 5).events, 'RollCombo').map((e) => e.kind)).toEqual(['pair']);
+    expect(eventsOf(forceMove(again, 5, plain).events, 'RollCombo').map((e) => e.kind)).toEqual(['pair']);
   });
 });
 
@@ -242,7 +245,7 @@ describe('charms', () => {
     let state = holding({ ...start(), rollHistory: [2] }, 'endless_echo');
     for (const value of [2, 5]) {
       state = { ...state, phase: 'roll', rollHistory: [value] };
-      const step = forceMove(state, value);
+      const step = forceMove(state, value, plain);
       expect(eventsOf(step.events, 'RollCombo')[0]?.kind).toBe('triple');
       state = step.state;
     }
@@ -251,13 +254,13 @@ describe('charms', () => {
 
   it('counters survive a save/load and the run continues identically', () => {
     let live = holding(start(7), 'tally_stone', 'echo_bell');
-    for (let i = 0; i < 3; i++) live = forceMove({ ...live, phase: 'roll' }, 2).state;
+    for (let i = 0; i < 3; i++) live = forceMove({ ...live, phase: 'roll' }, 2, plain).state;
     let loaded = JSON.parse(JSON.stringify(live)) as RunState;
     expect(loaded.charmCounters).toEqual(live.charmCounters);
     for (let i = 0; i < 12 && live.phase !== 'ended'; i++) {
-      const action = phaseActions(live)[0] ?? { type: 'roll' as const };
-      live = applyAction(content, live, action).state;
-      loaded = applyAction(content, loaded, action).state;
+      const action = phaseActions(live, plain)[0] ?? { type: 'roll' as const };
+      live = applyAction(plain, live, action).state;
+      loaded = applyAction(plain, loaded, action).state;
     }
     expect(loaded).toEqual(live);
   });

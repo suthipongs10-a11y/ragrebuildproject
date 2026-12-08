@@ -3,7 +3,7 @@ import { playRound } from '../../src/sim/battle';
 import { createRng } from '../../src/sim/rng';
 import { maxHp } from '../../src/sim/team';
 import type { EnemyState, GameEvent, RunState, UnitState } from '../../src/sim/types';
-import { content, eventsOf, forceMove, start } from './helpers';
+import { content, eventsOf, forceMove, noPaths, start } from './helpers';
 
 const GOLD_TILE = 2;
 /** Not upgradable, so the turn always runs straight through to the battle. */
@@ -167,7 +167,8 @@ describe('wipes and gates', () => {
     const base = start();
     const army = ['knight', 'warrior', 'warrior', 'archer', 'archer', 'mage'].map((unitId, i): UnitState => ({ uid: i + 1, unitId, xp: 7, tier: 3, hp: 99999, shield: 0, poison: 0, rarity: 'common', charge: 0, taunt: 0, skillId: null, equipment: { weapon: null, armor: null, accessory: null } }));
     const strong: RunState = { ...base, lap: content.laps.length, position: base.board.length - 1, team: army, relics: ['war_drum', 'kings_crown'] };
-    const { state, events } = forceMove(strong, GOLD_TILE);
+    // Paths off: the warrior tile on the way raises the warrior skill, which would stop the move at a path choice.
+    const { state, events } = forceMove(strong, GOLD_TILE, noPaths());
     expect(eventsOf(events, 'GateFightStarted')[0]?.kind).toBe('boss');
     expect(eventsOf(events, 'MonsterSummoned').map((e) => e.enemy.monsterId)).toContain('dice_demon_awakened');
     expect(state).toMatchObject({ phase: 'ended', result: 'won' });
