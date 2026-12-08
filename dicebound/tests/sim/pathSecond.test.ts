@@ -16,8 +16,8 @@ import { content, eventsOf, noPaths, phaseActions, play, start } from './helpers
 const SECOND_LEVEL = content.paths.tiers.secondPath;
 const MAX_ACTIONS = 12000;
 const LONG_TEST_MS = 120_000;
-/** A classic Normal seed whose smart-bot run takes a class to the second path level. */
-const SECOND_PATH_SEED = 25;
+/** A classic Normal seed whose smart-bot run takes a class to the second path level (was 25 before the Bone Chip tree v2 gated the pools). */
+const SECOND_PATH_SEED = 3;
 type Switch = Extract<Action, { type: 'setActivePath' }>;
 
 /** A fresh run (no action applied yet) where class `unitId` walks `first`, at class level `level`. */

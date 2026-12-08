@@ -9,7 +9,7 @@ import { gainDust } from './forge';
 import { applyInstant, changeGold } from './instant';
 import { gainItem } from './inventory';
 import { rollItem } from './items';
-import { maxHearts } from './mods';
+import { flag, maxHearts } from './mods';
 import type { Rng } from './rng';
 import { canRaiseSkill, pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { byBand, spiritDef } from './spirits';
@@ -84,7 +84,8 @@ function makeBlessing(content: Content, state: RunState, rng: Rng, def: Blessing
     case 'item':
       return { blessingId, kind: 'item', rarity: at(def.rarities) };
     case 'die_face': {
-      const face = blankSide(content, state);
+      // The calm oath (Bone Chip tree) means no special face drops in this run, spirits' included.
+      const face = flag(content, state, 'noFaceDrops') ? null : blankSide(content, state);
       return face === null ? null : { blessingId, kind: 'die_face', faceId: at(def.faces), face };
     }
     case 'heart': {

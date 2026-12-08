@@ -3,9 +3,9 @@ import { playRound } from './battle';
 import { applyTile, placeHazards, upgradeCost } from './board';
 import { resolveCombo } from './combos';
 import { gateDrop, waveDrop } from './drops';
-import { offerReward } from './extras';
+import { bossRelic, offerReward } from './extras';
 import { applyInstant, changeGold } from './instant';
-import { critMultiplier, mod, rerollsPerLap } from './mods';
+import { critMultiplier, flag, mod, rerollsPerLap } from './mods';
 import type { Rng } from './rng';
 import { freshTurn } from './run';
 import { drawOmen } from './rarity';
@@ -128,6 +128,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   }
   // The guardian's treasure is rolled at the strength of the lap it guarded.
   if (won) gateDrop(content, state, rng, kind, events);
+  if (won && kind === 'boss') bossRelic(content, state, rng, events);
   state.lap++;
   // Rerolls the purse paid on the move that passed the gate are kept: the claim would otherwise be wasted.
   state.rerollsLeft = rerollsPerLap(content, state) + (state.turnState.bountyRerolls ?? 0);
@@ -139,7 +140,7 @@ function fightGate(content: Content, state: RunState, rng: Rng, events: GameEven
   startLapFrost(content, state, rng, events);
   startLapTide(content, state, events);
   roamersStartLap(content, state, rng, true, events);
-  const interest = Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
+  const interest = flag(content, state, 'noInterest') ? 0 : Math.min(content.rules.lapInterestCap, Math.floor((state.gold * mod(content, state, 'lapInterestPct')) / PERCENT));
   changeGold(content, state, interest, 'interest', events, false);
   drawNextWave(content, state, rng);
   spawnNextWave(content, state, rng, events);

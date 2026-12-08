@@ -23,12 +23,13 @@ function record(map: MapId, seed: number, difficulty: DifficultyId = 'normal'): 
 // paths: PathOffered / PathChosen carry `second` (classic hashes), and on gale_road a class learns a second path (+6 events).
 // Pin moved again when the mage paths were toned down (steeper power curve, lower chill/crit/ultimate numbers): a path cast now
 // hits softer, so classic and gale_road fights (and the hard classic run) play out differently; cinderfrost and ebbing_reach did not move.
+// Re-pinned with Bone Chip tree v2: a run with no tree now draws from smaller charm, relic and fate pools (20 charms, 7 relics and 2 fates are gated), so offers and drops differ. With every unlock node owned the old pins still hold (chipTreeRuns.test.ts).
 const PATH_GOLDENS: Array<[MapId, DifficultyId, number, number, string]> = [
-  ['classic', 'normal', 7, 3479, '5bd464cdff1ad0c8'],
-  ['gale_road', 'normal', 7, 4196, '17192453a43977de'],
-  ['cinderfrost', 'normal', 7, 5848, '6809b7598a987e73'],
-  ['ebbing_reach', 'normal', 7, 3952, 'db38f208b3dc3ae6'],
-  ['classic', 'hard', 7, 7533, '79a5fb5881d8bd65'],
+  ['classic', 'normal', 7, 4604, 'd2336751943bc3bd'],
+  ['gale_road', 'normal', 7, 4141, 'cf27aa4a7c3d6958'],
+  ['cinderfrost', 'normal', 7, 4440, '6fd06fc87a216cfd'],
+  ['ebbing_reach', 'normal', 7, 3711, '8d5cd751c0a81f3b'],
+  ['classic', 'hard', 7, 7045, '185993163b359ba0'],
 ];
 
 describe('runs with skill paths', () => {

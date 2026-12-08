@@ -21,12 +21,13 @@ function record(map: MapId, seed: number, bot: Bot, difficulty: DifficultyId = '
 
 // The cinderfrost pin moved when the final gate began to allow retries (a lost final gate used to end the run).
 /** Pinned runs with everything as shipped before the skill paths, fortune spirits on: map, difficulty, seed, event count, log hash. */
+// Re-pinned with Bone Chip tree v2: a run with no tree now draws from smaller charm, relic and fate pools (20 charms, 7 relics and 2 fates are gated), so offers and drops differ. With every unlock node owned the old pins still hold (chipTreeRuns.test.ts).
 const SPIRIT_GOLDENS: Array<[MapId, DifficultyId, number, number, string]> = [
-  ['classic', 'normal', 7, 3493, 'e6088fd74a3a9868'],
-  ['gale_road', 'normal', 7, 4337, '579f5609828d2721'],
-  ['cinderfrost', 'normal', 7, 5848, '6809b7598a987e73'],
-  ['ebbing_reach', 'normal', 7, 3952, 'db38f208b3dc3ae6'],
-  ['classic', 'hard', 7, 6179, '25c7cf66dc247299'],
+  ['classic', 'normal', 7, 3900, 'a5045e20c457f48f'],
+  ['gale_road', 'normal', 7, 4141, 'cf27aa4a7c3d6958'],
+  ['cinderfrost', 'normal', 7, 3968, 'b38d48fc9df6caa8'],
+  ['ebbing_reach', 'normal', 7, 3325, '66f9a4e57debe630'],
+  ['classic', 'hard', 7, 7525, '9f3a49eb8bf5313c'],
 ];
 
 const SPIRIT_EVENTS = ['ComboFanfare', 'ComboResolved', 'SpiritCheck', 'SpiritArrived', 'GiftOffered', 'SpiritBlessingGranted', 'SpiritDeparted', 'JackpotPaid'];

@@ -1,0 +1,29 @@
+{
+  "_note": "Bone Chip tree v1 (profile save 3 / run save 14), frozen: only migrations read it. Never edit.",
+  "nodes": {
+    "dice_1": {"cost": 5, "mods": {"rerollsPerLap": 1}},
+    "dice_2": {"cost": 10, "mods": {"nudgesPerLap": 1}},
+    "dice_3": {"cost": 18, "mods": {"forceDicePerGate": 1}},
+    "dice_4": {"cost": 28, "mods": {"rerollsPerLap": 1}},
+    "dice_5": {"cost": 40, "mods": {"nudgesPerLap": 1}},
+    "dice_6": {"cost": 60, "mods": {"forceDicePerGate": 1}},
+    "team_1": {"cost": 5, "mods": {"xpBonus": 1}},
+    "team_2": {"cost": 10, "mods": {"teamHpPct": 4}},
+    "team_3": {"cost": 18, "mods": {"teamAtkPct": 4}},
+    "team_4": {"cost": 28, "mods": {"xpBonus": 1}},
+    "team_5": {"cost": 40, "mods": {"teamHpPct": 6}},
+    "team_6": {"cost": 60, "mods": {"hearts": 1}},
+    "loot_1": {"cost": 5, "mods": {"startGold": 15}},
+    "loot_2": {"cost": 10, "mods": {"inventorySlots": 1}},
+    "loot_3": {"cost": 18, "mods": {"shopDiscountPct": 5}},
+    "loot_4": {"cost": 28, "mods": {"dropChancePct": 5}},
+    "loot_5": {"cost": 40, "mods": {"inventorySlots": 1}},
+    "loot_6": {"cost": 60, "mods": {"sellPct": 15}},
+    "fort_1": {"cost": 5, "mods": {"luckPct": 3}},
+    "fort_2": {"cost": 10, "mods": {"goldPct": 5}},
+    "fort_3": {"cost": 18, "mods": {"luckPct": 3}},
+    "fort_4": {"cost": 28, "mods": {"lapInterestPct": 3}},
+    "fort_5": {"cost": 40, "mods": {"luckPct": 4}},
+    "fort_6": {"cost": 60, "mods": {"tripleOmenSteps": 1}}
+  }
+}

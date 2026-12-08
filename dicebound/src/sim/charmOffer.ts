@@ -2,12 +2,15 @@ import type { Content } from '../data/content';
 import { RARITIES, type Rarity } from '../data/gameSchema';
 import { gainCharm } from './charms';
 import { changeGold } from './instant';
+import { mod } from './mods';
 import type { Rng } from './rng';
 import type { GameEvent, RunState } from './types';
 
-/** Charm ids an offer may still show: not held (unless stackable). */
+/** Charm ids an offer may still show: not gated by the Bone Chip tree, not held (unless stackable). */
 export function offerableCharms(content: Content, state: RunState): string[] {
+  const locked = state.chip.locked.charms;
   return Object.values(content.charms)
+    .filter((charm) => !locked.includes(charm.id))
     .filter((charm) => charm.stackable || !state.charms.includes(charm.id))
     .map((charm) => charm.id);
 }
@@ -23,11 +26,12 @@ export function charmWeights(content: Content, lap: number): Record<Rarity, numb
  * Draws up to offerCount different charms: a rarity by the lap's weights (among rarities that still have a
  * charm to show), then a charm of that rarity. Every pick is one or two rng draws, so offers replay exactly.
  */
-export function drawCharmOffer(content: Content, state: RunState, rng: Rng): string[] {
+export function drawCharmOffer(content: Content, state: RunState, rng: Rng, extra = 0): string[] {
+  const count = content.charmOffer.offerCount + extra;
   const left = offerableCharms(content, state);
   const weights = charmWeights(content, state.lap);
   const out: string[] = [];
-  while (out.length < content.charmOffer.offerCount && left.length > 0) {
+  while (out.length < count && left.length > 0) {
     const rarityOf = (id: string): Rarity => content.charms[id]?.rarity ?? 'common';
     const present = RARITIES.filter((rarity) => left.some((id) => rarityOf(id) === rarity));
     const weighted = present.filter((rarity) => weights[rarity] > 0);
@@ -52,10 +56,11 @@ export function drawCharmOffer(content: Content, state: RunState, rng: Rng): str
   return out;
 }
 
-/** Opens a charm offer (phase 'charm') unless the cap is reached (every copy counts) or nothing is left to offer. */
-export function offerCharm(content: Content, state: RunState, rng: Rng, events: GameEvent[]): void {
+/** Opens a charm offer (phase 'charm'; `extra` more cards than usual) unless the cap is reached (every copy counts) or nothing is left to offer. */
+export function offerCharm(content: Content, state: RunState, rng: Rng, events: GameEvent[], extra = 0): void {
   if (state.charms.length >= content.charmOffer.max) return;
-  const options = drawCharmOffer(content, state, rng);
+  // extraChoices (Bone Chip tree) widens every offer; `extra` is a one-off on top (the run-start loadout).
+  const options = drawCharmOffer(content, state, rng, extra + mod(content, state, 'extraChoices'));
   if (options.length === 0) return;
   state.charmOffer = options;
   state.phase = 'charm';

@@ -18,6 +18,9 @@ export const modsSchema = z
     // Charm numbers (charms.json), open to relics and leaders too.
     nudgesPerLap: z.number(), chainReach: z.number(), chainSharePct: z.number(), inventorySlots: z.number(), sellPct: z.number(),
     dropChancePct: z.number(), battleChargePct: z.number(), tripleOmenSteps: z.number(), topStarRarity: z.number(),
+    // Bone Chip tree numbers (chip_tree.json); flags read as "on" when above 0.
+    noRerolls: z.number(), noFaceDrops: z.number(), rerollEchoGold: z.number(), goldCap: z.number(), noInterest: z.number(), hazardGold: z.number(),
+    straightShieldPct: z.number(), bossPowerPct: z.number(), bossRelic: z.number(), extraChoices: z.number(), startOfferExtra: z.number(), spiritHeadStart: z.number(),
   })
   .partial()
   .strict();

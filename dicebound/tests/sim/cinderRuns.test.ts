@@ -20,18 +20,19 @@ function record(mapId: string, seed: number, bot: Bot, using: Content = content)
 
 // Gale Road event streams recorded before Cinderfrost Deeps existed: the new map must not change them.
 // Pin moved when the final gate began to allow retries (a lost final gate used to end the run).
+// Re-pinned with Bone Chip tree v2: a run with no tree now draws from smaller charm, relic and fate pools (20 charms, 7 relics and 2 fates are gated), so offers and drops differ. With every unlock node owned the old pins still hold (chipTreeRuns.test.ts).
 const GALE_GOLDEN: Array<[string, number, number, string]> = [
-  ['smart', 7, 4806, 'dfde1800f4453340'],
-  ['random', 42, 3398, '406d6e2a808d121f'],
+  ['smart', 7, 3731, '7613ab8e0cde2a1a'],
+  ['random', 42, 3277, '6b652eb0d689fdfa'],
 ];
-const CINDER_GOLDEN: [string, number, number, string] = ['smart', 7, 4597, '1710830943a86f59'];
+const CINDER_GOLDEN: [string, number, number, string] = ['smart', 7, 4277, '2472905525cea54e'];
 // The goldens above were recorded before elites and are played with their chance at 0; these are the same runs with elites
 // (played without the purse and the wanderers, which came later: see roamerRuns.test.ts).
 const GALE_ELITE_GOLDEN: Array<[string, number, number, string]> = [
-  ['smart', 7, 4669, 'c04fd0236a246bfb'],
-  ['random', 42, 4828, '9da3aaf828a633dc'],
+  ['smart', 7, 4531, '0b162b3c43aded82'],
+  ['random', 42, 1876, '600ae9507e1a825c'],
 ];
-const CINDER_ELITE_GOLDEN: [string, number, number, string] = ['smart', 7, 4244, '3b514c47d1082671'];
+const CINDER_ELITE_GOLDEN: [string, number, number, string] = ['smart', 7, 4550, '418ac507a0939116'];
 
 describe('Cinderfrost Deeps runs', () => {
   it('plays 10 Normal laps in three zones, with Brannoch at lap 5 and Kaldrith (and three pillars) at lap 10', () => {
