@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: blob: data:; worker-src 'self' blob:"
+    />
+    <title>PIPBOUND · Pixel Lab</title>
+    <style>
+      /* Dev page (like the asset gallery): a tool bar over the canvas, which is drawn 1:1 at the game's design scale. */
+      :root { --bg: #1c1024; --panel: #2a1a35; --line: #45305a; --fg: #f4e3c1; --muted: #a892b8; --gold: #f2b134; color-scheme: dark; }
+      body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, "Segoe UI", sans-serif; }
+      header { padding: 14px 16px 8px; max-width: 1096px; }
+      h1 { margin: 0; font-size: 1.3rem; color: var(--gold); letter-spacing: .04em; }
+      p { margin: 4px 0 0; color: var(--muted); max-width: 80ch; }
+      .bar { position: sticky; top: 0; z-index: 2; background: var(--bg); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+      .group { display: flex; gap: 6px; align-items: center; }
+      .group span { color: var(--muted); font-size: 13px; }
+      button { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 11px; cursor: pointer; }
+      button:hover { border-color: var(--gold); }
+      button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+      button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1c1024; font-weight: 600; }
+      #lab { padding: 8px 16px 32px; }
+      #lab canvas { display: block; image-rendering: pixelated; }
+      #status { color: var(--muted); font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>PIPBOUND · Pixel Lab</h1>
+      <p>Prototype: hand-authored pixel knight (paper-doll layers) and sand wolf in a scripted duel on the Act 1 battlefield, at game scale. View-only; the real battle is unchanged.</p>
+    </header>
+    <div class="bar">
+      <div class="group"><span>Weapon</span>
+        <button data-set="weapon=sword">Sword</button><button data-set="weapon=mace">Mace</button><button data-set="weapon=axe">Axe</button>
+      </div>
+      <div class="group"><span>Shield</span><button data-set="shield=true">On</button><button data-set="shield=false">Off</button></div>
+      <div class="group"><span>Tier</span><button data-set="tier=t1">T1</button><button data-set="tier=t2">T2</button></div>
+      <div class="group"><span>Aura</span><button data-set="aura=false">Off</button><button data-set="aura=true">On</button></div>
+      <div class="group"><span>Speed</span><button data-set="speed=1">x1</button><button data-set="speed=2">x2</button></div>
+      <span id="status"></span>
+    </div>
+    <div id="lab"></div>
+    <script type="module" src="/src/game/pixellab/main.ts"></script>
+  </body>
+</html>
