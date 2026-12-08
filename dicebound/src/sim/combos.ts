@@ -2,6 +2,7 @@ import type { Content } from '../data/content';
 import { hasRule, useRule } from './charmRules';
 import { fireCharms } from './charms';
 import { changeGold } from './instant';
+import { mod, scaled } from './mods';
 import type { Rng } from './rng';
 import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { maxHp } from './team';
@@ -90,7 +91,7 @@ function payouts(content: Content, state: RunState): ComboPayouts {
       const amounts: Array<{ uid: number; amount: number }> = [];
       for (const unit of state.team) {
         if (unit.hp <= 0) continue;
-        const amount = Math.round(maxHp(content, state, unit) * rules.straightShieldShare);
+        const amount = Math.round(scaled(maxHp(content, state, unit) * rules.straightShieldShare, mod(content, state, 'straightShieldPct')));
         unit.shield += amount;
         amounts.push({ uid: unit.uid, amount });
       }

@@ -1,4 +1,4 @@
-import type { Rarity } from '../data/gameSchema';
+import type { Mods, Rarity } from '../data/gameSchema';
 import type { DustId, ItemSlot, ItemStat } from '../data/itemSchema';
 import type { DifficultyId } from '../data/difficultySchema';
 import type { GameEvent } from './events';
@@ -198,8 +198,10 @@ export interface RunState extends RoamerRunState, PathRunState {
   difficulty: DifficultyId;
   /** Run modifier ids rolled at creation (Hell), in roll order; empty otherwise. */
   modifiers: string[];
-  /** Bone Chip tree perk ids the run started with (chip_tree.json); a run saved before perks existed lacks the field. */
+  /** Bone Chip tree node ids owned when the run started (chip_tree.json). */
   perks: string[];
+  /** What the tree gave this run, frozen at the start: later purchases or fork switches never reach a run in progress. */
+  chip: ChipRunState;
   /** What gate rewards may offer in this run (fixed at the start from what the profile has unlocked). */
   rewardTiles: string[];
   rewardFaces: string[];
@@ -346,4 +348,16 @@ export type { DropSource, GameEvent, Side, SkillLevelSource, SkillTier, SpawnedE
 export interface StepResult {
   state: RunState;
   events: GameEvent[];
+}
+
+/** The Bone Chip tree as one run sees it (fixed at creation). */
+export interface ChipRunState {
+  /** Fork sides and the loadout's numbers, summed: mod() adds them like a relic's. */
+  mods: Mods;
+  /** Fork side picked on each owned fork node. */
+  forks: Record<string, 'a' | 'b'>;
+  /** Loadout option picked at the start, or null. */
+  loadout: string | null;
+  /** Charms, relics and fate cards kept out of this run's random pools (their unlock node was not owned). */
+  locked: { charms: string[]; relics: string[]; fates: string[] };
 }

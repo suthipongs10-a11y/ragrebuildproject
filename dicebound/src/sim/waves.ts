@@ -77,6 +77,14 @@ export function spawnGate(content: Content, state: RunState, events: GameEvent[]
   const gate = lapDef(content, state).gate;
   freshField(state);
   state.enemies = spawn(content, state, gate.monsters);
+  // The boss oath (Bone Chip tree) makes boss gates hit and last harder.
+  const bossPct = gate.kind === 'boss' ? mod(content, state, 'bossPowerPct') : 0;
+  if (bossPct !== 0) {
+    for (const enemy of state.enemies) {
+      enemy.hp = enemy.maxHp = Math.max(1, Math.round(scaled(enemy.maxHp, bossPct)));
+      enemy.atk = Math.max(1, Math.round(scaled(enemy.atk, bossPct)));
+    }
+  }
   events.push({ type: 'GateFightStarted', kind: gate.kind, enemies: state.enemies.map((e) => ({ uid: e.uid, monsterId: e.monsterId, hp: e.hp })) });
   // Gate leaders, bosses and pillars never come as elites.
   announceShields(state.enemies, events);

@@ -7,8 +7,7 @@ import { MenuView, type MenuRow } from '../game/ui/MenuView';
 import { LeaderView, type LeaderOption } from '../game/ui/menu/LeaderView';
 import { SetupView } from '../game/ui/menu/SetupView';
 import { CodexView } from '../game/views/CodexView';
-import { ChipTreeView } from '../game/ui/chiptree/ChipTreeView';
-import { buyNode } from '../sim/chipTree';
+import { openChipTree, pickLoadout, showRefundNotice, type ChipHost } from './chipScreens';
 import type { PlatformService } from '../platform';
 import { desktopBridge } from '../platform/storage';
 import { runLaps, runShards } from '../sim/difficulty';
@@ -187,6 +186,8 @@ export class App {
     const view = new MenuView(t('menu.title'), rows, null, `${note}${t('menu.profile', { runs: this.profile.runs, wins: this.profile.wins })}`, tail, 'title');
     this.mainMenu = view;
     this.push(view);
+    // The rebuilt Bone Chip tree refunded old perks: say so once, over the menu.
+    showRefundNotice(this.chipHost);
   }
 
   private openCodex(): void {
@@ -194,16 +195,12 @@ export class App {
     this.push(new CodexView(this.content, this.assets, this.profile, t('codex.switch', { alt: glyphs.alt, cancel: glyphs.cancel }), () => this.pop()));
   }
 
+  private get chipHost(): ChipHost {
+    return { content: this.content, assets: this.assets, save: this.save, profile: () => this.profile, push: (s) => this.push(s), pop: () => this.pop(), menu: (title, rows, onBack, body) => this.menu(title, rows, onBack, body) };
+  }
+
   private openChipTree(): void {
-    const view = new ChipTreeView(this.content, this.assets, this.profile.perks, this.profile.shards, (id) => {
-      const bought = buyNode(this.content, this.profile.perks, this.profile.shards, id);
-      if (!bought) return null;
-      this.profile.perks = bought.owned;
-      this.profile.shards = bought.shards;
-      void this.save.saveProfile(this.profile);
-      return { perks: this.profile.perks, shards: this.profile.shards };
-    }, () => this.pop());
-    this.push(view);
+    openChipTree(this.chipHost);
   }
 
   private openSettings(): void {
@@ -305,11 +302,16 @@ export class App {
         open,
       };
     });
-    this.push(new LeaderView(t('ui.choose_leader'), options, (id) => this.beginRun(pick, id), () => this.pop()));
+    this.push(new LeaderView(t('ui.choose_leader'), options, (id) => this.chooseLoadout(pick, id), () => this.pop()));
+  }
+
+  /** Asks for a loadout when the tree offers one, then starts the run. */
+  private chooseLoadout(options: RunSetupChoice, leaderId?: string): void {
+    pickLoadout(this.chipHost, (loadout) => this.beginRun(options, leaderId, loadout));
   }
 
   /** Starts a fresh run from a setup pick; no leader means the starting one. */
-  private beginRun(options: RunSetupChoice, leaderId?: string): void {
+  private beginRun(options: RunSetupChoice, leaderId?: string, loadout: string | null = null): void {
     this.closeAll();
     void this.save.clearRun();
     void this.game.startRun(Math.floor(Math.random() * SEED_RANGE), {
@@ -319,6 +321,8 @@ export class App {
       difficulty: options.difficulty,
       mapId: options.mapId,
       perks: [...this.profile.perks],
+      forks: { ...this.profile.forks },
+      ...(loadout === null ? {} : { loadout }),
       rewardTiles: available(this.content, this.profile, 'tile'),
       rewardFaces: available(this.content, this.profile, 'face'),
     });
@@ -349,7 +353,7 @@ export class App {
     if (opened) lines.push(t('result.difficulty_unlocked', { name: t(`difficulty.${opened}.name`) }));
     for (const id of mapsUnlocked) lines.push(t('result.map_unlocked', { name: t(`map.${id}.name`) }));
     const next = nextMapId(this.content, this.profile, state.map ?? defaultMapId(this.content));
-    const nextRow: MenuRow[] = next === null ? [] : [{ label: t('result.next_map', { name: t(`map.${next}.name`) }), primary: true, activate: () => this.beginRun(defaultRunSetup(this.content, this.profile, next)) }];
+    const nextRow: MenuRow[] = next === null ? [] : [{ label: t('result.next_map', { name: t(`map.${next}.name`) }), primary: true, activate: () => this.chooseLoadout(defaultRunSetup(this.content, this.profile, next)) }];
     setTimeout(() => {
       this.menu(
         t(won ? 'result.won' : 'result.lost'),

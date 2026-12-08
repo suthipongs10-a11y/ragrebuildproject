@@ -4,7 +4,8 @@ import { placeHazards } from './board';
 import { offerCharm } from './charmOffer';
 import { rollModifiers } from './difficulty';
 import { defaultMapId, mapAllows, mapDef } from './maps';
-import { mod, nudgesPerLap, rerollsPerLap } from './mods';
+import { flag, mod, nudgesPerLap, rerollsPerLap } from './mods';
+import { chipRunState, fitStartFaces, loadoutUnit, type ForkChoices } from './chipTree';
 import { createRng, createRngState } from './rng';
 import { startingSkillLevels } from './skillLevels';
 import { gainUnitXp } from './team';
@@ -36,8 +37,12 @@ export interface RunOptions {
   difficulty?: DifficultyId;
   /** Run modifiers to use instead of rolling them (tests, dev tools); omitted = rolled by the level's modifierCount. */
   modifiers?: string[];
-  /** Bone Chip tree perks to start with (chip_tree.json); omitted = none, which plays exactly as before the tree existed. */
+  /** Bone Chip tree nodes owned (chip_tree.json); omitted = none: gated charms, relics and fates stay out of the pools. */
   perks?: string[];
+  /** Side played on each owned fork node; an owned fork left out plays side 'a'. */
+  forks?: ForkChoices;
+  /** Loadout option picked for this run (offered by an owned loadout node); omitted = none. */
+  loadout?: string;
 }
 
 /** Starts a run. Everything random about it follows from `seed`. */
@@ -55,7 +60,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   if (!leader) throw new Error(`unknown leader "${leaderId}"`);
   if (!(difficulty in content.difficulty.levels)) throw new Error(`unknown difficulty "${difficulty}"`);
   for (const id of opts.modifiers ?? []) if (!(id in content.difficulty.modifiers)) throw new Error(`unknown run modifier "${id}"`);
-  for (const id of opts.perks ?? []) if (!(id in content.chipTree.byId)) throw new Error(`unknown chip perk "${id}"`);
+  const chip = chipRunState(content, opts.perks ?? [], opts.forks ?? {}, opts.loadout ?? null);
   const events: GameEvent[] = [{ type: 'RunStarted', seed }];
   const state: RunState = {
     seed,
@@ -67,6 +72,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
     difficulty,
     modifiers: [],
     perks: [...(opts.perks ?? [])],
+    chip,
     rewardTiles: opts.rewardTiles ?? Object.values(content.tiles).filter((t) => t.reward).map((t) => t.id),
     rewardFaces: opts.rewardFaces ?? Object.keys(content.faces),
     relics: [],
@@ -134,7 +140,15 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   state.hearts = Math.max(1, state.hearts + mod(content, state, 'hearts'));
   state.rerollsLeft = rerollsPerLap(content, state);
   state.nudges = nudgesPerLap(content, state);
-  for (const unitId of [...rules.startingUnits, ...leader.startingUnits]) gainUnitXp(content, state, unitId, 1, events);
+  fitStartFaces(content, state, events);
+  // The Bone Chip oath that forbids special faces from dropping empties the camp's face pool for the whole run.
+  if (flag(content, state, 'noFaceDrops')) state.rewardFaces = [];
+  const starters = [...rules.startingUnits];
+  const swap = loadoutUnit(content, state);
+  if (swap !== null && starters.length > 0) starters[0] = swap;
+  const headStart = mod(content, state, 'spiritHeadStart');
+  if (state.spirits && headStart > 0) state.spirits.pity = { triple: headStart, straight: headStart };
+  for (const unitId of [...starters, ...leader.startingUnits]) gainUnitXp(content, state, unitId, 1, events);
   drawNextWave(content, state, rng);
   spawnNextWave(content, state, rng, events);
   events.push({ type: 'LapStarted', lap: 1 });
@@ -144,7 +158,7 @@ export function createRun(content: Content, seed: number, options: RunOptions | 
   startTide(content, state, events);
   roamersStartLap(content, state, rng, false, events);
   roamersAfterTurn(content, state, rng, events);
-  if (content.charmOffer.offerAtStart && opts.startCharmOffer !== false) offerCharm(content, state, rng, events);
+  if (content.charmOffer.offerAtStart && opts.startCharmOffer !== false) offerCharm(content, state, rng, events, mod(content, state, 'startOfferExtra'));
   state.rng = rng.getState();
   return { state, events };
 }

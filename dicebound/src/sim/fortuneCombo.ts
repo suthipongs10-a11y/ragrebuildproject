@@ -1,5 +1,6 @@
 import type { Content } from '../data/content';
 import { changeGold } from './instant';
+import { mod, scaled } from './mods';
 import type { Rng } from './rng';
 import { pickClass, raisableClasses, raiseSkill } from './skillLevels';
 import { arriveJackpotSpirit, byBand, checkSpirit } from './spirits';
@@ -79,7 +80,7 @@ export function payFortuneCombo(content: Content, state: RunState, rng: Rng, mad
     completedBy: made.by,
     charmed: made.charmed,
     gold,
-    shieldPct: made.combo === 'straight' ? content.rules.rollCombos.straightShieldShare * PERCENT : null,
+    shieldPct: made.combo === 'straight' ? scaled(content.rules.rollCombos.straightShieldShare * PERCENT, mod(content, state, 'straightShieldPct')) : null,
     skillClass,
   });
 }

@@ -19,22 +19,23 @@ const LONG_TEST_MS = 120_000;
 // Re-pinned when the charm pool grew to 55 (charm offers changed the runs; rules did not),
 // and again when every tile got an item slot, more drop chances and plain finds (drops now roll differently),
 // and again when the final gate began to allow retries (random 7 here, smart 42 with elites: a lost final gate used to end the run).
+// Re-pinned with Bone Chip tree v2: a run with no tree now draws from smaller charm, relic and fate pools (20 charms, 7 relics and 2 fates are gated), so offers and drops differ. With every unlock node owned the old pins still hold (chipTreeRuns.test.ts).
 const GOLDEN: Array<[string, number, number, string]> = [
-  ['random', 7, 3446, 'c59fa3f1fb117c3c'],
-  ['random', 42, 1611, '59f24831a727829e'],
-  ['random', 20261206, 1160, '431277b8f7fdc8f8'],
-  ['smart', 7, 4248, '27f7fb58d521b53f'],
-  ['smart', 42, 3162, '9d898cd68db837bd'],
-  ['smart', 20261206, 3205, '5cd69cec865814e4'],
+  ['random', 7, 2116, 'e0da3ff8cfaec161'],
+  ['random', 42, 1295, '496426754ee69c9b'],
+  ['random', 20261206, 1160, '0ce623799ac63a02'],
+  ['smart', 7, 3634, 'b144001d92572970'],
+  ['smart', 42, 3373, '944e5576c09ec77d'],
+  ['smart', 20261206, 3865, '9fcef895428eb32a'],
 ];
 /** The same runs with elites as shipped (from lap 3 on Normal): pinned when elites came in (played without the purse and wanderers). */
 const ELITE_GOLDEN: Array<[string, number, number, string]> = [
-  ['random', 7, 2373, 'efd4b7f2e39a97f6'],
-  ['random', 42, 1101, '21feda01860522a5'],
-  ['random', 20261206, 1367, 'fe9ae5ed4a1c5e4d'],
-  ['smart', 7, 4033, '1cde342888ea260b'],
-  ['smart', 42, 3653, '0aa28f1efec0674a'],
-  ['smart', 20261206, 3322, '222d2769edb91df6'],
+  ['random', 7, 2949, 'f8ad40eff3bbf08d'],
+  ['random', 42, 1101, 'd1e1b8448f87a481'],
+  ['random', 20261206, 1478, '8818be8955ee43e7'],
+  ['smart', 7, 4638, '7cdc55f72b321508'],
+  ['smart', 42, 3283, '569ae581c328656e'],
+  ['smart', 20261206, 2917, 'b995876be46acc1a'],
 ];
 
 function record(seed: number, bot: typeof randomBot, options?: Parameters<typeof playRun>[5], using: Content = content): { log: GameEvent[]; json: string } {

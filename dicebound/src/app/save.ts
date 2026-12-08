@@ -4,12 +4,13 @@ import type { SpireContent } from '../data/spireContent';
 import type { SpireState } from '../sim/spire/types';
 import { parseSpireSave, serializeSpireSave, SPIRE_RUN_FILE } from './spireSave';
 import { defaultProfile, migrateProfile, type Profile } from './profile';
+import { legacyPerkMods } from './legacyChipTree';
 
 const PROFILE_FILE = 'profile.json';
 const RUN_FILE = 'run.json';
 
 /** Bump on any RunState change, and add a step to RUN_MIGRATIONS that brings the previous version's runs up to it. */
-export const RUN_SAVE_VERSION = 14;
+export const RUN_SAVE_VERSION = 15;
 
 /** Helper ids that were small flyers up to run save 11 and are familiars (same ids) since 12. */
 const FORMER_FLYERS = ['ember_wisp', 'dew_sprite', 'gale_hawk'];
@@ -65,6 +66,14 @@ const RUN_MIGRATIONS: Record<number, (state: Record<string, unknown>) => void> =
   13: (state) => {
     const walks = (state['pathByClass'] ?? {}) as Record<string, string>;
     state['learnedPaths'] ??= Object.fromEntries(Object.entries(walks).map(([unitId, pathId]) => [unitId, [pathId]]));
+  },
+  // 14 -> 15: Bone Chip tree v2. A run in progress keeps exactly what the old tree gave it: its v1 perks become frozen
+  // numbers, nothing is gated (its pools were never gated), and it has no forks or loadout. Its old perk ids are dropped
+  // because v2 node ids mean something else.
+  14: (state) => {
+    if (state['chip']) return;
+    state['chip'] = { mods: legacyPerkMods(state['perks']), forks: {}, loadout: null, locked: { charms: [], relics: [], fates: [] } };
+    state['perks'] = [];
   },
 };
 

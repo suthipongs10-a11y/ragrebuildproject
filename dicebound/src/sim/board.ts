@@ -112,6 +112,8 @@ function landTile(content: Content, state: RunState, rng: Rng, events: GameEvent
   const def = tileDef(content, tile);
   const effect = def.effect;
   events.push({ type: 'TileLanded', index: state.position, tileId: tile.tileId, stars: tile.stars });
+  // Profitable misfortune (Bone Chip tree): stepping on a risk tile or a hazard pays.
+  if (tile.hazard || def.type === 'risk') changeGold(content, state, mod(content, state, 'hazardGold'), 'tile', events);
   // Hazards are sprung by whoever lands on them, then they are gone.
   const hazard = tile.hazard ? content.hazards[tile.hazard] : undefined;
   if (hazard) {

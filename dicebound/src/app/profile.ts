@@ -4,8 +4,9 @@ import type { UnlockDef } from '../data/gameSchema';
 import { difficultyDef, difficultyOrder, difficultyUnlocked, lapsFor, runShards } from '../sim/difficulty';
 import { defaultMapId, listedMaps, mapDef, mapOwnedBoards, mapUnlocked } from '../sim/maps';
 import type { GameEvent } from '../sim/types';
+import { legacyPerkCost } from './legacyChipTree';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** The only map before v3: every win booked until then was won on it. */
 const V2_MAP = 'classic';
@@ -39,8 +40,12 @@ export interface Profile {
   mapWins: Record<string, Partial<Record<DifficultyId, number>>>;
   /** Cross-run currency banked by every finished run (difficulties.json shards); spent in the Bone Chip tree. */
   shards: number;
-  /** Bone Chip tree perks bought so far (chip_tree.json ids); every new run starts with them. */
+  /** Bone Chip tree nodes bought so far (chip_tree.json ids); every new run starts with them. */
   perks: string[];
+  /** Side chosen on each bought fork node (a fork not listed plays side 'a'); switchable for free outside a run. */
+  forks: Record<string, 'a' | 'b'>;
+  /** Chips refunded when the tree was rebuilt (save v4); above 0 until the notice has been shown once. */
+  chipRefund: number;
   seen: Record<CodexKind, string[]>;
   /** Tutorial tips already shown. */
   tips: string[];
@@ -52,7 +57,7 @@ export function defaultSettings(): Settings {
 }
 
 export function defaultProfile(): Profile {
-  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, difficultyWins: {}, mapWins: {}, shards: 0, perks: [], seen: { monsters: [], relics: [], tiles: [], faces: [], items: [] }, tips: [], settings: defaultSettings() };
+  return { saveVersion: SAVE_VERSION, runs: 0, wins: 0, bestLap: 0, ascensionUnlocked: 0, difficultyWins: {}, mapWins: {}, shards: 0, perks: [], forks: {}, chipRefund: 0, seen: { monsters: [], relics: [], tiles: [], faces: [], items: [] }, tips: [], settings: defaultSettings() };
 }
 
 /** One step per version: migrations[n] turns a version-n save into version n+1. */
@@ -63,6 +68,13 @@ const migrations: Array<(old: Record<string, unknown>) => Record<string, unknown
   (old) => ({ ...old, difficultyWins: { normal: typeof old['wins'] === 'number' ? old['wins'] : 0 }, shards: 0 }),
   // v2 -> v3: wins per map. Every win so far was on the original map.
   (old) => ({ ...old, mapWins: { [V2_MAP]: { ...((old['difficultyWins'] as Record<string, number> | undefined) ?? {}) } } }),
+  // v3 -> v4: the Bone Chip tree was rebuilt (choices instead of numbers). Every chip spent comes back, the old perks are
+  // cleared and the menu tells the player once.
+  (old) => {
+    const refund = legacyPerkCost(old['perks']);
+    const shards = typeof old['shards'] === 'number' ? old['shards'] : 0;
+    return { ...old, shards: shards + refund, perks: [], forks: {}, chipRefund: refund };
+  },
 ];
 
 /** Upgrades an old save step by step, then fills in anything a newer build added. Throws on a save from the future. */
@@ -85,6 +97,7 @@ export function migrateProfile(raw: unknown): Profile {
     saveVersion: SAVE_VERSION,
     seen: { ...base.seen, ...(loaded.seen ?? {}) },
     perks: [...(loaded.perks ?? [])],
+    forks: { ...(loaded.forks ?? {}) },
     difficultyWins: { ...(loaded.difficultyWins ?? {}) },
     mapWins: Object.fromEntries(Object.entries(loaded.mapWins ?? {}).map(([id, wins]) => [id, { ...wins }])),
     settings: { ...base.settings, ...(loaded.settings ?? {}) },

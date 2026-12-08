@@ -2,7 +2,7 @@ import type { Content } from '../data/content';
 import { refreshSynergies, tileDef, upgradeTile } from './board';
 import { buy, buyHeart, campPrices, canBuy, gainRelic, paidRerollCost, rerollReward } from './extras';
 import { chooseCharm, skipCharm } from './charmOffer';
-import { hasRule } from './charmRules';
+import { mod, rerollsBanned } from './mods';
 import { changeGold } from './instant';
 import { applyNudge, nudgeOptions } from './nudge';
 import { applyManage, canManage, isManageAction, manageActions } from './manage';
@@ -29,7 +29,7 @@ function phaseActions(content: Content, state: RunState): Action[] {
     case 'decide': {
       const actions: Action[] = [{ type: 'move' }];
       // Free rerolls first; after that each one is bought, dearer every time.
-      const canReroll = !hasRule(content, state, 'no_rerolls') && (state.rerollsLeft > 0 || state.gold >= paidRerollCost(content, state));
+      const canReroll = !rerollsBanned(content, state) && (state.rerollsLeft > 0 || state.gold >= paidRerollCost(content, state));
       if (canReroll) actions.push({ type: 'reroll' });
       for (const option of nudgeOptions(content, state)) actions.push({ type: 'nudge', dir: option.dir });
       if (state.turnState.warp) for (const face of faces) actions.push({ type: 'warp', face });
@@ -114,6 +114,7 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       bountyReach(content, next, events);
       break;
     case 'reroll': {
+      const before = next.turnState.roll;
       const free = next.rerollsLeft > 0;
       if (free) next.rerollsLeft--;
       else {
@@ -122,6 +123,8 @@ export function applyAction(content: Content, state: RunState, action: Action): 
       }
       rollDie(content, next, rng, 'reroll', events);
       next.turnState.rerolled = free ? 'free' : 'paid';
+      // The haunted die (Bone Chip tree) pays when a reroll comes up the number it threw away.
+      if (next.turnState.roll === before) changeGold(content, next, mod(content, next, 'rerollEchoGold'), 'effect', events);
       bountyReach(content, next, events);
       break;
     }

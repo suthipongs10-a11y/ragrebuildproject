@@ -93,6 +93,9 @@ try {
     'currency.shards.name',
     ...content.chipTree.branches.map((b) => `chip.branch.${b}`),
     ...content.chipTree.order.flatMap((id) => [`chip.${id}.name`, `chip.${id}.desc`]),
+    // Fork sides and loadout options are named and described too.
+    ...content.chipTree.order.flatMap((id) => (content.chipTree.byId[id]?.kind === 'fork' ? ['a', 'b'].flatMap((side) => [`chip.${id}.${side}.name`, `chip.${id}.${side}.desc`]) : [])),
+    ...Object.keys(content.chipTree.loadouts).flatMap((id) => [`loadout.${id}.name`, `loadout.${id}.desc`]),
     ...content.maps.order.flatMap((id) => [`map.${id}.name`, `map.${id}.desc`, `map.${id}.unlock`]),
     ...Object.keys(content.boards).map((id) => `board.${id}.name`),
   ];
@@ -101,6 +104,11 @@ try {
   const imageIds = new Set(Object.keys((JSON.parse(readFileSync(fileURLToPath(new URL('../assets/manifest.json', import.meta.url)), 'utf8')) as { images: object }).images));
   for (const [set, laps] of Object.entries(content.maps.laps)) {
     for (const lap of laps) if (lap.backdrop && !imageIds.has(`bg_${lap.backdrop}`)) errors.push(`laps_${set}.json: lap ${lap.lap} backdrop "bg_${lap.backdrop}" is not in assets/manifest.json`);
+  }
+  // Bone Chip nodes reuse existing pictures: every node, fork side and loadout option icon must be a real frame.
+  for (const node of Object.values(content.chipTree.byId)) {
+    const icons = [node.icon, ...(node.kind === 'fork' ? [node.a.icon, node.b.icon] : node.kind === 'loadout' ? node.options.map((o) => o.icon) : [])];
+    for (const icon of icons) if (!assetIds.has(icon)) errors.push(`chip node ${node.id}: icon "${icon}" is not in assets/manifest.json`);
   }
   for (const modifier of Object.values(content.difficulty.modifiers)) if (!assetIds.has(modifier.icon)) errors.push(`modifier ${modifier.id}: icon "${modifier.icon}" is not in assets/manifest.json`);
   const tierCount = content.rules.unitXpForTier.length;
@@ -156,7 +164,7 @@ try {
     placed(`pathtrigger.${path.trigger}`, {});
   }
   for (const key of [...PATH_ROLES.map((r) => `pathrole.${r}`), ...PATH_TIERS.map((t) => `path.tier.${t}`), ...['scorch', 'chill', 'mark', 'brand', 'frozen', 'surge'].flatMap((s) => [`status.${s}.name`, `status.${s}.desc`])]) placed(key, {});
-  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers, ${content.chipTree.order.length} chip perks`;
+  gameSummary = `, ${Object.keys(content.itemBases).length} item bases, ${Object.keys(content.affixes).length} affixes, ${Object.keys(content.units).length} units, ${Object.keys(content.monsters).length} monsters, ${Object.keys(content.tiles).length} tiles, ${content.laps.length} laps (hard ${content.difficulty.laps.hard.length}, hell ${content.difficulty.laps.hell.length}), ${Object.keys(content.charms).length} charms, ${Object.keys(content.difficulty.modifiers).length} run modifiers, ${content.chipTree.order.length} chip nodes (${content.chipTree.gated.charms.length} charms, ${content.chipTree.gated.relics.length} relics, ${content.chipTree.gated.fates.length} fates gated)`;
   const spire = loadSpireContent();
   for (const item of Object.values(spire.items)) {
     if (!assetIds.has(item.icon)) errors.push(`spire item ${item.id}: icon "${item.icon}" is not in assets/manifest.json`);

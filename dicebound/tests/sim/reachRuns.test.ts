@@ -21,8 +21,9 @@ function record(seed: number, bot: Bot, using: Content = content): { count: numb
 
 // The first pin moved when the final gate began to allow retries (a lost final gate used to end the run).
 /** Recorded before elites, played with their chance at 0; the second is the same run with elites (no purse, no wanderers). */
-const REACH_GOLDEN: [string, number, number, string] = ['smart', 7, 5992, '33fdae1807f3a03b'];
-const REACH_ELITE_GOLDEN: [string, number, number, string] = ['smart', 7, 2730, 'da6e5b9cbfb88f4d'];
+// Re-pinned with Bone Chip tree v2: a run with no tree now draws from smaller charm, relic and fate pools (20 charms, 7 relics and 2 fates are gated), so offers and drops differ. With every unlock node owned the old pins still hold (chipTreeRuns.test.ts).
+const REACH_GOLDEN: [string, number, number, string] = ['smart', 7, 4800, 'b6ddb8dbd6e0e5dc'];
+const REACH_ELITE_GOLDEN: [string, number, number, string] = ['smart', 7, 4591, '4b402d279291a1d8'];
 
 describe('Ebbing Reach runs', () => {
   it('plays 10 Normal laps, with Brinegrave at lap 5 and the Hollow Bell at lap 10', () => {

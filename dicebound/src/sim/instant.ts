@@ -13,7 +13,10 @@ const SPENDING: GoldReason[] = ['upgrade', 'shop', 'reroll', 'camp'];
 
 /** Gold in or out. Gains are raised by gold bonuses; the purse never goes below zero. */
 export function changeGold(content: Content, state: RunState, amount: number, reason: GoldReason, events: GameEvent[], bonus = true): void {
-  const delta = amount >= 0 ? Math.round(bonus ? scaled(amount, mod(content, state, 'goldPct')) : amount) : -Math.min(state.gold, Math.round(-amount));
+  let delta = amount >= 0 ? Math.round(bonus ? scaled(amount, mod(content, state, 'goldPct')) : amount) : -Math.min(state.gold, Math.round(-amount));
+  // A purse ceiling (Bone Chip tree): gold past it is simply not taken.
+  const cap = mod(content, state, 'goldCap');
+  if (cap > 0 && delta > 0) delta = Math.min(delta, Math.max(0, cap - state.gold));
   if (delta === 0) return;
   state.gold += delta;
   events.push({ type: 'GoldChanged', delta, total: state.gold, reason });

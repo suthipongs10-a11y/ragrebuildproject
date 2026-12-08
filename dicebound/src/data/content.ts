@@ -40,7 +40,7 @@ import { difficultiesFileSchema, lapListSchema, validateDifficulties, type Diffi
 import { elitesFileSchema, indexElites, validateElites, type EliteContent, type ElitesFile } from './eliteSchema';
 import { validateItems } from './itemRefs';
 import { itemsSchema, type AffixDef, type ItemBaseDef, type ItemsDef } from './itemSchema';
-import { chipTreeFileSchema, validateChipTree, type ChipTreeContent, type ChipTreeFile } from './chipTreeSchema';
+import { chipTreeFileSchema, indexChipTree, validateChipTree, type ChipTreeContent, type ChipTreeFile } from './chipTreeSchema';
 import { helpersFileSchema, indexHelpers, validateHelpers, type HelperContent, type HelpersFile } from './helperSchema';
 import { bountyFileSchema, validateBounty, type BountyDef } from './bountySchema';
 import { validateWanderers, wanderersFileSchema, type WanderersDef } from './wandererSchema';
@@ -234,7 +234,11 @@ export function parseContent(raw: RawContent): Content {
   problems.push(...validateDifficulties(difficultyFile, extraLaps, { monsters, wavePools, hazards, normalLaps: laps, weightRows: items.drops.weightsByStars.length }));
   problems.push(...validateElites(elitesFile, monsters));
   problems.push(...validateMaps(maps, mapLaps, { boards, tiles, monsters, wavePools, hazards, normalLaps: laps }));
-  problems.push(...validateChipTree(chipTreeFile));
+  problems.push(...validateChipTree(chipTreeFile, { charms: Object.fromEntries(charmsFile.charms.map((c) => [c.id, c])), relics, fates: fates.map((f) => f.id), faces, units }));
+  // A gated fate deck must still hold a good and a bad card before anything is unlocked.
+  const gatedFates = new Set(chipTreeFile.nodes.flatMap((n) => (n.kind === 'unlock' ? n.fates : [])));
+  const openFates = fates.filter((f) => !gatedFates.has(f.id));
+  if (!openFates.some((f) => f.good) || !openFates.some((f) => !f.good)) problems.push('chip_tree.json: gating leaves the fate deck without a good or a bad card');
   problems.push(...validateHelpers(helpersFile));
   problems.push(...validateBounty(bounty, boards));
   problems.push(...validateWanderers(wanderers));
@@ -244,7 +248,7 @@ export function parseContent(raw: RawContent): Content {
   const charms = Object.fromEntries(charmsFile.charms.map((charm) => [charm.id, charm]));
   const elites = indexElites(elitesFile);
   const difficulty = { ...indexDifficulties(difficultyFile, laps, extraLaps), eliteTraits: elites.affixes };
-  return { elites, rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes, charms, charmOffer: charmsFile.offer, difficulty, maps: { order: maps.map((m) => m.id), byId: Object.fromEntries(maps.map((m) => [m.id, m])), laps: mapLaps }, chipTree: { branches: chipTreeFile.branches, order: chipTreeFile.nodes.map((n) => n.id), byId: Object.fromEntries(chipTreeFile.nodes.map((n) => [n.id, n])) }, helpers: indexHelpers(helpersFile), bounty, wanderers, spirits, paths: indexPaths(pathsFile) };
+  return { elites, rules, units, monsters, tiles, boards, synergies, wavePools, laps, leaders, relics, faces, shopItems, fates, hazards, ascensions, unlocks, items, itemBases, affixes, charms, charmOffer: charmsFile.offer, difficulty, maps: { order: maps.map((m) => m.id), byId: Object.fromEntries(maps.map((m) => [m.id, m])), laps: mapLaps }, chipTree: indexChipTree(chipTreeFile), helpers: indexHelpers(helpersFile), bounty, wanderers, spirits, paths: indexPaths(pathsFile) };
 }
 
 function indexDifficulties(file: DifficultiesFile, normalLaps: LapDef[], extraLaps: Record<string, LapDef[]>): DifficultyContent {
