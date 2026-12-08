@@ -7,7 +7,11 @@
     "frozen": { "shatterPct": 30, "immuneRounds": 2 },
     "brand": { "maxRounds": 3, "summonRounds": 1, "bossInvertPct": 50 },
     "critCapPct": 60,
-    "shieldCapPct": 60
+    "shieldCapPct": 60,
+    "maxPips": 4,
+    "thornsPerRound": 3,
+    "debtStepPct": 50,
+    "bloodiedPct": 50
   },
   "bot": { "armoredMin": 3, "tankHpPerAct": 80, "swarmSize": 4 },
   "paths": [

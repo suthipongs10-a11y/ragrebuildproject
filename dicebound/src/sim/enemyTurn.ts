@@ -11,6 +11,7 @@ import { enemyAttack, hitUnit, livingEnemies, monsterDef, summon } from './strik
 import { formation, poisonUnit } from './team';
 import { mendEnemy } from './pathEffects';
 import { frozenSkip } from './pathField';
+import { interceptTarget } from './pathKnight';
 import type { EnemyState, GameEvent, RunState } from './types';
 
 export { hitUnit, livingEnemies, woundEnemy } from './strike';
@@ -59,8 +60,11 @@ function normalAction(content: Content, state: RunState, enemy: EnemyState, atk:
       return;
     }
   }
-  const target = enemyPick(content, state, line, def.traits.includes('flying'), true);
-  if (!target) return;
+  const taunted = line.some((unit) => unit.taunt > 0);
+  const picked = enemyPick(content, state, line, def.traits.includes('flying'), true);
+  if (!picked) return;
+  // A guarding knight (Intercept) may take the blow meant for an ally.
+  const target = isFieldHelper(picked) ? picked : interceptTarget(content, state, enemy, picked, taunted, events);
   // Helpers take the blow but no poison.
   if (isFieldHelper(target)) hitHelper(content, enemy, target, atk, false, events);
   else {
@@ -93,7 +97,9 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
       enemy.windingUp = false;
       events.push({ type: 'BossSpecial', uid: enemy.uid });
       // A front special lands where a plain attack would (a taunt still pulls it).
-      const front = def.special.target === 'front' ? enemyPick(content, state, line, false, true) : undefined;
+      const taunted = line.some((unit) => unit.taunt > 0);
+      const picked = def.special.target === 'front' ? enemyPick(content, state, line, false, true) : undefined;
+      const front = picked && !isFieldHelper(picked) ? interceptTarget(content, state, enemy, picked, taunted, events) : picked;
       const raw = atk * def.special.damageMultiplier;
       for (const target of front ? [front] : [...line, ...livingHelpers(state)]) {
         if (isFieldHelper(target)) {

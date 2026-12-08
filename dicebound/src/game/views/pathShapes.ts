@@ -87,7 +87,7 @@ function arrows(g: Graphics, r: number, color: number): void {
 }
 
 const DRAW: Record<Glyph, (g: Graphics, r: number, color: number) => void> = {
-  fire: flame, scorch: flame, frost: snow, chill: snow, storm: bolt, lantern, sun, frozen, brand, mark: target, vigil: eye, surge: arrows,
+  fire: flame, scorch: flame, frost: snow, chill: snow, storm: bolt, lantern, sun, frozen, brand, mark: target, vigil: eye, surge: arrows, thorns: target, guard: lantern,
 };
 
 /** A white-centred glyph of radius `r` in `color`, centred on the origin: the drawn stand-in for emblems and status icons. */

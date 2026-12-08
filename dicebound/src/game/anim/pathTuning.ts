@@ -8,13 +8,13 @@
 export type PathKey = 'fire' | 'frost' | 'storm' | 'lantern' | 'sun';
 
 /** Statuses a path lays that wear an icon (`vigil` is a cleric's brief ready mark, not a lasting status). */
-export type MarkName = 'scorch' | 'chill' | 'frozen' | 'brand' | 'mark' | 'surge' | 'vigil';
+export type MarkName = 'scorch' | 'chill' | 'frozen' | 'brand' | 'mark' | 'surge' | 'thorns' | 'guard' | 'vigil';
 
 export const PATH_TUNING = {
   /** Path id -> look key (paths.json has no such field); it names the art `path_emblem_<key>` and `fx_ult_<class>_<key>`. */
   keys: { cinderseer: 'fire', rimeweaver: 'frost', thunderwright: 'storm', lanternkeeper: 'lantern', sunbrand: 'sun' } as Record<string, PathKey>,
   /** Colours of the status icons (the status colours the art will be drawn in). */
-  statusColor: { scorch: 0xff7a2a, chill: 0x9ee6ff, frozen: 0x7fd3f0, brand: 0xffb31a, mark: 0xff5577, surge: 0xffe066, vigil: 0xffd36b } as Record<MarkName, number>,
+  statusColor: { scorch: 0xff7a2a, chill: 0x9ee6ff, frozen: 0x7fd3f0, brand: 0xffb31a, mark: 0xff5577, surge: 0xffe066, thorns: 0xb8323f, guard: 0xe8b64c, vigil: 0xffd36b } as Record<MarkName, number>,
   /** Role chip colours of the choice card: strong against (green) and weak against (red). */
   chip: { strong: 0x56d26a, weak: 0xff6b5e },
 

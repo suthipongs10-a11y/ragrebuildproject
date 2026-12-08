@@ -15,6 +15,9 @@ import { checkPhaseTwo, deathMechanics, mitigatedHit } from './mechanics';
 import { afterHostHit, familiarHit, hostFamiliar, sureCrit } from './familiarField';
 import { brandEnemy } from './pathEffects';
 import { pathCritBonus, pathDamageAmp, pathOnDeath, pathOnHit } from './pathField';
+import { pathOnHurt } from './pathClasses';
+import { hurtCut } from './pathKnight';
+import { fatedPct, rallyPct } from './pathWarrior';
 
 const PERCENT = 100;
 
@@ -33,8 +36,9 @@ export function monsterDef(content: Content, enemy: EnemyState): MonsterDef {
 /** A unit's attack with this turn's team buffs and crit. */
 export function teamAttack(content: Content, state: RunState, unit: UnitState): number {
   const critMult = state.turnState.crit ? critMultiplier(content, state) : 1;
-  // A path surge on the hero (Lanternkeeper) counts like a team buff.
-  return unitAtk(content, unit) * (1 + (mod(content, state, 'teamAtkPct') + state.turnState.teamAtkPct + (unit.surge?.pct ?? 0)) / PERCENT) * critMult;
+  // A path surge on the hero (Lanternkeeper) and its rally stacks (Grudge Ledger, Bloodied Fury) count like a team buff.
+  const path = (unit.surge?.pct ?? 0) + (state.pathField ? rallyPct(content, state, unit) : 0);
+  return unitAtk(content, unit) * (1 + (mod(content, state, 'teamAtkPct') + state.turnState.teamAtkPct + path) / PERCENT) * critMult;
 }
 
 /** An enemy's attack with this turn's enemy buffs. */
@@ -105,8 +109,11 @@ export function hitEnemy(content: Content, state: RunState, source: UnitState, t
   const familiar = hostFamiliar(state, source.uid);
   // A sure crit spends no rng draw; without a familiar the draw is exactly as before.
   const crit = sureCrit(familiar) || (critChance > 0 && rng.next() * PERCENT < critChance);
-  const boosted = familiar ? familiarHit(content, familiar, raw, crit) : null;
-  const armored = Math.max(content.rules.minDamage, Math.round(boosted ? boosted.raw : crit ? raw * content.items.critMultiplier : raw) - target.armor);
+  // A Fated Strike (Fateblade's Fate Die) hits harder and past armor.
+  const fated = state.pathField ? fatedPct(content, state, source, target, events) : 0;
+  const base = fated > 0 ? (raw * fated) / PERCENT : raw;
+  const boosted = familiar ? familiarHit(content, familiar, base, crit) : null;
+  const armored = Math.max(content.rules.minDamage, Math.round(boosted ? boosted.raw : crit ? base * content.items.critMultiplier : base) - (fated > 0 ? 0 : target.armor));
   // Path marks, shatter and trait bonuses come after armor (no path on the field: none at all).
   const amp = pathDamageAmp(content, state, source, target, skill);
   const full = amp > 0 ? Math.round(armored * (1 + amp / PERCENT)) : armored;
@@ -144,7 +151,9 @@ export function hitUnit(content: Content, state: RunState, source: EnemyState, t
   const { armor, def } = unitStats(content, state, target);
   // A marked unit (monster mark effect) takes more from every hit.
   const marked = target.mark ? 1 + target.mark.pct / PERCENT : 1;
-  const damage = Math.max(content.rules.minDamage, Math.round((Math.round(raw) - armor) * (1 - def / PERCENT) * marked));
+  // A knight taking a hit in an ally's place, or under The Last Gate, takes it softer.
+  const cut = state.pathField ? 1 - hurtCut(state, target) / PERCENT : 1;
+  const damage = Math.max(content.rules.minDamage, Math.round((Math.round(raw) - armor) * (1 - def / PERCENT) * marked * cut));
   const absorbed = Math.min(target.shield, damage);
   target.shield -= absorbed;
   const taken = Math.min(target.hp, damage - absorbed);
@@ -153,6 +162,7 @@ export function hitUnit(content: Content, state: RunState, source: EnemyState, t
   if (target.hp === 0) events.push({ type: 'UnitDied', side: 'team', uid: target.uid });
   drainLife(content, source, taken, events);
   chargeUnit(content, target, content.rules.skills.chargeOnHurt, events);
+  if (state.pathField) pathOnHurt(content, state, source, target, taken, absorbed, events);
   const thorns = mod(content, state, 'thorns') + affixTotal(content, target, 'thorns');
   if (thorns > 0 && source.hp > 0) {
     events.push({ type: 'ThornsDamage', source: target.uid, target: source.uid, damage: thorns });

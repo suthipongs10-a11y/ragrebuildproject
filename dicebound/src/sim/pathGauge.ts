@@ -1,5 +1,6 @@
 import type { Content } from '../data/content';
 import type { GaugeTrigger } from '../data/pathSchema';
+import type { SkillEffect } from '../data/gameSchema';
 import { PLAIN_CAST, type CastMods } from './pathEffects';
 import { hasTier, heroPath } from './paths';
 import type { GaugeReason } from './pathTypes';
@@ -43,11 +44,15 @@ export function pathTrigger(content: Content, state: RunState, uid: number, kind
   gainGauge(content, state, unit, content.paths.gauge.trigger, 'trigger', events);
 }
 
-/** What the first path skill of a fight gets from a primed echo (fires again at `echo`% damage) or sun (cast mods). */
-export function pathCastMods(content: Content, state: RunState, caster: UnitState, events: GameEvent[]): { cast: CastMods; echo: number | null } {
+/**
+ * What the first path skill of a fight gets from a primed echo (fires again at `echo`% damage) or sun (cast mods).
+ * A cast carrying the fated_first add-on (`effects`) makes its first hit a Fated Strike.
+ */
+export function pathCastMods(content: Content, state: RunState, caster: UnitState, events: GameEvent[], effects: SkillEffect[] = []): { cast: CastMods; echo: number | null } {
   const field = state.pathField;
   const path = field && caster.pathSkill !== undefined ? heroPath(content, state, caster) : undefined;
   if (!field || !path) return { cast: PLAIN_CAST, echo: null };
+  if (field.action?.uid === caster.uid && effects.some((e) => e.kind === 'fated_first')) field.action.sureFate = true;
   const syn = path.synergy;
   const take = (list: number[]): boolean => {
     const at = list.indexOf(caster.uid);
@@ -68,5 +73,13 @@ export function pathCastMods(content: Content, state: RunState, caster: UnitStat
 
 /** A path skill was cast: its hero gains its pip. */
 export function pathAfterCast(content: Content, state: RunState, caster: UnitState, events: GameEvent[]): void {
-  if (caster.pathSkill !== undefined) gainGauge(content, state, caster, content.paths.gauge.perCast, 'cast', events);
+  if (caster.pathSkill === undefined) return;
+  gainGauge(content, state, caster, content.paths.gauge.perCast, 'cast', events);
+  // Tailwind: the first path cast of the fight pays extra pips.
+  const tail = state.pathField?.kwa.tailwind;
+  const at = tail ? tail.indexOf(caster.uid) : -1;
+  const syn = heroPath(content, state, caster)?.synergy;
+  if (!tail || at < 0 || syn?.kind !== 'tailwind') return;
+  tail.splice(at, 1);
+  gainGauge(content, state, caster, syn.pips, 'synergy', events);
 }

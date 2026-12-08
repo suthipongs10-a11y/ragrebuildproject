@@ -12,6 +12,7 @@ import type { EnemyState, GameEvent, RunState, SkillTier, UnitState } from './ty
 import { applyMonsterEffect } from './monsterEffects';
 import { mendEnemy } from './pathEffects';
 import { pathAfterCast, pathCastMods } from './pathGauge';
+import { interceptPlan } from './pathKnight';
 import { AREA_TARGETS, applyTeamEffect } from './teamEffects';
 
 const PERCENT = 100;
@@ -45,8 +46,9 @@ export function planTargets<A extends Actor, F extends Actor>(effects: SkillEffe
   return effects.map((effect): Array<A | F> => {
     if (effect.kind === 'cleanse') return allies;
     if (effect.kind === 'taunt' || effect.kind === 'summon' || effect.kind === 'flip_wind' || effect.kind === 'reorder') return [caster];
+    if (effect.kind === 'intercept' || effect.kind === 'gate' || effect.kind === 'thorns' || effect.kind === 'fate_advance') return [caster];
     if (effect.kind === 'bolt' || effect.kind === 'barrage') return foes;
-    if (effect.kind === 'bolt_jumps' || effect.kind === 'bolt_charge') return [];
+    if (effect.kind === 'bolt_jumps' || effect.kind === 'bolt_charge' || effect.kind === 'guard_chill' || effect.kind === 'fated_first') return [];
     if (effect.target === 'self') return [caster];
     if (effect.target === 'ally_all') return allies;
     if (effect.target === 'ally_weakest') return [pick.weakest()].filter((a): a is A => a !== undefined);
@@ -134,7 +136,7 @@ export function tryTeamCast(content: Content, state: RunState, caster: UnitState
   const power = castPower(content, state, caster, levelPower(skill, level));
   events.push({ type: 'SkillCast', side: 'team', source: caster.uid, skillId: skill.id, level, tier, targets: uniqueUids(plan) });
   spendCharge('team', caster, skill.charge, events);
-  const { cast, echo } = pathCastMods(content, state, caster, events);
+  const { cast, echo } = pathCastMods(content, state, caster, events, effects);
   effects.forEach((effect, i) => applyTeamEffect(content, state, caster, effect, plan[i] ?? [], effects, power, cast, events, rng));
   const again = echo !== null && caster.hp > 0 ? targetableEnemies(state) : [];
   if (echo !== null && again.length > 0) {
@@ -170,9 +172,12 @@ function enemyPlan(content: Content, state: RunState, caster: EnemyState, effect
 
 /** Announces and lands a monster's effects (a skill, or a periodic move); a single-target cast spends one taunt draw. */
 function landEnemyEffects(content: Content, state: RunState, caster: EnemyState, skillId: string, effects: SkillEffect[], plan: Array<Array<Foe | EnemyState>>, line: UnitState[], events: GameEvent[], before: () => void = () => undefined): void {
-  events.push({ type: 'SkillCast', side: 'enemy', source: caster.uid, skillId, level: 1, tier: 'normal', targets: uniqueUids(plan) });
-  before();
   const taunter = line.find((unit) => unit.taunt > 0);
+  // A guarding knight may take a single-target hit meant for an ally (its events follow the cast's).
+  const guarded: GameEvent[] = [];
+  interceptPlan(content, state, caster, effects, plan, taunter !== undefined, guarded);
+  events.push({ type: 'SkillCast', side: 'enemy', source: caster.uid, skillId, level: 1, tier: 'normal', targets: uniqueUids(plan) }, ...guarded);
+  before();
   if (taunter && effects.some((e) => 'target' in e && (e.target === 'foe_front' || e.target === 'foe_back'))) taunter.taunt--;
   effects.forEach((effect, i) => applyEnemyEffect(content, state, caster, effect, plan[i] ?? [], events));
 }

@@ -2,6 +2,8 @@ import type { Content } from '../data/content';
 import type { SkillEffect } from '../data/gameSchema';
 import { chargeUnit, enemySkill, unitSkill } from './charge';
 import type { Rng } from './rng';
+import { applyClassEffect } from './pathClasses';
+import { withForcedFate } from './pathWarrior';
 import { hitEnemy, targetableEnemies, teamAttack, woundEnemy } from './strike';
 import { formation, maxHp } from './team';
 import type { EnemyState, GameEvent, RunState, UnitState } from './types';
@@ -42,7 +44,7 @@ export function applyHeroEffect(content: Content, state: RunState, caster: UnitS
       for (const enemy of living(targets)) scorch(enemy, effect.pct * power, effect.rounds, caster.uid, events);
       return;
     case 'chill':
-      for (const enemy of living(targets)) chillEnemy(enemy, effect.pct, effect.rounds, caster.uid, events);
+      for (const enemy of living(targets)) chillEnemy(enemy, isBossOrElite(content, enemy) ? (('bossPct' in effect ? effect.bossPct : undefined) ?? effect.pct) : effect.pct, effect.rounds, caster.uid, events);
       return;
     case 'mark':
       for (const enemy of living(targets)) {
@@ -85,7 +87,8 @@ export function applyHeroEffect(content: Content, state: RunState, caster: UnitS
       barrage(content, state, caster, effect, power * mods.damageScale, events, rng);
       return;
     default:
-      // bolt_jumps / bolt_charge are read by the bolt itself.
+      // The knight, warrior and archer blocks; bolt_jumps / bolt_charge are read by the bolt itself.
+      applyClassEffect(content, state, caster, effect, targets, all, power, mods.damageScale, events, rng);
       return;
   }
 }
@@ -192,14 +195,15 @@ function barrage(content: Content, state: RunState, caster: UnitState, effect: E
   const raw = (teamAttack(content, state, caster) * effect.atkPct * power) / PERCENT;
   const line = targetableEnemies(state);
   let last: number | null = null;
-  withCastCrit(state, caster.uid, effect.critPct ?? 0, () => {
+  withCastCrit(state, caster.uid, effect.critPct ?? 0, () => withForcedFate(state, caster, effect.fated === true, () => {
     for (let i = 0; i < effect.hits && caster.hp > 0; i++) {
       const pool = targetableEnemies(state);
       if (pool.length === 0) return;
       let target: EnemyState | undefined;
       let hit = raw;
       const next = line[i];
-      if (effect.pick === 'line') target = next && next.hp > 0 ? next : pool.reduce((top, e) => (e.hp > top.hp ? e : top));
+      if (effect.pick === 'top') target = pool.reduce((top, e) => (e.hp > top.hp ? e : top));
+      else if (effect.pick === 'line') target = next && next.hp > 0 ? next : pool.reduce((top, e) => (e.hp > top.hp ? e : top));
       else if (pool.length === 1) {
         target = pool[0];
         hit = (raw * (effect.loneFoePct ?? PERCENT)) / PERCENT;
@@ -211,7 +215,7 @@ function barrage(content: Content, state: RunState, caster: UnitState, effect: E
       last = target.uid;
       strike(content, state, caster, target, hit, events, rng);
     }
-  });
+  }));
 }
 
 function withCastCrit(state: RunState, uid: number, pct: number, run: () => void): void {

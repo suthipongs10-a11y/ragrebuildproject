@@ -11,7 +11,13 @@ const face = z.number().int().positive();
  * rimekiss: plain hits chill and hit chilled foes harder; static_pips: plain hits can crit, the first crit of an action
  * adds charge; watchful_wick: every plain action shields the weakest ally (and wakes Vigil); tithe: the plain action
  * becomes an attack that heals the weakest ally, more (and harder) against a branded foe; wildfire: a Scorched foe's
- * death passes its Scorch on.
+ * death passes its Scorch on. Knight, warrior, archer: watchlight: each round opens with at least `floorPips` Intercept
+ * pips, plain attacks go for the front flyer (+`flyerBonusPct`%); guard_cut: intercepted hits land `cutPct`% softer;
+ * grudge: each direct hit taken adds a rally stack (+`atkPct`% attack, up to `max`), at full stacks plain attacks spill
+ * `spillPct`% onto the next foe; fury: every hit taken adds a stack, and a Bloodied hero's plain attacks also hit the
+ * rearmost foe for `cleavePct`%; fate_die: the Fate Die (see pathWarrior.ts) makes every `sides`th action's hit Fated
+ * (`multPct`%, past armor); briar: plain attacks go for a marked foe and poison it `poison`; crosswind: up to `perRound`
+ * times a round, a monster that hurts a hero past the front row is shot back for `atkPct`% attack.
  */
 export const traitSchema = z.discriminatedUnion('kind', [
   z.object({ id, kind: z.literal('hearthbrand'), burnPct: pct, bossBurnPct: pct }).strict(),
@@ -20,6 +26,13 @@ export const traitSchema = z.discriminatedUnion('kind', [
   z.object({ id, kind: z.literal('watchful_wick'), shieldPct: pct }).strict(),
   z.object({ id, kind: z.literal('tithe'), healPct: pct, brandedHealPct: pct, brandedBonusPct: pct }).strict(),
   z.object({ id, kind: z.literal('wildfire') }).strict(),
+  z.object({ id, kind: z.literal('watchlight'), floorPips: level, flyerBonusPct: pct }).strict(),
+  z.object({ id, kind: z.literal('guard_cut'), cutPct: pct }).strict(),
+  z.object({ id, kind: z.literal('grudge'), atkPct: pct, max: level, spillPct: pct }).strict(),
+  z.object({ id, kind: z.literal('fury'), atkPct: pct, max: level, cleavePct: pct }).strict(),
+  z.object({ id, kind: z.literal('fate_die'), sides: level, multPct: z.number().positive() }).strict(),
+  z.object({ id, kind: z.literal('briar'), poison: level }).strict(),
+  z.object({ id, kind: z.literal('crosswind'), atkPct: pct, perRound: level }).strict(),
 ]);
 export type TraitDef = z.infer<typeof traitSchema>;
 
@@ -29,6 +42,10 @@ export type TraitDef = z.infer<typeof traitSchema>;
  * crit: a pair adds `critPct` crit; lantern: each move with one of `faces` lights a lantern (up to `max`, each a
  * `shieldPct` team shield), a pair adds `pairCharge` to the skill gauge; sun: the first path skill hits `damagePct`
  * harder and brands `brandRounds` longer, a triple brands the next gate's foes for `tripleBrandRounds`.
+ * Each of the rest is a move with one of `faces`: footing: `pips` Intercept pips and `charge` skill charge; grudge:
+ * `stacks` rally stacks (and, as a gate fight opens, `gatePips` on the ultimate gauge); fate: the Fate Die starts on
+ * `dieFace`; venom: every foe starts poisoned `stacks`; tailwind: `charge` skill charge, and the first path cast of
+ * the fight gives `pips` more pips.
  */
 export const synergySchema = z.discriminatedUnion('kind', [
   z.object({ id, kind: z.literal('echo'), faces: z.array(face).min(1), damagePct: pct }).strict(),
@@ -36,11 +53,16 @@ export const synergySchema = z.discriminatedUnion('kind', [
   z.object({ id, kind: z.literal('crit'), critPct: pct }).strict(),
   z.object({ id, kind: z.literal('lantern'), faces: z.array(face).min(1), max: level, shieldPct: pct, pairCharge: level }).strict(),
   z.object({ id, kind: z.literal('sun'), faces: z.array(face).min(1), damagePct: pct, brandRounds: level, tripleBrandRounds: level }).strict(),
+  z.object({ id, kind: z.literal('footing'), faces: z.array(face).min(1), pips: level, charge: level }).strict(),
+  z.object({ id, kind: z.literal('grudge'), faces: z.array(face).min(1), stacks: level, gatePips: level.optional() }).strict(),
+  z.object({ id, kind: z.literal('fate'), faces: z.array(face).min(1), dieFace: level }).strict(),
+  z.object({ id, kind: z.literal('venom'), faces: z.array(face).min(1), stacks: level }).strict(),
+  z.object({ id, kind: z.literal('tailwind'), faces: z.array(face).min(1), charge: level, pips: level }).strict(),
 ]);
 export type PathSynergyDef = z.infer<typeof synergySchema>;
 
 /** The path's own +1 on the ultimate gauge. */
-export const GAUGE_TRIGGERS = ['scorched_death', 'frozen_skip', 'crit', 'vigil', 'branded_death'] as const;
+export const GAUGE_TRIGGERS = ['scorched_death', 'frozen_skip', 'crit', 'vigil', 'branded_death', 'intercept', 'debt', 'bloodied', 'fated', 'poisoned_death', 'counter_shot'] as const;
 export type GaugeTrigger = (typeof GAUGE_TRIGGERS)[number];
 
 /** Monster roles a path card and the bot read (strong / weak against). */
@@ -94,6 +116,14 @@ export const pathsFileSchema = z
         critCapPct: pct,
         /** Shields a path skill lays never stack past this share of a hero's max HP. */
         shieldCapPct: pct,
+        /** Intercept pips a hero may hold (The Last Gate needs none). */
+        maxPips: level,
+        /** Thorns pay out at most this many times per attacker per round. */
+        thornsPerRound: level,
+        /** The 'debt' trigger: +1 pip each time the hero's damage taken this fight passes another such share of its max HP. */
+        debtStepPct: pct,
+        /** A hero at or below this share of its max HP is Bloodied. */
+        bloodiedPct: pct,
       })
       .strict(),
     /** How the bot reads monster roles: armor from `armoredMin`, HP of at least `tankHpPerAct` x act, a wave of `swarmSize`+. */
