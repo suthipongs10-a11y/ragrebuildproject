@@ -1,0 +1,226 @@
+{
+  "frame": 48,
+  "scale": 3,
+  "baseline": 45,
+  "knight": {
+    "sheets": {
+      "t1": "knight_t1.png",
+      "t2": "knight_t2.png"
+    },
+    "rows": {
+      "cape": 0,
+      "body": 1,
+      "armour": 2,
+      "helmet": 3,
+      "arm": 4,
+      "armourArm": 5,
+      "shield": 6,
+      "sword": 7,
+      "mace": 8,
+      "axe": 9
+    },
+    "order": [
+      "cape",
+      "weaponBack",
+      "body",
+      "armour",
+      "helmet",
+      "arm",
+      "armourArm",
+      "shield",
+      "weaponFront"
+    ],
+    "slots": {
+      "cape": "armour",
+      "weaponBack": "weapon",
+      "body": "body",
+      "armour": "armour",
+      "helmet": "helmet",
+      "arm": "body",
+      "armourArm": "armour",
+      "shield": "shield",
+      "weaponFront": "weapon"
+    },
+    "anims": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "ms": [
+          220,
+          200,
+          220,
+          200
+        ],
+        "loop": true
+      },
+      "run": {
+        "start": 4,
+        "count": 6,
+        "ms": [
+          90,
+          90,
+          90,
+          90,
+          90,
+          90
+        ],
+        "loop": true
+      },
+      "attack": {
+        "start": 10,
+        "count": 6,
+        "ms": [
+          150,
+          100,
+          50,
+          90,
+          120,
+          150
+        ],
+        "loop": false,
+        "impact": 3
+      },
+      "hurt": {
+        "start": 16,
+        "count": 2,
+        "ms": [
+          120,
+          160
+        ],
+        "loop": false
+      },
+      "death": {
+        "start": 18,
+        "count": 5,
+        "ms": [
+          140,
+          160,
+          220,
+          140,
+          400
+        ],
+        "loop": false,
+        "airborne": [
+          3,
+          4
+        ]
+      },
+      "victory": {
+        "start": 23,
+        "count": 2,
+        "ms": [
+          260,
+          260
+        ],
+        "loop": true
+      }
+    },
+    "weaponFront": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "wolf": {
+    "sheets": {
+      "t1": "wolf.png"
+    },
+    "rows": {
+      "body": 0
+    },
+    "order": [
+      "body"
+    ],
+    "slots": {
+      "body": "body"
+    },
+    "anims": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "ms": [
+          240,
+          220,
+          240,
+          220
+        ],
+        "loop": true
+      },
+      "run": {
+        "start": 4,
+        "count": 6,
+        "ms": [
+          80,
+          80,
+          80,
+          80,
+          80,
+          80
+        ],
+        "loop": true,
+        "airborne": [
+          2
+        ]
+      },
+      "attack": {
+        "start": 10,
+        "count": 5,
+        "ms": [
+          170,
+          70,
+          90,
+          110,
+          140
+        ],
+        "loop": false,
+        "impact": 2,
+        "airborne": [
+          1
+        ]
+      },
+      "hurt": {
+        "start": 15,
+        "count": 2,
+        "ms": [
+          120,
+          170
+        ],
+        "loop": false
+      },
+      "death": {
+        "start": 17,
+        "count": 5,
+        "ms": [
+          130,
+          150,
+          160,
+          200,
+          500
+        ],
+        "loop": false
+      }
+    }
+  }
+}

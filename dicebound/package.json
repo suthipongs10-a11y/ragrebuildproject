@@ -2,7 +2,7 @@
   "name": "dicebound",
   "version": "0.0.0",
   "private": true,
-  "description": "PIPBOUND \u2014 dice-board roguelike auto-battler",
+  "description": "PIPBOUND — dice-board roguelike auto-battler",
   "author": "PIPBOUND",
   "type": "module",
   "main": "dist-electron/main.js",
@@ -24,7 +24,8 @@
     "build:play": "vite build && node tools/make-play-page.mjs",
     "i18n:export": "tsx tools/i18n.ts export",
     "i18n:import": "tsx tools/i18n.ts import",
-    "audio": "tsx tools/audio/gen-sfx.ts"
+    "audio": "tsx tools/audio/gen-sfx.ts",
+    "pixel": "tsx tools/pixel/run.ts"
   },
   "build": {
     "appId": "com.dicebound.game",
