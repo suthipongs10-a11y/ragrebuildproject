@@ -42,14 +42,15 @@ export const KNIGHT_PARTS: Record<PartId, PartDef> = {
   torso: { pivot: [0.567, 0.61], scale: [1.14, 1.08] },
   // Hangs from between the shoulder bows; the reference cape flares wider (hem ~465 px from x 225 to 690) than the sheet's 348.
   cape: { pivot: [0.5, 0.12], scale: [1.3, 1.02] },
-  // Reference gauntlet ~85 px across vs 70 on the sheet.
-  fist: { pivot: [0.5, 0.5], scale: 1.2 },
-  // Reference pauldrons are ~110 px (back) / ~60 px foreshortened (front) vs 132 on the sheet.
-  upper_arm: { pivot: [0.5, 0.18], scale: 0.85 },
-  forearm: { pivot: [0.5, 0.12], scale: 1 },
-  thigh: { pivot: [0.5, 0.15], scale: 1 },
+  // Reference gauntlet with its cuff ~90 px across vs 70 on the sheet (the sheet's fist is the most undersized part).
+  fist: { pivot: [0.5, 0.5], scale: 1.32 },
+  // Reference pauldrons ~120 px wide vs 132 on the sheet; the arm tube itself is a little short, hence the taller y.
+  upper_arm: { pivot: [0.5, 0.18], scale: [0.95, 1] },
+  forearm: { pivot: [0.5, 0.12], scale: [1.05, 1.05] },
+  // The reference legs are chunkier: knee guards ~95 px vs 80, boots ~130 px vs 131 but taller.
+  thigh: { pivot: [0.5, 0.15], scale: [1.12, 1.05] },
   // Knee guard to sole: 165 px on the reference vs 162 on the sheet.
-  shin_boot: { pivot: [0.397, 0.186], scale: 1 },
+  shin_boot: { pivot: [0.397, 0.186], scale: [1.08, 1.03] },
   // Held at its strap, behind the cross; the reference shield is 230 x 290 vs 236 x 304.
   shield: { pivot: [0.55, 0.42], scale: 0.96 },
   // Pivots are the middle of the grip; the reference sword is 430 px long vs 443 (cross-guard 145 px on both).
