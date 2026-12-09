@@ -461,7 +461,7 @@
   "settings.speed": "Spieltempo",
   "settings.reduce_motion": "Weniger Wackeln und Blitzen",
   "settings.battle_style": "Battle style",
-  "settings.battle_style.duel": "Duel (beta)",
+  "settings.battle_style.duel": "Duel",
   "settings.battle_style.classic": "Classic",
   "settings.mute_unfocused": "Stummschalten, wenn das Fenster nicht aktiv ist",
   "settings.window": "Fenstermodus",

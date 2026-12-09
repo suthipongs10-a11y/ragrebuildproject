@@ -57,3 +57,10 @@
 - All 20 delivered text-free; every sheet cut to the expected count (83 new frames).
 - `ui_item_buttons`: 15 plates (equip / unequip / sell / smelt / upgrade x normal / pressed / disabled), emblem socket at the left.
 - Not checked frame by frame: the three fx sheets on black.
+
+## 9. Pack 25 (boss signature skill art, 10 files)
+
+- All 10 cut to the expected count (34 frames, atlas `boss_skills`). Ids are the ones `src/game/anim/bossSkillTuning.ts` (`BOSS_SKILL_ART`) asks for.
+- Animated fx (`fx_rockfall_dust`, `fx_hex_skulls`, `fx_inferno_stream`, `fx_grinder_sparks`, `fx_lightning_column`) are cell-anchored so the burst / bolt / stream stays put from frame to frame. `boss_hex_cauldron` is bottom-anchored (both frames stand on the same legs). `boss_fate_wheel` uses `native x0.5` so the pointer keeps its size next to the wheel.
+- **Small flaws, visible in game but not worth a redo:** the three boulders carry pale pink motion streaks above them (keyed lighter but still pinkish; the code no longer spins the art rocks so the streak keeps pointing up) · `fx_rockfall_dust` frames 3-4 have a pinkish tint at the right of the cloud (magenta bleed in the art) · the key warnings for `boss_hex_cauldron` and `boss_fate_wheel` are the correct purple of the steam / wedges, not a fringe.
+- If the rocks are ever redone: "no motion streaks, no pink, plain sandstone rock with pebbles".

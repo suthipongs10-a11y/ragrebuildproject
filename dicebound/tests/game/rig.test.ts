@@ -3,7 +3,8 @@ import { RARITIES } from '../../src/data/gameSchema';
 import { KNIGHT_BONES, KNIGHT_DRAW_ORDER, KNIGHT_PARTS } from '../../src/game/rig/knightParts';
 import { rigLookFor, rigLookForUnit } from '../../src/game/rig/rigLook';
 import { CHANNELS, RigMotion } from '../../src/game/rig/RigMotion';
-import { TUNING } from '../../src/game/anim/tuning';
+import { setReduceMotion, TUNING } from '../../src/game/anim/tuning';
+import { duelActive, setBattleStyle } from '../../src/game/duelMode';
 
 const BEATS = TUNING.duel.strike;
 
@@ -49,6 +50,21 @@ describe('rig look from gear', () => {
     expect(rigLookForUnit(knight, false, true)).toBeNull();
     expect(rigLookForUnit(knight, true, false)).toBeNull();
     expect(rigLookForUnit({ ...knight, unitId: 'warrior' }, true, true)).toBeNull();
+  });
+});
+
+describe('duel style gate', () => {
+  it('plays on every map unless Settings pick classic or reduced motion is on', () => {
+    expect('maps' in TUNING.duel).toBe(false);
+    setBattleStyle('duel');
+    setReduceMotion(false);
+    expect(duelActive()).toBe(true);
+    setBattleStyle('classic');
+    expect(duelActive()).toBe(false);
+    setBattleStyle('duel');
+    setReduceMotion(true);
+    expect(duelActive()).toBe(false);
+    setReduceMotion(false);
   });
 });
 

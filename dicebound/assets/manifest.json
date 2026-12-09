@@ -51,6 +51,9 @@
   "knight_rig": [
    "atlases/knight_rig-0.webp"
   ],
+  "boss_skills": [
+   "atlases/boss_skills-0.webp"
+  ],
   "monsters": [
    "atlases/monsters-0.webp",
    "atlases/monsters-1.webp",
@@ -9482,6 +9485,312 @@
    "h": 66,
    "anchor": "center",
    "blend": "normal"
+  },
+  "boss_grinder_gear": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1294,
+   "y": 2,
+   "w": 384,
+   "h": 380,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_rockfall_boulders_0": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 774,
+   "y": 1032,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_rockfall_boulders_1": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 968,
+   "y": 1032,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_rockfall_boulders_2": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1162,
+   "y": 1032,
+   "w": 192,
+   "h": 192,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_rockfall_dust_0": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1160,
+   "y": 774,
+   "w": 384,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "fx_rockfall_dust_1": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1546,
+   "y": 774,
+   "w": 384,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "fx_rockfall_dust_2": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 2,
+   "y": 1032,
+   "w": 384,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "fx_rockfall_dust_3": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 388,
+   "y": 1032,
+   "w": 384,
+   "h": 256,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hex_cauldron_0": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 778,
+   "y": 2,
+   "w": 256,
+   "h": 384,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "boss_hex_cauldron_1": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1036,
+   "y": 2,
+   "w": 256,
+   "h": 384,
+   "anchor": "bottom",
+   "blend": "normal"
+  },
+  "fx_hex_skulls_0": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1356,
+   "y": 1032,
+   "w": 288,
+   "h": 192,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_hex_skulls_1": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1646,
+   "y": 1032,
+   "w": 288,
+   "h": 192,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_hex_skulls_2": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 2,
+   "y": 1290,
+   "w": 288,
+   "h": 192,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_hex_skulls_3": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 292,
+   "y": 1290,
+   "w": 288,
+   "h": 192,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_inferno_stream_0": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 582,
+   "y": 1290,
+   "w": 1024,
+   "h": 171,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_inferno_stream_1": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 2,
+   "y": 1484,
+   "w": 1024,
+   "h": 171,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_inferno_stream_2": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 2,
+   "y": 1657,
+   "w": 1024,
+   "h": 171,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_inferno_stream_3": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 2,
+   "y": 1830,
+   "w": 1024,
+   "h": 171,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "boss_coin_toss_0": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 2,
+   "y": 516,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_coin_toss_1": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 260,
+   "y": 516,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_coin_toss_2": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 518,
+   "y": 516,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_coin_toss_3": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 776,
+   "y": 516,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_coin_toss_4": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1034,
+   "y": 516,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_coin_toss_5": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1292,
+   "y": 516,
+   "w": 256,
+   "h": 256,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_grinder_sparks_0": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1550,
+   "y": 516,
+   "w": 384,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_grinder_sparks_1": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 2,
+   "y": 774,
+   "w": 384,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_grinder_sparks_2": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 388,
+   "y": 774,
+   "w": 384,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_grinder_sparks_3": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 774,
+   "y": 774,
+   "w": 384,
+   "h": 256,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "boss_fate_wheel_0": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1680,
+   "y": 2,
+   "w": 348,
+   "h": 348,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "boss_fate_wheel_1": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 1028,
+   "y": 1830,
+   "w": 77,
+   "h": 120,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "fx_lightning_column_0": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 192,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_lightning_column_1": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 196,
+   "y": 2,
+   "w": 192,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_lightning_column_2": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 390,
+   "y": 2,
+   "w": 192,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
+  },
+  "fx_lightning_column_3": {
+   "atlas": "atlases/boss_skills-0.webp",
+   "x": 584,
+   "y": 2,
+   "w": 192,
+   "h": 512,
+   "anchor": "center",
+   "blend": "add"
   },
   "mon_sand_wolf_idle": {
    "atlas": "atlases/monsters-3.webp",

@@ -461,7 +461,7 @@
   "settings.speed": "Vitesse de jeu",
   "settings.reduce_motion": "Moins de secousses et de flashs",
   "settings.battle_style": "Battle style",
-  "settings.battle_style.duel": "Duel (beta)",
+  "settings.battle_style.duel": "Duel",
   "settings.battle_style.classic": "Classic",
   "settings.mute_unfocused": "Couper le son en arrière-plan",
   "settings.window": "Mode d’affichage",

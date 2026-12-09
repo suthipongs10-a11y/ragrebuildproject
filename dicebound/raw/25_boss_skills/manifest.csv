@@ -1,0 +1,11 @@
+﻿pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+25_boss_skills,K01-boss_rockfall_boulders,ข้อ 1: ก้อนหินตก 3 แบบ (โกเลมหิน),boss_rockfall_boulders.png,1536x1024,magenta,slice 3x1,192x192 per cell,docs/ART_REQUEST_25.md#1
+25_boss_skills,K02-fx_rockfall_dust,ข้อ 2: ฝุ่นหินกระจาย (4 เฟรม),fx_rockfall_dust.png,1536x1024,magenta,slice 2x2,384x256 per cell (cell-anchored),docs/ART_REQUEST_25.md#2
+25_boss_skills,K03-boss_hex_cauldron,ข้อ 3: หม้อสาปเดือด (2 เฟรม),boss_hex_cauldron.png,1536x1024,magenta,slice 2x1,256x384 per frame (bottom-anchored),docs/ART_REQUEST_25.md#3
+25_boss_skills,K04-fx_hex_skulls,ข้อ 4: วิญญาณกะโหลกเขียว (4 เฟรม),fx_hex_skulls.png,1536x1024,black,slice 2x2,288x192 per cell (cell-anchored),docs/ART_REQUEST_25.md#4
+25_boss_skills,K05-fx_inferno_stream,ข้อ 5: ลำไฟพ่นยาว (4 เฟรม),fx_inferno_stream.png,1536x1024,black,slice 1x4,1024x171 per strip (cell-anchored),docs/ART_REQUEST_25.md#5
+25_boss_skills,K06-boss_coin_toss,ข้อ 6: เหรียญหมุน 4 เฟรม + หัว + ก้อย,boss_coin_toss.png,1536x1024,magenta,slice 3x2,256x256 per cell,docs/ART_REQUEST_25.md#6
+25_boss_skills,K07-boss_grinder_gear,ข้อ 7: ใบเฟืองเลื่อย,boss_grinder_gear.png,1024x1024,magenta,single image,384x384,docs/ART_REQUEST_25.md#7
+25_boss_skills,K08-fx_grinder_sparks,ข้อ 8: ประกายไฟเฟืองบด (4 เฟรม),fx_grinder_sparks.png,1536x1024,black,slice 2x2,384x256 per cell (cell-anchored),docs/ART_REQUEST_25.md#8
+25_boss_skills,K09-boss_fate_wheel,ข้อ 9: วงล้อโชคชะตา + เข็มชี้,boss_fate_wheel.png,1536x1024,magenta,slice 2x1,native x0.5 (wheel and pointer keep their relative size),docs/ART_REQUEST_25.md#9
+25_boss_skills,K10-fx_lightning_column,ข้อ 10: เสาสายฟ้า (4 เฟรม),fx_lightning_column.png,1536x1024,black,slice 4x1,192x512 per cell (cell-anchored),docs/ART_REQUEST_25.md#10

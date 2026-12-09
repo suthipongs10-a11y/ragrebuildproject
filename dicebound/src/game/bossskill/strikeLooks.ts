@@ -29,19 +29,21 @@ async function dropRock(c: LookCtx, actor: Actor, i: number): Promise<void> {
   const assets = c.battle.assets;
   const id = ART.boulders[i % ART.boulders.length] ?? '';
   let rock: Sprite | Graphics;
-  if (assets.has(id)) {
+  const art = assets.has(id);
+  if (art) {
     rock = fxSprite(c, assets.frame(id), 'normal');
-    rock.scale.set(R.size / Math.max(1, rock.texture.width));
+    rock.scale.set(R.artSize / Math.max(1, rock.texture.width));
   } else rock = c.kit.add(rockShape(i % 3));
   const groundY = actor.y - R.land;
+  const spin = art ? 0 : R.spin;
   rock.position.set(actor.x, groundY - R.drop);
   await c.tweener.run(R.fall, (t) => {
     rock.y = groundY - R.drop * (1 - t);
-    rock.rotation = R.spin * t;
+    rock.rotation = spin * t;
   }, easeIn);
   c.kit.drop(rock);
   const dust = artSequence(assets, ART.rockDust);
-  if (dust.length > 0) void c.battle.fx.playFrames(dust, actor.x, actor.y - R.dustLift, R.dustScale, undefined, undefined, 'normal');
+  if (dust.length > 0) void c.battle.fx.playFrames(dust, actor.x, actor.y - R.dustArtLift, R.dustArtScale, undefined, undefined, 'normal');
   else void c.kit.fx(FB.rockDust, actor.x, actor.y - R.dustLift, R.dustScale);
   c.kit.shake(R.shake);
 }
@@ -116,7 +118,7 @@ export async function grinderLook(c: LookCtx): Promise<void> {
     gear.scale.set(G.size / Math.max(1, gear.texture.width));
   } else gear = c.kit.add(gearShape());
   const y = last.y - G.lift;
-  const from = c.boss.x;
+  const from = c.boss.x + G.startDx;
   const to = last.x;
   gear.position.set(from, y);
   const sparks = artSequence(assets, ART.sparks);
@@ -147,20 +149,27 @@ export async function infernoLook(c: LookCtx): Promise<void> {
   const mouthX = c.boss.x + I.mouthDx;
   const mouthY = c.boss.y + I.mouthDy;
   const art = artSequence(assets, ART.inferno);
+  const hasStream = art.length > 0;
   // The new strip flows right to left; the stand-in breath flows left to right, so it is mirrored.
-  const frames = art.length > 0 ? art : assets.sequence(FB.inferno);
+  const frames = hasStream ? art : assets.sequence(FB.inferno);
   const sprite = fxSprite(c, frames[0] as Sprite['texture'], 'add');
-  sprite.anchor.set(art.length > 0 ? 1 : 0, 0.5);
+  sprite.anchor.set(hasStream ? 1 : 0, 0.5);
   sprite.position.set(mouthX, mouthY);
-  sprite.tint = art.length > 0 ? 0xffffff : I.tint;
-  const length = Math.max(1, mouthX - back.x);
+  sprite.tint = hasStream ? 0xffffff : I.tint;
+  // The art stream is aimed from the mouth at the line's average middle height (back rows stand higher than the
+  // front), reaching as far left as the back hero, so it sweeps through the whole line.
+  const lineY = c.targets.reduce((sum, a) => sum + a.y, 0) / c.targets.length - I.heroLift;
+  const dx = mouthX - back.x;
+  const dy = hasStream ? lineY - mouthY : 0;
+  sprite.rotation = Math.atan2(-dy, dx);
+  const length = Math.max(1, Math.hypot(dx, dy));
   const width = Math.max(1, sprite.texture.width);
-  const sx = (length / width) * (art.length > 0 ? 1 : -1);
-  const sy = I.height * Math.abs(sx);
+  const sx = (length / width) * (hasStream ? 1 : -1);
+  const sy = (hasStream ? I.artHeight : I.height) * Math.abs(sx);
   const lit = new Set<Actor>();
   await animate(c, sprite, frames, I.frameMs, I.grow, (t) => {
     sprite.scale.set(sx * easeOut(t), sy);
-    const reach = mouthX - length * easeOut(t);
+    const reach = mouthX - dx * easeOut(t);
     for (const actor of c.targets) {
       if (lit.has(actor) || actor.x < reach) continue;
       lit.add(actor);

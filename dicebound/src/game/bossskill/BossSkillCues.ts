@@ -13,6 +13,7 @@ import { FONT_FAMILY, UI_COLOR } from '../theme';
 import type { Actor } from '../views/Actor';
 import type { BattleView } from '../views/BattleView';
 import type { HudView } from '../views/HudView';
+import { WindIndicator } from '../views/WindIndicator';
 import { hexLook } from './hexLook';
 import { coinLook, diceLook, wheelLook } from './luckLooks';
 import type { LookCtx } from './stage';
@@ -57,7 +58,8 @@ export class BossSkillCues {
     private readonly hud: HudView,
     private readonly combat: CombatFx,
   ) {
-    this.marks = new TargetMarks(battle, tweener);
+    // The wind plate sits over the battle's top-left corner, where the back row's reticles would rise.
+    this.marks = new TargetMarks(battle, tweener, () => hud.children.filter((child) => child instanceof WindIndicator));
     this.kit = new FxKit(battle, tweener);
   }
 

@@ -1,9 +1,8 @@
 /**
  * Duel battle style (view only): melee fighters run in to their target, strike and run back. Times are ms, distances
- * battle-panel px, speeds px per second. Only the maps listed in `maps` use it; reduced motion never does.
+ * battle-panel px, speeds px per second. Every map uses it unless Settings pick the classic style; reduced motion never does.
  */
 export const DUEL_TUNING = {
-  maps: ['classic'],
   /** Extra shrink of everyone but bosses (sizes come from sizeTuning.ts now, so none). */
   scale: 1,
   /**
