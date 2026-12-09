@@ -7,6 +7,8 @@ export interface Spot {
   y: number;
   scale: number;
   depth: number;
+  /** Hover height above y (flyers); y stays the ground line the fighter is sorted and shadowed by. */
+  air?: number;
 }
 
 interface Echelon {

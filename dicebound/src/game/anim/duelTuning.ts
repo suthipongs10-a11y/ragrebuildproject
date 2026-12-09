@@ -4,10 +4,13 @@
  */
 export const DUEL_TUNING = {
   maps: ['classic'],
-  /** Everyone is drawn a little smaller so the runner has room (bosses keep their size). */
-  scale: 0.85,
-  /** The runner stops this far in front of the target's feet (a boss is wider, so it gets more room). */
-  contact: { x: 104, bossX: 210 },
+  /** Extra shrink of everyone but bosses (sizes come from sizeTuning.ts now, so none). */
+  scale: 1,
+  /**
+   * The runner stops in front of the target's feet, on the target's own depth line: the first distance of the list that
+   * leaves `clear` px to every other fighter within `lane` px of that depth (a boss is wider, so it gets more room).
+   */
+  contact: { x: 104, bossX: 210, offsets: [104, 76, 132, 58, 160], bossOffsets: [210, 240, 180], clear: 90, lane: 24 },
   run: {
     speed: 3000,
     min: 70,

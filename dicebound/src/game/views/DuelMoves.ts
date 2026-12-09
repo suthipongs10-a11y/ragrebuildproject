@@ -27,7 +27,7 @@ export class DuelMoves {
   private readonly kit: FxKit;
 
   constructor(
-    battle: BattleView,
+    private readonly battle: BattleView,
     private readonly tweener: Tweener,
   ) {
     this.kit = new FxKit(battle, tweener);
@@ -43,9 +43,11 @@ export class DuelMoves {
   rehome(actor: Actor, spot: Spot, scale: number): boolean {
     const home = this.homes.get(actor);
     if (!home) return false;
+    const air = spot.air ?? 0;
     home.x = spot.x;
-    home.y = spot.y;
+    home.y = spot.y - air;
     home.z = spot.y;
+    if (air > 0) home.ground = spot.y;
     home.scale = scale;
     return true;
   }
@@ -57,15 +59,42 @@ export class DuelMoves {
   /** Runs to the contact spot in front of `target`; resolves on arrival. */
   async runIn(actor: Actor, target: Actor, flyer: boolean, wide: boolean): Promise<void> {
     await this.returns.get(actor);
-    const { run, swoop, contact } = TUNING.duel;
+    const { run, swoop } = TUNING.duel;
     const from = this.homeOf(actor);
     this.homes.set(actor, from);
     const at = this.homeOf(target);
-    const toX = at.x - actor.facing * (wide ? contact.bossX : contact.x);
     const toZ = at.z + 1;
-    const dist = Math.hypot(toX - from.x, at.y - from.y);
+    // A ground runner stands on the ground line below a hovering target; a flyer meets it in the air.
+    const toY = flyer ? at.y : (at.ground ?? at.y);
+    const toX = this.contactX(actor, target, at, toY, wide);
+    const dist = Math.hypot(toX - from.x, toY - from.y);
     const time = Math.min(run.max, Math.max(run.min, (dist / run.speed) * 1000));
-    await this.travel(actor, { x: from.x, y: from.y, z: from.z, scale: from.scale, ground: from.ground }, { x: toX, y: at.y, z: toZ, scale: at.scale, ground: at.y }, time, flyer ? swoop.arc : 0, easeOut);
+    await this.travel(actor, { x: from.x, y: from.y, z: from.z, scale: from.scale, ground: from.ground }, { x: toX, y: toY, z: toZ, scale: at.scale, ground: toY }, time, flyer ? swoop.arc : 0, easeOut);
+  }
+
+  /**
+   * Where on the target's own depth line the runner stops: the first distance from the tuning's list that keeps it clear
+   * of every other fighter standing at that depth, else the one that leaves the most room.
+   */
+  private contactX(actor: Actor, target: Actor, at: Home, lineY: number, wide: boolean): number {
+    const { contact } = TUNING.duel;
+    const offsets = wide ? contact.bossOffsets : contact.offsets;
+    let best = at.x - actor.facing * (offsets[0] ?? contact.x);
+    let bestRoom = -1;
+    for (const offset of offsets) {
+      const x = at.x - actor.facing * offset;
+      let room = Infinity;
+      for (const other of this.battle.fighters) {
+        if (other === actor || other === target || other.dead || !other.visible || Math.abs((other.groundY ?? other.y) - lineY) > contact.lane) continue;
+        room = Math.min(room, Math.abs(other.x - x));
+      }
+      if (room >= contact.clear) return x;
+      if (room > bestRoom) {
+        bestRoom = room;
+        best = x;
+      }
+    }
+    return best;
   }
 
   /** Starts the run back to the slot without waiting; `settle` (or the next run of this fighter) waits for it. */
