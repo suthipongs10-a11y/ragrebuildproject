@@ -15,8 +15,10 @@ import { COLOR } from '../theme';
 import { ArtPanel } from './ArtPanel';
 import { LabStage } from './LabStage';
 import { SkillLab } from './SkillLab';
+import { button, el, press } from './labDom';
+import { wireHandGear, type HandGearApi } from './handGearPanel';
 
-type View = 'full' | 'battle';
+type View = 'full' | 'battle' | 'hero';
 
 interface LabApi {
   lab: SkillLab;
@@ -28,32 +30,8 @@ interface LabApi {
   manual: boolean;
   step(ms: number): void;
   ready: boolean;
-}
-
-const el = (id: string): HTMLElement => {
-  const node = document.getElementById(id);
-  if (!node) throw new Error(`#${id} missing`);
-  return node;
-};
-
-function button(label: string, onClick: () => void, icon: string | null = null, cls = ''): HTMLButtonElement {
-  const b = document.createElement('button');
-  b.type = 'button';
-  if (cls) b.className = cls;
-  if (icon) {
-    const img = document.createElement('img');
-    img.src = icon;
-    img.alt = '';
-    b.append(img);
-  }
-  b.append(label);
-  b.addEventListener('click', onClick);
-  return b;
-}
-
-/** Marks the pressed button of a group. */
-function press(host: HTMLElement, chosen: HTMLButtonElement): void {
-  for (const b of Array.from(host.querySelectorAll('button'))) b.setAttribute('aria-pressed', String(b === chosen));
+  /** The hand-gear section (pack 27): dress the team, pose one hero, run it in. */
+  handGear: HandGearApi;
 }
 
 async function boot(): Promise<void> {
@@ -61,7 +39,9 @@ async function boot(): Promise<void> {
   // Small screens open on the battle panel alone (the whole screen is tiny there); the View buttons switch.
   // Measured before the design-size canvas goes in: on phones it would widen the layout viewport.
   const small = Math.min(window.innerWidth, window.innerHeight * SKILL_LAB.smallAspect) < SKILL_LAB.smallWidth;
-  let view: View = (params.get('view') ?? (small ? 'battle' : 'full')) === 'battle' ? 'battle' : 'full';
+  const asked = params.get('view') ?? (small ? 'battle' : 'full');
+  let view: View = asked === 'battle' || asked === 'hero' ? asked : 'full';
+  let focus: string = SKILL_LAB.team[1] ?? SKILL_LAB.team[0];
   setLocale(resolveLocale(params.get('lang') ?? 'en'));
   const content = loadContent();
   const assets = new GameAssets(import.meta.env.BASE_URL);
@@ -88,7 +68,17 @@ async function boot(): Promise<void> {
     view = next;
     const pad = SKILL_LAB.cropPad;
     const b = LAYOUT.battle;
-    if (view === 'battle') {
+    stage.scale.set(1);
+    if (view === 'hero') {
+      // Close-up: a box around the chosen hero, rendered larger (real texture sampling, not a stretched canvas).
+      const { zoomBox: box, zoom, zoomLift } = SKILL_LAB.handGear;
+      pixi.renderer.resize(box.width * zoom, box.height * zoom);
+      stage.position.set(0, 0);
+      const actor = stage.battle.actor(lab.uidOf(focus));
+      const at = actor ? stage.toLocal(actor.getGlobalPosition()) : { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+      stage.scale.set(zoom);
+      stage.position.set((box.width / 2 - at.x) * zoom, (box.height / 2 - at.y + zoomLift) * zoom);
+    } else if (view === 'battle') {
       pixi.renderer.resize(b.width + pad * 2, b.height + pad * 2);
       stage.position.set(pad - b.x, pad - b.y);
     } else {
@@ -125,8 +115,9 @@ async function boot(): Promise<void> {
   paths.replaceChildren(...pathButtons);
 
   const viewRow = el('view');
-  const viewButtons = (['full', 'battle'] as const).map((v) => {
-    const b = button(v === 'full' ? 'Whole screen' : 'Battle only', () => {
+  const viewLabel: Record<View, string> = { full: 'Whole screen', battle: 'Battle only', hero: 'Close-up' };
+  const viewButtons = (['full', 'battle', 'hero'] as const).map((v) => {
+    const b = button(viewLabel[v], () => {
       setView(v);
       press(viewRow, b);
     });
@@ -146,10 +137,14 @@ async function boot(): Promise<void> {
   const first = params.get('path');
   const start = (SKILL_LAB.order as readonly string[]).indexOf(first ?? '');
   choose(SKILL_LAB.order[Math.max(0, start)] ?? SKILL_LAB.order[0], pathButtons[Math.max(0, start)] ?? null);
+  const handGear = wireHandGear(lab, (unitId) => {
+    focus = unitId;
+    if (view === 'hero') setView('hero');
+  });
   setView(view);
 
   const pick = (pathId: string): void => choose(pathId, pathButtons[(SKILL_LAB.order as readonly string[]).indexOf(pathId)] ?? null);
-  const api: LabApi = { lab, stage, setView, choose: pick, manual: false, ready: true, step: (ms) => stage.update(ms) };
+  const api: LabApi = { lab, stage, setView, choose: pick, manual: false, ready: true, step: (ms) => stage.update(ms), handGear };
   pixi.ticker.add((ticker) => {
     if (!api.manual) stage.update(ticker.deltaMS);
   });

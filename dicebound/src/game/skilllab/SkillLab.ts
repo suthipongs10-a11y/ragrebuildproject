@@ -2,6 +2,7 @@ import type { Content } from '../../data/content';
 import type { RunState } from '../../sim/types';
 import { SKILL_LAB, type LabCue } from '../anim/skillLabTuning';
 import { labCueEvents } from './labCues';
+import { labDress, labPose, labRunIn, type LabGear, type LabPose } from './handGearLab';
 import { labArena, labCast, labFight, labFresh, labLevel, labUltimate } from './labSim';
 import type { LabStage } from './LabStage';
 
@@ -14,13 +15,15 @@ export class SkillLab {
   busy = false;
   private state: RunState;
   private empowered = false;
+  /** Hand-gear section: what the heroes wear (null = the lab's plain arena, no items). */
+  private gear: LabGear | null = null;
 
   constructor(
     private readonly content: Content,
     private readonly stage: LabStage,
     private readonly report: (text: string) => void,
   ) {
-    this.state = labArena(content, this.pathId, false);
+    this.state = this.arena(false);
     stage.reset(this.state);
   }
 
@@ -32,7 +35,7 @@ export class SkillLab {
 
   reset(): void {
     this.empowered = false;
-    this.state = labArena(this.content, this.pathId, false);
+    this.state = this.arena(false);
     this.stage.reset(this.state);
     this.busy = false;
     this.report('Fresh field.');
@@ -74,10 +77,37 @@ export class SkillLab {
     });
   }
 
+  /** Hand gear: every hero takes this tier and gear now (a sync: the field stays) and in every fresh field after. */
+  dress(gear: LabGear): void {
+    this.gear = gear;
+    this.state = labDress(this.content, this.state, gear);
+    this.stage.sync(this.state);
+    this.report(`Gear: tier ${gear.tier}, weapon ${gear.weapon}, armour ${gear.armour}.`);
+  }
+
+  /** The hero of class `unitId` plays or holds a pose. */
+  pose(unitId: string, pose: LabPose): Promise<void> {
+    return this.run(`Pose ${pose}`, () => labPose(this.stage, this.uidOf(unitId), pose), false);
+  }
+
+  /** The hero of class `unitId` runs in to the first monster, swings and runs back (the duel style's move). */
+  runIn(unitId: string): Promise<void> {
+    return this.run('Run-in', () => labRunIn(this.stage, this.state, this.uidOf(unitId)), false);
+  }
+
+  uidOf(unitId: string): number {
+    return this.state.team.find((u) => u.unitId === unitId)?.uid ?? -1;
+  }
+
+  private arena(empowered: boolean): RunState {
+    const state = labArena(this.content, this.pathId, empowered);
+    return this.gear ? labDress(this.content, state, this.gear) : state;
+  }
+
   /** A fresh field when someone fell (or always, for a fight), then the monsters' walk-in. */
   private async fresh(always: boolean): Promise<void> {
     if (!always && labFresh(this.state)) return;
-    this.state = labArena(this.content, this.pathId, this.empowered);
+    this.state = this.arena(this.empowered);
     this.stage.reset(this.state);
     await this.stage.tweener.wait(SKILL_LAB.enterWait);
   }
@@ -86,7 +116,7 @@ export class SkillLab {
     if (await this.stage.play(step.events, step.state)) this.state = step.state;
   }
 
-  private async run(name: string, body: () => Promise<void>): Promise<void> {
+  private async run(name: string, body: () => Promise<void>, freshFirst = name !== 'Real fight'): Promise<void> {
     if (this.busy) {
       this.report(`Still playing; ${name} skipped (Reset stops it).`);
       return;
@@ -94,7 +124,7 @@ export class SkillLab {
     this.busy = true;
     this.report(`${name}…`);
     try {
-      if (name !== 'Real fight') await this.fresh(false);
+      if (freshFirst) await this.fresh(false);
       await body();
       this.report(`${name}: done.`);
     } catch (error) {

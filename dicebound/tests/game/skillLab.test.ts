@@ -3,6 +3,7 @@ import { ultArtLook } from '../../src/game/anim/pathArt';
 import { PATH_FX } from '../../src/game/anim/pathFxTuning';
 import { SKILL_LAB } from '../../src/game/anim/skillLabTuning';
 import { labCueEvents } from '../../src/game/skilllab/labCues';
+import { labDress } from '../../src/game/skilllab/handGearLab';
 import { labArena, labCast, labFight, labHero, labLevel, labUltimate } from '../../src/game/skilllab/labSim';
 import type { GameEvent } from '../../src/sim/types';
 import { content } from '../sim/helpers';
@@ -51,5 +52,23 @@ describe('ultimate sheet placement', () => {
   it('a look without changes plays with the shared values; one with changes keeps the rest', () => {
     expect(ultArtLook('fire')).toEqual(PATH_FX.art);
     expect(ultArtLook('thorn')).toEqual({ ...PATH_FX.art, groundAt: PATH_FX.artLook.thorn?.groundAt });
+  });
+});
+
+describe('Skill Lab hand-gear dressing', () => {
+  it('dresses every hero on a clone, at the asked tier and grades', () => {
+    const arena = labArena(content, SKILL_LAB.order[0], false);
+    const before = JSON.stringify(arena);
+    const dressed = labDress(content, arena, { tier: 3, weapon: 'legend', armour: 'fine' });
+    expect(JSON.stringify(arena)).toBe(before);
+    for (const unit of dressed.team) {
+      expect(unit.tier).toBe(3);
+      expect(unit.equipment.weapon?.rarity).toBe('legendary');
+      expect(unit.equipment.armor?.rarity).toBe('rare');
+      expect(unit.hp).toBeGreaterThan(0);
+    }
+    const bare = labDress(content, arena, { tier: 1, weapon: 'none', armour: 'none' });
+    expect(bare.team.every((u) => u.equipment.weapon === null && u.equipment.armor === null)).toBe(true);
+    expect(labDress(content, arena, { tier: 1, weapon: 'dagger', armour: 'none' }).team[0]?.equipment.weapon?.baseId).toBe('dagger');
   });
 });

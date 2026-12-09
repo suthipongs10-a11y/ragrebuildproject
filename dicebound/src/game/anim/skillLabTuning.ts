@@ -53,4 +53,18 @@ export const SKILL_LAB = {
   smallAspect: 16 / 9,
   /** Size of the art previews under the canvas (CSS px). */
   thumb: 72,
+  /** Hand-gear section: the items each grade button equips, the close-up view and the run-in's pause at the target. */
+  handGear: {
+    rarity: { plain: 'common', fine: 'rare', legend: 'legendary' },
+    weaponBase: { knight: 'sword', warrior: 'sword', archer: 'bow', mage: 'staff', cleric: 'staff' } as Record<string, string>,
+    daggerBase: 'dagger',
+    armourBase: 'plate',
+    tiers: [1, 2, 3],
+    /** "Close-up" view: this many design px around the chosen hero, drawn this many times larger. */
+    zoomBox: { width: 360, height: 300 },
+    zoom: 3,
+    zoomLift: 90,
+    /** Run-in: how long the hero stays at the target after its swing before running back. */
+    runHold: 450,
+  },
 } as const;
