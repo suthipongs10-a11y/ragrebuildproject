@@ -3,7 +3,7 @@
 import { SKILL_LAB } from '../anim/skillLabTuning';
 import { duelActive, setBattleStyle, type BattleStyle } from '../duelMode';
 import type { LabArmour, LabGear, LabPose, LabWeapon } from './handGearLab';
-import { button, choices, el } from './labDom';
+import { button, choices, el, mark } from './labDom';
 import type { SkillLab } from './SkillLab';
 
 const WEAPONS: readonly LabWeapon[] = ['plain', 'fine', 'legend', 'dagger', 'none'];
@@ -30,17 +30,22 @@ export function wireHandGear(lab: SkillLab, onHero: (unitId: string) => void): H
     gear: { tier: SKILL_LAB.heroTier, weapon: 'plain', armour: 'none' },
     dress(next) {
       api.gear = { ...api.gear, ...next };
+      mark(el('hg-tier'), api.gear.tier);
+      mark(el('hg-weapon'), api.gear.weapon);
+      mark(el('hg-armour'), api.gear.armour);
       lab.dress(api.gear);
       onHero(api.hero);
     },
     pick(unitId) {
       api.hero = unitId;
+      mark(el('hg-hero'), unitId);
       onHero(unitId);
     },
     pose: (pose) => lab.pose(api.hero, pose),
     runIn: () => lab.runIn(api.hero),
     style(style) {
       setBattleStyle(style);
+      mark(el('hg-style'), style);
       lab.reset();
       lab.dress(api.gear);
       onHero(api.hero);

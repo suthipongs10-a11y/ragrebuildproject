@@ -34,8 +34,14 @@ export function choices<T extends string | number>(host: HTMLElement, options: r
         press(host, b);
         pick(value);
       });
+      b.dataset.value = String(value);
       b.setAttribute('aria-pressed', String(value === start));
       return b;
     }),
   );
+}
+
+/** Marks the button of `value` in a `choices` row (when the value was set from code, not by a press). */
+export function mark(host: HTMLElement, value: string | number): void {
+  for (const b of Array.from(host.querySelectorAll('button'))) b.setAttribute('aria-pressed', String(b.dataset.value === String(value)));
 }
