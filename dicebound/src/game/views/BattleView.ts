@@ -11,7 +11,11 @@ import { eliteLook } from '../eliteLook';
 import { monsterPrefix, monsterRestPose, unitPrefix } from '../unitLook';
 import { fighterInfo, unitSkillOf } from '../skillText';
 import { Actor } from './Actor';
-import { enemySpot, teamSpot, type Spot } from './formation';
+import { teamSpot, type Spot } from './formation';
+import { teamRowSpots } from './formationRows';
+import { EnemySlots } from './EnemySlots';
+import { SIZE_TUNING } from '../anim/sizeTuning';
+import { fitScale, monsterTarget } from '../sizeFit';
 import { FxLayer } from './FxLayer';
 import { HelperSquad } from './HelperSquad';
 import { FamiliarPerches } from './FamiliarPerches';
@@ -25,8 +29,6 @@ const FRAME_LINE = 4;
 const BOSS_Z = 5;
 /** Above every fighter's depth (their zIndex is their y), so a raised actor stands out from the dimmed field. */
 export const DIM_Z = 10000;
-/** Spots on the enemy side before newcomers start doubling up. */
-const MAX_SLOTS = 4;
 /** Below every fighter (their zIndex is their y): pools and marks on the ground. */
 const GROUND_Z = -1;
 const WHITE = 0xffffff;
@@ -46,7 +48,10 @@ export class BattleView extends Container {
   private readonly backdrop = new Sprite();
   /** Black wash over the field behind a raised actor; alpha is driven by effects such as a skill cast. */
   readonly dim = new Graphics();
-  private enemyCount = 0;
+  /** Who stands where on the enemy side. */
+  private readonly enemySlots: EnemySlots;
+  /** Heroes of a melee class: they fill the front row of the team. */
+  private readonly meleeUids = new Set<number>();
   private info: UnitInfoPanel | null = null;
   /** A cue may bring an enemy on in its own way (rising out of the water); null walks it in from the right. */
   entrance: ((actor: Actor, monsterId: string) => Promise<void> | null) | null = null;
@@ -83,6 +88,7 @@ export class BattleView extends Container {
     this.world.mask = mask;
     const frame = new Graphics().rect(0, 0, width, height).stroke({ width: FRAME_LINE, color: UI_COLOR.panelLine });
     this.addChild(this.world, mask, frame);
+    this.enemySlots = new EnemySlots(content);
     this.perches = new FamiliarPerches(content, assets, tweener);
     this.squad = new HelperSquad(content, assets, tweener, this.fx, {
       addActor: (uid, actor) => {
@@ -123,6 +129,11 @@ export class BattleView extends Container {
     this.actorLayer.addChild(node);
   }
 
+  /** Every fighter on the field (the team, helpers and enemies). */
+  get fighters(): IterableIterator<Actor> {
+    return this.actors.values();
+  }
+
   actor(uid: number): Actor | undefined {
     return this.actors.get(uid);
   }
@@ -158,8 +169,11 @@ export class BattleView extends Container {
 
   /** Where everyone in the team line stands when its units (uids, front first) are `units`; helpers keep their places. */
   lineSpots(units: number[]): Array<Spot & { uid: number }> {
-    const line = [...this.squad.groundUids(true), ...units, ...this.squad.groundUids(false)];
-    return line.map((uid, slot) => ({ uid, ...teamSpot(slot, line.length) }));
+    const frontHelpers = this.squad.groundUids(true);
+    const line = [...frontHelpers, ...units, ...this.squad.groundUids(false)];
+    // Rows go by position, so a reorder moves fighters between them: as many stand in front as there are melee units and front helpers.
+    const frontCount = frontHelpers.length + units.filter((uid) => this.meleeUids.has(uid)).length;
+    return teamRowSpots(line.slice(0, frontCount), line.slice(frontCount));
   }
 
   /** True while the duel style is on for the run's map. */
@@ -177,7 +191,12 @@ export class BattleView extends Container {
     const scale = actor.layoutScale * spot.scale * shrink;
     // A fighter out on a duel run keeps running; only the slot it returns to changes.
     if (this.duel.rehome(actor, spot, scale)) return;
-    actor.position.set(spot.x, spot.y);
+    const air = spot.air ?? 0;
+    if (air > 0) {
+      actor.flyer = true;
+      actor.groundY = spot.y;
+    }
+    actor.position.set(spot.x, spot.y - air);
     actor.zIndex = spot.y;
     actor.scale.set(scale);
     actor.setDepth(spot.depth);
@@ -191,6 +210,7 @@ export class BattleView extends Container {
     for (const actor of this.actors.values()) this.actorLayer.removeChild(actor);
     this.actors.clear();
     this.enemyIds.clear();
+    this.enemySlots.clear();
     this.closeInfo();
   }
 
@@ -199,9 +219,11 @@ export class BattleView extends Container {
     const unit = state.team.find((u) => u.uid === uid);
     const def = unit ? this.content.units[unit.unitId] : undefined;
     if (!unit || !def || this.actors.has(uid)) return;
-    const actor = new Actor(this.assets, this.tweener, unitPrefix(def.sprite, 1), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
+    const actor = this.makeHero(unitPrefix(def.sprite, 1));
+    this.meleeUids[def.role === 'melee' ? 'add' : 'delete'](uid);
     // Starts at tier 1: the UnitTierUp event raises it.
     actor.setLook(def.sprite, 1);
+    actor.layoutScale = fitScale(actor.prefix, SIZE_TUNING.hero);
     actor.useRig(rigLookForUnit({ ...unit, tier: 1 }, duelActive(state.map), rigArtReady(this.assets)));
     actor.setHp(hp, hp, 0, false);
     this.watch(actor, uid);
@@ -219,7 +241,7 @@ export class BattleView extends Container {
       if (!def) continue;
       let actor = this.actors.get(unit.uid);
       if (!actor) {
-        actor = new Actor(this.assets, this.tweener, unitPrefix(def.sprite, unit.tier), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
+        actor = this.makeHero(unitPrefix(def.sprite, unit.tier));
         this.watch(actor, unit.uid);
         this.actors.set(unit.uid, actor);
         this.actorLayer.addChild(actor);
@@ -227,6 +249,8 @@ export class BattleView extends Container {
       if (unit.hp > 0 && actor.dead) actor.revive();
       actor.setHp(unit.hp, maxHp(this.content, state, unit), unit.shield, false);
       actor.setLook(def.sprite, unit.tier);
+      actor.layoutScale = fitScale(actor.prefix, SIZE_TUNING.hero);
+      this.meleeUids[def.role === 'melee' ? 'add' : 'delete'](unit.uid);
       actor.setWeaponGlow(unit.equipment.weapon?.rarity ?? null);
       actor.useRig(rigLookForUnit(unit, duelActive(state.map), rigArtReady(this.assets)));
       const skill = unitSkillOf(this.content, unit);
@@ -242,6 +266,14 @@ export class BattleView extends Container {
   /** Familiars onto their heroes as the state has them (also mid-playback, after a craft or a move). */
   syncFamiliars(state: RunState): void {
     this.perches.sync(state, (uid) => this.actors.get(uid));
+  }
+
+  /** A hero drawn to the shared hero height; its HP bar keeps its on-screen width whatever the scale. */
+  private makeHero(prefix: string): Actor {
+    const scale = fitScale(prefix, SIZE_TUNING.hero);
+    const actor = new Actor(this.assets, this.tweener, prefix, 1, LAYOUT.hpBar.width / scale, UI_COLOR.hpTeam);
+    actor.layoutScale = scale;
+    return actor;
   }
 
   private watch(actor: Actor, uid: number): void {
@@ -285,7 +317,7 @@ export class BattleView extends Container {
       }
     }
     this.enemyIds.clear();
-    this.enemyCount = 0;
+    this.enemySlots.plan(enemies);
     this.bossFight = enemies.some((enemy) => this.isBig(enemy.monsterId));
     await Promise.all(enemies.map((enemy, slot) => this.tweener.wait(slot * TUNING.spawn.stagger).then(() => this.addEnemy(enemy))));
   }
@@ -300,22 +332,20 @@ export class BattleView extends Container {
     const def = this.content.monsters[enemy.monsterId];
     if (!def || this.actors.has(enemy.uid)) return;
     const big = this.isBig(enemy.monsterId);
-    const slot = this.enemyCount++ % MAX_SLOTS;
-    const actor = new Actor(this.assets, this.tweener, monsterPrefix(def), -1, big ? LAYOUT.hpBar.bossWidth : LAYOUT.hpBar.width, UI_COLOR.hpEnemy);
+    const boss = def.traits.includes('boss');
+    const scale = fitScale(monsterPrefix(def), monsterTarget(def.id, boss));
+    const actor = new Actor(this.assets, this.tweener, monsterPrefix(def), -1, (big ? LAYOUT.hpBar.bossWidth : LAYOUT.hpBar.width) / scale, UI_COLOR.hpEnemy);
+    actor.layoutScale = scale;
     actor.setBasePose(monsterRestPose(def));
     this.watch(actor, enemy.uid);
     if (def.skill) actor.setCharge(0, def.skill.charge, false);
     this.actors.set(enemy.uid, actor);
     this.enemyIds.set(enemy.uid, enemy.monsterId);
     this.actorLayer.addChild(actor);
-    this.place(actor, enemySpot(slot, this.bossFight, MAX_SLOTS), def.traits.includes('boss') ? 1 : this.duelScale);
+    this.place(actor, this.enemySlots.spotOf(enemy.uid, enemy.monsterId, this.bossFight), boss ? 1 : this.duelScale);
     if (big) {
       actor.zIndex += BOSS_Z;
       actor.shadowGrow = TUNING.shadow.contact.bossGrow;
-    }
-    if (def.traits.includes('flying')) {
-      actor.flyer = true;
-      actor.groundY = actor.y;
     }
     actor.setHp(enemy.hp, enemy.hp, 0, false);
     await (this.entrance?.(actor, enemy.monsterId) ?? actor.enter(LAYOUT.battle.width + 140));
@@ -332,10 +362,18 @@ export class BattleView extends Container {
       if (skill) actor?.setCharge(enemy.charge, skill.charge, false);
       if (enemy.enraged) actor?.setBasePose('enraged');
       const def = this.content.monsters[enemy.monsterId];
-      if (def && enemy.phase2 && actor && actor.prefix !== monsterPrefix(def, true)) actor.setPrefix(monsterPrefix(def, true));
+      if (def && enemy.phase2 && actor && actor.prefix !== monsterPrefix(def, true)) this.changeArt(actor, def, monsterPrefix(def, true));
     }
     this.lastState = state;
     this.refreshInfo();
+  }
+
+  /** A boss's next form: new art, drawn to the same height as the first. */
+  private changeArt(actor: Actor, def: Content['monsters'][string], prefix: string): void {
+    const scale = fitScale(prefix, monsterTarget(def.id, def.traits.includes('boss')));
+    actor.scale.set(actor.scale.x * (scale / actor.layoutScale));
+    actor.layoutScale = scale;
+    actor.setPrefix(prefix);
   }
 
   shake(amount: number): void {
