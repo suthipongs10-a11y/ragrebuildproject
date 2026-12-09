@@ -91,8 +91,11 @@ export const PATH_TUNING = {
     spin: 0.6,
   },
 
-  /** Status icons over a fighter's head. */
-  status: { icon: 36, gap: 4, rise: 150, bossRise: 280, pop: 200, popScale: 1.8, floatLift: 40, maxRounds: 9 },
+  /**
+   * Status icons over a fighter's head: `headGap` is the space between the drawn head and the icons, in the fighter's
+   * own px (it is scaled with the fighter, like the icons).
+   */
+  status: { icon: 44, gap: 4, headGap: 10, pop: 200, popScale: 1.8, floatLift: 40, maxRounds: 9 },
 
   /** The ultimate's cut-in: dim, band slides in, hold, band out (framework_ux §3), then the effect. */
   cutIn: {
@@ -143,12 +146,17 @@ export const PATH_TUNING = {
      * existing effect played tinted in the path colour while it is not drawn (`scale` / `fallbackScale` are theirs); `onTarget`: plays on the foe, else on the hero.
      */
     knack: {
-      intercept: { fx: 'fx_path_intercept', fallback: 'fx_enemy_shield', key: 'gate', scale: 0.6, fallbackScale: 1, lift: 70, onTarget: false },
-      thorns: { fx: 'fx_path_thorns', fallback: 'fx_crit_slash', key: 'thorn', scale: 0.6, fallbackScale: 0.9, lift: 80, onTarget: true },
-      bloom: { fx: 'fx_path_bloom', fallback: 'fx_poison_cloud', key: 'bramble', scale: 0.6, fallbackScale: 0.7, lift: 80, onTarget: true },
-      fated: { fx: 'fx_path_fated', fallback: 'fx_six_burst', key: 'fate', scale: 0.6, fallbackScale: 0.8, lift: 80, onTarget: true },
-      crosswind: { fx: 'fx_path_crosswind', fallback: 'fx_arrow_hit', key: 'gale', scale: 0.6, fallbackScale: 0.9, lift: 80, onTarget: true },
+      intercept: { fx: 'fx_path_intercept', fallback: 'fx_enemy_shield', key: 'gate', scale: 0.72, fallbackScale: 1, lift: 80, onTarget: false },
+      thorns: { fx: 'fx_path_thorns', fallback: 'fx_crit_slash', key: 'thorn', scale: 0.72, fallbackScale: 0.9, lift: 80, onTarget: true },
+      bloom: { fx: 'fx_path_bloom', fallback: 'fx_poison_cloud', key: 'bramble', scale: 0.8, fallbackScale: 0.7, lift: 70, onTarget: true },
+      fated: { fx: 'fx_path_fated', fallback: 'fx_six_burst', key: 'fate', scale: 0.78, fallbackScale: 0.8, lift: 80, onTarget: true },
+      crosswind: { fx: 'fx_path_crosswind', fallback: 'fx_arrow_hit', key: 'gale', scale: 0.72, fallbackScale: 0.9, lift: 80, onTarget: true },
     },
+    /**
+     * One frame of a drawn pack-26 cue: each is a 4-frame story (build, peak, fade), too quick to read at the shared
+     * `TUNING.fx.frame`. The tinted stand-ins keep that shared speed.
+     */
+    knackFrameMs: 100,
     /** The brief Crosswind mark on the archer that shot back (ms). */
     crosswindHold: 700,
   },
