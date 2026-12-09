@@ -20,7 +20,7 @@ export const RIG_REF_TO_FRAME = 196 / 790;
 
 export type PartId =
   | 'head_helmet' | 'head_gold' | 'torso' | 'cape' | 'fist' | 'upper_arm' | 'forearm' | 'thigh' | 'shin_boot'
-  | 'shield' | 'sword_plain' | 'sword_fine' | 'sword_legend' | 'dagger';
+  | 'shield' | 'shield_fine' | 'shield_legend' | 'sword_plain' | 'sword_fine' | 'sword_legend' | 'dagger';
 
 export interface PartDef {
   pivot: readonly [number, number];
@@ -53,6 +53,9 @@ export const KNIGHT_PARTS: Record<PartId, PartDef> = {
   shin_boot: { pivot: [0.397, 0.186], scale: [1.08, 1.03] },
   // Held at its strap, behind the cross; the reference shield is 230 x 290 vs 236 x 304.
   shield: { pivot: [0.55, 0.42], scale: 0.96 },
+  // Pack 27 armour grades: drawn on the plain shield's canvas (same 59 x 76 trim), so the same strap pivot and scale.
+  shield_fine: { pivot: [0.55, 0.42], scale: 0.96 },
+  shield_legend: { pivot: [0.55, 0.42], scale: 0.96 },
   // Pivots are the middle of the grip; the reference sword is 430 px long vs 443 (cross-guard 145 px on both).
   sword_plain: { pivot: [0.497, 0.74], scale: 0.98, bladeMid: 0.35 },
   sword_fine: { pivot: [0.5, 0.74], scale: 0.98, bladeMid: 0.35 },
@@ -67,7 +70,7 @@ export type BoneId =
   | 'legF_th' | 'legF_sh' | 'legB_th' | 'legB_sh';
 
 /** What a bone draws: a fixed part, or the slot the current look fills (head, weapon). */
-export type BoneSkin = PartId | 'slot:head' | 'slot:weapon' | null;
+export type BoneSkin = PartId | 'slot:head' | 'slot:weapon' | 'slot:shield' | null;
 
 export interface BoneDef {
   id: BoneId;
@@ -92,7 +95,7 @@ export const KNIGHT_BONES: readonly BoneDef[] = [
   { id: 'armB_up', parent: 'torso', at: [-138, -142], skin: 'upper_arm', back: true },
   { id: 'armB_lo', parent: 'armB_up', at: [0, 86], skin: 'forearm', back: true },
   { id: 'fistB', parent: 'armB_lo', at: [0, 92], skin: 'fist', back: true },
-  { id: 'shield', parent: 'fistB', at: [0, 0], skin: 'shield', world: true },
+  { id: 'shield', parent: 'fistB', at: [0, 0], skin: 'slot:shield', world: true },
   { id: 'armF_up', parent: 'torso', at: [86, -135], skin: 'upper_arm' },
   { id: 'armF_lo', parent: 'armF_up', at: [0, 86], skin: 'forearm' },
   { id: 'fistF', parent: 'armF_lo', at: [0, 92], skin: 'fist' },
@@ -109,6 +112,9 @@ export const KNIGHT_DRAW_ORDER: readonly BoneId[] = [
   'cape', 'legB_th', 'legB_sh', 'armB_up', 'armB_lo', 'fistB', 'legF_th', 'legF_sh', 'torso', 'shield', 'head',
   'armF_up', 'armF_lo', 'weapon', 'fistF',
 ];
+
+/** Parts a look can do without: a missing graded shield falls back to the plain one. */
+export const OPTIONAL_PARTS: readonly PartId[] = ['shield_fine', 'shield_legend'];
 
 /** Texture id of a part in the asset manifest. */
 export function partFrame(part: PartId): string {

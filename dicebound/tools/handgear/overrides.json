@@ -1,0 +1,500 @@
+{
+ "_doc": "Hand-set anchors that win over the fit (fit-anchors.py): per frame, per piece, any of x, y (the grip hole of the bare fist, frame px), angle, front, along, hand. Set by reading the bare frames on a 16 px grid and checking with preview.py.",
+ "char_warrior_t1_idle": {
+  "weapon": {
+   "x": 161,
+   "y": 183,
+   "angle": -41,
+   "front": true
+  },
+  "shield": {
+   "x": 88,
+   "y": 192,
+   "front": true
+  }
+ },
+ "char_warrior_t1_attack": {
+  "weapon": {
+   "x": 162,
+   "y": 162,
+   "angle": -10,
+   "front": true
+  },
+  "shield": {
+   "x": 62,
+   "y": 190,
+   "front": true
+  }
+ },
+ "char_warrior_t1_hurt": {
+  "weapon": {
+   "x": 174,
+   "y": 173,
+   "angle": -20,
+   "front": true
+  },
+  "shield": {
+   "x": 88,
+   "y": 196,
+   "front": true
+  }
+ },
+ "char_warrior_t1_victory": {
+  "weapon": {
+   "x": 76,
+   "y": 103,
+   "angle": -56,
+   "front": true
+  },
+  "shield": {
+   "x": 182,
+   "y": 180,
+   "front": true
+  }
+ },
+ "char_warrior_t2_idle": {
+  "weapon": {
+   "x": 166.5,
+   "y": 183,
+   "angle": -41,
+   "front": true
+  },
+  "shield": {
+   "x": 90,
+   "y": 191,
+   "front": true
+  }
+ },
+ "char_warrior_t2_attack": {
+  "weapon": {
+   "x": 170,
+   "y": 157,
+   "angle": -12,
+   "front": true
+  },
+  "shield": {
+   "x": 69,
+   "y": 189,
+   "front": true
+  }
+ },
+ "char_warrior_t2_hurt": {
+  "weapon": {
+   "x": 174,
+   "y": 180,
+   "angle": -20,
+   "front": true
+  },
+  "shield": {
+   "x": 91,
+   "y": 192,
+   "front": true
+  }
+ },
+ "char_warrior_t2_victory": {
+  "weapon": {
+   "x": 73,
+   "y": 103,
+   "angle": -59,
+   "front": true
+  },
+  "shield": {
+   "x": 185,
+   "y": 180,
+   "front": true
+  }
+ },
+ "char_warrior_t3_idle": {
+  "weapon": {
+   "x": 165,
+   "y": 182,
+   "angle": -45,
+   "front": true
+  },
+  "shield": {
+   "x": 90,
+   "y": 195,
+   "front": true
+  }
+ },
+ "char_warrior_t3_attack": {
+  "weapon": {
+   "x": 170,
+   "y": 160,
+   "angle": -8,
+   "front": true
+  },
+  "shield": {
+   "x": 76,
+   "y": 194,
+   "front": true
+  }
+ },
+ "char_warrior_t3_hurt": {
+  "weapon": {
+   "x": 182,
+   "y": 172,
+   "angle": -20,
+   "front": true
+  },
+  "shield": {
+   "x": 99,
+   "y": 192,
+   "front": true
+  }
+ },
+ "char_warrior_t3_victory": {
+  "weapon": {
+   "x": 74,
+   "y": 105,
+   "angle": -52,
+   "front": true
+  },
+  "shield": {
+   "x": 191,
+   "y": 185,
+   "front": true
+  }
+ },
+ "_classes": {
+  "archer": {
+   "scale": 1.1
+  },
+  "mage": {
+   "scale": 1.2
+  },
+  "cleric": {
+   "scale": 1.0
+  }
+ },
+ "char_archer_t1_idle": {
+  "weapon": {
+   "x": 186.5,
+   "y": 170,
+   "angle": -84,
+   "front": true
+  }
+ },
+ "char_archer_t1_attack": {
+  "weapon": {
+   "x": 189,
+   "y": 136,
+   "angle": -90,
+   "front": true
+  },
+  "arrow": {
+   "x": 111.5,
+   "y": 133,
+   "angle": -90,
+   "front": true
+  }
+ },
+ "char_archer_t1_hurt": {
+  "weapon": {
+   "x": 203,
+   "y": 152.5,
+   "angle": -70,
+   "front": true
+  }
+ },
+ "char_archer_t1_victory": {
+  "weapon": {
+   "x": 198,
+   "y": 84,
+   "angle": -120,
+   "front": true
+  }
+ },
+ "char_archer_t2_idle": {
+  "weapon": {
+   "x": 186.5,
+   "y": 168,
+   "angle": -84,
+   "front": true
+  }
+ },
+ "char_archer_t2_attack": {
+  "weapon": {
+   "x": 191.5,
+   "y": 134,
+   "angle": -90,
+   "front": true
+  },
+  "arrow": {
+   "x": 114,
+   "y": 134,
+   "angle": -90,
+   "front": true
+  }
+ },
+ "char_archer_t2_hurt": {
+  "weapon": {
+   "x": 203,
+   "y": 156.5,
+   "angle": -70,
+   "front": true
+  }
+ },
+ "char_archer_t2_victory": {
+  "weapon": {
+   "x": 187,
+   "y": 81.5,
+   "angle": -120,
+   "front": true
+  }
+ },
+ "char_archer_t3_idle": {
+  "weapon": {
+   "x": 190,
+   "y": 168,
+   "angle": -86,
+   "front": true
+  }
+ },
+ "char_archer_t3_attack": {
+  "weapon": {
+   "x": 194,
+   "y": 133,
+   "angle": -90,
+   "front": true
+  },
+  "arrow": {
+   "x": 116.5,
+   "y": 133,
+   "angle": -90,
+   "front": true
+  }
+ },
+ "char_archer_t3_hurt": {
+  "weapon": {
+   "x": 203,
+   "y": 155.5,
+   "angle": -70,
+   "front": true
+  }
+ },
+ "char_archer_t3_victory": {
+  "weapon": {
+   "x": 189.5,
+   "y": 78,
+   "angle": -122,
+   "front": true
+  }
+ },
+ "char_mage_t1_idle": {
+  "weapon": {
+   "x": 156,
+   "y": 170,
+   "angle": -50,
+   "front": true,
+   "along": 0.55
+  }
+ },
+ "char_mage_t1_attack": {
+  "weapon": {
+   "x": 155,
+   "y": 149,
+   "angle": -20,
+   "front": true,
+   "along": 0.75
+  }
+ },
+ "char_mage_t1_hurt": {
+  "weapon": {
+   "x": 196.5,
+   "y": 149,
+   "angle": -72,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_mage_t1_victory": {
+  "weapon": {
+   "x": 184.5,
+   "y": 84,
+   "angle": -82,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_mage_t2_idle": {
+  "weapon": {
+   "x": 165,
+   "y": 169,
+   "angle": -45,
+   "front": true,
+   "along": 0.5
+  }
+ },
+ "char_mage_t2_attack": {
+  "weapon": {
+   "x": 154,
+   "y": 148,
+   "angle": -20,
+   "front": true,
+   "along": 0.75
+  }
+ },
+ "char_mage_t2_hurt": {
+  "weapon": {
+   "x": 183,
+   "y": 150.5,
+   "angle": -72,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_mage_t2_victory": {
+  "weapon": {
+   "x": 188,
+   "y": 75,
+   "angle": -82,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_mage_t3_idle": {
+  "weapon": {
+   "x": 169,
+   "y": 159,
+   "angle": -50,
+   "front": true,
+   "along": 0.5
+  }
+ },
+ "char_mage_t3_attack": {
+  "weapon": {
+   "x": 156.5,
+   "y": 147,
+   "angle": -20,
+   "front": true,
+   "along": 0.75
+  }
+ },
+ "char_mage_t3_hurt": {
+  "weapon": {
+   "x": 190.5,
+   "y": 145.5,
+   "angle": -72,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_mage_t3_victory": {
+  "weapon": {
+   "x": 187,
+   "y": 75.5,
+   "angle": -82,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_cleric_t1_idle": {
+  "weapon": {
+   "x": 159,
+   "y": 171,
+   "angle": -75,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_cleric_t1_attack": {
+  "weapon": {
+   "x": 150,
+   "y": 110,
+   "angle": -78,
+   "front": true,
+   "along": 0.7
+  }
+ },
+ "char_cleric_t1_hurt": {
+  "weapon": {
+   "x": 160.5,
+   "y": 165,
+   "angle": -70,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_cleric_t1_victory": {
+  "weapon": {
+   "x": 174.5,
+   "y": 100,
+   "angle": -88,
+   "front": true,
+   "along": 0.65
+  }
+ },
+ "char_cleric_t2_idle": {
+  "weapon": {
+   "x": 156.5,
+   "y": 171.5,
+   "angle": -75,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_cleric_t2_attack": {
+  "weapon": {
+   "x": 151.5,
+   "y": 110,
+   "angle": -78,
+   "front": true,
+   "along": 0.7
+  }
+ },
+ "char_cleric_t2_hurt": {
+  "weapon": {
+   "x": 163,
+   "y": 164,
+   "angle": -70,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_cleric_t2_victory": {
+  "weapon": {
+   "x": 174.5,
+   "y": 100,
+   "angle": -88,
+   "front": true,
+   "along": 0.65
+  }
+ },
+ "char_cleric_t3_idle": {
+  "weapon": {
+   "x": 162.5,
+   "y": 172,
+   "angle": -75,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_cleric_t3_attack": {
+  "weapon": {
+   "x": 151.5,
+   "y": 105.5,
+   "angle": -78,
+   "front": true,
+   "along": 0.7
+  }
+ },
+ "char_cleric_t3_hurt": {
+  "weapon": {
+   "x": 160.5,
+   "y": 153,
+   "angle": -70,
+   "front": true,
+   "along": 0.6
+  }
+ },
+ "char_cleric_t3_victory": {
+  "weapon": {
+   "x": 176,
+   "y": 100.5,
+   "angle": -88,
+   "front": true,
+   "along": 0.65
+  }
+ }
+}

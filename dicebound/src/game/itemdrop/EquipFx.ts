@@ -39,6 +39,7 @@ export class EquipFx {
     const color = RARITY_COLOR[item.rarity];
     const unit = after.team.find((u) => u.uid === event.uid);
     if (item.slot === 'weapon') actor.setWeaponGlow(unit?.equipment.weapon?.rarity ?? null);
+    if (unit) this.battle.refreshHandGear(unit);
     const top = actor.y - E.lift;
     this.battle.fx.float(mainStatLine(this.content, item), actor.x, top - E.statRise, color, TEXT.title);
     void this.popIcon(item, actor.x, top);

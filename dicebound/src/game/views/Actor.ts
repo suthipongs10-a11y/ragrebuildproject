@@ -18,6 +18,8 @@ import { HitFlash } from './HitFlash';
 import { ActorHpBar } from './ActorHpBar';
 import { RigLink } from '../rig/RigLink';
 import type { RigLook } from '../rig/rigLook';
+import { HandGear } from '../handgear/HandGear';
+import { sameHandLook, type HandLook } from '../handgear/handGearLook';
 
 /** The beats of a swing (TUNING.attack and the duel variants share this shape). */
 export interface AttackTiming {
@@ -68,6 +70,10 @@ export class Actor extends Container {
   layoutScale = 1;
   /** Cut-out rig drawn instead of the painted sheet (the duel knight); off by default. */
   private readonly rig: RigLink;
+  /** Hand gear (pack 27): the bare frame plus the held weapon and shield; built on first use. */
+  private hand: HandGear | null = null;
+  /** The pose last asked for, so a new look can redraw it. */
+  private shownPose = 'idle';
 
   constructor(
     private readonly assets: GameAssets,
@@ -188,6 +194,7 @@ export class Actor extends Container {
     const id = `${this.spritePrefix}_${name}`;
     if (!this.assets.has(id)) return false;
     this.looping = false;
+    this.hand?.clear();
     this.setBodyTexture(this.assets.frame(id));
     this.body.pivot.y = -this.motionDrop;
     return true;
@@ -201,9 +208,25 @@ export class Actor extends Container {
     this.body.pivot.y = this.looping ? -this.motionDrop : 0;
     const options = [wanted, ...(POSE_FALLBACK[wanted] ?? []), this.basePose, 'idle'];
     const found = options.find((option) => this.assets.has(`${this.spritePrefix}_${option}`)) ?? this.basePose;
-    this.setBodyTexture(this.assets.frame(`${this.spritePrefix}_${found}`));
-    this.gear.setFrame(`${this.spritePrefix}_${found}`);
+    this.shownPose = pose;
+    // With hand gear the body draws the bare frame and the held pieces replace the painted weapon and its light.
+    const bare = this.hand?.show(this.spritePrefix, found) ?? null;
+    this.setBodyTexture(this.assets.frame(bare ?? `${this.spritePrefix}_${found}`));
+    this.gear.setFrame(bare ? '' : `${this.spritePrefix}_${found}`);
     this.rig.pose(wanted);
+  }
+
+  /** Draws the hero bare with this weapon and shield in hand; null goes back to the painted sheet. */
+  useHandGear(look: HandLook | null): void {
+    if (!look && !this.hand) return;
+    if (!this.hand) {
+      this.hand = new HandGear(this.body, this.flash, this.assets);
+      this.addChildAt(this.hand.back, this.getChildIndex(this.body));
+      this.addChildAt(this.hand.front, this.getChildIndex(this.gear));
+    }
+    if (sameHandLook(this.hand.look, look)) return;
+    this.hand.setLook(look);
+    if (!this.dead) this.setPose(this.shownPose);
   }
 
   /** Draws the cut-out rig in this look instead of the painted sheet; null switches back. */

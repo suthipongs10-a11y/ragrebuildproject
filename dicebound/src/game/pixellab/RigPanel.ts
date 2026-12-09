@@ -6,7 +6,7 @@ import { TUNING } from '../anim/tuning';
 import type { GameAssets } from '../assets';
 import { RIG_ART_SCALE, RIG_REF_TO_FRAME } from '../rig/knightParts';
 import { RigPuppet } from '../rig/RigPuppet';
-import type { RigLook } from '../rig/rigLook';
+import type { RigLook, RigShield } from '../rig/rigLook';
 import type { RigMove } from '../rig/RigMotion';
 import { COLOR, FONT_FAMILY, UI_COLOR } from '../theme';
 
@@ -42,7 +42,7 @@ export class RigPanel extends Container {
   speed = 1;
   /** Frozen: the clock only moves through `freeze` (screenshots of one pose). */
   frozen = false;
-  look: RigLook = { weapon: 'sword_plain', head: 'head_helmet', shield: true, rarity: null };
+  look: RigLook = { weapon: 'sword_plain', head: 'head_helmet', shield: 'shield', rarity: null };
 
   constructor(assets: GameAssets) {
     super();
@@ -156,7 +156,7 @@ export class RigPanel extends Container {
 /** The "Rig knight" buttons of pixellab.html (`data-rig="key=value"`). */
 export function wireRigButtons(panel: RigPanel): void {
   const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-rig]'));
-  const state: Record<string, string> = { weapon: 'sword_plain', head: 'head_helmet', shield: 'true', anim: 'idle', overlay: 'true', slow: '1' };
+  const state: Record<string, string> = { weapon: 'sword_plain', head: 'head_helmet', shield: 'shield', anim: 'idle', overlay: 'true', slow: '1' };
   const sync = (): void => {
     for (const b of buttons) {
       const [key = '', value] = (b.dataset.rig ?? '').split('=');
@@ -169,7 +169,7 @@ export function wireRigButtons(panel: RigPanel): void {
       state[key] = value;
       if (key === 'weapon') panel.setLook({ weapon: value as RigLook['weapon'], rarity: LAB_RARITY[value] ?? null });
       else if (key === 'head') panel.setLook({ head: value as RigLook['head'] });
-      else if (key === 'shield') panel.setLook({ shield: value === 'true' });
+      else if (key === 'shield') panel.setLook({ shield: value === 'none' ? null : (value as RigShield) });
       else if (key === 'overlay') panel.showOverlay(value === 'true');
       else if (key === 'slow') panel.speed = Number(value);
       else if (key === 'anim') panel.play(value as RigAnim);

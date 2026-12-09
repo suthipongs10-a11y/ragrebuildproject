@@ -1,7 +1,7 @@
 import { Container, Graphics, Sprite } from 'pixi.js';
 import type { Content } from '../../data/content';
 import { formation, maxHp } from '../../sim/team';
-import type { RunState, SpawnedEnemy } from '../../sim/types';
+import type { RunState, SpawnedEnemy, UnitState } from '../../sim/types';
 import { TUNING, prefersReducedMotion } from '../anim/tuning';
 import { arc, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
@@ -24,6 +24,7 @@ import { DuelMoves } from './DuelMoves';
 import { duelActive } from '../duelMode';
 import { rigLookForUnit } from '../rig/rigLook';
 import { rigArtReady } from '../rig/RigPuppet';
+import { handLookForUnit } from '../handgear/handGearData';
 
 const FRAME_LINE = 4;
 const BOSS_Z = 5;
@@ -225,6 +226,7 @@ export class BattleView extends Container {
     actor.setLook(def.sprite, 1);
     actor.layoutScale = fitScale(actor.prefix, SIZE_TUNING.hero);
     actor.useRig(rigLookForUnit({ ...unit, tier: 1 }, duelActive(), rigArtReady(this.assets)));
+    actor.useHandGear(handLookForUnit(unit, actor.prefix, this.assets));
     actor.setHp(hp, hp, 0, false);
     this.watch(actor, uid);
     const skill = unitSkillOf(this.content, unit);
@@ -232,6 +234,12 @@ export class BattleView extends Container {
     this.actors.set(uid, actor);
     this.actorLayer.addChild(actor);
     this.placeTeam(state);
+  }
+
+  /** A weapon or armour changed mid-playback: the hero's held gear follows at once (the next sync would, too). */
+  refreshHandGear(unit: UnitState): void {
+    const actor = this.actors.get(unit.uid);
+    actor?.useHandGear(handLookForUnit(unit, actor.prefix, this.assets));
   }
 
   /** Rebuilds the team from the authoritative state (called after every action has played out). */
@@ -253,6 +261,7 @@ export class BattleView extends Container {
       this.meleeUids[def.role === 'melee' ? 'add' : 'delete'](unit.uid);
       actor.setWeaponGlow(unit.equipment.weapon?.rarity ?? null);
       actor.useRig(rigLookForUnit(unit, duelActive(), rigArtReady(this.assets)));
+      actor.useHandGear(handLookForUnit(unit, actor.prefix, this.assets));
       const skill = unitSkillOf(this.content, unit);
       if (skill) actor.setCharge(unit.charge, skill.charge, false);
       actor.setTaunt(unit.taunt);

@@ -1,14 +1,19 @@
 import type { Rarity } from '../../data/gameSchema';
+import type { GearGrade } from '../anim/handGearTuning';
+import { gradeFor } from '../handgear/handGearLook';
 import type { PartId } from './knightParts';
 
 export type RigWeapon = Extract<PartId, 'sword_plain' | 'sword_fine' | 'sword_legend' | 'dagger'>;
 export type RigHead = Extract<PartId, 'head_helmet' | 'head_gold'>;
+export type RigShield = Extract<PartId, 'shield' | 'shield_fine' | 'shield_legend'>;
+type Item = { baseId: string; rarity: Rarity } | null;
 
 /** What the rig knight wears: picked from the unit's weapon and tier (view only). */
 export interface RigLook {
   weapon: RigWeapon;
   head: RigHead;
-  shield: boolean;
+  /** Graded by the armour's rarity; null = no shield. */
+  shield: RigShield | null;
   /** The weapon's rarity lights the blade like the painted heroes' weapons (null = no light). */
   rarity: Rarity | null;
 }
@@ -22,6 +27,8 @@ export const RIG_LOOK_TUNING = {
   weaponByRarity: { common: 'sword_plain', advanced: 'sword_plain', rare: 'sword_fine', legendary: 'sword_legend', mythic: 'sword_legend' } satisfies Record<Rarity, RigWeapon>,
   /** Item bases drawn with their own part whatever the rarity. */
   weaponByBase: { dagger: 'dagger' } as Record<string, RigWeapon>,
+  /** The shield follows the armour's grade (the same rarity -> grade split as the hand-gear heroes). */
+  shieldByGrade: { plain: 'shield', fine: 'shield_fine', legend: 'shield_legend' } satisfies Record<GearGrade, RigShield>,
   /** Tier 1 keeps the red plume; tiers 2 and 3 wear the gold crowned helm. Index = tier - 1. */
   headByTier: ['head_helmet', 'head_gold', 'head_gold'] satisfies RigHead[],
   /** Unit classes drawn with the rig instead of their painted sheet (in the duel style only). */
@@ -33,14 +40,15 @@ export function rigHeadForTier(tier: number): RigHead {
   return heads[Math.max(0, Math.min(heads.length - 1, tier - 1))] as RigHead;
 }
 
-/** The look of a rigged unit: its weapon item (or none) and tier. */
-export function rigLookFor(weapon: { baseId: string; rarity: Rarity } | null, tier: number): RigLook {
+/** The look of a rigged unit: its weapon item (or none), tier and armour (the shield's grade). */
+export function rigLookFor(weapon: Item, tier: number, armor: Item = null): RigLook {
   const blade = weapon ? (RIG_LOOK_TUNING.weaponByBase[weapon.baseId] ?? RIG_LOOK_TUNING.weaponByRarity[weapon.rarity]) : 'sword_plain';
-  return { weapon: blade, head: rigHeadForTier(tier), shield: true, rarity: weapon?.rarity ?? null };
+  const shield = RIG_LOOK_TUNING.shieldByGrade[gradeFor(armor?.rarity ?? null)];
+  return { weapon: blade, head: rigHeadForTier(tier), shield, rarity: weapon?.rarity ?? null };
 }
 
 /** The rig look of a team member, or null when it keeps its painted sheet (another class, the classic style). */
-export function rigLookForUnit(unit: { unitId: string; tier: number; equipment: { weapon: { baseId: string; rarity: Rarity } | null } }, duel: boolean, artReady: boolean): RigLook | null {
+export function rigLookForUnit(unit: { unitId: string; tier: number; equipment: { weapon: Item; armor?: Item } }, duel: boolean, artReady: boolean): RigLook | null {
   if (!duel || !artReady || !RIG_LOOK_TUNING.units.includes(unit.unitId)) return null;
-  return rigLookFor(unit.equipment.weapon, unit.tier);
+  return rigLookFor(unit.equipment.weapon, unit.tier, unit.equipment.armor ?? null);
 }

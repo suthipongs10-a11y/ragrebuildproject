@@ -3,7 +3,7 @@ import type { WeaponAnchor } from '../../data/anchorSchema';
 import { RIG_TUNING } from '../anim/rigTuning';
 import type { GameAssets } from '../assets';
 import { WeaponLight } from '../gear/WeaponLight';
-import { KNIGHT_BONES, KNIGHT_DRAW_ORDER, KNIGHT_PARTS, RIG_ART_SCALE, RIG_REF_TO_FRAME, partFrame, type PartId } from './knightParts';
+import { KNIGHT_BONES, KNIGHT_DRAW_ORDER, KNIGHT_PARTS, OPTIONAL_PARTS, RIG_ART_SCALE, RIG_REF_TO_FRAME, partFrame, type PartId } from './knightParts';
 import { rigHeadForTier, type RigLook } from './rigLook';
 import { CHANNELS, RigMotion } from './RigMotion';
 
@@ -17,7 +17,7 @@ const GRIP_SHARE = 0.1;
 
 /** Every part the rig can show must exist as real art before the rig replaces a painted sheet. */
 export function rigArtReady(assets: GameAssets): boolean {
-  return (Object.keys(KNIGHT_PARTS) as PartId[]).every((part) => assets.has(partFrame(part)));
+  return (Object.keys(KNIGHT_PARTS) as PartId[]).every((part) => OPTIONAL_PARTS.includes(part) || assets.has(partFrame(part)));
 }
 
 /**
@@ -37,7 +37,7 @@ export class RigPuppet extends Container {
   private readonly lightAnchor: WeaponAnchor = { x: 0, y: 0, angle: 0, length: 1 };
   private weaponPart: PartId = 'sword_plain';
   private flashAlpha = 0;
-  lookNow: RigLook = { weapon: 'sword_plain', head: 'head_helmet', shield: true, rarity: null };
+  lookNow: RigLook = { weapon: 'sword_plain', head: 'head_helmet', shield: 'shield', rarity: null };
 
   constructor(private readonly assets: GameAssets) {
     super();
@@ -86,7 +86,10 @@ export class RigPuppet extends Container {
       if (!sprite) return;
       if (bone.skin === 'slot:head') this.skin(sprite, look.head);
       if (bone.skin === 'slot:weapon') this.skin(sprite, look.weapon);
-      if (bone.id === 'shield') sprite.visible = look.shield;
+      if (bone.skin === 'slot:shield') {
+        sprite.visible = look.shield !== null;
+        if (look.shield) this.skin(sprite, this.assets.has(partFrame(look.shield)) ? look.shield : 'shield');
+      }
     });
     this.weaponPart = look.weapon;
     this.light.setRarity(look.rarity);
