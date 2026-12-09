@@ -29,6 +29,11 @@ interface LabApi {
 }
 
 async function boot(): Promise<void> {
+  // `?only=skills` is the Skill Lab, a page of its own (the real battle screen, not the pixel prototype).
+  if (new URLSearchParams(location.search).get('only') === 'skills') {
+    location.replace(`skilllab.html${location.hash}`);
+    return;
+  }
   const base = import.meta.env.BASE_URL;
   const assets = new GameAssets(base);
   const [sheets] = await Promise.all([PixelSheets.load(base), assets.load([PIXEL_LAB.backdrop])]);
