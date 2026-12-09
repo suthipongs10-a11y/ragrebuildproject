@@ -69,7 +69,10 @@ export class DuelMoves {
     const toX = this.contactX(actor, target, at, toY, wide);
     const dist = Math.hypot(toX - from.x, toY - from.y);
     const time = Math.min(run.max, Math.max(run.min, (dist / run.speed) * 1000));
-    await this.travel(actor, { x: from.x, y: from.y, z: from.z, scale: from.scale, ground: from.ground }, { x: toX, y: toY, z: toZ, scale: at.scale, ground: toY }, time, flyer ? swoop.arc : 0, easeOut);
+    // The runner takes on the target's depth (perspective) scale, not its size: each sprite has its own fit scale, so a
+    // hero running into a small-drawn monster would otherwise shrink to that monster's factor.
+    const toScale = actor.layoutScale * (at.scale / Math.max(Number.EPSILON, target.layoutScale));
+    await this.travel(actor, { x: from.x, y: from.y, z: from.z, scale: from.scale, ground: from.ground }, { x: toX, y: toY, z: toZ, scale: toScale, ground: toY }, time, flyer ? swoop.arc : 0, easeOut);
   }
 
   /**

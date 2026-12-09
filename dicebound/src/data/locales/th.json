@@ -461,7 +461,7 @@
   "settings.speed": "ความเร็วเกม",
   "settings.reduce_motion": "ลดการสั่นและแสงกระพริบ",
   "settings.battle_style": "รูปแบบการต่อสู้",
-  "settings.battle_style.duel": "ดวล (เบต้า)",
+  "settings.battle_style.duel": "ดวล",
   "settings.battle_style.classic": "คลาสสิก",
   "settings.mute_unfocused": "ปิดเสียงเมื่อไม่ได้อยู่ที่หน้าต่างเกม",
   "settings.window": "หน้าต่าง",

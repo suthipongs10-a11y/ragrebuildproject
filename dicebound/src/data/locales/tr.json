@@ -461,7 +461,7 @@
   "settings.speed": "Oyun Hızı",
   "settings.reduce_motion": "Sallanmayı ve parlamayı azaltın",
   "settings.battle_style": "Battle style",
-  "settings.battle_style.duel": "Duel (beta)",
+  "settings.battle_style.duel": "Duel",
   "settings.battle_style.classic": "Classic",
   "settings.mute_unfocused": "Pencere etkin değilken sesi kapat",
   "settings.window": "Ekran Modu",

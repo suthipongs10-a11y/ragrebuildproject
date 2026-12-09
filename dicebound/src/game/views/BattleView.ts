@@ -176,9 +176,9 @@ export class BattleView extends Container {
     return teamRowSpots(line.slice(0, frontCount), line.slice(frontCount));
   }
 
-  /** True while the duel style is on for the run's map. */
+  /** True while the duel style is on (every map; Settings or reduced motion can turn it off). */
   get duelOn(): boolean {
-    return duelActive(this.lastState?.map);
+    return duelActive();
   }
 
   /** Fighters are drawn a little smaller in the duel style, to leave room for the runs. */
@@ -224,7 +224,7 @@ export class BattleView extends Container {
     // Starts at tier 1: the UnitTierUp event raises it.
     actor.setLook(def.sprite, 1);
     actor.layoutScale = fitScale(actor.prefix, SIZE_TUNING.hero);
-    actor.useRig(rigLookForUnit({ ...unit, tier: 1 }, duelActive(state.map), rigArtReady(this.assets)));
+    actor.useRig(rigLookForUnit({ ...unit, tier: 1 }, duelActive(), rigArtReady(this.assets)));
     actor.setHp(hp, hp, 0, false);
     this.watch(actor, uid);
     const skill = unitSkillOf(this.content, unit);
@@ -252,7 +252,7 @@ export class BattleView extends Container {
       actor.layoutScale = fitScale(actor.prefix, SIZE_TUNING.hero);
       this.meleeUids[def.role === 'melee' ? 'add' : 'delete'](unit.uid);
       actor.setWeaponGlow(unit.equipment.weapon?.rarity ?? null);
-      actor.useRig(rigLookForUnit(unit, duelActive(state.map), rigArtReady(this.assets)));
+      actor.useRig(rigLookForUnit(unit, duelActive(), rigArtReady(this.assets)));
       const skill = unitSkillOf(this.content, unit);
       if (skill) actor.setCharge(unit.charge, skill.charge, false);
       actor.setTaunt(unit.taunt);

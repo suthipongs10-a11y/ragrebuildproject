@@ -461,7 +461,7 @@
   "settings.speed": "Velocidad de juego",
   "settings.reduce_motion": "Reduce el movimiento y el parpadeo",
   "settings.battle_style": "Battle style",
-  "settings.battle_style.duel": "Duel (beta)",
+  "settings.battle_style.duel": "Duel",
   "settings.battle_style.classic": "Classic",
   "settings.mute_unfocused": "Silenciar cuando la ventana no está activa",
   "settings.window": "Modo de pantalla",

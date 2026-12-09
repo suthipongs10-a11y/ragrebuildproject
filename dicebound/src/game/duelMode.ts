@@ -7,14 +7,14 @@ export type DuelKind = 'melee' | 'flyer' | 'ranged' | 'none';
 
 let style: BattleStyle = 'duel';
 
-/** Settings toggle: the duel choreography (beta) or the standing classic one. */
+/** Settings toggle: the duel choreography or the standing classic one. */
 export function setBattleStyle(next: BattleStyle): void {
   style = next;
 }
 
-/** True when this map plays the duel style now (reduced motion always plays the classic one). */
-export function duelActive(map: string | undefined): boolean {
-  return style === 'duel' && map !== undefined && (TUNING.duel.maps as readonly string[]).includes(map) && !prefersReducedMotion();
+/** True when battles play the duel style now: every map does, unless the settings pick classic or reduced motion is on. */
+export function duelActive(): boolean {
+  return style === 'duel' && !prefersReducedMotion();
 }
 
 /** Team members by their class role; monsters by traits and the view-side ranged list. Bosses and helpers keep their own moves. */
