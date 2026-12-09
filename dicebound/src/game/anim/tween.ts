@@ -39,6 +39,11 @@ export class Tweener {
     return this.run(duration, noop);
   }
 
+  /** Drops every running tween without finishing it (their promises never settle): the lab's interrupt. */
+  cancelAll(): void {
+    this.active.length = 0;
+  }
+
   tick(deltaMs: number): void {
     const step = deltaMs * this.speed;
     // Backwards so finished tweens can be removed without skipping a neighbour.

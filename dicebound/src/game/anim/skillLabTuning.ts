@@ -42,6 +42,17 @@ export const SKILL_LAB = {
   speeds: [0.25, 0.5, 1, 2],
   /** After a fresh field the monsters walk in: wait this long before playing anything (TUNING.spawn plus margin). */
   enterWait: 700,
+  /** An action that runs longer than this (ms of wall clock at speed x1; scaled by the game speed) is cut off and reported. */
+  watchdogMs: 20000,
+  /** The same for "Real fight" (several rounds). */
+  fightWatchdogMs: 60000,
+  /** The page's own clock steps in when the browser's frame callback has been silent this long (ms), and ticks this often. */
+  stallMs: 250,
+  stallTickMs: 50,
+  /** A stalled clock still moves the lab by at most this much per step (ms), like the ticker's own cap. */
+  stallStepMax: 100,
+  /** Desktop: space kept under the canvas for the status line, besides its own height (CSS px). */
+  statusGap: 8,
   /** Portrait screens: the canvas takes at most this share of the window height. */
   portraitMaxH: 0.5,
   /** "Battle" view: the canvas shows only the battle panel, this many design px of margin around it. */
