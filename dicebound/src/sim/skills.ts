@@ -208,6 +208,13 @@ export function castEnemyEffects(content: Content, state: RunState, caster: Enem
   return true;
 }
 
+/** Lands monster effects with no cast of their own (a boss signature move announces itself with BossSpecial). */
+export function landBossEffects(content: Content, state: RunState, caster: EnemyState, effects: SkillEffect[], events: GameEvent[]): void {
+  const planned = enemyPlan(content, state, caster, effects);
+  if (!planned) return;
+  effects.forEach((effect, i) => applyEnemyEffect(content, state, caster, effect, planned.plan[i] ?? [], events));
+}
+
 function applyEnemyEffect(content: Content, state: RunState, caster: EnemyState, effect: SkillEffect, targets: Array<Foe | EnemyState>, events: GameEvent[]): void {
   const units = targets.filter((t): t is UnitState => 'unitId' in t && t.hp > 0);
   const monsters = targets.filter((t): t is EnemyState => 'monsterId' in t && t.hp > 0);

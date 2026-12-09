@@ -97,8 +97,9 @@ describe('damage', () => {
 });
 
 describe('boss', () => {
+  // A boss with the shared special (the signature bosses are in bossSignatures.test.ts).
   it('telegraphs for one round, then hits the whole team', () => {
-    const state = arena(['knight', 'archer'], [enemy(10, 'stone_golem', { hp: 99999 })]);
+    const state = arena(['knight', 'archer'], [enemy(10, 'brannoch', { hp: 99999 })]);
     const perRound = [1, 2, 3, 4].map(() => round(state));
     // period 4: rounds 1-2 normal, round 3 wind-up (no attack), round 4 special on everyone.
     expect(eventsOf(perRound[2] ?? [], 'BossWindup')).toHaveLength(1);

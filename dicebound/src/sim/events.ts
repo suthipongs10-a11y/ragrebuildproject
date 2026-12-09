@@ -120,8 +120,15 @@ export type GameEvent =
   | { type: 'SkillCast'; side: Side; source: number; skillId: string; level: number; tier: SkillTier; targets: number[] }
   | { type: 'TauntApplied'; uid: number; attacks: number }
   | { type: 'SkillLevelUp'; unitId: string; level: number; source: SkillLevelSource }
-  | { type: 'BossWindup'; uid: number }
-  | { type: 'BossSpecial'; uid: number }
+  /** A boss telegraphs its big move. A signature move names itself (`move`) and the heroes it will strike (`targets`). */
+  | { type: 'BossWindup'; uid: number; move?: string; targets?: number[] }
+  /** The telegraphed move lands now; its rolls, hits and statuses follow as their own events. */
+  | { type: 'BossSpecial'; uid: number; move?: string }
+  /**
+   * A signature move's luck: dice (`faces` 1-6 each, no outcome), a coin (`outcome` 'heads' / 'tails', no faces) or a wheel
+   * (`faces` [the segment's index], `outcome` the segment's id).
+   */
+  | { type: 'BossRolled'; uid: number; move: string; faces: number[]; outcome?: string }
   | { type: 'WaveCleared' }
   | { type: 'TeamWiped' }
   | { type: 'HeartLost'; hearts: number }

@@ -12,6 +12,8 @@ import { formation, poisonUnit } from './team';
 import { mendEnemy } from './pathEffects';
 import { frozenSkip } from './pathField';
 import { interceptTarget } from './pathKnight';
+import type { Rng } from './rng';
+import { bigMoveDue, signatureTurn } from './signature';
 import type { EnemyState, GameEvent, RunState } from './types';
 
 export { hitUnit, livingEnemies, woundEnemy } from './strike';
@@ -74,8 +76,11 @@ function normalAction(content: Content, state: RunState, enemy: EnemyState, atk:
   if (def.stealGold !== undefined) changeGold(content, state, -def.stealGold, 'stolen', events);
 }
 
-/** One enemy's turn: boss special cycle, then a due summon, then its skill if the gauge is full, else its normal action. */
-export function enemyActs(content: Content, state: RunState, enemy: EnemyState, events: GameEvent[]): void {
+/**
+ * One enemy's turn: the boss's signature or special cycle, then a due summon, then its skill if the gauge is full, else
+ * its normal action. The rng is only drawn by signature moves that roll (signature.ts).
+ */
+export function enemyActs(content: Content, state: RunState, enemy: EnemyState, events: GameEvent[], rng: Rng): void {
   const def = monsterDef(content, enemy);
   const line = formation(content, state);
   if (line.length === 0) return;
@@ -87,12 +92,14 @@ export function enemyActs(content: Content, state: RunState, enemy: EnemyState, 
   // Stuns, the toll and the dive come first (reachMechanics.ts); a stunned or surfacing monster does nothing else.
   const reach = reachTurn(content, state, enemy, events);
   if (reach === 'lost') return;
-  // Periodic moves (monster mechanics) keep their own beat; a boss busy with its special only makes the free ones.
-  const specialDue = def.special !== undefined && (enemy.windingUp || enemy.age % def.special.period === def.special.period - 1);
+  // Periodic moves (monster mechanics) keep their own beat; a boss busy with its big move only makes the free ones.
+  const specialDue = bigMoveDue(enemy, (def.signature ?? def.special)?.period);
   const turnUsed = mechanicsTurn(content, state, enemy, events, specialDue || reach === 'dived');
   if (reach === 'dived') return;
 
-  if (def.special) {
+  if (def.signature) {
+    if (signatureTurn(content, state, enemy, def.signature, atk, events, rng)) return;
+  } else if (def.special) {
     if (enemy.windingUp) {
       enemy.windingUp = false;
       events.push({ type: 'BossSpecial', uid: enemy.uid });

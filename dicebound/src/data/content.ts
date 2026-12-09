@@ -196,6 +196,7 @@ export function parseContent(raw: RawContent): Content {
     if (monster.traits.includes('thief') && monster.stealGold === undefined) problems.push(`monsters.json: thief ${monster.id} needs "stealGold"`);
     const moves = [...(monster.skill?.effects ?? []), ...(monster.mechanics?.periodic ?? []).flatMap((p) => p.effects)];
     const skillSummons = moves.flatMap((e) => (e.kind === 'summon' ? e.monsters : []));
+    if (monster.special && monster.signature) problems.push(`monsters.json: ${monster.id} has both "special" and "signature"`);
     if (monster.mechanics?.shelter) need('monsters.json', 'monster', monsters, monster.mechanics.shelter.monster);
     for (const ref of [...(monster.onDeath?.spawn ?? []), ...(monster.summon ? [monster.summon.monster] : []), ...skillSummons]) need('monsters.json', 'monster', monsters, ref);
   }
