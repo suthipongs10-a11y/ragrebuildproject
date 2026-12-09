@@ -2,7 +2,7 @@
 export type ResizeKernel = 'nearest' | 'lanczos';
 
 export const CONFIG = {
-  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra', '09_gear_fx', '10_summons_arts', '11_ui_polish', '12_cinderfrost', '13_ebbing_reach', '14_living_board', '15_fortune', '16_paths', '17_ashen_abyss', '18_skill_icons', '19_title', '20_menu', '21_dragon_motion', '22_title_dice', '24_knight_rig', '25_boss_skills'] as const,
+  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra', '09_gear_fx', '10_summons_arts', '11_ui_polish', '12_cinderfrost', '13_ebbing_reach', '14_living_board', '15_fortune', '16_paths', '17_ashen_abyss', '18_skill_icons', '19_title', '20_menu', '21_dragon_motion', '22_title_dice', '24_knight_rig', '25_boss_skills', '26_paths_b'] as const,
   rawDir: 'raw',
   outDir: 'assets',
   reportPath: 'docs/ASSET_REPORT.md',
@@ -39,6 +39,8 @@ export const CONFIG = {
     'summon_dragon_ashmaw_fly.png', 'summon_dragon_ashmaw_strike.png', 'summon_dragon_moonscale_fly.png', 'summon_dragon_moonscale_cast.png',
     'title_die_tumble.png', 'title_die_poses.png',
     'fx_rockfall_dust.png', 'fx_hex_skulls.png', 'fx_inferno_stream.png', 'fx_grinder_sparks.png', 'fx_lightning_column.png',
+    'fx_ult_knight_gate.png', 'fx_ult_knight_thorn.png', 'fx_ult_warrior_blood.png', 'fx_ult_warrior_fate.png', 'fx_ult_archer_bramble.png', 'fx_ult_archer_gale.png',
+    'fx_path_intercept.png', 'fx_path_thorns.png', 'fx_path_bloom.png', 'fx_path_fated.png', 'fx_path_crosswind.png',
   ] as string[],
 
   /** A component is a "body" (its own pose) if it is at least this share of the largest one. */
