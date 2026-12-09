@@ -18,6 +18,8 @@ import { FamiliarPerches } from './FamiliarPerches';
 import { UnitInfoPanel } from './UnitInfoPanel';
 import { DuelMoves } from './DuelMoves';
 import { duelActive } from '../duelMode';
+import { rigLookForUnit } from '../rig/rigLook';
+import { rigArtReady } from '../rig/RigPuppet';
 
 const FRAME_LINE = 4;
 const BOSS_Z = 5;
@@ -200,6 +202,7 @@ export class BattleView extends Container {
     const actor = new Actor(this.assets, this.tweener, unitPrefix(def.sprite, 1), 1, LAYOUT.hpBar.width, UI_COLOR.hpTeam);
     // Starts at tier 1: the UnitTierUp event raises it.
     actor.setLook(def.sprite, 1);
+    actor.useRig(rigLookForUnit({ ...unit, tier: 1 }, duelActive(state.map), rigArtReady(this.assets)));
     actor.setHp(hp, hp, 0, false);
     this.watch(actor, uid);
     const skill = unitSkillOf(this.content, unit);
@@ -225,6 +228,7 @@ export class BattleView extends Container {
       actor.setHp(unit.hp, maxHp(this.content, state, unit), unit.shield, false);
       actor.setLook(def.sprite, unit.tier);
       actor.setWeaponGlow(unit.equipment.weapon?.rarity ?? null);
+      actor.useRig(rigLookForUnit(unit, duelActive(state.map), rigArtReady(this.assets)));
       const skill = unitSkillOf(this.content, unit);
       if (skill) actor.setCharge(unit.charge, skill.charge, false);
       actor.setTaunt(unit.taunt);

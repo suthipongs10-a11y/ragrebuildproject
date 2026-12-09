@@ -1,13 +1,11 @@
-import { Container, Graphics, Sprite, Text, type Texture } from 'pixi.js';
+import { Container, Sprite, type Texture } from 'pixi.js';
 import type { Rarity } from '../../data/gameSchema';
 import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { arc, easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
-import { FONT_FAMILY, UI_COLOR } from '../theme';
 import { unitPrefix } from '../unitLook';
 import { ActorShadow } from './ActorShadow';
-import { LoopFx } from './LoopFx';
 import type { EliteLook } from '../eliteLook';
 import { EliteMark } from './EliteMark';
 import { GearLayer } from '../gear/GearLayer';
@@ -16,6 +14,9 @@ import { SkillGauge } from './SkillGauge';
 import { TauntMark } from './TauntMark';
 import { TierStars } from './TierStars';
 import { HitFlash } from './HitFlash';
+import { ActorHpBar } from './ActorHpBar';
+import { RigLink } from '../rig/RigLink';
+import type { RigLook } from '../rig/rigLook';
 
 /** The beats of a swing (TUNING.attack and the duel variants share this shape). */
 export interface AttackTiming {
@@ -26,7 +27,6 @@ export interface AttackTiming {
   lungeDistance: number;
 }
 
-const HP_RADIUS = 3;
 const WHITE = 0xffffff;
 /** When a creature has no art for a pose, try these instead, in order, before idle. */
 const POSE_FALLBACK: Record<string, string[]> = { special: ['curse', 'ultimate', 'cast', 'attack'], windup: ['curse', 'cast'], defeated: ['hurt'], strike: ['attack', 'cast'] };
@@ -37,17 +37,11 @@ export class Actor extends Container {
   private readonly flash = new HitFlash(this.body);
   /** Run squash (-1..1) of the duel style: wider and flatter on landing, taller in the hop. */
   private stride = 0;
-  private readonly bar = new Graphics();
   private readonly aura = new RarityAura();
   /** Weapon light (and the dev hat try-on) pinned to points of the current frame. */
   private readonly gear = new GearLayer(this.body);
   private readonly stars = new TierStars();
-  private hp = 1;
-  private maxHp = 1;
-  private shownHp = 1;
-  private shield = 0;
-  private readonly shieldBubble = new LoopFx('fx_enemy_shield', TUNING.difficulty.loops.shieldFrames);
-  private readonly shieldNumber: Text;
+  private readonly hpBar: ActorHpBar;
   private elite: EliteMark | null = null;
   /** An elite stands taller than the plain monster; breathing and death scale from this. */
   private bodyScale = 1;
@@ -71,6 +65,8 @@ export class Actor extends Container {
   shadowGrow = 1;
   /** Scale the layout gives this fighter before the depth (perspective) scale is applied. */
   layoutScale = 1;
+  /** Cut-out rig drawn instead of the painted sheet (the duel knight); off by default. */
+  private readonly rig: RigLink;
 
   constructor(
     private readonly assets: GameAssets,
@@ -80,18 +76,13 @@ export class Actor extends Container {
     /** +1 for the team (faces right), -1 for enemies. */
     readonly facing: 1 | -1,
     private readonly barWidth: number,
-    private readonly barColor: number,
+    barColor: number,
   ) {
     super();
     this.body.anchor.set(0.5, 1);
     // Normal blend: an additive ring washes out on bright ground such as the desert.
-    const sn = TUNING.difficulty.shieldNumber;
-    this.shieldNumber = new Text({ text: '', style: { fontFamily: FONT_FAMILY, fontWeight: '900', fontSize: sn.font, fill: UI_COLOR.shield, stroke: { color: UI_COLOR.black, width: sn.stroke } } });
-    this.shieldNumber.anchor.set(0, 1);
-    this.shieldNumber.position.set(barWidth / 2 + sn.gap, LAYOUT.hpBar.offsetY + LAYOUT.hpBar.height + sn.lift);
-    this.shieldNumber.visible = false;
-    this.addChild(this.aura, this.body, this.gear, this.shieldBubble, this.aura.front, this.bar, this.stars, this.shieldNumber);
-    this.bar.position.set(-barWidth / 2, LAYOUT.hpBar.offsetY);
+    const hp = (this.hpBar = new ActorHpBar(tweener, this.body, facing === -1, barWidth, barColor, () => this.dead));
+    this.addChild(this.aura, this.body, this.gear, hp.bubble, this.aura.front, hp.bar, this.stars, hp.number);
     // Just above the bar: below it, the back row of the formation would be cut by the battlefield's lower edge.
     // Only the team shows a tier, so enemies leave it hidden.
     this.stars.position.set(0, LAYOUT.hpBar.offsetY - TUNING.rarity.stars.offsetY - TUNING.rarity.stars.size);
@@ -100,6 +91,7 @@ export class Actor extends Container {
       this.addChildAt(this.shadow, 0);
       this.addChildAt(this.shadow.haze, this.getChildIndex(this.body) + 1);
     }
+    this.rig = new RigLink(this, this.body, this.flash, assets, this.shadow ? [this.gear, this.shadow.haze] : [this.gear]);
     this.setPose('idle');
     this.breathSeed = Math.abs(this.hashOf(spritePrefix)) % TUNING.idle.breathPeriod;
   }
@@ -115,6 +107,7 @@ export class Actor extends Container {
     const prefix = unitPrefix(sprite, tier);
     if (prefix !== this.spritePrefix) this.setPrefix(prefix);
     this.stars.setTier(tier);
+    this.rig.setTier(tier);
   }
 
   /** A legendary or mythic weapon puts a soft glow under the unit's feet (it upgrades the unit's skill); advanced and up also light the weapon in the hand. */
@@ -150,6 +143,7 @@ export class Actor extends Container {
     this.body.eventMode = 'static';
     this.body.cursor = 'pointer';
     this.body.on('pointertap', handler);
+    this.rig.onTap(handler);
   }
 
   /** Puts an effect between the glow/ring and the body, so wings and pillars stay behind the unit. */
@@ -203,51 +197,30 @@ export class Actor extends Container {
     const found = options.find((option) => this.assets.has(`${this.spritePrefix}_${option}`)) ?? this.basePose;
     this.setBodyTexture(this.assets.frame(`${this.spritePrefix}_${found}`));
     this.gear.setFrame(`${this.spritePrefix}_${found}`);
+    this.rig.pose(wanted);
+  }
+
+  /** Draws the cut-out rig in this look instead of the painted sheet; null switches back. */
+  useRig(look: RigLook | null): void {
+    this.rig.use(look);
+  }
+
+  /** Duel runs: the rig cycles its legs (`dir` < 0 while running back to the left). */
+  setRunning(on: boolean, dir: number): void {
+    this.rig.setRunning(on, dir);
   }
 
   setHp(hp: number, maxHp: number, shield: number, animate: boolean): void {
-    const from = this.shownHp;
-    this.hp = Math.max(0, hp);
-    this.maxHp = Math.max(1, maxHp);
-    this.shield = shield;
-    if (!animate) {
-      this.shownHp = this.hp;
-      this.drawBar();
-      return;
-    }
-    void this.tweener.run(TUNING.hpBar.tween, (t) => {
-      this.shownHp = from + (this.hp - from) * t;
-      this.drawBar();
-    }, easeOut);
+    this.hpBar.set(hp, maxHp, shield, animate);
   }
 
   changeHp(delta: number, shieldDelta = 0): void {
-    this.setHp(this.hp + delta, Math.max(this.maxHp, this.hp + delta), Math.max(0, this.shield + shieldDelta), true);
-  }
-
-  private drawBar(): void {
-    const { height } = LAYOUT.hpBar;
-    const share = Math.max(0, Math.min(1, this.shownHp / this.maxHp));
-    this.bar.clear().roundRect(-1, -1, this.barWidth + 2, height + 2, HP_RADIUS).fill(UI_COLOR.hpBack);
-    if (share > 0) this.bar.roundRect(0, 0, this.barWidth * share, height, HP_RADIUS).fill(this.barColor);
-    const { height: sh, gap } = TUNING.difficulty.shieldBar;
-    if (this.shield > 0) this.bar.roundRect(0, -sh - gap, Math.min(this.barWidth, this.barWidth * (this.shield / this.maxHp)), sh, 2).fill(UI_COLOR.shield);
-    this.shieldNumber.visible = this.facing === -1 && this.shield > 0 && !this.dead;
-    this.shieldNumber.text = this.shield > 0 ? String(Math.ceil(this.shield)) : '';
-    this.showShieldBubble();
-  }
-
-  /** The bubble hugs a shielded enemy; it goes with the shield. */
-  private showShieldBubble(): void {
-    const l = TUNING.difficulty.loops;
-    if (this.facing === -1 && this.shield > 0 && !this.dead) this.shieldBubble.place(0, -this.body.height / 2, Math.max(l.shieldMin, this.body.height * l.shieldSize));
-    else this.shieldBubble.hide();
+    this.hpBar.change(delta, shieldDelta);
   }
 
   /** An enemy gains shield mid-fight (an elite trait, a run modifier). */
   addShield(amount: number): void {
-    this.shield += amount;
-    this.drawBar();
+    this.hpBar.addShield(amount);
   }
 
   /**
@@ -255,7 +228,7 @@ export class Actor extends Container {
    * gave. The badge goes on `tagLayer` (above every fighter, so none covers it) when the battle gives one.
    */
   markElite(look: EliteLook, hp?: number, tagLayer?: Container): void {
-    if (hp !== undefined) this.setHp(hp, hp, this.shield, false);
+    if (hp !== undefined) this.setHp(hp, hp, this.hpBar.shield, false);
     if (!this.elite) {
       const elite = new EliteMark(this.body, this.tweener, this.assets);
       this.elite = elite;
@@ -271,6 +244,7 @@ export class Actor extends Container {
 
   /** Called every frame: the idle "breathing" (no allocation here). */
   breathe(timeMs: number): void {
+    this.rig.tick(timeMs);
     if (this.dead) return;
     if (this.looping) this.tickLoop(timeMs);
     const phase = ((timeMs + this.breathSeed) % TUNING.idle.breathPeriod) / TUNING.idle.breathPeriod;
@@ -307,6 +281,7 @@ export class Actor extends Container {
   /** Crouch, lunge forward switching to the attack frame, then spring back. Resolves at the moment of impact. */
   async attack(pose = 'attack', timing: AttackTiming = TUNING.attack): Promise<void> {
     const { crouch, lunge, hold, recover, lungeDistance } = timing;
+    this.rig.play('attack', 0, timing);
     await this.tweener.run(crouch, (t) => {
       this.body.x = -this.facing * 8 * t;
     }, easeOut);
@@ -331,6 +306,7 @@ export class Actor extends Container {
     this.body.tint = TUNING.hurt.flashTint;
     const { hit } = TUNING.duel;
     const knock = duel ? hit.knockback : TUNING.hurt.knockback;
+    this.rig.play('hurt', duel ? hit.duration : TUNING.hurt.duration);
     if (duel) {
       this.flash.start(hit.flash);
       void this.tweener.run(hit.flashMs, (t) => this.flash.fade(hit.flash, t));
@@ -353,18 +329,17 @@ export class Actor extends Container {
 
   /** Share of max HP shown on the bar (0..1). */
   get hpShare(): number {
-    return this.hp / this.maxHp;
+    return this.hpBar.share;
   }
 
   /** `keep`: the body stays where it fell (a broken pillar); `duration` overrides the collapse time. */
   async die(pose: string | null, options: { keep?: boolean; duration?: number } = {}): Promise<void> {
     this.dead = true;
-    this.bar.visible = false;
-    this.shieldNumber.visible = false;
-    this.shieldBubble.hide();
+    this.hpBar.show(false);
     this.elite?.hide();
     if (this.gauge) this.gauge.visible = false;
     if (pose) this.setPose(pose);
+    this.rig.play('death', options.duration ?? TUNING.death.duration);
     if (options.keep) return;
     await this.tweener.run(options.duration ?? TUNING.death.duration, (t) => {
       this.body.scale.set(this.bodyScale * (1 + 0.15 * t), this.bodyScale * (1 - 0.75 * t));
@@ -378,12 +353,12 @@ export class Actor extends Container {
   revive(): void {
     this.dead = false;
     this.visible = true;
-    this.bar.visible = true;
-    this.shieldNumber.visible = this.facing === -1 && this.shield > 0;
+    this.hpBar.show(true);
     if (this.gauge) this.gauge.visible = true;
     this.body.alpha = 1;
     this.body.scale.set(this.bodyScale);
     this.body.tint = WHITE;
+    this.rig.reset();
     this.setPose('idle');
     this.shadow?.sync();
   }

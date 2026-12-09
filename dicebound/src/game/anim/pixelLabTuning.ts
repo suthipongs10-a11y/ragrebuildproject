@@ -9,6 +9,17 @@ export const PIXEL_LAB = {
   arena: { width: 1096, height: 660 },
   compare: { height: 360, groundY: 330, painterly: [150, 400], pixel: [700, 950], labelY: 16 },
   viewer: { cellW: 274, cellH: 270, scale: 5, perRow: 4, labelY: 6, footY: 246 },
+  /**
+   * Rig knight section: left, at game scale (duel x0.85) next to the painted knight and the reference; right, the same
+   * rig enlarged and an overlay of the rig on the reference. `refAnchor` = the feet point inside the trimmed reference.
+   */
+  rig: {
+    height: 560, groundY: 300, bigGroundY: 530, game: 0.85, big: 2.2, labelY: 12, stripWidth: 450, groundBand: 40,
+    painted: 80, live: 225, ref: 370, bigLive: 640, overlay: 920, overlayAlpha: 0.5,
+    refAnchor: [0.505, 0.995], refFrame: 'knight_rig_ref', paintedFrame: 'char_knight_t1_idle',
+    /** One-shot moves replay after this pause; death and victory hold this long first. */
+    replay: 700, hold: 1200,
+  },
   /** Wolves on the first three enemy spots. */
   wolves: 3,
   /** Contact shadow under a pixel fighter: width share of the 48 px frame, height share of the width, alpha. */

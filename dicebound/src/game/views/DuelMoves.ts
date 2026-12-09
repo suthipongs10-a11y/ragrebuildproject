@@ -91,6 +91,7 @@ export class DuelMoves {
   private async travel(actor: Actor, from: Home, to: Home, time: number, arc: number, ease: Ease): Promise<void> {
     const { run } = TUNING.duel;
     const hops = Math.max(1, Math.round((time / 100) * run.hopRate));
+    actor.setRunning(true, to.x - from.x);
     await this.tweener.run(time, (t) => {
       const k = ease(t);
       actor.x = from.x + (to.x - from.x) * k;
@@ -103,6 +104,7 @@ export class DuelMoves {
       actor.setStride(hop * run.hop, 1 - hop * 2);
     });
     actor.setStride(0, 0);
+    actor.setRunning(false, 1);
   }
 
   /** The shot of a ranged fighter: an arrow (archers) or a spark of the fighter's colour; resolves when it lands. */

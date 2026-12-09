@@ -12,6 +12,7 @@ import { Duel } from './Duel';
 import { AnimViewer, ComparePanel } from './Panels';
 import type { Look, PixelFighter } from './PixelFighter';
 import { PixelSheets } from './PixelSheets';
+import { RigPanel, wireRigButtons } from './RigPanel';
 
 interface LabApi {
   duel: Duel;
@@ -23,6 +24,7 @@ interface LabApi {
   step(ms: number): void;
   setLook(look: Partial<Look>): void;
   setSpeed(speed: number): void;
+  rig: RigPanel;
   ready: boolean;
 }
 
@@ -36,8 +38,12 @@ async function boot(): Promise<void> {
   const v = PIXEL_LAB.viewer;
   const viewerRows = Math.ceil((Object.keys(sheets.meta.knight.anims).length + Object.keys(sheets.meta.wolf.anims).length) / v.perRow);
   // `?only=arena` draws just the battle panel (lighter: used for recordings).
-  const arenaOnly = new URLSearchParams(location.search).get('only') === 'arena';
-  const height = arenaOnly ? arenaH : arenaH + PIXEL_LAB.compare.height + viewerRows * v.cellH;
+  const only = new URLSearchParams(location.search).get('only');
+  const arenaOnly = only === 'arena';
+  // `?only=rig` draws just the rig knight section.
+  const rigOnly = only === 'rig';
+  const below = arenaH + PIXEL_LAB.compare.height + viewerRows * v.cellH;
+  const height = arenaOnly ? arenaH : rigOnly ? PIXEL_LAB.rig.height : below + PIXEL_LAB.rig.height;
   const pixi = new Application();
   await pixi.init({ width, height, background: COLOR.background, antialias: false });
   document.getElementById('lab')?.appendChild(pixi.canvas);
@@ -48,9 +54,11 @@ async function boot(): Promise<void> {
   compare.y = arenaH;
   const viewer = new AnimViewer(sheets);
   viewer.y = arenaH + PIXEL_LAB.compare.height;
+  const rig = new RigPanel(assets);
+  rig.y = rigOnly ? 0 : below;
   const root = new Container();
-  root.addChild(arena);
-  if (!arenaOnly) root.addChild(compare, viewer);
+  root.addChild(rigOnly ? rig : arena);
+  if (!arenaOnly && !rigOnly) root.addChild(compare, viewer, rig);
   pixi.stage.addChild(root);
 
   const knights: PixelFighter[] = [arena.knight, ...compare.fighters.filter((f) => f.char === 'knight')];
@@ -70,6 +78,7 @@ async function boot(): Promise<void> {
     duel,
     setLook,
     setSpeed,
+    rig,
     ready: true,
     paused: false,
     manual: false,
@@ -98,6 +107,7 @@ async function boot(): Promise<void> {
     }
     tweener.tick(dt);
     const scaled = dt * tweener.speed;
+    rig.update(dt);
     arena.update(scaled);
     if (arenaOnly) return;
     for (const f of compare.fighters) f.update(scaled);
@@ -124,6 +134,7 @@ async function boot(): Promise<void> {
     });
   }
   syncButtons();
+  wireRigButtons(rig);
   (window as unknown as { pixelLab: LabApi }).pixelLab = api;
 }
 
