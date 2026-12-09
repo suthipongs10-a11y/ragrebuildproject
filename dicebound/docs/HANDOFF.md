@@ -106,10 +106,11 @@ Forge = MCP server (`mcp__Forge__*`, โหลดด้วย ToolSearch `select
 5. `npm run assets` → ตรวจ `docs/ASSET_REPORT.md` ว่า pack นั้นตัดได้ครบ (ส่วน "Needs a new image" ต้องว่าง)
    - **id ห้ามซ้ำทั้งเกม** (pipeline fail) — เคยเจอ `status_locked` ซ้ำ จึงเปลี่ยนเป็น `ui_lock_badge`
    - ถ้ารัน fail กลางทาง `assets/` จะหายชั่วคราว → แก้แล้วรันใหม่จะกลับมา
+   - ชีตที่ต้องทับพิกเซลต่อพิกเซลกับชีตเดิม (ชุด 27 ตัวมือเปล่า) → ใน `final_size` เขียน `... match char_<c>_t<n>_sheet.png` แล้วแต่ละชิ้นจะใช้สเกลและตำแหน่งของชิ้นเดียวกันในชีตเดิม (`tools/assets/matched.ts`)
    - ชีตมอน/ตัวละครหลายแถวที่ต้องยืนเส้นเดียวกัน → ใส่ใน `bottomAnchorGridFiles` · ชีตแอนิเมชันที่ต้องเล่นอยู่กับที่ (เช่นมังกรบิน) → `cellAnchoredFiles` (เก็บตำแหน่งในช่องไว้ ไม่ trim)
 6. ผูกกับโค้ด/ข้อมูล (เช่น `maps.json` `art.card/emblem/frame`) → ถ่ายภาพหน้าจอดู → check → commit → deploy
 
-สถานะภาพ: ชุด 22, 24, 25, 26 ติดตั้งแล้วด้วย (25 = เอฟเฟกต์ท่าประจำตัวบอส atlas `boss_skills` · 26 = ภาพสายสกิล knight/warrior/archer atlas `paths_b` ดูได้ใน Skill Lab ข้อ 7) · ชุด 01–21 ติดตั้งแล้วทั้งหมด (ชุด 17 Ashen pack A ติดตั้งแล้วแต่ยังไม่มีโค้ดใช้ · ชุด 19 แผนที่โลกใช้ในหน้าเปิดเกม · ชุด 21 มังกรเคลื่อนไหว) · ภาพที่ยังต้องขอในอนาคต: Ashen pack B/C (`boss_orrund_portrait` ฯลฯ ดู `docs/ASHEN_ABYSS.md`), `boss_storm_tyrant_intro` (splash บอสแมพลมยังเป็นภาพขาว)
+สถานะภาพ: ชุด 22, 24, 25, 26, 27 ติดตั้งแล้วด้วย (25 = เอฟเฟกต์ท่าประจำตัวบอส atlas `boss_skills` · 26 = ภาพสายสกิล knight/warrior/archer atlas `paths_b` ดูได้ใน Skill Lab ข้อ 7 · 27 = ฮีโร่ "มือเปล่า" + อาวุธ/โล่แยกชิ้น atlas `hand_gear` ดู "Hand gear" ข้างล่าง) · ชุด 01–21 ติดตั้งแล้วทั้งหมด (ชุด 17 Ashen pack A ติดตั้งแล้วแต่ยังไม่มีโค้ดใช้ · ชุด 19 แผนที่โลกใช้ในหน้าเปิดเกม · ชุด 21 มังกรเคลื่อนไหว) · ภาพที่ยังต้องขอในอนาคต: Ashen pack B/C (`boss_orrund_portrait` ฯลฯ ดู `docs/ASHEN_ABYSS.md`), `boss_storm_tyrant_intro` (splash บอสแมพลมยังเป็นภาพขาว)
 
 ---
 
@@ -139,7 +140,8 @@ Forge = MCP server (`mcp__Forge__*`, โหลดด้วย ToolSearch `select
 - **URL:** `?path=<pathId>` เปิดสายนั้น · `?view=battle|full` · `?lang=th` ข้อความในเกมเป็นไทย
 - **อะไรจริงอะไรสคริปต์:** Skill/Empowered/Ultimate/Real fight เรียกฟังก์ชัน sim จริง (`tryTeamCast`, `tryUltimate`, `playRound` — แบบเดียวกับ arena ในเทสต์ sim) แล้วส่ง event ให้ EventPlayer จริง · ปุ่ม cue/สถานะ = event ที่สร้างเองแต่เป็นชนิด `GameEvent` จริง (Real fight ก็ทำให้ Intercept/Thorns/Bloom/Sixth Pip/Crosswind เกิดเองจาก sim)
 - **โค้ด:** `skilllab.html`, `src/game/skilllab/` (`LabStage` = GameScene ที่ไม่มีปุ่ม, `SkillLab` ตัวควบคุม, `labSim`/`labCues` สร้างสนามและ event, `ArtPanel` ภาพ DOM) · ค่าใน `src/game/anim/skillLabTuning.ts` (ทีม ศัตรู seed เลเวล จำนวนรอบ) · เทสต์ `tests/game/skillLab.test.ts`
-- **Playwright:** `window.skillLab` = `{ lab, stage, choose(pathId), setView('full'|'battle'), manual, step(ms) }` · ตั้ง `manual = true` แล้วเรียก `lab.ultimate()` (ไม่ต้อง await) และ `step()` ทีละ 16 ms **พร้อม `await new Promise(r => setTimeout(r, 0))` ระหว่างแต่ละ step** (ไม่งั้น promise ต่อทอดของ tween ไม่เดิน) · ตัวอย่างสคริปต์: scratchpad `skilllab/tools/shots.js`, `fight.js`, `page.js` (อาจหายเมื่อเครื่องรีเซ็ต)
+- **Hand gear (ชุด 27):** แถว "Hand gear" ใต้ View: เลือกฮีโร่ (knight = rig ใน duel), ดาว ★1–3, เกรดอาวุธ Plain/Fine/Legend/Dagger/None (None = ไม่มีไอเทม → ถือชิ้น plain ไม่มีแสง), เกรดเกราะ = โล่ (None/Plain/Fine/Legend; ไม่มีเกราะ = โล่ plain), ท่า Idle/Attack/Hurt/Victory (Idle/Victory ค้างท่า) + **Duel run-in** (วิ่งเข้าตีมอนตัวแรกแล้ววิ่งกลับ), สลับ Duel/Classic · ปุ่ม View มี **Close-up** (ซูม 3 เท่ารอบฮีโร่ที่เลือก, `?view=hero`) · ทีมทั้งแถวใส่ของชุดเดียวกัน (`labDress` บนสำเนา state, Reset/Real fight ยังใส่อยู่)
+- **Playwright:** `window.skillLab` = `{ lab, stage, choose(pathId), setView('full'|'battle'|'hero'), manual, step(ms), handGear }` · `handGear.dress({ tier, weapon, armour })`, `handGear.pick('archer')`, `handGear.pose('attack')`, `handGear.runIn()`, `handGear.style('classic')` · ถือท่าค้างเพื่อแคป: `stage.battle.actor(lab.uidOf('mage')).setPose('hurt')` · ตั้ง `manual = true` แล้วเรียก `lab.ultimate()` (ไม่ต้อง await) และ `step()` ทีละ 16 ms **พร้อม `await new Promise(r => setTimeout(r, 0))` ระหว่างแต่ละ step** (ไม่งั้น promise ต่อทอดของ tween ไม่เดิน) · ตัวอย่างสคริปต์: scratchpad `skilllab/tools/shots.js`, `fight.js`, `page.js` (อาจหายเมื่อเครื่องรีเซ็ต)
 
 ---
 
@@ -158,6 +160,15 @@ Forge = MCP server (`mcp__Forge__*`, โหลดด้วย ToolSearch `select
 | หน้าฮีโร่/กระเป๋า | `src/game/ui/inventory/` (`CharacterSheet`, `SkillCards`, `PathStrip`, `SkillTip`), `src/game/heroPaths.ts` |
 | ข้อความ | `src/data/locales/en.json`, `th.json` (ทุกคำผ่าน `t()`) |
 | ตัวเลข animation | `src/game/anim/tuning.ts`, `src/game/layout.ts` |
+| อาวุธ/โล่ในมือ (ชุด 27) | ดูหัวข้อ "Hand gear" ด้านล่างตาราง |
+
+### Hand gear — ฮีโร่ถืออาวุธ/โล่ตามของที่ใส่ (ชุด 27)
+- **ภาพ:** ชีตมือเปล่า `char_<warrior|archer|mage|cleric>_t<1-3>_bare_<idle|attack|hurt|victory>` (ทับชีตเดิมพิกเซลต่อพิกเซล) + ชิ้น `gear_<cls>_<sword|bow|staff>_<plain|fine|legend>`, `gear_<cls>_dagger`, `gear_warrior_shield_<grade>`, `gear_archer_bow_<grade>_drawn` + `gear_archer_arrow` · rig อัศวิน: `knight_rig_shield_fine/_legend`
+- **กติกา:** ระดับของ → เกรด: common/advanced = plain, rare = fine, legendary/mythic = legend (`gradeFor`, `anim/handGearTuning.ts`) · ฐาน `dagger` = มีดของอาชีพนั้น · โล่ (warrior และ rig knight) เกรดตาม**เกราะ** · ท่า attack ของนักธนูใช้คันง้าง + ลูกธนู · แสงตามระดับของ (WeaponLight เดิม) วิ่งตามช่วงของชิ้น (`light` ใน tuning) · knight ไม่ใช้ hand gear (ใช้ชีตเดิม/rig) · ภาพไหนไม่มี → ใช้ชีตเดิมทั้งตัว (ต่อท่าก็ได้) · ใช้ทั้ง duel และ classic
+- **โค้ด:** `src/game/handgear/` — `handGearLook.ts` (เลือกชิ้นจากอาชีพ/อาวุธ/เกราะ), `handGearData.ts` (อ่าน `src/data/game/handGear.json`, schema `src/data/handGearSchema.ts`, `handLookForUnit`), `HandGear.ts` (ชั้นหลัง/หน้าตัวที่ลอกทรานส์ฟอร์มของ body ทุกเฟรม → ตามทุก tween: lunge, ถอย, กระโดดวิ่ง, หายใจ, กลับด้าน, จาง, tint, แฟลชขาวด้วย twin add) · `Actor.useHandGear(look)` (setPose เลือกเฟรม bare เมื่อมี) · ต่อใน `BattleView.syncTeam/addUnit` + `EquipFx` (`refreshHandGear`) · rig: `rigLook.ts` `shield` เป็นเกรด, `RigPuppet` สลับภาพโล่
+- **จุดจับ (anchor):** `handGear.json` = ต่อเฟรมเดิม: `weapon/shield/arrow` `{x, y, angle (ทิศที่ปลายชิ้นชี้ บนจอ, -90 = ตั้งตรง), front, along (ไม้เท้า: จับที่สัดส่วนไหนของความยาว)}` + ต่อชิ้น `pieces` (จุดจับเป็นสัดส่วนของภาพ) + ต่ออาชีพ `classes` (`scale` ชิ้น→เฟรม, `hand` ขนาดกำปั้นที่วางทับด้ามให้ดูเหมือนกำอยู่)
+- **เครื่องมือ:** `python3 tools/handgear/fit-anchors.py` (เทียบเฟรมเดิมกับเฟรมมือเปล่า หาอาวุธเดิมด้วย FFT correlation ~3 นาที → `tools/handgear/fitted.json`) แล้วรวมกับค่าที่จูนมือใน `tools/handgear/overrides.json` → เขียน `src/data/game/handGear.json` · แก้แค่ override: `python3 tools/handgear/fit-anchors.py --merge` · ดูผล: `python3 tools/handgear/preview.py out.png [warrior archer ...] [--grade plain|fine|legend|dagger] [--zoom 2]` (เฟรมเดิมคู่กับผลประกอบ จุดแดง = จุดจับ) · หรือ Skill Lab → Close-up
+- **เทสต์:** `tests/game/handGear.test.ts`
 
 ---
 
