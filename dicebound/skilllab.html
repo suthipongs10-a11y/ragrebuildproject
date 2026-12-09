@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: blob: data:; worker-src 'self' blob:"
+    />
+    <title>PIPBOUND · Skill Lab</title>
+    <style>
+      /* Dev page (like the Pixel Lab): the real battle screen on the left (on top on a portrait phone), big buttons beside it. */
+      :root { --bg: #1c1024; --panel: #2a1a35; --line: #45305a; --fg: #f4e3c1; --muted: #a892b8; --gold: #f2b134; color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.4 system-ui, "Segoe UI", sans-serif; -webkit-text-size-adjust: 100%; }
+      #layout { display: flex; flex-direction: column; }
+      #stage { position: sticky; top: 0; z-index: 2; background: var(--bg); display: flex; justify-content: center; }
+      #stage canvas { display: block; touch-action: manipulation; }
+      #side { padding: 10px 12px 40px; }
+      h1 { margin: 0 0 2px; font-size: 1.15rem; color: var(--gold); letter-spacing: .04em; }
+      .note { margin: 0 0 8px; color: var(--muted); font-size: 13px; }
+      h2 { margin: 14px 0 6px; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+      .row { display: flex; flex-wrap: wrap; gap: 6px; }
+      button { font: inherit; font-size: 15px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; min-height: 48px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; touch-action: manipulation; }
+      button img { width: 32px; height: 32px; object-fit: contain; }
+      button:hover { border-color: var(--gold); }
+      button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+      button[aria-pressed="true"] { background: var(--gold); border-color: var(--gold); color: #1c1024; font-weight: 600; }
+      button.go { background: #3d2552; border-color: #7a52a0; font-weight: 600; }
+      button:disabled { opacity: .5; }
+      #status { min-height: 1.4em; color: var(--muted); font-size: 13px; }
+      .art { display: flex; flex-wrap: wrap; gap: 8px; }
+      figure { margin: 0; display: flex; flex-direction: column; align-items: center; width: 92px; }
+      figure.wide { width: 190px; }
+      figure canvas, figure img { max-width: 100%; height: auto; background: #120a18; border: 1px solid var(--line); border-radius: 6px; }
+      figcaption { font-size: 11px; color: var(--muted); text-align: center; word-break: break-word; }
+      /* Landscape screens: battle screen left, controls in a scrolling column on the right. */
+      @media (min-aspect-ratio: 5/4) {
+        #layout { flex-direction: row; height: 100vh; height: 100dvh; }
+        #stage { position: static; flex: 1; min-width: 0; overflow: hidden; align-items: flex-start; }
+        #side { width: 340px; flex: none; overflow-y: auto; height: 100%; }
+      }
+      /* A phone on its side: a narrower column, so the battle keeps most of the width. */
+      @media (min-aspect-ratio: 5/4) and (max-height: 500px) {
+        #side { width: 270px; padding: 6px 8px 30px; }
+        .note { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="layout">
+      <div id="stage"></div>
+      <div id="side">
+        <h1>Skill Lab</h1>
+        <p class="note">The real battle screen and cues. Skill / Empowered / Ultimate / Real fight run the real sim; the cue buttons play scripted events of the real shape. Add <code>?lang=th</code> for Thai, <code>?path=gale</code> to open a path.</p>
+        <div id="status">Loading…</div>
+        <h2>Path</h2>
+        <div class="row" id="paths"></div>
+        <h2>Play</h2>
+        <div class="row" id="actions"></div>
+        <h2>Cues &amp; status icons</h2>
+        <div class="row" id="cues"></div>
+        <h2>View</h2>
+        <div class="row" id="view"></div>
+        <h2>Art of this path</h2>
+        <div class="art" id="art"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/game/skilllab/main.ts"></script>
+  </body>
+</html>

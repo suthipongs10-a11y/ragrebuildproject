@@ -1,6 +1,7 @@
 import { Container, Graphics, Text } from 'pixi.js';
 import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { backOut, easeIn, type Tweener } from '../anim/tween';
+import { LAYOUT } from '../layout';
 import { FONT_FAMILY, SKILL_COLOR } from '../theme';
 
 const POOL = 8;
@@ -53,6 +54,9 @@ export class SkillCallout {
       bar.moveTo(-half, under).lineTo(half, under).stroke({ width: TUNING.skill.cast.callout.underline + 6, color: SKILL_COLOR.dark, cap: 'round' });
       bar.moveTo(-half, under).lineTo(half, under).stroke({ width: TUNING.skill.cast.callout.underline, color: style.accent, cap: 'round' });
     }
+    // A long name over a fighter near the panel's edge would run off it (the archer stands at the far left).
+    const reach = text.width / 2 + TUNING.skill.cast.callout.edge;
+    x = Math.max(reach, Math.min(LAYOUT.battle.width - reach, x));
     holder.position.set(x, y);
     holder.alpha = 1;
     this.layer.addChild(holder);

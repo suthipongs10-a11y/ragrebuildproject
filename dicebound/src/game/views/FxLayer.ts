@@ -23,14 +23,14 @@ export class FxLayer extends Container {
     this.eventMode = 'none';
   }
 
-  /** Plays a numbered effect (`fx_slash_0..n`) once at a point. Black-backed art is added to the scene; `tint` colours it. */
-  play(prefix: string, x: number, y: number, scale = 1, tint: number = WHITE): Promise<void> {
+  /** Plays a numbered effect (`fx_slash_0..n`) once at a point. Black-backed art is added to the scene; `tint` colours it; `frameMs` is one frame's time. */
+  play(prefix: string, x: number, y: number, scale = 1, tint: number = WHITE, frameMs: number = TUNING.fx.frame): Promise<void> {
     let frames = this.sequences.get(prefix);
     if (!frames) {
       frames = this.assets.sequence(prefix);
       this.sequences.set(prefix, frames);
     }
-    return this.playFrames(frames, x, y, scale, tint);
+    return this.playFrames(frames, x, y, scale, tint, frameMs);
   }
 
   /** Plays one choice of a living-board art slot `size` wide, its middle `lift` above (x, y). */

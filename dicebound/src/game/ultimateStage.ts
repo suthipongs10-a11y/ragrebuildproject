@@ -1,12 +1,11 @@
 import { Sprite, type Texture } from 'pixi.js';
-import { PATH_FX } from './anim/pathFxTuning';
+import { PATH_FX, type UltArtLook } from './anim/pathFxTuning';
 import { easeIn, type Tweener } from './anim/tween';
 import type { PickedArt } from './anim/livingBoardArt';
 import { prefersReducedMotion } from './anim/tuning';
 import { LAYOUT } from './layout';
 import type { BattleView } from './views/BattleView';
 
-const A = PATH_FX.art;
 const HALF = 0.5;
 
 /** The dark wash over the battle panel only (the battle's own dim layer, under the effect and above the fighters). */
@@ -46,9 +45,9 @@ export class UltVeil {
 
 /**
  * Plays a drawn ultimate sheet at one fixed scale (from the untrimmed frame size, so a trimmed frame cannot jump), its
- * ground ring on the ground line, a wider halo copy in the path colour behind it. `onPeak` fires as the peak frame starts.
+ * ground ring on the ground line (`A`: the look's placement, `ultArtLook`), a wider halo copy in the path colour behind it. `onPeak` fires as the peak frame starts.
  */
-export function playUltArt(battle: BattleView, tweener: Tweener, textures: readonly Texture[], x: number, color: number, blend: PickedArt['blend'], onPeak: () => void): Promise<void> {
+export function playUltArt(battle: BattleView, tweener: Tweener, textures: readonly Texture[], A: UltArtLook, x: number, color: number, blend: PickedArt['blend'], onPeak: () => void): Promise<void> {
   const first = textures[0];
   if (!first) return Promise.resolve();
   const scale = A.size / Math.max(...textures.map((tex) => tex.orig.width));

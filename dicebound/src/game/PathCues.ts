@@ -87,12 +87,8 @@ export class PathCues {
     const actor = this.battle.actor(uid);
     if (!actor) return;
     const row = this.board.row(uid);
-    const top = row && row.count > 0 ? -this.rise(uid) - PATH_TUNING.status.floatLift : -this.head(uid) - Q.lift;
+    const top = row && row.count > 0 ? row.top - PATH_TUNING.status.floatLift : -this.head(uid) - Q.lift;
     this.battle.fx.float(text, actor.x, actor.y + top, color, size);
-  }
-
-  private rise(uid: number): number {
-    return this.head(uid) === BOSS_HEAD ? PATH_TUNING.status.bossRise : PATH_TUNING.status.rise;
   }
 
   private heroName(after: RunState, uid: number): string {
@@ -273,7 +269,7 @@ export class PathCues {
     const color = PATH_TUNING.keyColor[k.key];
     if (!prefersReducedMotion()) {
       const art = knackArt((id) => this.battle.assets.has(id), kind);
-      void this.battle.fx.play(art.prefix, actor.x, actor.y - k.lift, art.scale, art.tinted ? color : WHITE);
+      void this.battle.fx.play(art.prefix, actor.x, actor.y - k.lift, art.scale, art.tinted ? color : WHITE, art.frameMs);
     }
     if (word) this.pop(float, t(word), color);
   }

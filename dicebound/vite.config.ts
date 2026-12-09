@@ -23,7 +23,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     target: 'es2022',
-    // The Pixel Lab prototype page ships with the site (served at /pixellab.html) so it can be checked on the deploy.
-    rolldownOptions: { input: { main: 'index.html', pixellab: 'pixellab.html' } },
+    // The Pixel Lab and Skill Lab dev pages ship with the site (served at /pixellab.html, /skilllab.html) so they can be checked on the deploy.
+    rolldownOptions: { input: { main: 'index.html', pixellab: 'pixellab.html', skilllab: 'skilllab.html' } },
   },
 });

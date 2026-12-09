@@ -2,7 +2,7 @@ import { t } from '../app/i18n';
 import type { Content } from '../data/content';
 import type { PathEvent } from '../sim/pathTypes';
 import type { RunState } from '../sim/types';
-import { keyOfPath, pathColor, pickUltArt, portraitArtId } from './anim/pathArt';
+import { keyOfPath, pathColor, pickUltArt, portraitArtId, ultArtLook } from './anim/pathArt';
 import { PATH_FX } from './anim/pathFxTuning';
 import { PATH_TUNING } from './anim/pathTuning';
 import { prefersReducedMotion } from './anim/tuning';
@@ -112,7 +112,7 @@ export class UltimateCues {
     };
     const drawn = pickUltArt(this.content, event.pathId);
     let done: Promise<void>;
-    if (drawn) done = playUltArt(this.battle, this.tweener, drawn.textures, mid.x, color, drawn.blend, impact);
+    if (drawn) done = playUltArt(this.battle, this.tweener, drawn.textures, ultArtLook(key), mid.x, color, drawn.blend, impact);
     else done = PATH_FX_DRAW[key](ctx);
     void done.then(() => this.veil.fadeOut());
     await Promise.race([impacted, done]);

@@ -2,7 +2,7 @@
 
 > เขียนให้ Claude ที่เปิดแชทใหม่อ่านแล้วทำงานต่อได้ทันที เหมือนคนเดิม
 > **ลำดับการอ่าน:** `dicebound/CLAUDE.md` (กฎหลัก) → ไฟล์นี้ → `dicebound/STATUS.md` (บันทึกงานรายวัน ล่าสุดอยู่บนสุด) → `git log --oneline -15`
-> อัปเดตล่าสุด: 2026-12-07 · ไฟล์นี้ต้องอัปเดตเมื่อวิธีทำงาน/งานค้าง/การตัดสินใจเปลี่ยน (STATUS.md เก็บรายละเอียดรายงาน ไฟล์นี้เก็บ "วิธีทำงาน + ภาพรวม")
+> อัปเดตล่าสุด: 2026-12-09 · ไฟล์นี้ต้องอัปเดตเมื่อวิธีทำงาน/งานค้าง/การตัดสินใจเปลี่ยน (STATUS.md เก็บรายละเอียดรายงาน ไฟล์นี้เก็บ "วิธีทำงาน + ภาพรวม")
 
 ---
 
@@ -109,7 +109,7 @@ Forge = MCP server (`mcp__Forge__*`, โหลดด้วย ToolSearch `select
    - ชีตมอน/ตัวละครหลายแถวที่ต้องยืนเส้นเดียวกัน → ใส่ใน `bottomAnchorGridFiles` · ชีตแอนิเมชันที่ต้องเล่นอยู่กับที่ (เช่นมังกรบิน) → `cellAnchoredFiles` (เก็บตำแหน่งในช่องไว้ ไม่ trim)
 6. ผูกกับโค้ด/ข้อมูล (เช่น `maps.json` `art.card/emblem/frame`) → ถ่ายภาพหน้าจอดู → check → commit → deploy
 
-สถานะภาพ: ชุด 22, 24, 25 ติดตั้งแล้วด้วย (25 = เอฟเฟกต์ท่าประจำตัวบอส atlas `boss_skills`) · ชุด 01–21 ติดตั้งแล้วทั้งหมด (ชุด 17 Ashen pack A ติดตั้งแล้วแต่ยังไม่มีโค้ดใช้ · ชุด 19 แผนที่โลกใช้ในหน้าเปิดเกม · ชุด 21 มังกรเคลื่อนไหว) · ภาพที่ยังต้องขอในอนาคต: Ashen pack B/C (`boss_orrund_portrait` ฯลฯ ดู `docs/ASHEN_ABYSS.md`), `boss_storm_tyrant_intro` (splash บอสแมพลมยังเป็นภาพขาว), ภาพ/ไอคอนสายสกิลของ knight/warrior/archer
+สถานะภาพ: ชุด 22, 24, 25, 26 ติดตั้งแล้วด้วย (25 = เอฟเฟกต์ท่าประจำตัวบอส atlas `boss_skills` · 26 = ภาพสายสกิล knight/warrior/archer atlas `paths_b` ดูได้ใน Skill Lab ข้อ 7) · ชุด 01–21 ติดตั้งแล้วทั้งหมด (ชุด 17 Ashen pack A ติดตั้งแล้วแต่ยังไม่มีโค้ดใช้ · ชุด 19 แผนที่โลกใช้ในหน้าเปิดเกม · ชุด 21 มังกรเคลื่อนไหว) · ภาพที่ยังต้องขอในอนาคต: Ashen pack B/C (`boss_orrund_portrait` ฯลฯ ดู `docs/ASHEN_ABYSS.md`), `boss_storm_tyrant_intro` (splash บอสแมพลมยังเป็นภาพขาว)
 
 ---
 
@@ -132,6 +132,14 @@ Forge = MCP server (`mcp__Forge__*`, โหลดด้วย ToolSearch `select
   - ปิด tips: `a.profile.tips = new Proxy([], { get: (o,k) => k === 'includes' ? () => true : o[k] })`
 - ขนาด: เดสก์ท็อป 1920x1080, มือถือ 844x390 (แนวนอน) · ภาพที่ตัวเองดู deviceScaleFactor 1
 - เครื่อง cloud ช้า (swiftshader) — ไม่สามารถวัดความลื่น/FPS จริงได้ ต้องบอกเจ้าของว่ายังไม่ได้ทดสอบความลื่นบนเครื่องจริง
+
+### Skill Lab — ลองสกิล/ไม้ตาย/เอฟเฟกต์ของทุกสายบนจอต่อสู้จริง (หน้า dev)
+- **เปิด:** เว็บที่ deploy `https://dicebound-9z4.pages.dev/skilllab.html` (หรือ `/pixellab.html?only=skills` ซึ่งเด้งไปหน้าเดียวกัน) · dev: `npx vite` แล้วเปิด `/skilllab.html`
+- **ใช้:** กดชื่อสาย (6 สายใหม่อยู่บนสุด ตามด้วยสายจอมเวท/นักบวช) → **Skill** (สกิลสาย) / **Empowered** (สกิลขั้นอัป) / **Ultimate** (คัตอิน + ไม้ตาย) / **Real fight** (สู้จริงสูงสุด 6 รอบ) / **Reset** (สนามใหม่) · ปุ่มใต้ "Cues & status icons" เล่นเอฟเฟกต์เล็ก (intercept, thorns reflect, bloom, fated, crosswind, vigil) และไอคอนสถานะทีละอัน · "Whole screen / Battle only" สลับดูทั้งจอเกมกับเฉพาะสนาม (จอเล็ก/มือถือเปิดที่ Battle only) · ความเร็ว x0.25–x2 · ล่างสุดคือภาพทุกชิ้นของสายนั้น (ตรา ไอคอน สถานะ คัตอิน ทุกเฟรมของไม้ตายและ cue) ชิ้นที่ยังไม่มีขึ้น "not drawn"
+- **URL:** `?path=<pathId>` เปิดสายนั้น · `?view=battle|full` · `?lang=th` ข้อความในเกมเป็นไทย
+- **อะไรจริงอะไรสคริปต์:** Skill/Empowered/Ultimate/Real fight เรียกฟังก์ชัน sim จริง (`tryTeamCast`, `tryUltimate`, `playRound` — แบบเดียวกับ arena ในเทสต์ sim) แล้วส่ง event ให้ EventPlayer จริง · ปุ่ม cue/สถานะ = event ที่สร้างเองแต่เป็นชนิด `GameEvent` จริง (Real fight ก็ทำให้ Intercept/Thorns/Bloom/Sixth Pip/Crosswind เกิดเองจาก sim)
+- **โค้ด:** `skilllab.html`, `src/game/skilllab/` (`LabStage` = GameScene ที่ไม่มีปุ่ม, `SkillLab` ตัวควบคุม, `labSim`/`labCues` สร้างสนามและ event, `ArtPanel` ภาพ DOM) · ค่าใน `src/game/anim/skillLabTuning.ts` (ทีม ศัตรู seed เลเวล จำนวนรอบ) · เทสต์ `tests/game/skillLab.test.ts`
+- **Playwright:** `window.skillLab` = `{ lab, stage, choose(pathId), setView('full'|'battle'), manual, step(ms) }` · ตั้ง `manual = true` แล้วเรียก `lab.ultimate()` (ไม่ต้อง await) และ `step()` ทีละ 16 ms **พร้อม `await new Promise(r => setTimeout(r, 0))` ระหว่างแต่ละ step** (ไม่งั้น promise ต่อทอดของ tween ไม่เดิน) · ตัวอย่างสคริปต์: scratchpad `skilllab/tools/shots.js`, `fight.js`, `page.js` (อาจหายเมื่อเครื่องรีเซ็ต)
 
 ---
 

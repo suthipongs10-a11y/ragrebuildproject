@@ -1,3 +1,16 @@
+import type { PathKey } from './pathTuning';
+
+/** How one drawn ultimate sheet is placed and timed (`PATH_FX.art`, with the look's `artLook` over it). */
+export interface UltArtLook {
+  size: number;
+  groundAt: number;
+  frameMs: number;
+  peak: number;
+  peakHold: number;
+  edge: number;
+  halo: { scale: number; alpha: number };
+}
+
 /**
  * The drawn stand-ins for the eleven ultimates' effects (used until `fx_ult_<class>_<key>` is drawn). Battle-panel pixels
  * (1096 x 660), ms. Each effect calls `impact` once, at its own landing moment; the cut-in shakes and flashes there.
@@ -16,6 +29,19 @@ export const PATH_FX = {
    * holds `peakHold` more and calls impact; `edge` keeps the sheet's centre where most of it stays in the panel; the last frame fades out. `halo` is a second, wider copy in the path colour.
    */
   art: { size: 760, groundAt: 0.72, frameMs: 200, peak: 3, peakHold: 160, edge: 0.85, halo: { scale: 1.18, alpha: 0.45 } },
+  /**
+   * Per-look changes to `art` for sheets drawn on a different footing. Pack 26 (knight, warrior, archer) keeps each
+   * whole grid cell (cell-anchored), so the drawn ground sits lower in the frame than pack 16's: `groundAt` puts the
+   * gate's, the thorns' and the vines' roots and the gale's ground swirl on `ground` (measured from the sheets). The
+   * slash, the die and the gust read best in the air where the shared value leaves them. The gate's dome and the
+   * bloom's flowers already fill their side edge to edge: a fainter halo keeps them from washing the panel out.
+   */
+  artLook: {
+    gate: { groundAt: 0.78, halo: { scale: 1.18, alpha: 0.28 } },
+    thorn: { groundAt: 0.76 },
+    bramble: { groundAt: 0.8, halo: { scale: 1.18, alpha: 0.28 } },
+    gale: { groundAt: 0.79 },
+  } as Partial<Record<PathKey, Partial<UltArtLook>>>,
   /** The dark veil over the battle panel while an ultimate plays (fades in as the cut-in leaves, out after the effect). */
   veil: { alpha: 0.58, fadeIn: 200, fadeOut: 320, calm: { alpha: 0.35, fadeIn: 120, fadeOut: 200 } },
   fire: { comets: 5, stagger: 95, fall: 420, dx: 300, dy: 520, r: 20, tail: 7, big: { r: 62, fall: 520, dx: 380, dy: 560, tail: 6 }, ring: { rx: 70, ry: 20, line: 8, time: 420, to: 2.4 }, bigRing: { rx: 150, ry: 42, line: 14, time: 700, to: 3.2 }, burst: 10, burstSpeed: 380, scorch: { time: 600, rx: 260, ry: 60 }, core: 0xfff3d6, hot: 0xffc15e },

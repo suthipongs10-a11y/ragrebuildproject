@@ -13,7 +13,6 @@ export class StatusRow extends Container {
 
   constructor(
     private readonly actor: Actor,
-    private readonly boss: boolean,
     private readonly tweener: Tweener,
   ) {
     super();
@@ -49,16 +48,16 @@ export class StatusRow extends Container {
     if (animate && !prefersReducedMotion()) void this.tweener.run(S.pop, (t) => icon.scale.set(1 + (S.popScale - 1) * (1 - t)), backOut);
   }
 
-  /** Icons are centred over the head, higher for a boss. */
+  /** Icons are centred just over the head: the drawn body's own height, whatever size the layout draws it at. */
   layout(): void {
     const names = [...this.icons.keys()];
     const total = names.length * S.icon + (names.length - 1) * S.gap;
     names.forEach((name, i) => this.icons.get(name)?.position.set(-total / 2 + S.icon / 2 + i * (S.icon + S.gap), 0));
-    this.position.set(0, -(this.boss ? S.bossRise : S.rise));
+    this.position.set(0, -(this.actor.bodyHeight + S.headGap + S.icon / 2));
   }
 
-  /** The tip of the row, where a number over the icons should float. */
+  /** The tip of the row in battle px (from the actor's feet, its scale applied), where a number over the icons should float. */
   get top(): number {
-    return this.y - S.icon / 2;
+    return (this.y - S.icon / 2) * this.actor.scale.y;
   }
 }

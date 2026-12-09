@@ -4,6 +4,7 @@ import { prefersReducedMotion, TUNING } from '../anim/tuning';
 import { arc, easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import { LAYOUT } from '../layout';
+import { artHeight } from '../sizeFit';
 import { unitPrefix } from '../unitLook';
 import { ActorShadow } from './ActorShadow';
 import type { EliteLook } from '../eliteLook';
@@ -153,6 +154,11 @@ export class Actor extends Container {
 
   get prefix(): string {
     return this.spritePrefix;
+  }
+
+  /** How tall the drawn body stands, in this actor's own px (before its layout and depth scale): where its head is. */
+  get bodyHeight(): number {
+    return artHeight(this.spritePrefix) * this.bodyScale;
   }
 
   setPrefix(prefix: string): void {

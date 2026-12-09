@@ -55,7 +55,7 @@ export class PathBoard {
     if (!actor) return null;
     let entry = this.rows.get(uid);
     if (!entry) {
-      entry = { actor, row: new StatusRow(actor, this.battle.monsterIdOf(uid) !== undefined && this.content.monsters[this.battle.monsterIdOf(uid) ?? '']?.traits.includes('boss') === true, this.tweener) };
+      entry = { actor, row: new StatusRow(actor, this.tweener) };
       this.rows.set(uid, entry);
     }
     return entry.row;
