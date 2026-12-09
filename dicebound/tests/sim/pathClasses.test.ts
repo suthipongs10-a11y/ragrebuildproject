@@ -28,7 +28,7 @@ const kwa = (state: RunState) => {
 
 function act(state: RunState, enemy: EnemyState): GameEvent[] {
   const events: GameEvent[] = [];
-  pathEnemyAction(content, state, events, createRng(1), () => enemyActs(content, state, enemy, events));
+  pathEnemyAction(content, state, events, createRng(1), () => enemyActs(content, state, enemy, events, createRng(1)));
   return events;
 }
 

@@ -20,22 +20,24 @@ const LONG_TEST_MS = 120_000;
 // and again when every tile got an item slot, more drop chances and plain finds (drops now roll differently),
 // and again when the final gate began to allow retries (random 7 here, smart 42 with elites: a lost final gate used to end the run).
 // Re-pinned with Bone Chip tree v2: a run with no tree now draws from smaller charm, relic and fate pools (20 charms, 7 relics and 2 fates are gated), so offers and drops differ. With every unlock node owned the old pins still hold (chipTreeRuns.test.ts).
+// Re-pinned with the boss signature moves (docs/BOSS_SKILLS.md): only the 8 bosses' big moves changed; with their old `special` blocks restored the previous pins still hold.
 const GOLDEN: Array<[string, number, number, string]> = [
-  ['random', 7, 2116, 'e0da3ff8cfaec161'],
-  ['random', 42, 1295, '496426754ee69c9b'],
-  ['random', 20261206, 1160, '0ce623799ac63a02'],
-  ['smart', 7, 3634, 'b144001d92572970'],
-  ['smart', 42, 3373, '944e5576c09ec77d'],
-  ['smart', 20261206, 3865, '9fcef895428eb32a'],
+  ['random', 7, 2480, 'f7e0ac52820fc7c7'],
+  ['random', 42, 2562, 'b66510c8d1fb3246'],
+  ['random', 20261206, 1095, 'b26b9d31b78aedab'],
+  ['smart', 7, 3426, '7884b7521bbf6463'],
+  ['smart', 42, 4006, 'c90ea0f49ae06676'],
+  ['smart', 20261206, 4364, 'b56aba48b1509bc1'],
 ];
 /** The same runs with elites as shipped (from lap 3 on Normal): pinned when elites came in (played without the purse and wanderers). */
+// Re-pinned with the boss signature moves (docs/BOSS_SKILLS.md): only the 8 bosses' big moves changed; with their old `special` blocks restored the previous pins still hold.
 const ELITE_GOLDEN: Array<[string, number, number, string]> = [
-  ['random', 7, 2949, 'f8ad40eff3bbf08d'],
-  ['random', 42, 1101, 'd1e1b8448f87a481'],
-  ['random', 20261206, 1478, '8818be8955ee43e7'],
-  ['smart', 7, 4638, '7cdc55f72b321508'],
-  ['smart', 42, 3283, '569ae581c328656e'],
-  ['smart', 20261206, 2917, 'b995876be46acc1a'],
+  ['random', 7, 2930, 'be1463e1fe42778b'],
+  ['random', 42, 938, '88c2736b836fa47f'],
+  ['random', 20261206, 975, 'f7a1ccda83bdf07e'],
+  ['smart', 7, 5084, '59fb42523f7eb315'],
+  ['smart', 42, 2912, 'a3eef514358856e1'],
+  ['smart', 20261206, 4478, '8068409772315a56'],
 ];
 
 function record(seed: number, bot: typeof randomBot, options?: Parameters<typeof playRun>[5], using: Content = content): { log: GameEvent[]; json: string } {

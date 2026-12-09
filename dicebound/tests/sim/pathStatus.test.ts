@@ -92,7 +92,7 @@ describe('path statuses', () => {
     expect(golem.charge).toBe(1);
     const age = brute.age;
     const events: GameEvent[] = [];
-    enemyActs(content, state, brute, events);
+    enemyActs(content, state, brute, events, createRng(1));
     expect(events.map((e) => e.type)).toEqual(['FrozenSkipped', 'PathStatusExpired', 'UltGaugeChanged']);
     expect(brute.age).toBe(age);
     expect(land(state, mage, { kind: 'freeze', target: 'foe_all' }, [brute])).toEqual([]);

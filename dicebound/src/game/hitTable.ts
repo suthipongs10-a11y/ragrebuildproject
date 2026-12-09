@@ -36,15 +36,39 @@ export const ROLE_HIT: Record<string, HitFx> = {
   healer: { fx: 'fx_lightning', scale: 0.7 },
 };
 
-/** Per monster id; the stone golem keeps the ground slam it always had. */
+/**
+ * Per monster id: a special's cast effect and the hits that follow. Signature bosses (monsters.json `signature`) play
+ * their move's own look (src/game/bossskill/) and only use `hit` here for the hits after it.
+ */
 export const BOSS_SPECIAL: Record<string, SpecialFx> = {
-  stone_golem: { cast: { fx: 'fx_ground_slam', scale: 2.4, dx: -260, dy: -40 }, hit: { fx: 'fx_ground_slam', scale: 0.9, stagger: true } },
+  stone_golem: { cast: { fx: 'fx_ground_slam', scale: 2.4, dx: -260, dy: -40 }, hit: { fx: 'fx_ground_slam', scale: 0.7 } },
   swamp_witch: { cast: { fx: 'fx_poison_cloud', scale: 2.2, dx: -220, dy: -60 }, hit: { fx: 'fx_poison_cloud', scale: 0.9, stagger: true } },
-  fire_dragon: { cast: { fx: 'fx_fire_breath', scale: 2.6, dx: -280, dy: -90 }, hit: { fx: 'fx_explosion', scale: 0.9, stagger: true } },
-  dice_demon: { cast: { fx: 'fx_curse_chains', scale: 2.4, dx: -260, dy: -80 }, hit: { fx: 'fx_curse_chains', scale: 1, stagger: true } },
-  dice_demon_awakened: { cast: { fx: 'fx_explosion', scale: 2.4, dx: -260, dy: -80 }, hit: { fx: 'fx_curse_chains', scale: 1, stagger: true } },
-  storm_tyrant: { cast: { fx: 'fx_storm_tyrant_special', scale: 2.2, dx: -260, dy: -80 }, hit: { fx: 'fx_lightning', scale: 1.2 } },
-  storm_tyrant_awakened: { cast: { fx: 'fx_storm_tyrant_special', scale: 2.6, dx: -260, dy: -80 }, hit: { fx: 'fx_lightning', scale: 1.4 } },
+  fire_dragon: { cast: { fx: 'fx_fire_breath', scale: 2.6, dx: -280, dy: -90 }, hit: { fx: 'fx_burn_tick', scale: 0.9, stagger: true } },
+  dice_demon: { cast: { fx: 'fx_curse_chains', scale: 2.4, dx: -260, dy: -80 }, hit: { fx: 'fx_die_slam', scale: 0.7, stagger: true } },
+  dice_demon_awakened: { cast: { fx: 'fx_explosion', scale: 2.4, dx: -260, dy: -80 }, hit: { fx: 'fx_die_slam', scale: 1.1 } },
+  baron_snake_eyes: { cast: { fx: 'fx_coin_burst', scale: 2.2, dx: -260, dy: -80 }, hit: { fx: 'fx_coin_burst', scale: 0.9, stagger: true } },
+  grand_mechanism: { cast: { fx: 'fx_gear_burst', scale: 2.2, dx: -260, dy: -80 }, hit: { fx: 'fx_gear_burst', scale: 0.8 } },
+  storm_tyrant: { cast: { fx: 'fx_storm_tyrant_special', scale: 2.2, dx: -260, dy: -80 }, hit: { fx: 'fx_lightning', scale: 0.8 } },
+  storm_tyrant_awakened: { cast: { fx: 'fx_storm_tyrant_special', scale: 2.6, dx: -260, dy: -80 }, hit: { fx: 'fx_lightning', scale: 0.9 } },
+  // The bosses with their own mechanics keep the shared special, in their own effects instead of the ground slam.
+  brannoch: { cast: { fx: 'fx_brannoch_plate', scale: 2.2, dx: -240, dy: -80 }, hit: { fx: 'fx_brannoch_plate', scale: 0.7, stagger: true } },
+  kaldrith: { cast: { fx: 'fx_kaldrith_awaken', scale: 2.4, dx: -260, dy: -100 }, hit: { fx: 'fx_kaldrith_eruption', scale: 0.8, stagger: true } },
+  brinegrave: { cast: { fx: 'fx_brinegrave_broadside', scale: 2.4, dx: -260, dy: -80 }, hit: { fx: 'fx_brinegrave_broadside', scale: 0.7, stagger: true } },
+};
+
+/** A wind-up effect over a boss that keeps the shared special (the signature bosses mark and name their move instead). */
+export const BOSS_WINDUP: Record<string, { fx: string; scale: number; dx: number; dy: number }> = {
+  brannoch: { fx: 'fx_brannoch_plate', scale: 1.2, dx: 0, dy: -170 },
+  kaldrith: { fx: 'fx_kaldrith_frost_breath', scale: 1.4, dx: -120, dy: -190 },
+  brinegrave: { fx: 'fx_brinegrave_broadside', scale: 1.2, dx: -80, dy: -150 },
+};
+
+/** A boss's plain attack in its own effect instead of the shared slash (the bosses with their own mechanics). */
+export const BOSS_HIT: Record<string, HitFx> = {
+  brannoch: { fx: 'fx_brannoch_plate', scale: 0.6 },
+  kaldrith: { fx: 'fx_kaldrith_frost_breath', scale: 0.7 },
+  brinegrave: { fx: 'fx_brinegrave_broadside', scale: 0.6 },
+  hollow_bell: { fx: 'fx_bell_toll', scale: 0.8 },
 };
 
 /** What an unlisted special does: the old shared slam. */

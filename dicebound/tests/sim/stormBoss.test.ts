@@ -6,6 +6,7 @@ import { woundEnemy } from '../../src/sim/strike';
 import { createRun } from '../../src/sim/run';
 import type { GameEvent, RunState } from '../../src/sim/types';
 import { makeEnemy } from '../../src/sim/waves';
+import { formation } from '../../src/sim/team';
 import { arena, enemyOf, round } from './arena';
 import { content, eventsOf } from './helpers';
 
@@ -26,20 +27,23 @@ function monster(id: string) {
 }
 
 describe('Storm Tyrant (Gale Road final boss)', () => {
-  it('Thunder Cleave: one round of wind-up, then only the front hero takes the triple hit', () => {
+  it('Lightning Column: one round of wind-up naming the back-most heroes, then only they are struck', () => {
     const state = galeArena(['storm_tyrant']);
     const tyrant = enemyOf(state);
-    const period = monster('storm_tyrant').special?.period ?? 0;
+    tyrant.hp = tyrant.maxHp = 99999;
+    const period = monster('storm_tyrant').signature?.period ?? 0;
     tyrant.age = period - 2;
-    expect(eventsOf(round(state), 'BossWindup').map((e) => e.uid)).toEqual([tyrant.uid]);
+    const line = formation(content, state);
+    const backTwo = line.slice(-2).map((u) => u.uid);
+    expect(eventsOf(round(state), 'BossWindup')).toEqual([{ type: 'BossWindup', uid: tyrant.uid, move: 'lightning_column', targets: backTwo }]);
     const before = state.team.map((u) => u.hp);
     const events = round(state, 2);
     expect(eventsOf(events, 'BossSpecial').map((e) => e.uid)).toEqual([tyrant.uid]);
     const hits = eventsOf(events, 'UnitAttacked').filter((e) => e.side === 'enemy' && e.source === tyrant.uid);
-    expect(hits.map((e) => e.target)).toEqual([state.team[0]?.uid]);
-    expect(monster('storm_tyrant').special).toMatchObject({ damageMultiplier: 3, target: 'front' });
-    // Nobody behind the front hero lost HP to the boss.
-    expect(state.team.slice(1).map((u) => u.hp)).toEqual(before.slice(1));
+    expect(hits.map((e) => e.target)).toEqual(backTwo);
+    // The front hero lost no HP to the boss.
+    const front = state.team.findIndex((u) => u.uid === line[0]?.uid);
+    expect(state.team[front]?.hp).toBe(before[front]);
   });
 
   it("Gambler's Gust flips the lap's wind and stacks attack on every cast", () => {

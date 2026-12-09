@@ -66,6 +66,10 @@ try {
   for (const id of new Set(skills.map((skill) => skill.id))) {
     for (const part of ['name', 'desc']) if (reference && !(`skill.${id}.${part}` in reference)) errors.push(`locales: missing "skill.${id}.${part}"`);
   }
+  // Boss signature moves (monsters.json `signature`): a name and a description each.
+  for (const id of new Set(Object.values(content.monsters).flatMap((monster) => (monster.signature ? [monster.signature.id] : [])))) {
+    for (const part of ['name', 'desc']) if (reference && !(`signature.${id}.${part}` in reference)) errors.push(`locales: missing "signature.${id}.${part}"`);
+  }
   for (const unit of Object.values(content.units)) {
     for (const skill of unit.skills) if (skill.powerByLevel.length !== content.rules.skills.maxLevel) errors.push(`units.json: ${unit.id} skill ${skill.id} needs ${content.rules.skills.maxLevel} powerByLevel entries`);
   }

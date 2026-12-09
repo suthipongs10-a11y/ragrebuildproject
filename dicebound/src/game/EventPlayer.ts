@@ -17,6 +17,7 @@ import { SkillCues } from './SkillCues';
 import { ItemCues } from './itemdrop/ItemCues';
 import { StrikeCues } from './StrikeCues';
 import { PathCues } from './PathCues';
+import { BossSkillCues } from './bossskill/BossSkillCues';
 import { ExtraEvents } from './ExtraEvents';
 import { TEXT } from './layout';
 import { UI_COLOR } from './theme';
@@ -38,6 +39,7 @@ export class EventPlayer {
   readonly living: LivingCues;
   private readonly gains: GainCues;
   private readonly helpers: HelperCues;
+  private readonly bossSkills: BossSkillCues;
   /** Skill paths: awaken flash, hero emblems and ultimate pips, the ultimate, status icons; the scene syncs it with the state. */
   readonly paths: PathCues;
 
@@ -62,6 +64,7 @@ export class EventPlayer {
     this.strikes = new StrikeCues(battle, tweener, hud);
     this.helpers = new HelperCues(content, battle, hud, this.combat, battle.assets, tweener);
     this.paths = new PathCues(content, tweener, board, battle, hud, cue);
+    this.bossSkills = new BossSkillCues(content, tweener, battle, hud, this.combat);
   }
 
   /** The dragon awakening cut-in: the scene puts it above everything. */
@@ -121,6 +124,7 @@ export class EventPlayer {
 
   async play(events: GameEvent[], after: RunState): Promise<void> {
     this.items.begin(events);
+    this.bossSkills.begin(events);
     for (const event of events) await this.playOne(event, after);
     await this.combat.settle();
     this.living.settle();
@@ -148,6 +152,7 @@ export class EventPlayer {
     if (await this.paths.play(event, after)) return;
     if (await this.helpers.play(event, after)) return;
     if (await this.skills.play(event, after)) return;
+    if (await this.bossSkills.play(event, after)) return;
     if (await this.items.play(event, after)) return;
     if (await this.charmCues.play(event, after)) return;
     await this.gains.show(event);

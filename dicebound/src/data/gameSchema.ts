@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { deathDustSchema, deathPoolSchema, mechanicsSchema } from './mechanicSchema';
 import { monsterSkillSchema, unitSkillSchema } from './skillSchema';
+import { signatureSchema } from './signatureSchema';
 
 export { monsterSkillSchema, unitSkillSchema } from './skillSchema';
 export type { MonsterSkillDef, MonsterSkillEffect, SkillDef, SkillEffect, UnitSkillDef } from './skillSchema';
@@ -156,6 +157,8 @@ export const monsterSchema = z.object({
   stealGold: z.number().int().positive().optional(),
   /** Bosses telegraph for one round, then hit the whole team (or only whom a plain attack would hit: `front`). */
   special: z.object({ period: z.number().int().min(2), damageMultiplier: z.number().positive(), poison: z.number().int().positive().optional(), target: z.enum(['all', 'front']).default('all') }).optional(),
+  /** A boss's own telegraphed move in place of `special` (signatureSchema.ts); a monster has one or the other. */
+  signature: signatureSchema.optional(),
   /** Poison stacks added to whoever this monster hits. A stack deals 1 damage per round and then fades by one. */
   poison: z.number().int().positive().optional(),
   /** Heals the most hurt ally for this much instead of attacking. */

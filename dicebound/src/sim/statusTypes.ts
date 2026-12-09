@@ -65,6 +65,8 @@ export interface EnemyStatus {
   frozen?: { source: number };
   /** Rounds it cannot be Frozen again. */
   freezeImmune?: number;
+  /** Heroes a boss's signature wind-up marked (signature.ts); its move lands on them next round. */
+  marks?: number[];
 }
 
 export type Tide = 'ebb' | 'flood';

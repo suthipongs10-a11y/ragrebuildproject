@@ -1,3 +1,4 @@
+import { signatureHint } from '../bossskill/signatureText';
 import { monsterRestFrame } from '../unitLook';
 import { tileFrameId } from '../tileArt';
 import { Container, Graphics, Sprite, type Text } from 'pixi.js';
@@ -134,13 +135,15 @@ export class CodexView extends Container {
     const m = this.content.monsters[id];
     if (!m) return '';
     const traits = [...m.traits.map((trait) => t(`trait.${trait}`))];
-    if (m.poison || m.special?.poison) traits.push(t('trait.poison'));
+    if (m.poison || m.special?.poison || (m.signature?.move.kind === 'brew' && m.signature.move.effects.some((e) => e.kind === 'poison'))) traits.push(t('trait.poison'));
     if (m.healAllies) traits.push(t('trait.heal'));
     if (m.summon) traits.push(t('trait.summon'));
     if (m.onDeath?.spawn) traits.push(t('trait.split'));
     if (m.onDeath?.explode) traits.push(t('trait.explode'));
     if (m.enrage) traits.push(t('trait.enrage'));
-    return `${t('codex.stats', { hp: m.hp, atk: m.atk, armor: m.armor })}\n${traits.join(' ')}`;
+    const lines = [t('codex.stats', { hp: m.hp, atk: m.atk, armor: m.armor }), traits.join(' ')];
+    if (m.signature) lines.push(signatureHint(m.signature));
+    return lines.join('\n');
   }
 
   private entriesFor(kind: CodexKind): Entry[] {

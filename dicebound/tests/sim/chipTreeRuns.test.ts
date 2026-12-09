@@ -13,10 +13,11 @@ const UNLOCK_NODES = content.chipTree.order.filter((id) => content.chipTree.byId
  * fork or loadout opens every pool and adds no number, so these runs must still play event for event as before: the
  * only thing v2 changed for a run without forks or loadout is which ids its pools may draw.
  */
+// Re-pinned with the boss signature moves (docs/BOSS_SKILLS.md): only the 8 bosses' big moves changed; with their old `special` blocks restored the previous pins still hold.
 const PRE_V2: Array<[string, number, number, string]> = [
-  ['random', 7, 3446, 'c59fa3f1fb117c3c'],
-  ['smart', 7, 4248, '27f7fb58d521b53f'],
-  ['smart', 42, 3162, '9d898cd68db837bd'],
+  ['random', 7, 4198, '93b1bfe801aed57b'],
+  ['smart', 7, 3723, 'c5b84b7030704628'],
+  ['smart', 42, 3154, '750f33ff5f10ccd4'],
 ];
 
 describe('Bone Chip tree v2 runs', () => {

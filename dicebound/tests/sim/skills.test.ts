@@ -273,7 +273,7 @@ describe('monster skills', () => {
   });
 
   it('a boss still telegraphs and fires its special', () => {
-    const state = arena(['knight', 'archer'], [enemy(10, 'stone_golem', { hp: 99999 })]);
+    const state = arena(['knight', 'archer'], [enemy(10, 'brannoch', { hp: 99999 })]);
     const perRound = [1, 2, 3, 4].map(() => round(state));
     expect(eventsOf(perRound[2] ?? [], 'BossWindup')).toEqual([{ type: 'BossWindup', uid: 10 }]);
     expect(eventsOf(perRound[3] ?? [], 'BossSpecial')).toEqual([{ type: 'BossSpecial', uid: 10 }]);

@@ -147,8 +147,11 @@ function critChanceOf(content: Content, state: RunState, source: UnitState, skil
   return bonus > 0 ? Math.min(content.paths.rules.critCapPct, base + bonus) : base;
 }
 
-export function hitUnit(content: Content, state: RunState, source: EnemyState, target: UnitState, raw: number, area: boolean, events: GameEvent[]): void {
-  const { armor, def } = unitStats(content, state, target);
+/** `pierce`: the hit goes past the unit's flat armor (a boss's grinding move); its defense still counts. */
+export function hitUnit(content: Content, state: RunState, source: EnemyState, target: UnitState, raw: number, area: boolean, events: GameEvent[], pierce = false): void {
+  const stats = unitStats(content, state, target);
+  const armor = pierce ? 0 : stats.armor;
+  const def = stats.def;
   // A marked unit (monster mark effect) takes more from every hit.
   const marked = target.mark ? 1 + target.mark.pct / PERCENT : 1;
   // A knight taking a hit in an ally's place, or under The Last Gate, takes it softer.

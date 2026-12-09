@@ -3,7 +3,7 @@ import type { Content } from '../data/content';
 import type { GameEvent, RunState } from '../sim/types';
 import { TUNING } from './anim/tuning';
 import type { Tweener } from './anim/tween';
-import { BOSS_SPECIAL, DEFAULT_HIT, DEFAULT_SPECIAL, ROLE_HIT, UNIT_HIT, type HitFx } from './hitTable';
+import { BOSS_HIT, BOSS_SPECIAL, DEFAULT_HIT, DEFAULT_SPECIAL, ROLE_HIT, UNIT_HIT, type HitFx } from './hitTable';
 import { TEXT } from './layout';
 import { critImpact, showDamage } from './StrikeCues';
 import { UI_COLOR } from './theme';
@@ -63,12 +63,13 @@ export class CombatFx {
   }
 
   private hitFor(event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState): { hit: HitFx; fx: string; scale: number } {
-    let hit = DEFAULT_HIT;
+    let hit: HitFx;
     if (event.side === 'team') {
       const unit = after.team.find((u) => u.uid === event.source);
       const def = unit ? this.content.units[unit.unitId] : undefined;
       hit = (def && UNIT_HIT[def.id]) ?? ROLE_HIT[def?.role ?? 'melee'] ?? DEFAULT_HIT;
     } else if (event.area) hit = this.specialOf(event.source).hit;
+    else hit = BOSS_HIT[this.battle.monsterIdOf(event.source) ?? ''] ?? DEFAULT_HIT;
     const crit = event.side === 'team' && after.turnState.crit ? hit.crit : undefined;
     return { hit, fx: crit?.fx ?? hit.fx, scale: crit?.scale ?? hit.scale };
   }

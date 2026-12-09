@@ -50,7 +50,7 @@ describe('elite affixes', () => {
     const log: GameEvent[][] = [];
     for (let round = 1; round <= rule.every * 2; round++) {
       const events: GameEvent[] = [];
-      enemyActs(content, state, boss, events);
+      enemyActs(content, state, boss, events, createRng(1));
       log.push(events);
     }
     const warnAt = log.findIndex((events) => eventsOf(events, 'EliteAffixTriggered').some((e) => e.warn === true));

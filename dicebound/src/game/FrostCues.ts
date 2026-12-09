@@ -204,7 +204,8 @@ export class FrostCues {
         return true;
       }
       case 'PoolLaid':
-        hud.log(t('log.pool', { name: this.monsterName(event.uid) }));
+        // A boss's breath leaves the ground burning (signature sweep); a bursting monster leaves a pool.
+        hud.log(this.content.monsters[this.battle.monsterIdOf(event.uid) ?? '']?.signature ? t('log.signature_pool') : t('log.pool', { name: this.monsterName(event.uid) }));
         this.marks.showPool(event.rounds);
         return true;
       case 'PlatesChanged':

@@ -21,9 +21,10 @@ function record(map: MapId, seed: number, bot: Bot, using: Content = content): {
 // The cinderfrost pin moved when the final gate began to allow retries (a lost final gate used to end the run).
 /** Pinned runs with the Gadabout Purse and the wanderers on (as shipped) and the fortune spirits off: map, seed, event count, log hash. */
 // Re-pinned with Bone Chip tree v2: a run with no tree now draws from smaller charm, relic and fate pools (20 charms, 7 relics and 2 fates are gated), so offers and drops differ. With every unlock node owned the old pins still hold (chipTreeRuns.test.ts).
+// Re-pinned with the boss signature moves (docs/BOSS_SKILLS.md): only the 8 bosses' big moves changed; with their old `special` blocks restored the previous pins still hold.
 const ROAMER_GOLDENS: Array<[MapId, number, number, string]> = [
-  ['classic', 7, 3943, '9f31223f41da67f4'],
-  ['gale_road', 7, 3958, '96205a343d6f50c5'],
+  ['classic', 7, 4355, 'e1b93c704058ef04'],
+  ['gale_road', 7, 4007, '1ac5a6a2f925cd27'],
   ['cinderfrost', 7, 3946, '0f232eee4d1afd60'],
   ['ebbing_reach', 7, 3316, 'ea98ebc2c6798571'],
 ];
