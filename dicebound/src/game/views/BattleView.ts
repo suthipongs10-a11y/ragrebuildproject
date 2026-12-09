@@ -16,6 +16,8 @@ import { FxLayer } from './FxLayer';
 import { HelperSquad } from './HelperSquad';
 import { FamiliarPerches } from './FamiliarPerches';
 import { UnitInfoPanel } from './UnitInfoPanel';
+import { DuelMoves } from './DuelMoves';
+import { duelActive } from '../duelMode';
 
 const FRAME_LINE = 4;
 const BOSS_Z = 5;
@@ -30,6 +32,8 @@ const WHITE = 0xffffff;
 /** The right-hand battlefield: backdrop, both lines of fighters, effects. */
 export class BattleView extends Container {
   readonly fx: FxLayer;
+  /** Runs of the duel style (view only). */
+  readonly duel: DuelMoves;
   private readonly world = new Container();
   private readonly actorLayer = new Container();
   /** Elite badges, above every fighter so a monster in front never covers one. */
@@ -66,6 +70,7 @@ export class BattleView extends Container {
     this.setBackdrop(backdropId);
     const mask = new Graphics().rect(0, 0, width, height).fill(UI_COLOR.black);
     this.fx = new FxLayer(assets, tweener);
+    this.duel = new DuelMoves(this, tweener);
     this.dim.rect(0, 0, width, height).fill(UI_COLOR.black);
     this.dim.alpha = 0;
     this.dim.visible = false;
@@ -155,17 +160,31 @@ export class BattleView extends Container {
     return line.map((uid, slot) => ({ uid, ...teamSpot(slot, line.length) }));
   }
 
+  /** True while the duel style is on for the run's map. */
+  get duelOn(): boolean {
+    return duelActive(this.lastState?.map);
+  }
+
+  /** Fighters are drawn a little smaller in the duel style, to leave room for the runs. */
+  private get duelScale(): number {
+    return this.duelOn ? TUNING.duel.scale : 1;
+  }
+
   /** Puts a fighter on its spot: position, depth order (zIndex = y), perspective scale and rear haze. */
-  place(actor: Actor, spot: Spot): void {
+  place(actor: Actor, spot: Spot, shrink = this.duelScale): void {
+    const scale = actor.layoutScale * spot.scale * shrink;
+    // A fighter out on a duel run keeps running; only the slot it returns to changes.
+    if (this.duel.rehome(actor, spot, scale)) return;
     actor.position.set(spot.x, spot.y);
     actor.zIndex = spot.y;
-    actor.scale.set(actor.layoutScale * spot.scale);
+    actor.scale.set(scale);
     actor.setDepth(spot.depth);
   }
 
   /** Removes every fighter: a new run starts from an empty field. */
   clear(): void {
     this.squad.clear();
+    this.duel.reset();
     this.perches.clear();
     for (const actor of this.actors.values()) this.actorLayer.removeChild(actor);
     this.actors.clear();
@@ -285,7 +304,7 @@ export class BattleView extends Container {
     this.actors.set(enemy.uid, actor);
     this.enemyIds.set(enemy.uid, enemy.monsterId);
     this.actorLayer.addChild(actor);
-    this.place(actor, enemySpot(slot, this.bossFight, MAX_SLOTS));
+    this.place(actor, enemySpot(slot, this.bossFight, MAX_SLOTS), def.traits.includes('boss') ? 1 : this.duelScale);
     if (big) {
       actor.zIndex += BOSS_Z;
       actor.shadowGrow = TUNING.shadow.contact.bossGrow;

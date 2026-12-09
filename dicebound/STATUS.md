@@ -1,8 +1,15 @@
 # STATUS — PIPBOUND (เดิม DICEBOUND)
 
-อัปเดตล่าสุด: 2026-12-08
+อัปเดตล่าสุด: 2026-12-09
 
 ## ตอนนี้อยู่ที่
+### 2026-12-09 (Duel — ท่าต่อสู้แบบวิ่งเข้าตี ในแมพ classic)
+- **ทำอะไร:** ชั้น view ล้วน (sim/events/golden ไม่เปลี่ยน) · ตัวที่เป็น melee วิ่งเข้าหาเป้า (หยุดหน้าเป้า แถวเดียวกัน) → ย่อตัวสั้น ๆ → ตีที่เฟรม attack เดิม → เป้าสะบัดถอย+แฟลชขาว+hit-stop → วิ่งกลับช่อง · bob/squash ระหว่างวิ่ง (ไม่มีเฟรมวิ่ง) · ทุกคนวาดเล็กลง x0.85 (บอสคงขนาด)
+- **แบ่งประเภท:** ฮีโร่ตาม `role` (knight/warrior = melee, archer/mage/cleric ยืนที่ช่องแล้วยิงลูกธนู/ประกายเวท) · มอนบิน = โฉบเข้าเป็นเส้นโค้ง · มอนที่ยิง/ร่ายอยู่ใน `rangedMonsters` (`anim/duelTuning.ts`) · บอสและฮีลเปอร์ = เหมือนเดิม · AoE/สกิล/อัลติเมต/ฮีล/มังกร = เหมือนเดิม
+- **ไฟล์:** `anim/duelTuning.ts` (ค่าทั้งหมด), `game/duelMode.ts` (ตั้งค่า+จัดประเภท), `views/DuelMoves.ts` (วิ่ง/ยิง/settle), `views/HitFlash.ts`, แก้ `CombatFx`, `Actor`, `BattleView`, `EventPlayer` (settle ก่อน event ที่ไม่ใช่ UnitAttacked/UnitDied และท้ายชุด)
+- **เปิด/ปิด:** Settings → "Battle style: Duel (beta) / Classic" (ค่าเริ่มต้น Duel, เก็บใน profile settings ไม่แตะ run-save) · ลดการสั่น = classic เสมอ · เฉพาะแมพ `classic` · คีย์ใหม่ 3 ตัว (EN/TH จริง, 12 ภาษาอื่นเป็นอังกฤษ, ต่อท้าย pending.json)
+- **เวลา:** วัดเกมเวลา seed 12345 ทำ 45 action แรก: classic 377.6 s → duel 473.8 s (+25.5% รวมเวลาที่ไม่ใช่สู้ด้วย)
+- **ยังไม่ได้ทดสอบ:** บอส/เอลิทใน Act 2-4, ทีมใหญ่ 6 คน (ตัววิ่งซ้อนตัวหน้า), helper/มังกรในทีม, มือถือ/FPS จริง, มอนบินที่ shadow ตอนโฉบ
 ### 2026-12-08 (ทดลอง pixel art — Pixel Lab, ยังไม่เข้าเกม)
 - **ทำอะไร:** อัศวิน t1/t2 + sand_wolf เป็น pixel art ที่ "วาดด้วยโค้ด" (ไม่ใช้ภาพ AI) · อัศวิน idle 4 / run 6 / attack 6 / hurt 2 / death 5 / victory 2 · หมาป่า idle 4 / run 6 / bite 5 / hurt 2 / death 5 · paper-doll: ผ้าคลุม ตัว เกราะ หมวก แขน ไหล่ โล่ อาวุธ 3 แบบ (ดาบ/คทา/ขวาน) · t2 = เปลี่ยนพาเลต + หมวกหงอน
 - **อยู่ไหน:** `tools/pixel/` (`npm run pixel` → `assets/pixel/` · `-- --contact <dir>` ได้ contact sheet x6) · หน้า `pixellab.html` + `src/game/pixellab/` · ค่าเวลาใน `src/game/anim/pixelLabTuning.ts` · เทสต์ `tests/pixel/` (ผลซ้ำเดิม, ขนาดชีต, ทุกชั้นครบทุกเฟรม, เท้าบนเส้นเดียว, ไม่มีอะไรล้นขอบเฟรม)

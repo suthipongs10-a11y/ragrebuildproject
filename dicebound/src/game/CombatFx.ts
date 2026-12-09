@@ -8,6 +8,9 @@ import { TEXT } from './layout';
 import { critImpact, showDamage } from './StrikeCues';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
+import type { Actor } from './views/Actor';
+import { shotColor } from './views/DuelMoves';
+import { duelKindOf, type DuelKind } from './duelMode';
 
 const HEAD_OFFSET = 150;
 const BOSS_HEAD_OFFSET = 300;
@@ -25,6 +28,11 @@ export class CombatFx {
   ) {}
 
   /** Called when a batch of events ends. */
+  /** Waits until every duelling fighter is back in its slot (before any cue that reads positions). */
+  settle(): Promise<void> {
+    return this.battle.duel.settle();
+  }
+
   endBatch(): void {
     this.areaSource = -1;
   }
@@ -77,19 +85,43 @@ export class CombatFx {
     const target = battle.actor(event.target);
     // One swing can hit several targets: only the first hit plays the wind-up.
     const sameSwing = event.area && this.areaSource === event.source;
-    if (source && !sameSwing && swing) await source.attack();
+    const duel = battle.duelOn && !event.area && swing && !sameSwing && source !== undefined && target !== undefined && !target.dead;
+    const kind = duel ? this.duelKind(event, after) : 'none';
+    if (source && !sameSwing && swing) await this.swing(source, target, kind, event, after);
     this.areaSource = event.area ? event.source : -1;
     if (!target) return;
     const head = this.headOf(event.target);
     const { hit, fx, scale } = this.hitFor(event, after);
     void battle.fx.play(fx, target.x, target.y - HIT_LIFT, scale);
-    target.hurt();
+    target.hurt(duel);
+    if (source && (kind === 'melee' || kind === 'flyer')) battle.duel.back(source, kind === 'flyer');
     target.changeHp(-event.damage, -event.absorbed);
     if (event.absorbed > 0) battle.fx.float(t('float.shield'), head.x, head.y - 30, UI_COLOR.shield, TEXT.small);
     showDamage(battle, head, event);
     if (critImpact(battle, target, event)) await tweener.wait(TUNING.hurt.hitStop);
+    else if (duel) await tweener.wait(TUNING.duel.hit.hitStop);
     else if (after.turnState.crit && event.side === 'team') battle.shake(TUNING.shake.light);
-    if (!sameSwing) await tweener.wait(TUNING.attack.stagger);
+    if (!sameSwing) await tweener.wait(duel && kind !== 'none' ? TUNING.duel.strike.stagger : TUNING.attack.stagger);
     else if (hit.stagger) await tweener.wait(TUNING.attack.areaStagger);
+  }
+
+  private duelKind(event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState): DuelKind {
+    const unit = event.side === 'team' ? after.team.find((u) => u.uid === event.source) : undefined;
+    return duelKindOf(this.content, unit?.unitId, event.side === 'team' ? undefined : this.battle.monsterIdOf(event.source));
+  }
+
+  /** The attacker's move up to the moment of impact: a run in, a shot from its slot, or the standing lunge. */
+  private async swing(source: Actor, target: Actor | undefined, kind: DuelKind, event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState): Promise<void> {
+    const { battle } = this;
+    if (!target || kind === 'none') return source.attack();
+    if (kind === 'ranged') {
+      await source.attack('attack', TUNING.duel.ranged);
+      const unit = after.team.find((u) => u.uid === event.source);
+      await battle.duel.shoot(source, target, unit?.unitId === 'archer', shotColor(unit?.unitId));
+      return;
+    }
+    const big = this.battle.monsterIdOf(event.target) !== undefined && this.content.monsters[this.battle.monsterIdOf(event.target) ?? '']?.traits.includes('boss') === true;
+    await battle.duel.runIn(source, target, kind === 'flyer', big);
+    await source.attack('attack', TUNING.duel.strike);
   }
 }

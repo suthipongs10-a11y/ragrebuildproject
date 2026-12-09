@@ -8,6 +8,7 @@ import { CINDER_TUNING } from './cinderTuning';
 import { REACH_TUNING } from './reachTuning';
 import { LIVING_TUNING } from './livingTuning';
 import { DEPTH_TUNING, SHADOW_TUNING } from './depthTuning';
+import { DUEL_TUNING } from './duelTuning';
 
 /** Every animation timing and feel value lives here (CLAUDE.md §4). Times are milliseconds. */
 export const TUNING = {
@@ -212,6 +213,8 @@ export const TUNING = {
   shadow: SHADOW_TUNING,
   /** Diagonal echelon, perspective scale and haze of the battle lines (see depthTuning.ts). */
   depth: DEPTH_TUNING,
+  /** The duel battle style: run-in, strike, knockback (see duelTuning.ts). */
+  duel: DUEL_TUNING,
 } as const;
 
 let reduceMotionSetting = false;

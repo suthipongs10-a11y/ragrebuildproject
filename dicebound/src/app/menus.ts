@@ -65,6 +65,14 @@ export function settingsRows(ctx: SettingsContext): MenuRow[] {
       },
     },
     {
+      label: t('settings.battle_style'),
+      value: () => t(`settings.battle_style.${s.battleStyle}`),
+      adjust: () => {
+        s.battleStyle = s.battleStyle === 'duel' ? 'classic' : 'duel';
+        ctx.changed('motion');
+      },
+    },
+    {
       label: t('settings.mute_unfocused'),
       value: () => onOff(s.muteWhenUnfocused),
       adjust: () => {

@@ -122,6 +122,7 @@ export class EventPlayer {
   async play(events: GameEvent[], after: RunState): Promise<void> {
     this.items.begin(events);
     for (const event of events) await this.playOne(event, after);
+    await this.combat.settle();
     this.living.settle();
     this.combat.endBatch();
     this.skills.endBatch();
@@ -140,6 +141,8 @@ export class EventPlayer {
 
   private async playOne(event: GameEvent, after: RunState): Promise<void> {
     const { hud, board, battle, tweener } = this;
+    // Duel runs end before any cue that reads where fighters stand.
+    if (event.type !== 'UnitAttacked' && event.type !== 'UnitDied') await this.combat.settle();
     this.landing.react(event);
     if (await this.extras.before(event, after)) return;
     if (await this.paths.play(event, after)) return;

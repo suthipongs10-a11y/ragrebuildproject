@@ -222,5 +222,8 @@
  "status.thorns.name",
  "status.thorns.desc",
  "status.guard.name",
- "status.guard.desc"
+ "status.guard.desc",
+ "settings.battle_style",
+ "settings.battle_style.duel",
+ "settings.battle_style.classic"
 ]

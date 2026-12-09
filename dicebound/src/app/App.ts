@@ -1,6 +1,7 @@
 import type { Application } from 'pixi.js';
 import type { Content } from '../data/content';
 import { setReduceMotion } from '../game/anim/tuning';
+import { setBattleStyle } from '../game/duelMode';
 import type { GameAssets } from '../game/assets';
 import { GameScene } from '../game/GameScene';
 import { MenuView, type MenuRow } from '../game/ui/MenuView';
@@ -107,6 +108,7 @@ export class App {
     const s = this.profile.settings;
     setLocale(resolveLocale(s.language === 'auto' ? this.platform.getLanguage() : s.language));
     setReduceMotion(s.reduceMotion);
+    setBattleStyle(s.battleStyle);
     this.audio.apply(s);
     this.game.setSpeed(s.gameSpeed);
   }

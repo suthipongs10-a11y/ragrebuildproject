@@ -15,6 +15,16 @@ import { RarityAura } from './RarityAura';
 import { SkillGauge } from './SkillGauge';
 import { TauntMark } from './TauntMark';
 import { TierStars } from './TierStars';
+import { HitFlash } from './HitFlash';
+
+/** The beats of a swing (TUNING.attack and the duel variants share this shape). */
+export interface AttackTiming {
+  crouch: number;
+  lunge: number;
+  hold: number;
+  recover: number;
+  lungeDistance: number;
+}
 
 const HP_RADIUS = 3;
 const WHITE = 0xffffff;
@@ -24,6 +34,9 @@ const POSE_FALLBACK: Record<string, string[]> = { special: ['curse', 'ultimate',
 /** A fighter on the battlefield: sprite, pose frames, HP bar and its own little animations. */
 export class Actor extends Container {
   readonly body = new Sprite();
+  private readonly flash = new HitFlash(this.body);
+  /** Run squash (-1..1) of the duel style: wider and flatter on landing, taller in the hop. */
+  private stride = 0;
   private readonly bar = new Graphics();
   private readonly aura = new RarityAura();
   /** Weapon light (and the dev hat try-on) pinned to points of the current frame. */
@@ -261,7 +274,9 @@ export class Actor extends Container {
     if (this.dead) return;
     if (this.looping) this.tickLoop(timeMs);
     const phase = ((timeMs + this.breathSeed) % TUNING.idle.breathPeriod) / TUNING.idle.breathPeriod;
-    this.body.scale.y = this.bodyScale * (1 + TUNING.idle.breathScale * Math.sin(phase * Math.PI * 2));
+    const squash = this.stride * TUNING.duel.run.squash;
+    this.body.scale.y = this.bodyScale * (1 + TUNING.idle.breathScale * Math.sin(phase * Math.PI * 2)) * (1 - squash);
+    this.body.scale.x = this.bodyScale * (1 + squash);
     this.aura.update(timeMs);
     this.gauge?.update(timeMs);
     this.taunt?.update(timeMs);
@@ -290,8 +305,8 @@ export class Actor extends Container {
   }
 
   /** Crouch, lunge forward switching to the attack frame, then spring back. Resolves at the moment of impact. */
-  async attack(pose = 'attack'): Promise<void> {
-    const { crouch, lunge, hold, recover, lungeDistance } = TUNING.attack;
+  async attack(pose = 'attack', timing: AttackTiming = TUNING.attack): Promise<void> {
+    const { crouch, lunge, hold, recover, lungeDistance } = timing;
     await this.tweener.run(crouch, (t) => {
       this.body.x = -this.facing * 8 * t;
     }, easeOut);
@@ -310,18 +325,30 @@ export class Actor extends Container {
   }
 
   /** Hurt frame, tint flash and a small shove backwards. */
-  hurt(): void {
+  hurt(duel = false): void {
     if (this.dead) return;
     this.setPose('hurt');
     this.body.tint = TUNING.hurt.flashTint;
+    const { hit } = TUNING.duel;
+    const knock = duel ? hit.knockback : TUNING.hurt.knockback;
+    if (duel) {
+      this.flash.start(hit.flash);
+      void this.tweener.run(hit.flashMs, (t) => this.flash.fade(hit.flash, t));
+    }
     void this.tweener
-      .run(TUNING.hurt.duration, (t) => {
-        this.body.x = -this.facing * TUNING.hurt.knockback * arc(t);
+      .run(duel ? hit.duration : TUNING.hurt.duration, (t) => {
+        this.body.x = -this.facing * knock * arc(t);
       })
       .then(() => {
         this.body.tint = WHITE;
         if (!this.dead) this.setPose('idle');
       });
+  }
+
+  /** Duel style: hop height (px) and squash (-1..1) while running. */
+  setStride(lift: number, squash: number): void {
+    this.body.y = -lift;
+    this.stride = squash;
   }
 
   /** Share of max HP shown on the bar (0..1). */

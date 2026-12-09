@@ -20,6 +20,8 @@ export interface Settings {
   gameSpeed: number;
   /** Less screen shake and flashing. */
   reduceMotion: boolean;
+  /** Battle choreography on the first map: standing classic or the duel (beta). */
+  battleStyle: 'duel' | 'classic';
   muteWhenUnfocused: boolean;
   windowMode: 'windowed' | 'borderless' | 'fullscreen';
 }
@@ -53,7 +55,7 @@ export interface Profile {
 }
 
 export function defaultSettings(): Settings {
-  return { masterVolume: 0.8, musicVolume: 0.6, sfxVolume: 0.8, language: 'auto', gameSpeed: 1, reduceMotion: false, muteWhenUnfocused: true, windowMode: 'windowed' };
+  return { masterVolume: 0.8, musicVolume: 0.6, sfxVolume: 0.8, language: 'auto', gameSpeed: 1, reduceMotion: false, battleStyle: 'duel', muteWhenUnfocused: true, windowMode: 'windowed' };
 }
 
 export function defaultProfile(): Profile {
