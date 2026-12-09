@@ -36,8 +36,8 @@ export interface PartDef {
 export const KNIGHT_PARTS: Record<PartId, PartDef> = {
   // Shell 240 px wide on both: no correction. Pivot = chin of the helmet, where the gorget takes it.
   head_helmet: { pivot: [0.662, 0.94], scale: 1 },
-  // Same helmet size as the red one; its cheek guard hangs lower, so the neck point sits higher in the box.
-  head_gold: { pivot: [0.39, 0.8], scale: 1 },
+  // Same helmet size as the red one: pivot puts its dome and visor where the red helmet's are (overlay-checked), the neck guard hangs a bit lower.
+  head_gold: { pivot: [0.658, 0.92], scale: 1 },
   // Belt 165 px vs 160, gorget-to-tasset 335 px vs 315 on the sheet.
   torso: { pivot: [0.567, 0.61], scale: [1.14, 1.08] },
   // Hangs from between the shoulder bows; the reference cape flares wider (hem ~465 px from x 225 to 690) than the sheet's 348.
