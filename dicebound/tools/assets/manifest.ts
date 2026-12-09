@@ -25,6 +25,8 @@ export interface ManifestEntry {
   slice: SliceSpec;
   sliceText: string;
   finalSize: FinalSize;
+  /** `native x0.25`: every piece keeps its trimmed size times this factor (cut-out parts keep their relative scale). */
+  nativeScale: number | null;
   finalSizeText: string;
   promptFile: string;
   rawPath: string;
@@ -108,7 +110,14 @@ export function parseSlice(text: string): SliceSpec {
   throw new Error(`Unrecognised slice spec: "${text}"`);
 }
 
+/** `native x0.25 ...` -> 0.25; anything else -> null. */
+export function parseNativeScale(text: string): number | null {
+  const match = /^native x(\d*\.?\d+)/.exec(text);
+  return match ? Number(match[1]) : null;
+}
+
 export function parseFinalSize(text: string): FinalSize {
+  if (parseNativeScale(text) !== null) return null;
   // "~420x110" and "varies" describe a rough native size, not a target to scale to.
   if (/~|varies|—/.test(text)) return null;
   const box = /(\d+)x(\d+)/.exec(text);
@@ -143,6 +152,7 @@ export function readPack(root: string, pack: string): PackListing {
       slice: parseSlice(column(row, 'slice')),
       sliceText: column(row, 'slice'),
       finalSize: parseFinalSize(column(row, 'final_size')),
+      nativeScale: parseNativeScale(column(row, 'final_size')),
       finalSizeText: column(row, 'final_size'),
       promptFile: column(row, 'prompt_file'),
       rawPath: path.join(dir, file),

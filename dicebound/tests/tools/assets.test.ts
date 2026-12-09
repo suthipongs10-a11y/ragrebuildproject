@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCsv, parseFinalSize, parseSlice } from '../../tools/assets/manifest';
+import { parseCsv, parseFinalSize, parseNativeScale, parseSlice } from '../../tools/assets/manifest';
 import { labelComponents, type Raster } from '../../tools/assets/pixels';
 import { sliceAlphaRow, sliceBlackRow, sliceGrid } from '../../tools/assets/slice';
 
@@ -48,6 +48,12 @@ describe('manifest parsing', () => {
     expect(parseFinalSize('1200 wide')).toEqual({ width: 1200, height: null });
     expect(parseFinalSize('per button ~420x110')).toBeNull();
     expect(parseFinalSize('varies')).toBeNull();
+  });
+
+  it('reads a fixed native factor for cut-out parts', () => {
+    expect(parseNativeScale('native x0.25 (parts keep their relative size)')).toBe(0.25);
+    expect(parseFinalSize('native x0.25')).toBeNull();
+    expect(parseNativeScale('256x256 per cell')).toBeNull();
   });
 });
 

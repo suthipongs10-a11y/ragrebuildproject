@@ -1,0 +1,4 @@
+﻿pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+24_knight_rig,R01-knight_rig_ref,ข้อ 1: อัศวินตัวเต็ม ท่ายืนตรง (แบบให้ประกอบ),knight_rig_ref.png,1024x1024,magenta,single image,native x0.25 (same factor as the parts),docs/ART_REQUEST_24.md#1
+24_knight_rig,R02-knight_rig_body,ข้อ 2: ชิ้นส่วนร่างกาย 8 ชิ้น,knight_rig_body.png,1536x1024,magenta,"slice 4x2: knight_rig_head_helmet, knight_rig_torso, knight_rig_cape, knight_rig_fist, knight_rig_upper_arm, knight_rig_forearm, knight_rig_thigh, knight_rig_shin_boot",native x0.25 (parts keep their relative size),docs/ART_REQUEST_24.md#2
+24_knight_rig,R03-knight_rig_gear,ข้อ 3: ของสวมใส่ 6 ชิ้น,knight_rig_gear.png,1536x1024,magenta,"slice 3x2: knight_rig_shield, knight_rig_sword_plain, knight_rig_sword_fine, knight_rig_sword_legend, knight_rig_dagger, knight_rig_head_gold",native x0.25 (parts keep their relative size),docs/ART_REQUEST_24.md#3

@@ -48,6 +48,9 @@
   "menu": [
    "atlases/menu-0.webp"
   ],
+  "knight_rig": [
+   "atlases/knight_rig-0.webp"
+  ],
   "monsters": [
    "atlases/monsters-0.webp",
    "atlases/monsters-1.webp",
@@ -9342,6 +9345,141 @@
    "y": 2,
    "w": 512,
    "h": 475,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_ref": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 2,
+   "y": 2,
+   "w": 149,
+   "h": 198,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_head_helmet": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 502,
+   "y": 2,
+   "w": 90,
+   "h": 67,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_torso": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 385,
+   "y": 2,
+   "w": 54,
+   "h": 79,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_cape": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 153,
+   "y": 2,
+   "w": 87,
+   "h": 119,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_fist": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 829,
+   "y": 2,
+   "w": 18,
+   "h": 19,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_upper_arm": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 745,
+   "y": 2,
+   "w": 33,
+   "h": 39,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_forearm": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 808,
+   "y": 2,
+   "w": 19,
+   "h": 26,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_thigh": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 780,
+   "y": 2,
+   "w": 26,
+   "h": 29,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_shin_boot": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 710,
+   "y": 2,
+   "w": 33,
+   "h": 50,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_shield": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 441,
+   "y": 2,
+   "w": 59,
+   "h": 76,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_sword_plain": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 346,
+   "y": 2,
+   "w": 37,
+   "h": 111,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_sword_fine": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 298,
+   "y": 2,
+   "w": 46,
+   "h": 111,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_sword_legend": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 242,
+   "y": 2,
+   "w": 54,
+   "h": 113,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_dagger": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 686,
+   "y": 2,
+   "w": 22,
+   "h": 55,
+   "anchor": "center",
+   "blend": "normal"
+  },
+  "knight_rig_head_gold": {
+   "atlas": "atlases/knight_rig-0.webp",
+   "x": 594,
+   "y": 2,
+   "w": 90,
+   "h": 66,
    "anchor": "center",
    "blend": "normal"
   },

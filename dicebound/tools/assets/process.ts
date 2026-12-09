@@ -217,6 +217,19 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
         }
         continue;
       }
+      if (entry.nativeScale !== null) {
+        // Cut-out parts: one fixed factor for the whole sheet, no canvas, so parts keep their relative size.
+        const factor = entry.nativeScale;
+        result.scale = factor;
+        result.method += ' (native scale)';
+        for (const piece of pieces) {
+          const id = ids[piece.index] ?? `${entry.baseId}_${piece.index}`;
+          const w = Math.max(1, Math.round(piece.raster.width * factor));
+          const h = Math.max(1, Math.round(piece.raster.height * factor));
+          addFrame(entry.pack, { id, raster: await resizeRaster(piece.raster, w, h, CONFIG.resizeKernel), anchor: 'center', blend, placeholder: false });
+        }
+        continue;
+      }
       const fit = target ? sharedScale(sizes, target.width, target.height ?? target.width) : 1;
       const scale = Math.min(fit, matchedScale(entry, pieces, sliced) ?? fit);
       result.scale = scale;
@@ -243,7 +256,11 @@ async function processSingle(
   let width = source.width;
   let height = source.height;
   let scale = 1;
-  if (target) {
+  if (entry.nativeScale !== null) {
+    scale = entry.nativeScale;
+    width = Math.max(1, Math.round(source.width * scale));
+    height = Math.max(1, Math.round(source.height * scale));
+  } else if (target) {
     const targetH = target.height ?? Math.round((target.width * source.height) / source.width);
     if (alpha) {
       scale = Math.min(1, target.width / source.width, targetH / source.height);
