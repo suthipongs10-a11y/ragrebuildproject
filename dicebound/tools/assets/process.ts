@@ -3,6 +3,7 @@ import { CONFIG } from './config';
 import namesJson from './names.json';
 import { placeInCell, placeOnCanvas, resizeRaster, sharedScale, solidRaster, type Anchor } from './compose';
 import type { ManifestEntry } from './manifest';
+import { placeMatched } from './matched';
 import { alphaStats, keyMagenta, loadRaster, type KeyStats, type Raster } from './pixels';
 import { sliceAlphaRow, sliceBlackRow, sliceBlackRows, sliceGrid, sliceTiles, trimAlpha, type Piece, type SliceResult } from './slice';
 
@@ -34,7 +35,7 @@ export interface EntryResult {
   rawSize: string;
 }
 
-interface Sliced {
+export interface Sliced {
   entry: ManifestEntry;
   pieces: Piece[];
   ids: string[];
@@ -189,6 +190,8 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
     const sizes = group.flatMap((item) => item.pieces.map((p) => p.raster));
     for (const item of group) {
       const { entry, pieces, ids, result } = item;
+      // Edits of another sheet are placed after every sheet has its scale (below).
+      if (entry.matchSheet && pieces.length > 0 && sliced.some((other) => other.entry.baseId === entry.matchSheet)) continue;
       const target = entry.finalSize;
       const black = entry.background === 'black';
       const anchor: Anchor = !black && (entry.slice.kind === 'row' || CONFIG.bottomAnchorGridFiles.includes(entry.file)) ? 'bottom' : 'center';
@@ -241,6 +244,10 @@ export async function processEntries(entries: ManifestEntry[]): Promise<ProcessO
         addFrame(entry.pack, { id, raster, anchor, blend, placeholder: false });
       }
     }
+  }
+  for (const item of sliced) {
+    if (!item.entry.matchSheet || item.pieces.length === 0 || !sliced.some((other) => other.entry.baseId === item.entry.matchSheet)) continue;
+    await placeMatched(item, sliced, (frame) => addFrame(item.entry.pack, frame));
   }
   return { frames, images, results };
 }

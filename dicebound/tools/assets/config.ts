@@ -2,7 +2,7 @@
 export type ResizeKernel = 'nearest' | 'lanczos';
 
 export const CONFIG = {
-  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra', '09_gear_fx', '10_summons_arts', '11_ui_polish', '12_cinderfrost', '13_ebbing_reach', '14_living_board', '15_fortune', '16_paths', '17_ashen_abyss', '18_skill_icons', '19_title', '20_menu', '21_dragon_motion', '22_title_dice', '24_knight_rig', '25_boss_skills', '26_paths_b'] as const,
+  packs: ['01_characters', '02_monsters', '03_icons', '04_ui', '05_effects', '06_spire', '07_spire_extra', '09_gear_fx', '10_summons_arts', '11_ui_polish', '12_cinderfrost', '13_ebbing_reach', '14_living_board', '15_fortune', '16_paths', '17_ashen_abyss', '18_skill_icons', '19_title', '20_menu', '21_dragon_motion', '22_title_dice', '24_knight_rig', '25_boss_skills', '26_paths_b', '27_hand_gear'] as const,
   rawDir: 'raw',
   outDir: 'assets',
   reportPath: 'docs/ASSET_REPORT.md',
