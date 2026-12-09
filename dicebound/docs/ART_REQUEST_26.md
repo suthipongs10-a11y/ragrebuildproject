@@ -212,3 +212,42 @@ Chunky high-detail 16-bit style pixel art, warm storybook fantasy, soft glow, ma
 ```
 Chunky high-detail 16-bit style pixel art, warm storybook fantasy, soft glow, matching the attached style reference. A 4-frame light-effect sheet, 2 rows x 2 columns of equal cells, frames in time order, the effect centred at the same spot in every cell. Frame 1: a curl of cyan wind sweeps in from the left. Frame 2: a glowing arrow rides the wind curl and strikes the centre with a small burst. Frame 3: wind rings spread out from the impact with a few feathers of light. Frame 4: fading wind wisps. Palette sky cyan, pale wind white and soft teal. Light only, pure solid black background, nothing else. No text, letters or numbers.
 ```
+
+---
+
+## สำหรับติดตั้ง (manifest)
+
+บรรทัดที่ต้องใส่ใน `raw/26_paths_b/manifest.csv` (รูปแบบเดียวกับ `raw/16_paths` และ `raw/18_skill_icons`; ไฟล์จริงขึ้นบรรทัดแรกด้วย BOM เหมือนชุดอื่น) แล้วรัน `npm run assets` ตามขั้นตอนใน `docs/HANDOFF.md` โค้ดฝั่งเกมรอ id เหล่านี้อยู่แล้ว ภาพเข้าแล้วสลับเองโดยไม่ต้องแก้โค้ด
+
+```csv
+pack,prompt_id,title_th,save_as,gen_size,background,slice,final_size,prompt_file
+26_paths_b,P01-fx_ult_knight_gate,ข้อ 1: ท่าไม้ตาย Gatewarden ประตูสุดท้าย (6 เฟรม),fx_ult_knight_gate.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_26.md#1
+26_paths_b,P02-fx_ult_knight_thorn,ข้อ 2: ท่าไม้ตาย Thornoath ชดใช้ด้วยหนาม (6 เฟรม),fx_ult_knight_thorn.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_26.md#2
+26_paths_b,P03-fx_ult_warrior_blood,ข้อ 3: ท่าไม้ตาย Bloodroar พายุผ่าจันทร์ (6 เฟรม),fx_ult_warrior_blood.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_26.md#3
+26_paths_b,P04-fx_ult_warrior_fate,ข้อ 4: ท่าไม้ตาย Fateblade พิพากษาหกหน้า (6 เฟรม),fx_ult_warrior_fate.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_26.md#4
+26_paths_b,P05-fx_ult_archer_bramble,ข้อ 5: ท่าไม้ตาย Bramble เก็บเกี่ยวตางู (6 เฟรม),fx_ult_archer_bramble.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_26.md#5
+26_paths_b,P06-fx_ult_archer_gale,ข้อ 6: ท่าไม้ตาย Gale ห่าธนูหกสายลม (6 เฟรม),fx_ult_archer_gale.png,1536x1024,black,slice 3x2,384x384 per frame,docs/ART_REQUEST_26.md#6
+26_paths_b,P07-portrait_knight_cutin,ข้อ 7: ภาพคัตอินอัศวิน,portrait_knight_cutin.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_26.md#7
+26_paths_b,P08-portrait_warrior_cutin,ข้อ 8: ภาพคัตอินนักดาบ,portrait_warrior_cutin.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_26.md#8
+26_paths_b,P09-portrait_archer_cutin,ข้อ 9: ภาพคัตอินนักธนู,portrait_archer_cutin.png,1024x1024,magenta,single image,768x768,docs/ART_REQUEST_26.md#9
+26_paths_b,P10-ui_path_emblems_b,ข้อ 10: ตราประจำสาย 6 แบบ,ui_path_emblems_b.png,1536x1024,magenta,"slice 3x2: path_emblem_gate, path_emblem_thorn, path_emblem_blood, path_emblem_fate, path_emblem_bramble, path_emblem_gale",128x128 each,docs/ART_REQUEST_26.md#10
+26_paths_b,P11-ui_status_icons_paths_b,ข้อ 11: ไอคอนสถานะใหม่ 6 แบบ,ui_status_icons_paths_b.png,1536x1024,magenta,"slice 3x2: status_guard, status_thorns, status_grudge, status_bloodied, status_fate, status_crosswind",128x128 each,docs/ART_REQUEST_26.md#11
+26_paths_b,P12-icons_path_skill_b,ข้อ 12: ไอคอนสกิลสาย 6 แบบ,icons_path_skill_b.png,1536x1024,magenta,"slice 3x2: icon_path_gate_wall, icon_path_bramble_challenge, icon_path_reckless_whirl, icon_path_thread_cutter, icon_path_thornseed_shot, icon_path_featherfall_volley",128x128 each,docs/ART_REQUEST_26.md#12
+26_paths_b,P13-icons_path_trait_b,ข้อ 13: ไอคอนคุณสมบัติสาย 7 แบบ,icons_path_trait_b.png,1536x1024,magenta,"slice 4x2 used 7: icon_trait_watchlight, icon_trait_kindled_guard, icon_trait_grudge_ledger, icon_trait_bloodied_fury, icon_trait_the_sixth_pip, icon_trait_briar_tipped, icon_trait_crosswind",128x128 each,docs/ART_REQUEST_26.md#13
+26_paths_b,P14-icons_path_ultimate_b,ข้อ 14: ไอคอนท่าไม้ตาย 6 แบบ,icons_path_ultimate_b.png,1536x1024,magenta,"slice 3x2: icon_ult_the_last_gate, icon_ult_debt_repaid_in_thorns, icon_ult_moonsplitter_rampage, icon_ult_six_faced_judgment, icon_ult_snake_eyes_harvest, icon_ult_six_winds_barrage",128x128 each,docs/ART_REQUEST_26.md#14
+26_paths_b,P15-fx_path_intercept,ข้อ 15: เอฟเฟกต์ Intercept (4 เฟรม),fx_path_intercept.png,1536x1024,black,slice 2x2,384x384 per frame,docs/ART_REQUEST_26.md#15
+26_paths_b,P16-fx_path_thorns,ข้อ 16: เอฟเฟกต์หนามสะท้อน (4 เฟรม),fx_path_thorns.png,1536x1024,black,slice 2x2,384x384 per frame,docs/ART_REQUEST_26.md#16
+26_paths_b,P17-fx_path_bloom,ข้อ 17: เอฟเฟกต์พิษระเบิดบาน (4 เฟรม),fx_path_bloom.png,1536x1024,black,slice 2x2,384x384 per frame,docs/ART_REQUEST_26.md#17
+26_paths_b,P18-fx_path_fated,ข้อ 18: เอฟเฟกต์ฟันแห่งโชคชะตา (4 เฟรม),fx_path_fated.png,1536x1024,black,slice 2x2,384x384 per frame,docs/ART_REQUEST_26.md#18
+26_paths_b,P19-fx_path_crosswind,ข้อ 19: เอฟเฟกต์ยิงสวนตามลม (4 เฟรม),fx_path_crosswind.png,1536x1024,black,slice 2x2,384x384 per frame,docs/ART_REQUEST_26.md#19
+```
+
+**id ที่โค้ดคาดหวัง (ต้องตรงเป๊ะ)**
+- ท่าไม้ตาย: `fx_ult_<class>_<key>` เฟรม `_0.._5` → `fx_ult_knight_gate`, `fx_ult_knight_thorn`, `fx_ult_warrior_blood`, `fx_ult_warrior_fate`, `fx_ult_archer_bramble`, `fx_ult_archer_gale`
+- คัตอิน: `portrait_knight_cutin`, `portrait_warrior_cutin`, `portrait_archer_cutin`
+- ตรา: `path_emblem_<key>` โดย key = `gate thorn blood fate bramble gale`
+- ไอคอนสถานะ: `status_guard`, `status_thorns`, `status_grudge`, `status_bloodied`, `status_fate`, `status_crosswind`
+- ไอคอนสกิล `icon_path_<skillId>` · คุณสมบัติ `icon_trait_<traitId>` · ท่าไม้ตาย `icon_ult_<ultimateId>` (id ตาม `paths.json`)
+- เอฟเฟกต์เล็ก: `fx_path_intercept_0.._3`, `fx_path_thorns_*`, `fx_path_bloom_*`, `fx_path_fated_*`, `fx_path_crosswind_*`
+
+**ชีตคุณสมบัติ 7 ชิ้น (ข้อ 13) บนกริด 4x2:** ใช้ `slice 4x2 used 7: ...` ตัวตัดชีต (`sliceGrid` ใน `tools/assets/slice.ts`) รองรับจำนวนชิ้นน้อยกว่าช่อง: ต้องมีภาพครบ 7 ช่องแรก (ซ้าย→ขวา บน→ล่าง) ถ้ามีช่องไหนใน 7 ช่องว่างจะรายงานพลาด และถ้ามีภาพหลุดเข้าช่องที่ 8 (ขวาล่าง) ก็รายงานพลาดเช่นกัน ดังนั้นช่องสุดท้ายต้องว่างจริง จำนวนชื่อใน manifest ต้องเท่ากับเลขหลัง `used` (ตรวจตอนอ่าน manifest)
