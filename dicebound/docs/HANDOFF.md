@@ -32,6 +32,7 @@
 | ระบบอื่น | ช่อง 26 แบบ ★1–3 + ซินเนอร์จี · เรลิก 18 · หน้าเต๋าพิเศษ 6 · charm · fate (การ์ดดวง) · wanderers/roamers บนกระดาน · fortune spirits (คอมโบเต๋า แจ็กพอต) · elite + affix · mini-boss · ไอเทม/ของสวมใส่ + หลอม (smelt) · มังกรผู้ช่วย 2 ตัว (`ashmaw`, `moonscale`) + familiars · ช่องอันตราย swamp/curse · retry ประตูสุดท้าย (+20% ATK/HP ต่อครั้ง) · ปุ่ม Next Map หน้าผลรัน |
 | Meta | Bone Chips → ต้นไม้ Bone Chip (`chip_tree.json` 24 โหนด) · ปลดล็อก (`unlocks.json`) · Ascension 0–10 · ระดับ normal/hard/hell · Collection (สมุดสะสม) · tips ตอนรันแรก |
 | โหมดเสริม | **The Spire** (`src/sim/spire/`, ดีไซน์ `docs/SPIRE_DESIGN.md`) |
+| ฉากต่อสู้ | แบบ **Duel** ทุกแมพ (ตัวประชิดวิ่งเข้าตี, อัศวินแบบ rig ชุด 24) · Settings → Battle style สลับเป็น Classic ได้ · ลดการสั่น = Classic เสมอ · โค้ด `game/duelMode.ts`, `views/DuelMoves.ts`, ค่า `anim/duelTuning.ts` · ท่าประจำตัวบอสใช้ภาพชุด 25 (`game/bossskill/`, `anim/bossSkillTuning.ts`) |
 | UI/ภาพ | หน้าเปิดเกมแบบเคลื่อนไหว (แผนที่โลก กล้องเลื่อนผ่านแดน บอสโผล่) · เมนู/ปุ่ม 9-slice สไตล์นิทาน · การ์ดแมพมีภาพ+ตรา · หน้าฮีโร่มีแผงสกิล/สาย/ไอคอน · มังกรกระพือปีก/พ่นไฟหลายเฟรม · EN + TH ครบ |
 | เสียง | SFX 24 ไฟล์ (สร้างด้วย `npm run audio`) · **ยังไม่มีเพลง (BGM)** |
 
@@ -108,7 +109,7 @@ Forge = MCP server (`mcp__Forge__*`, โหลดด้วย ToolSearch `select
    - ชีตมอน/ตัวละครหลายแถวที่ต้องยืนเส้นเดียวกัน → ใส่ใน `bottomAnchorGridFiles` · ชีตแอนิเมชันที่ต้องเล่นอยู่กับที่ (เช่นมังกรบิน) → `cellAnchoredFiles` (เก็บตำแหน่งในช่องไว้ ไม่ trim)
 6. ผูกกับโค้ด/ข้อมูล (เช่น `maps.json` `art.card/emblem/frame`) → ถ่ายภาพหน้าจอดู → check → commit → deploy
 
-สถานะภาพ: ชุด 01–21 ติดตั้งแล้วทั้งหมด (ชุด 17 Ashen pack A ติดตั้งแล้วแต่ยังไม่มีโค้ดใช้ · ชุด 19 แผนที่โลกใช้ในหน้าเปิดเกม · ชุด 21 มังกรเคลื่อนไหว) · ภาพที่ยังต้องขอในอนาคต: Ashen pack B/C (`boss_orrund_portrait` ฯลฯ ดู `docs/ASHEN_ABYSS.md`), `boss_storm_tyrant_intro` (splash บอสแมพลมยังเป็นภาพขาว), ภาพ/ไอคอนสายสกิลของ knight/warrior/archer
+สถานะภาพ: ชุด 22, 24, 25 ติดตั้งแล้วด้วย (25 = เอฟเฟกต์ท่าประจำตัวบอส atlas `boss_skills`) · ชุด 01–21 ติดตั้งแล้วทั้งหมด (ชุด 17 Ashen pack A ติดตั้งแล้วแต่ยังไม่มีโค้ดใช้ · ชุด 19 แผนที่โลกใช้ในหน้าเปิดเกม · ชุด 21 มังกรเคลื่อนไหว) · ภาพที่ยังต้องขอในอนาคต: Ashen pack B/C (`boss_orrund_portrait` ฯลฯ ดู `docs/ASHEN_ABYSS.md`), `boss_storm_tyrant_intro` (splash บอสแมพลมยังเป็นภาพขาว), ภาพ/ไอคอนสายสกิลของ knight/warrior/archer
 
 ---
 
