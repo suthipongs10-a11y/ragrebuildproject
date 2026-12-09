@@ -31,9 +31,11 @@ export class TargetMarks {
   private readonly byBoss = new Map<number, Array<{ uid: number; node: Container }>>();
   private running = false;
 
+  /** `panels`: plates that sit over the battle (the wind indicator); a reticle never rises under one. */
   constructor(
     private readonly battle: BattleView,
     private readonly tweener: Tweener,
+    private readonly panels: () => readonly Container[] = () => [],
   ) {}
 
   show(boss: number, uids: number[]): void {
@@ -77,14 +79,45 @@ export class TargetMarks {
   /** `t`: where the pulse is (0..1). */
   private place(t = 0): void {
     const pulse = prefersReducedMotion() ? 1 : 1 + M.pulseScale * Math.sin(t * Math.PI * 2);
+    const blocked = this.blockedAreas();
     for (const marks of this.byBoss.values()) {
       for (const { uid, node } of marks) {
         const actor = this.battle.actor(uid);
         node.visible = actor !== undefined && !actor.dead;
         if (!actor) continue;
-        node.position.set(actor.x, actor.y - M.lift);
+        node.position.set(actor.x, below(blocked, actor.x, actor.y - M.lift));
         node.scale.set(pulse);
       }
     }
   }
+
+  /** The visible panels' boxes, in the effect layer's space. */
+  private blockedAreas(): Box[] {
+    return this.panels()
+      .filter((panel) => panel.visible)
+      .map((panel) => {
+        const bounds = panel.getBounds();
+        const a = this.battle.fx.toLocal({ x: bounds.minX, y: bounds.minY });
+        const b = this.battle.fx.toLocal({ x: bounds.maxX, y: bounds.maxY });
+        return { x0: a.x, y0: a.y, x1: b.x, y1: b.y };
+      });
+  }
+}
+
+interface Box {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+/** The reticle's height over a hero at `x`, pushed down under any panel it would otherwise slip beneath. */
+function below(blocked: readonly Box[], x: number, y: number): number {
+  const reach = (M.radius + M.tick) * (1 + M.pulseScale);
+  let out = y;
+  for (const box of blocked) {
+    if (x + reach < box.x0 || x - reach > box.x1 || out - reach > box.y1 || out + reach < box.y0) continue;
+    out = box.y1 + reach + M.panelGap;
+  }
+  return out;
 }
