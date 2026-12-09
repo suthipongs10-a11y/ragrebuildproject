@@ -1798,5 +1798,15 @@
   "float.heads": "หัว!",
   "float.tails": "ก้อย!",
   "float.sun": "ตะวัน!",
-  "float.skull": "กะโหลก!"
+  "float.skull": "กะโหลก!",
+  "status.grudge.name": "แค้นสะสม",
+  "status.grudge.desc": "แค้นที่สะสมไว้ ยิ่งซ้อนยิ่งตีแรงขึ้น",
+  "status.bloodied.name": "เลือดเดือด",
+  "status.bloodied.desc": "โทสะที่สะสมจากบาดแผล ยิ่งซ้อนยิ่งตีแรงขึ้น",
+  "status.fate.name": "ลูกเต๋าโชคชะตา",
+  "status.fate.desc": "เต๋าโชว์หน้าปัจจุบัน ถึงหน้าที่หกการตีครั้งต่อไปคือฟันแห่งโชคชะตา",
+  "status.crosswind.name": "ลมสวน",
+  "status.crosswind.desc": "นักธนูเพิ่งยิงสวนมอนที่ทำร้ายเพื่อน",
+  "pathfloat.intercept": "รับแทน!",
+  "pathfloat.bloom": "พิษบาน!"
 }

@@ -254,5 +254,15 @@
  "float.heads",
  "float.tails",
  "float.sun",
- "float.skull"
+ "float.skull",
+ "status.grudge.name",
+ "status.grudge.desc",
+ "status.bloodied.name",
+ "status.bloodied.desc",
+ "status.fate.name",
+ "status.fate.desc",
+ "status.crosswind.name",
+ "status.crosswind.desc",
+ "pathfloat.intercept",
+ "pathfloat.bloom"
 ]

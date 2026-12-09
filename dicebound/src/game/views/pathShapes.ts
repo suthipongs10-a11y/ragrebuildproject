@@ -86,8 +86,73 @@ function arrows(g: Graphics, r: number, color: number): void {
   for (const y of [-0.35, 0.45]) g.poly([0, (y - 0.5) * r, r * 0.7, (y + 0.1) * r, -r * 0.7, (y + 0.1) * r]).fill(color).stroke({ width: r * 0.12, color: DARK });
 }
 
+/** A castle gate: an arch with a lit doorway. */
+function gate(g: Graphics, r: number, color: number): void {
+  g.moveTo(-r * 0.8, r * 0.9).lineTo(-r * 0.8, -r * 0.1).arc(0, -r * 0.1, r * 0.8, Math.PI, 0).lineTo(r * 0.8, r * 0.9).closePath().fill(color).stroke({ width: r * 0.14, color: DARK });
+  g.moveTo(-r * 0.4, r * 0.9).lineTo(-r * 0.4, 0).arc(0, 0, r * 0.4, Math.PI, 0).lineTo(r * 0.4, r * 0.9).closePath().fill(DARK);
+  g.ellipse(0, r * 0.35, r * 0.18, r * 0.3).fill({ color: WHITE, alpha: 0.85 });
+}
+
+/** A ring of sharp thorns. */
+function thorn(g: Graphics, r: number, color: number): void {
+  const spikes = 6;
+  g.circle(0, 0, r * 0.5).stroke({ width: r * 0.34, color: DARK });
+  for (let i = 0; i < spikes; i++) {
+    const a = (i / spikes) * Math.PI * 2;
+    const side = (k: number): number[] => [Math.cos(a + k * 0.3) * r * 0.5, Math.sin(a + k * 0.3) * r * 0.5];
+    g.poly([...side(-1), Math.cos(a + 0.08) * r, Math.sin(a + 0.08) * r, ...side(1)]).fill(color).stroke({ width: r * 0.1, color: DARK });
+  }
+  g.circle(0, 0, r * 0.5).stroke({ width: r * 0.2, color });
+}
+
+/** A beast fang over a crescent. */
+function blood(g: Graphics, r: number, color: number): void {
+  g.circle(0, -r * 0.1, r * 0.8).fill(color).stroke({ width: r * 0.12, color: DARK });
+  g.circle(r * 0.3, -r * 0.2, r * 0.7).fill(DARK);
+  g.poly([-r * 0.45, r * 0.15, r * 0.2, r * 0.15, -r * 0.1, r * 0.95]).fill(WHITE).stroke({ width: r * 0.1, color: DARK });
+}
+
+/** A die face with a single bright pip. */
+function fate(g: Graphics, r: number, color: number): void {
+  g.roundRect(-r * 0.8, -r * 0.8, r * 1.6, r * 1.6, r * 0.28).fill(color).stroke({ width: r * 0.14, color: DARK });
+  for (const [x, y] of [[-0.4, -0.4], [0.4, -0.4], [-0.4, 0], [0.4, 0], [-0.4, 0.4], [0.4, 0.4]] as const) g.circle(x * r, y * r, r * 0.13).fill(DARK);
+  g.moveTo(-r * 0.9, r * 0.9).lineTo(r * 0.9, -r * 0.9).stroke({ width: r * 0.14, color: WHITE, cap: 'round' });
+}
+
+/** A briar leaf with a thorn. */
+function bramble(g: Graphics, r: number, color: number): void {
+  g.moveTo(-r * 0.9, r * 0.8).quadraticCurveTo(-r * 0.9, -r * 0.9, r * 0.9, -r * 0.8).quadraticCurveTo(r * 0.9, r * 0.8, -r * 0.9, r * 0.8).fill(color).stroke({ width: r * 0.14, color: DARK });
+  g.moveTo(-r * 0.7, r * 0.6).lineTo(r * 0.55, -r * 0.55).stroke({ width: r * 0.12, color: DARK, cap: 'round' });
+  g.poly([r * 0.1, r * 0.1, r * 0.55, r * 0.5, r * 0.3, -r * 0.1]).fill(WHITE);
+}
+
+/** Two curling wind lines. */
+function gale(g: Graphics, r: number, color: number): void {
+  for (const y of [-0.4, 0.4]) {
+    g.moveTo(-r * 0.9, y * r).lineTo(r * 0.3, y * r).arc(r * 0.3, (y - 0.3) * r, r * 0.3, Math.PI / 2, -Math.PI * 0.7, true);
+  }
+  g.stroke({ width: r * 0.5, color: DARK, cap: 'round' });
+  for (const y of [-0.4, 0.4]) {
+    g.moveTo(-r * 0.9, y * r).lineTo(r * 0.3, y * r).arc(r * 0.3, (y - 0.3) * r, r * 0.3, Math.PI / 2, -Math.PI * 0.7, true);
+  }
+  g.stroke({ width: r * 0.24, color, cap: 'round' });
+}
+
+/** A flame over a bar: a grudge banked. */
+function grudge(g: Graphics, r: number, color: number): void {
+  g.roundRect(-r * 0.7, r * 0.2, r * 1.4, r * 0.6, r * 0.2).fill(DARK);
+  flame(g, r * 0.75, color);
+}
+
+/** A blood drop. */
+function bloodied(g: Graphics, r: number, color: number): void {
+  g.moveTo(0, -r).bezierCurveTo(r * 0.9, r * 0.1, r * 0.8, r * 0.95, 0, r * 0.95).bezierCurveTo(-r * 0.8, r * 0.95, -r * 0.9, r * 0.1, 0, -r).fill(color).stroke({ width: r * 0.14, color: DARK });
+  g.ellipse(-r * 0.25, r * 0.15, r * 0.12, r * 0.28).fill({ color: WHITE, alpha: 0.8 });
+}
+
 const DRAW: Record<Glyph, (g: Graphics, r: number, color: number) => void> = {
-  fire: flame, scorch: flame, frost: snow, chill: snow, storm: bolt, lantern, sun, frozen, brand, mark: target, vigil: eye, surge: arrows, thorns: target, guard: lantern,
+  fire: flame, scorch: flame, frost: snow, chill: snow, storm: bolt, lantern, sun, frozen, brand, mark: target, vigil: eye, surge: arrows, thorns: thorn, guard: gate,
+  gate, thorn, blood, fate, bramble, gale, grudge, bloodied, crosswind: gale,
 };
 
 /** A white-centred glyph of radius `r` in `color`, centred on the origin: the drawn stand-in for emblems and status icons. */

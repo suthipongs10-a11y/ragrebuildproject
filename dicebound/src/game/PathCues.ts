@@ -2,7 +2,7 @@ import { t } from '../app/i18n';
 import type { Content } from '../data/content';
 import type { PathEvent } from '../sim/pathTypes';
 import type { GameEvent, RunState } from '../sim/types';
-import { pathColor } from './anim/pathArt';
+import { knackArt, pathColor, type KnackKind } from './anim/pathArt';
 import { PATH_TUNING } from './anim/pathTuning';
 import { prefersReducedMotion } from './anim/tuning';
 import type { Tweener } from './anim/tween';
@@ -28,6 +28,9 @@ const LEAP_WIDTH = 10;
 const SKIP_HOLD = 320;
 const VIGIL_HOLD = 700;
 const EMBERS = 4;
+const WHITE = 0xffffff;
+/** Traits whose procs wear a drawn cue of their own, by trait id. */
+const TRAIT_KNACK: Partial<Record<string, KnackKind>> = { the_sixth_pip: 'fated', crosswind: 'crosswind' };
 
 type Of<K extends PathEvent['type']> = Extract<PathEvent, { type: K }>;
 
@@ -131,11 +134,23 @@ export class PathCues {
       case 'PathStatusExpired':
         this.board.row(event.uid)?.set(markOf(event.status), false, true);
         return true;
+      case 'PoisonBloomed': // Bramble's Bloom: the burn drop plus its own flower burst.
+        this.burned(event.uid, event.damage);
+        this.knack('bloom', event.uid, event.uid, 'pathfloat.bloom');
+        return true;
       case 'PathStatusTicked':
       case 'EnemyBurned':
-      case 'PoisonBloomed': // Bramble's Bloom: no cue of its own yet, it reads as a burn so the bar drops.
         this.burned(event.uid, event.damage);
         return true;
+      case 'Intercepted':
+        this.knack('intercept', event.uid, event.uid, 'pathfloat.intercept');
+        return true;
+      case 'PathCounter':
+        this.counter(event);
+        return true;
+      case 'ThornsDamage': // Only a hero wearing the Thornoath status gets the cue; the damage itself is shown elsewhere.
+        if (this.board.row(event.source)?.has('thorns')) this.knack('thorns', event.target, event.target, 'status.thorns.name');
+        return false;
       case 'BrandInverted':
         this.inverted(event);
         return true;
@@ -240,6 +255,36 @@ export class PathCues {
     if (this.clock - (this.lastTrait.get(key) ?? -Q.traitCooldown) < Q.traitCooldown) return;
     this.lastTrait.set(key, this.clock);
     this.pop(event.uid, t(`pathtrait.${event.traitId}.name`), pathColor(this.content, event.pathId));
+    const kind = TRAIT_KNACK[event.traitId];
+    const foe = event.targets[0];
+    if (kind && foe !== undefined) this.knack(kind, foe, foe, null);
+    if (event.traitId === 'crosswind') {
+      const row = this.board.row(event.uid);
+      row?.set('crosswind', true, true);
+      void this.tweener.wait(Q.crosswindHold).then(() => row?.set('crosswind', false, false));
+    }
+  }
+
+  /** A small drawn cue (`fx_path_*`, else a tinted stand-in) on `at`'s actor and, when `word` is given, a short word over `float`. */
+  private knack(kind: KnackKind, at: number, float: number, word: string | null): void {
+    const actor = this.battle.actor(at);
+    if (!actor) return;
+    const k = Q.knack[kind];
+    const color = PATH_TUNING.keyColor[k.key];
+    if (!prefersReducedMotion()) {
+      const art = knackArt((id) => this.battle.assets.has(id), kind);
+      void this.battle.fx.play(art.prefix, actor.x, actor.y - k.lift, art.scale, art.tinted ? color : WHITE);
+    }
+    if (word) this.pop(float, t(word), color);
+  }
+
+  /** Path counters wear the status icons: Intercept pips = guard, rally = grudge / bloodied, the Fate Die = fate. */
+  private counter(event: Of<'PathCounter'>): void {
+    const row = this.board.row(event.uid);
+    if (!row) return;
+    if (event.counter === 'pips') row.set('guard', event.value > 0, true);
+    else if (event.counter === 'fate') row.set('fate', event.value > 0, true);
+    else row.set(PATH_TUNING.keys[event.pathId] === 'blood' ? 'bloodied' : 'grudge', event.value > 0, true);
   }
 
   /** A dice synergy: primed on the board only logs; when it pays, its name floats over the hero in the path colour. */

@@ -1798,5 +1798,15 @@
   "float.heads": "HEADS!",
   "float.tails": "TAILS!",
   "float.sun": "SUN!",
-  "float.skull": "SKULL!"
+  "float.skull": "SKULL!",
+  "status.grudge.name": "Grudge",
+  "status.grudge.desc": "Banked grudge: each stack makes this hero hit harder.",
+  "status.bloodied.name": "Bloodied Rage",
+  "status.bloodied.desc": "Fury stacked from wounds: each stack makes this hero hit harder.",
+  "status.fate.name": "Fate Die",
+  "status.fate.desc": "The die shows its face; the sixth face makes the next hit a Fated Strike.",
+  "status.crosswind.name": "Crosswind",
+  "status.crosswind.desc": "This archer just shot back at the monster that hurt an ally.",
+  "pathfloat.intercept": "Intercept!",
+  "pathfloat.bloom": "Bloom!"
 }
