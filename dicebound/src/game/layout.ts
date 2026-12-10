@@ -10,6 +10,8 @@ export const LAYOUT = {
   hpBar: { width: 84, height: 9, offsetY: 14, bossWidth: 260 },
   die: { size: 190 },
   banner: { y: 300 },
+  /** The BOSS! word sits over the middle of the battle (not across the board seam, where map panels sit). */
+  bossBanner: { x: 1348, y: 360 },
   panelPad: 18,
 } as const;
 

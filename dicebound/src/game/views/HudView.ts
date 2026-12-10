@@ -251,8 +251,11 @@ export class HudView extends Container {
   }
 
   /** A big word across the screen: slams in, holds, fades. */
-  async banner(id: string, hold: number = TUNING.banner.hold): Promise<void> {
+  async banner(id: string, hold: number = TUNING.banner.hold, at: { x: number; y: number } = { x: DESIGN_WIDTH / 2, y: LAYOUT.banner.y }): Promise<void> {
     const sprite = this.bannerSprite;
+    sprite.position.set(at.x, at.y);
+    // Map panels (wind, tide, bells) are added to the HUD after it: bring the banner back on top so none covers it.
+    this.addChild(sprite);
     sprite.texture = this.assets.frame(id);
     sprite.visible = true;
     await this.tweener.run(TUNING.banner.in, (v) => {
@@ -290,6 +293,8 @@ export class HudView extends Container {
   /** End of run: dim the scene and leave the result on screen. */
   showResult(id: string): void {
     this.dim.visible = true;
+    this.addChild(this.dim, this.bannerSprite);
+    this.bannerSprite.position.set(DESIGN_WIDTH / 2, LAYOUT.banner.y);
     this.bannerSprite.texture = this.assets.frame(id);
     this.bannerSprite.alpha = 1;
     this.bannerSprite.scale.set(BANNER_SCALE);

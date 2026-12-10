@@ -19,7 +19,7 @@ import { StrikeCues } from './StrikeCues';
 import { PathCues } from './PathCues';
 import { BossSkillCues } from './bossskill/BossSkillCues';
 import { ExtraEvents } from './ExtraEvents';
-import { TEXT } from './layout';
+import { LAYOUT, TEXT } from './layout';
 import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
@@ -219,7 +219,7 @@ export class EventPlayer {
         hud.log(t(event.kind === 'boss' ? 'log.gate_boss' : 'log.gate_elite', { name }));
         if (event.kind === 'boss' && lead) {
           await this.extras.bossIntro(lead.monsterId, this.helpers.cutIn, after);
-          void hud.banner('banner_boss');
+          void hud.banner('banner_boss', undefined, LAYOUT.bossBanner);
         }
         await battle.spawnEnemies(event.enemies);
         return;
