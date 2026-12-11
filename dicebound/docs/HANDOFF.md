@@ -34,11 +34,11 @@
 | โหมดเสริม | **The Spire** (`src/sim/spire/`, ดีไซน์ `docs/SPIRE_DESIGN.md`) |
 | ฉากต่อสู้ | แบบ **Duel** ทุกแมพ (ตัวประชิดวิ่งเข้าตี, อัศวินแบบ rig ชุด 24) · Settings → Battle style สลับเป็น Classic ได้ · ลดการสั่น = Classic เสมอ · โค้ด `game/duelMode.ts`, `views/DuelMoves.ts`, ค่า `anim/duelTuning.ts` · ท่าประจำตัวบอสใช้ภาพชุด 25 (`game/bossskill/`, `anim/bossSkillTuning.ts`) |
 | UI/ภาพ | หน้าเปิดเกมแบบเคลื่อนไหว (แผนที่โลก กล้องเลื่อนผ่านแดน บอสโผล่) · เมนู/ปุ่ม 9-slice สไตล์นิทาน · การ์ดแมพมีภาพ+ตรา · หน้าฮีโร่มีแผงสกิล/สาย/ไอคอน · มังกรกระพือปีก/พ่นไฟหลายเฟรม · EN + TH ครบ |
-| เสียง | SFX 24 ไฟล์ (สร้างด้วย `npm run audio`) · **ยังไม่มีเพลง (BGM)** |
+| เสียง | **เพลง 16 + SFX 35 จาก OpenGameArt** (licence ใน `docs/LICENSES.md`, รายไฟล์ `docs/AUDIO_SOURCES.md`) · ต้นฉบับ `raw/audio/` (gitignored) โหลดคืนด้วย `npm run audio:fetch` → `npm run audio:build` (ตั้งค่าใน `tools/audio/sources.json`) · เพลงเล่นผ่าน `app/music.ts` (loop ด้วยจุดวนในไฟล์, crossfade) เลือกเพลงที่ `app/musicDirector.ts` + `app/audioTuning.ts` · SFX สังเคราะห์เดิม (`npm run audio`) เป็นตัวสำรอง · แพ็กที่ต้องโหลดมือ `docs/AUDIO_TO_DOWNLOAD.md` |
 
 ### ยังไม่มี (สำคัญ)
 - Steam integration (M7): SteamPlatform, achievements (`achievements.json` ยังไม่มี), cloud save, demo build `DEMO=1`
-- เพลงประกอบ · รอบประจำวัน (daily seed) · บทพูดตัวละคร/เนื้อเรื่อง · ปุ่มตัดทิ้ง/ล็อกตัวเลือกรางวัล
+- รอบประจำวัน (daily seed) · บทพูดตัวละคร/เนื้อเรื่อง · ปุ่มตัดทิ้ง/ล็อกตัวเลือกรางวัล
 
 ---
 

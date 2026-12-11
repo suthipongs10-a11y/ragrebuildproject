@@ -68,7 +68,7 @@ export function loadSources(): Sources {
   return sources;
 }
 
-/** raw/audio/<kind>/<pack>/<file>: music sources are big and git-ignored (fetched again on demand), sound effects are committed. */
+/** raw/audio/<kind>/<pack>/<file>: git-ignored (~56 MB), fetched again on demand by `npm run audio:fetch`. */
 export function rawPath(pack: Pack, file: string): string {
   return `${ROOT}raw/audio/${pack.kind}/${pack.id}/${file}`;
 }
