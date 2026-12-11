@@ -14,6 +14,7 @@ import { CharmOffer } from '../ui/charms/CharmOffer';
 import { BattleView } from '../views/BattleView';
 import { BoardView } from '../views/BoardView';
 import { HudView } from '../views/HudView';
+import { sfx } from '../sfx/sfx';
 
 /**
  * The game screen without its controls: the same board, battle panel, HUD and EventPlayer the GameScene builds, so
@@ -39,7 +40,8 @@ export class LabStage extends Container {
     this.battle.position.set(LAYOUT.battle.x, LAYOUT.battle.y);
     this.hud = new HudView(content, assets, this.tweener, none);
     const charms = { bar: new CharmBar(content, assets, this.tweener), offer: new CharmOffer(content, assets, this.tweener) };
-    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, none, charms);
+    // Sounds go through the same sink as the game's (the lab page installs its player there).
+    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id, rate) => sfx(id, { rate }), charms);
     this.addChild(this.battle, this.board, this.hud, charms.bar, charms.offer, this.player.spiritStage, this.player.dragonCutIn, this.player.pathCutIn);
   }
 

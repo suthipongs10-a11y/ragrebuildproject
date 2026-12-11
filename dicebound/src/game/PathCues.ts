@@ -16,6 +16,8 @@ import type { BoardView } from './views/BoardView';
 import type { HudView } from './views/HudView';
 import { markOf, PathBoard } from './views/PathBoard';
 import { SkillBanner } from './views/SkillBanner';
+import { SFX } from './anim/sfxTuning';
+import { sfx } from './sfx/sfx';
 
 const Q = PATH_TUNING.cue;
 const HEAD = 150;
@@ -56,7 +58,7 @@ export class PathCues {
     private readonly hud: HudView,
     private readonly cue: (id: string, rate?: number) => void,
   ) {
-    this.ultimate = new UltimateCues(content, tweener, battle, hud, cue);
+    this.ultimate = new UltimateCues(content, tweener, battle, hud);
     this.board = new PathBoard(content, tweener, battle);
     this.kit = new FxKit(battle, tweener);
     this.banner = new SkillBanner(tweener, LAYOUT.board.size / 2);
@@ -132,13 +134,16 @@ export class PathCues {
         return true;
       case 'PoisonBloomed': // Bramble's Bloom: the burn drop plus its own flower burst.
         this.burned(event.uid, event.damage);
+        sfx(SFX.status.bloom);
         this.knack('bloom', event.uid, event.uid, 'pathfloat.bloom');
         return true;
       case 'PathStatusTicked':
       case 'EnemyBurned':
+        sfx(SFX.status.burn);
         this.burned(event.uid, event.damage);
         return true;
       case 'Intercepted':
+        sfx(SFX.status.intercept);
         this.knack('intercept', event.uid, event.uid, 'pathfloat.intercept');
         return true;
       case 'PathCounter':
@@ -151,10 +156,12 @@ export class PathCues {
         this.inverted(event);
         return true;
       case 'FrozenSkipped':
+        sfx(SFX.status.freeze);
         this.pop(event.uid, t('pathfloat.skip'), PATH_TUNING.statusColor.frozen, Q.bigSize);
         await this.tweener.wait(SKIP_HOLD);
         return true;
       case 'ChargeDrained':
+        sfx(SFX.status.drain);
         this.pop(event.uid, t('pathfloat.drain', { n: event.before - event.after }), PATH_TUNING.statusColor.chill);
         return true;
       case 'VigilCast':
@@ -213,6 +220,7 @@ export class PathCues {
   private applied(event: Of<'PathStatusApplied'>): void {
     const name = markOf(event.status);
     this.board.row(event.uid)?.set(name, true, true);
+    sfx(SFX.status[name]);
     this.pop(event.uid, t(`status.${name}.name`), PATH_TUNING.statusColor[name]);
     const from = event.from === undefined ? undefined : this.battle.actor(event.from);
     const to = this.battle.actor(event.uid);
@@ -235,12 +243,13 @@ export class PathCues {
     if (!actor) return;
     if (event.damage > 0) actor.changeHp(-event.damage);
     this.pop(event.uid, `${t('status.brand.name')} ${event.damage}`, PATH_TUNING.statusColor.brand, Q.size);
-    this.cue('hit');
+    sfx(SFX.status.brand);
   }
 
   private async vigil(event: Of<'VigilCast'>): Promise<void> {
     const row = this.board.row(event.uid);
     row?.set('vigil', true, true);
+    sfx(SFX.status.vigil);
     this.pop(event.uid, t('path.vigil'), PATH_TUNING.statusColor.vigil, Q.bigSize);
     void this.tweener.wait(VIGIL_HOLD).then(() => row?.set('vigil', false, false));
   }
@@ -253,7 +262,10 @@ export class PathCues {
     this.pop(event.uid, t(`pathtrait.${event.traitId}.name`), pathColor(this.content, event.pathId));
     const kind = TRAIT_KNACK[event.traitId];
     const foe = event.targets[0];
-    if (kind && foe !== undefined) this.knack(kind, foe, foe, null);
+    if (kind && foe !== undefined) {
+      sfx(SFX.status[kind]);
+      this.knack(kind, foe, foe, null);
+    }
     if (event.traitId === 'crosswind') {
       const row = this.board.row(event.uid);
       row?.set('crosswind', true, true);

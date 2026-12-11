@@ -38,6 +38,8 @@ const sfxSchema = z.object({
   /** Seconds into the source where the sound starts (after silence trimming when absent). */
   start: z.number().min(0).optional(),
   length: z.number().positive().optional(),
+  /** "peak": start just before the loudest moment instead of the first sound (a blow with a long wind-up in the file). */
+  align: z.literal('peak').optional(),
   fadeOut: z.number().positive().optional(),
   gainDb: z.number().optional(),
   /** A short piece of music (fanfare / sting): levelled like music and ducks the soundtrack. */

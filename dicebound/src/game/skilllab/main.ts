@@ -18,6 +18,8 @@ import { SkillLab } from './SkillLab';
 import { button, el, press } from './labDom';
 import { wireHandGear, type HandGearApi } from './handGearPanel';
 import { installErrorBanner, showProblem } from './labErrors';
+import { wireLabSound } from './labSound';
+import type { AudioService } from '../../app/audio';
 
 type View = 'full' | 'battle' | 'hero';
 
@@ -33,6 +35,8 @@ interface LabApi {
   ready: boolean;
   /** The hand-gear section (pack 27): dress the team, pose one hero, run it in. */
   handGear: HandGearApi;
+  /** The game's sound player (its recent() log is what the Sound log line shows). */
+  audio: AudioService;
 }
 
 async function boot(): Promise<void> {
@@ -57,12 +61,15 @@ async function boot(): Promise<void> {
   } catch (error) {
     throw new Error(`The graphics (WebGL) could not start: ${String(error)}. Enable hardware acceleration in the browser settings, or try another browser.`, { cause: error });
   }
+  const audio = wireLabSound(el('sound'), el('soundlog'), import.meta.env.BASE_URL);
   const host = el('stage');
   host.appendChild(pixi.canvas);
   // One stage per lab; an interrupted action gets a fresh one (the old is dropped, see SkillLab.reset).
   const makeStage = (old: LabStage | null): LabStage => {
     const next = new LabStage(content, assets);
     if (old) {
+      // An interrupted action takes its sounds with it.
+      audio.stopAll();
       next.tweener.speed = old.tweener.speed;
       old.removeFromParent();
     }
@@ -82,7 +89,7 @@ async function boot(): Promise<void> {
     const { width, height } = pixi.renderer;
     const wide = matchMedia('(min-aspect-ratio: 5/4)').matches;
     const status = el('status');
-    const room = window.innerHeight - status.offsetHeight - parseFloat(getComputedStyle(status).marginTop) - parseFloat(getComputedStyle(status).marginBottom) - SKILL_LAB.statusGap;
+    const room = window.innerHeight - status.offsetHeight - parseFloat(getComputedStyle(status).marginTop) - parseFloat(getComputedStyle(status).marginBottom) - SKILL_LAB.statusGap - el('soundlog').offsetHeight;
     const maxH = wide ? Math.max(200, room) : window.innerHeight * SKILL_LAB.portraitMaxH;
     const scale = Math.min(host.clientWidth / width, maxH / height);
     pixi.canvas.style.width = `${Math.floor(width * scale)}px`;
@@ -172,7 +179,7 @@ async function boot(): Promise<void> {
   };
 
   const pick = (pathId: string): void => choose(pathId, pathButtons[(SKILL_LAB.order as readonly string[]).indexOf(pathId)] ?? null);
-  const api: LabApi = { lab, get stage() { return lab.stage; }, setView, choose: pick, manual: false, ready: true, step: (ms) => lab.stage.update(ms), handGear };
+  const api: LabApi = { lab, get stage() { return lab.stage; }, setView, choose: pick, manual: false, ready: true, step: (ms) => lab.stage.update(ms), handGear, audio };
   // The lab's clock does not depend on focus or visibility. If the browser stops calling the frame callback (a
   // background tab, a throttled window), a timer keeps the animations (and so the actions) moving.
   let lastFrame = performance.now();

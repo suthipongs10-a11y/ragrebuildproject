@@ -4,6 +4,8 @@ import { arc, easeIn, easeOut, type Tweener } from '../anim/tween';
 import type { GameAssets } from '../assets';
 import type { Actor } from './Actor';
 import type { FxLayer } from './FxLayer';
+import { SFX } from '../anim/sfxTuning';
+import { sfx } from '../sfx/sfx';
 
 const D = TUNING.dragons;
 const M = D.motion;
@@ -110,6 +112,8 @@ export class DragonMoves {
       flame.texture = frames[0] as Texture;
       flame.visible = true;
       this.fx.addChild(flame);
+      // The roar of the flame starts with its first frame.
+      sfx(SFX.dragonBreath);
       if (!prefersReducedMotion()) shake(b.shake);
       const total = frames.length * b.frameMs;
       await this.tweener.run(total, (t) => {

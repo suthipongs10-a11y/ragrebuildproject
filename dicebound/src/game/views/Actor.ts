@@ -307,14 +307,18 @@ export class Actor extends Container {
     this.shadow?.sync();
   }
 
-  /** Crouch, lunge forward switching to the attack frame, then spring back. Resolves at the moment of impact. */
-  async attack(pose = 'attack', timing: AttackTiming = TUNING.attack): Promise<void> {
+  /**
+   * Crouch, lunge forward switching to the attack frame, then spring back. Resolves at the moment of impact.
+   * `onLunge` runs as the lunge starts (the swing's sound), after the crouch.
+   */
+  async attack(pose = 'attack', timing: AttackTiming = TUNING.attack, onLunge?: () => void): Promise<void> {
     const { crouch, lunge, hold, recover, lungeDistance } = timing;
     this.rig.play('attack', 0, timing);
     await this.tweener.run(crouch, (t) => {
       this.body.x = -this.facing * 8 * t;
     }, easeOut);
     this.setPose(pose);
+    onLunge?.();
     await this.tweener.run(lunge, (t) => {
       this.body.x = this.facing * (-8 + (lungeDistance + 8) * t);
     }, easeIn);

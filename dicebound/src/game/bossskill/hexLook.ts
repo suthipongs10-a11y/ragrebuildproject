@@ -4,6 +4,8 @@ import { arc, backOut, easeInOut } from '../anim/tween';
 import { shape } from '../skillfx/kit';
 import type { Actor } from '../views/Actor';
 import { animate, artSequence, fxSprite, hasArt, type LookCtx } from './stage';
+import { SFX } from '../anim/sfxTuning';
+import { sfx } from '../sfx/sfx';
 
 const H = T.hex;
 
@@ -48,11 +50,14 @@ export async function hexLook(c: LookCtx): Promise<void> {
   // The drawn pot is centred on its body; the art stands on its bottom edge.
   const baseY = art.length > 0 ? groundY : groundY - H.size * 0.45;
   pot.alpha = 0;
+  sfx(SFX.signature.cauldron);
   await c.tweener.run(H.rise / 2, (t) => {
     pot.alpha = t;
     pot.position.set(x, baseY + (1 - t) * H.rise * 0.2);
   }, backOut);
   if (art.length === 0) void c.kit.fx(FB.bubbles, x, groundY - H.size * 0.6, 0.8);
+  // The brew bubbles a few times while it boils.
+  for (let i = 0; i < SFX.bubbles; i++) void c.tweener.wait((H.bubble * i) / SFX.bubbles).then(() => sfx(SFX.signature.bubble));
   if (art.length > 0) await animate(c, pot as Sprite, art, H.frameMs, H.bubble);
   else await c.tweener.wait(H.bubble);
   const skulls = artSequence(assets, ART.skulls);
@@ -66,6 +71,7 @@ export async function hexLook(c: LookCtx): Promise<void> {
 /** One hex flies an arc from the pot into `actor` and bursts into poison there. */
 async function fly(c: LookCtx, actor: Actor, x: number, y: number, frames: Sprite['texture'][]): Promise<void> {
   const node = frames.length > 0 ? fxSprite(c, frames[0] as Sprite['texture'], 'add') : c.kit.add(wispShape());
+  sfx(SFX.signature.hexFly);
   if (frames.length > 0) node.scale.set(H.skullScale);
   // The new skulls face right; they fly left toward the team.
   if (frames.length > 0) node.scale.x = -H.skullScale;
@@ -77,5 +83,6 @@ async function fly(c: LookCtx, actor: Actor, x: number, y: number, frames: Sprit
   if (frames.length > 0) await animate(c, node as Sprite, frames, T.inferno.frameMs, H.skullFlight, flight);
   else await c.tweener.run(H.skullFlight, flight, easeInOut);
   c.kit.drop(node);
+  sfx(SFX.signature.hexBurst);
   void c.kit.fx(FB.skulls, toX, toY, H.skullScale * 1.4);
 }

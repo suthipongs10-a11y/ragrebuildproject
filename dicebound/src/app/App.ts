@@ -87,7 +87,6 @@ export class App {
   private createGame(): GameScene {
     const game = new GameScene(this.content, this.assets, {
       onEvents: (events, state) => {
-        this.audio.playEvents(events, state);
         if (recordSeen(this.profile, events, state.board.map((tile) => tile.tileId))) void this.save.saveProfile(this.profile);
       },
       onStable: (state) => {
@@ -98,7 +97,7 @@ export class App {
         this.maybeShowTip(state);
       },
       onEnded: (state) => this.finishRun(state),
-      onCue: (id, rate) => this.audio.play(id, rate),
+      onCue: (id, opts) => this.audio.play(id, opts),
       onShown: (event, state) => this.music.shown(event, state),
       onSpeed: (speed) => {
         this.profile.settings.gameSpeed = speed;

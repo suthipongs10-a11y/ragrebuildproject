@@ -19,6 +19,8 @@ import { coinLook, diceLook, wheelLook } from './luckLooks';
 import type { LookCtx } from './stage';
 import { columnLook, grinderLook, infernoLook, rockfallLook } from './strikeLooks';
 import { TargetMarks } from './TargetMarks';
+import { SFX } from '../anim/sfxTuning';
+import { sfx } from '../sfx/sfx';
 
 /** The look of each signature move as it lands, by signature id; dice, coin and wheel show their luck on BossRolled. */
 const CAST_LOOKS: Record<string, (c: LookCtx) => Promise<void>> = {
@@ -110,6 +112,7 @@ export class BossSkillCues {
     const actor = this.battle.actor(event.uid);
     const move = t(`signature.${event.move ?? ''}.name`);
     actor?.setPose('windup');
+    sfx(SFX.windup);
     const head = this.combat.headOf(event.uid);
     this.battle.fx.float(t('float.warning'), head.x, head.y, UI_COLOR.warn, TEXT.big);
     this.battle.fx.float(move, nameX(move, head.x), head.y - T.windup.nameLift, UI_COLOR.gold, T.windup.nameSize, true);
@@ -149,7 +152,7 @@ export class BossSkillCues {
     this.marks.clear(event.uid);
     const look = CAST_LOOKS[move];
     if (c && look) await look(c);
-    else if (c) await c.boss.attack('special');
+    else if (c) await c.boss.attack('special', undefined, () => sfx(SFX.signature.heave, { gain: SFX.layerGain }));
     // The hits that follow belong to the move just shown: no swing of their own.
     this.combat.beginSwing(event.uid);
   }

@@ -5,6 +5,11 @@ import { easeIn, easeOut, linear } from '../anim/tween';
 import { shape } from '../skillfx/kit';
 import type { Actor } from '../views/Actor';
 import { animate, artSequence, fxSprite, hasArt, type LookCtx } from './stage';
+import { SFX } from '../anim/sfxTuning';
+import { sfx } from '../sfx/sfx';
+
+/** The boss's grunt as it heaves into its move (the lunge of its special pose). */
+const heave = (): void => sfx(SFX.signature.heave, { gain: SFX.layerGain });
 
 /** A rough sandstone boulder, for Rockfall until its art exists. */
 function rockShape(variant: number): Graphics {
@@ -42,6 +47,7 @@ async function dropRock(c: LookCtx, actor: Actor, i: number): Promise<void> {
     rock.rotation = spin * t;
   }, easeIn);
   c.kit.drop(rock);
+  sfx(SFX.signature.rockLand);
   const dust = artSequence(assets, ART.rockDust);
   if (dust.length > 0) void c.battle.fx.playFrames(dust, actor.x, actor.y - R.dustArtLift, R.dustArtScale, undefined, undefined, 'normal');
   else void c.kit.fx(FB.rockDust, actor.x, actor.y - R.dustLift, R.dustScale);
@@ -50,7 +56,7 @@ async function dropRock(c: LookCtx, actor: Actor, i: number): Promise<void> {
 
 /** Rockfall: the golem heaves, then a boulder per marked hero, one after another. */
 export async function rockfallLook(c: LookCtx): Promise<void> {
-  await c.boss.attack('special');
+  await c.boss.attack('special', undefined, heave);
   await Promise.all(c.targets.map((actor, i) => c.tweener.wait(i * T.rockfall.stagger).then(() => dropRock(c, actor, i))));
   await c.tweener.wait(T.rockfall.hold);
 }
@@ -58,7 +64,7 @@ export async function rockfallLook(c: LookCtx): Promise<void> {
 /** Lightning Column: a pillar of lightning on each marked hero, back to front, with a pale flash. */
 export async function columnLook(c: LookCtx): Promise<void> {
   const C = T.column;
-  await c.boss.attack('special');
+  await c.boss.attack('special', undefined, heave);
   const art = artSequence(c.battle.assets, ART.column);
   const strike = async (actor: Actor): Promise<void> => {
     if (art.length > 0) {
@@ -84,6 +90,7 @@ export async function columnLook(c: LookCtx): Promise<void> {
   const strikes = order.map((actor, i) => c.tweener.wait(i * C.stagger).then(() => {
     if (!prefersReducedMotion()) c.kit.flashScreen(C.flash, C.flashAlpha, C.flashMs);
     c.kit.shake(C.shake);
+    sfx(SFX.signature.column);
     return strike(actor);
   }));
   await Promise.all(strikes);
@@ -109,7 +116,7 @@ function gearShape(): Graphics {
 export async function grinderLook(c: LookCtx): Promise<void> {
   const G = T.grinder;
   const assets = c.battle.assets;
-  await c.boss.attack('special');
+  await c.boss.attack('special', undefined, heave);
   const last = c.targets[c.targets.length - 1];
   if (!last) return;
   let gear: Sprite | Graphics;
@@ -123,12 +130,14 @@ export async function grinderLook(c: LookCtx): Promise<void> {
   gear.position.set(from, y);
   const sparks = artSequence(assets, ART.sparks);
   const hit = new Set<Actor>();
+  sfx(SFX.signature.gearRoll);
   await c.tweener.run(G.roll, (t) => {
     gear.x = from + (to - from) * t;
     gear.rotation = -G.turns * Math.PI * 2 * t;
     for (const actor of c.targets) {
       if (hit.has(actor) || gear.x > actor.x) continue;
       hit.add(actor);
+      sfx(SFX.signature.grind);
       if (sparks.length > 0) void c.battle.fx.playFrames(sparks, actor.x, y, G.sparksScale);
       else void c.kit.fx(FB.sparks, actor.x, y, G.sparksScale);
       c.kit.shake(T.shake.light);
@@ -143,7 +152,7 @@ export async function grinderLook(c: LookCtx): Promise<void> {
 export async function infernoLook(c: LookCtx): Promise<void> {
   const I = T.inferno;
   const assets = c.battle.assets;
-  await c.boss.attack('special');
+  await c.boss.attack('special', undefined, heave);
   const back = c.targets[c.targets.length - 1];
   if (!back) return;
   const mouthX = c.boss.x + I.mouthDx;
@@ -167,12 +176,14 @@ export async function infernoLook(c: LookCtx): Promise<void> {
   const sx = (length / width) * (hasStream ? 1 : -1);
   const sy = (hasStream ? I.artHeight : I.height) * Math.abs(sx);
   const lit = new Set<Actor>();
+  sfx(SFX.signature.breath);
   await animate(c, sprite, frames, I.frameMs, I.grow, (t) => {
     sprite.scale.set(sx * easeOut(t), sy);
     const reach = mouthX - dx * easeOut(t);
     for (const actor of c.targets) {
       if (lit.has(actor) || actor.x < reach) continue;
       lit.add(actor);
+      sfx(SFX.signature.catchFire);
       void c.kit.fx(FB.infernoHit, actor.x, actor.y - I.heroLift, I.stepScale);
     }
   });

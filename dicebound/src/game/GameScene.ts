@@ -33,20 +33,21 @@ import { ChoiceOverlay } from './views/ChoiceOverlay';
 import { ControlsView } from './views/ControlsView';
 import { PathChoiceView } from './views/PathChoiceView';
 import { HudView } from './views/HudView';
+import { setSfxSink, sfx, type SfxPlay } from './sfx/sfx';
 
 const SPEED_WIDTH = 190;
 const SPEED_HEIGHT = 56;
 
 /** What the surrounding app wants to hear about: it owns saving, sound, the profile and the menus. */
 export interface GameHooks {
-  /** Every batch of events, as soon as the sim produced it (before the animation). */
+  /** Every batch of events, as soon as the sim produced it (before the animation; sounds come from the views, not from here). */
   onEvents(events: GameEvent[], state: RunState): void;
   /** The animation finished and the game waits for the player. */
   onStable(state: RunState): void;
   onEnded(state: RunState): void;
   onSpeed(speed: number): void;
-  /** A sound the animation wants at this exact moment (an audio id), optionally at a playback rate (pitch). */
-  onCue(id: string, rate?: number): void;
+  /** A sound the animation wants at this exact moment (an audio id), optionally at a playback rate (pitch) and gain. */
+  onCue(id: string, opts?: SfxPlay): void;
   /** One event of a batch is being shown now (music changes keyed to the moment a fight starts or the run ends). */
   onShown?(event: GameEvent, state: RunState): void;
 }
@@ -100,7 +101,9 @@ export class GameScene extends Container {
     this.charmOffer = new CharmOffer(content, assets, this.tweener);
     this.nudge = new NudgeDock(content, assets, this.board, (action) => void this.tryAction(action));
     this.controls.addChild(this.nudge);
-    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id, rate) => this.hooks.onCue(id, rate), { bar: this.charmBar, offer: this.charmOffer });
+    // Every sound of the board and the fight is played by the views through this one sink (src/game/sfx/sfx.ts).
+    setSfxSink((id, opts) => this.hooks.onCue(id, opts));
+    this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id, rate) => sfx(id, { rate }), { bar: this.charmBar, offer: this.charmOffer });
     this.player.onShown = (event, state) => this.hooks.onShown?.(event, state);
     this.hud.die.onBeg = (pulse) => this.controls.pulsePrimary(pulse);
 

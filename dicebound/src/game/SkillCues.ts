@@ -17,6 +17,9 @@ import type { HudView } from './views/HudView';
 import { SkillBanner } from './views/SkillBanner';
 import { SkillCallout } from './views/SkillCallout';
 import { LAYOUT } from './layout';
+import { SFX } from './anim/sfxTuning';
+import { castSound, impactSounds } from './sfx/combatSounds';
+import { sfx } from './sfx/sfx';
 
 const S = TUNING.skill;
 const HEAD_OFFSET = 150;
@@ -24,8 +27,6 @@ const BOSS_HEAD_OFFSET = 300;
 const WHITE = 0xffffff;
 const SEED_MUL = 7919;
 const COUNT_CAP = 2;
-/** Audio ids (assets/audio/audio.json; missing ones fall back per src/app/audioTuning.ts). */
-const CAST_SOUND = { normal: 'skill_cast', legendary: 'six', mythic: 'ultimate' } as const;
 /** Events that end the cast the plain-hit visuals were replaced for. */
 const ENDS_CAST = new Set(['RoundStarted', 'BossWindup', 'BossSpecial', 'WaveSpawned', 'GateFightStarted', 'WaveCleared', 'UnitRecruited']);
 
@@ -136,7 +137,8 @@ export class SkillCues {
     const def = SKILL_FX[event.skillId];
     const calm = prefersReducedMotion();
     this.hud.log(t('log.skill_cast', { name: this.nameOf(event), skill: skillName(event.skillId) }));
-    this.cue(event.side === 'team' ? CAST_SOUND[event.tier] : 'hit_heavy');
+    sfx(castSound(this.content, event.skillId, event.side).cast);
+    if (event.tier !== 'normal') sfx(SFX.tierSting[event.tier]);
     void this.callout(c);
     this.kit.flashActor(caster, WHITE, S.cast.flash);
     if (calm) return;
@@ -219,6 +221,7 @@ export class SkillCues {
         if (!target) return true;
         await def.hit?.(c, target, event);
         c.hits.set(event.target, (c.hits.get(event.target) ?? 0) + 1);
+        for (const id of impactSounds(event, castSound(this.content, c.event.skillId, c.event.side).hit)) sfx(id);
         target.hurt();
         target.changeHp(-event.damage, -event.absorbed);
         const head = { x: target.x, y: target.y - this.headOffset(event.target) };
@@ -234,6 +237,7 @@ export class SkillCues {
         const target = battle.actor(event.target);
         if (!target) return true;
         target.changeHp(event.amount);
+        sfx(SFX.heal, event.type === 'EnemyHealed' ? { rate: SFX.enemyHealRate } : undefined);
         if (def.heal) def.heal(c, target, event.amount);
         else void battle.fx.play('fx_heal_bloom', target.x, target.y - TUNING.fx.bloomLift, TUNING.fx.bloomScale);
         battle.fx.float(`+${event.amount}`, target.x, target.y - this.headOffset(event.target), UI_COLOR.heal);
@@ -242,6 +246,7 @@ export class SkillCues {
       }
       case 'TeamShielded': {
         if (c.event.side !== 'team') return false;
+        sfx(SFX.shield);
         for (const { uid, amount } of event.amounts) {
           const actor = battle.actor(uid);
           if (!actor || actor.dead) continue;
@@ -258,13 +263,17 @@ export class SkillCues {
         const id = battle.monsterIdOf(event.uid);
         this.hud.log(t('log.enraged', { name: id ? t(`monster.${id}.name`) : '' }));
         actor?.setBasePose('enraged');
+        sfx(SFX.enrage);
         if (actor) def.enrage?.(c, actor);
         await this.tweener.wait(TUNING.fx.frame * 3);
         return true;
       }
       case 'PoisonApplied': {
         const actor = battle.actor(event.uid);
-        if (actor) def.poison?.(c, actor);
+        if (actor && def.poison) {
+          def.poison(c, actor);
+          sfx(SFX.status.poison);
+        }
         return false;
       }
       default:

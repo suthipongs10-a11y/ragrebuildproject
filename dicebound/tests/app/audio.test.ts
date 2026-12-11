@@ -15,7 +15,8 @@ const synth = JSON.parse(readFileSync(new URL('../../assets/audio/index.json', i
 
 describe('audio manifest', () => {
   it('has a file (or a synthesised fallback) for every sound the game asks for', () => {
-    const asked = [...Object.values(SFX_TUNING.attack), SFX_TUNING.teamAttack, SFX_TUNING.enemyAttack, SFX_TUNING.areaAttack, SFX_TUNING.blocked, 'victory', 'defeat', 'boss_roar', 'sword_draw', 'monster_die', 'ultimate', 'skill_cast', 'equip', 'reward'];
+    // Fight sounds are checked against the sound table in tests/game/sfx.test.ts.
+    const asked = ['victory', 'defeat', 'boss_roar', 'sword_draw', 'monster_die', 'ultimate', 'skill_cast', 'equip', 'reward', 'dice_roll', 'dice_land', 'six'];
     for (const id of asked) expect(id in manifest.sfx || synth.includes(id), id).toBe(true);
     for (const [id, fallback] of Object.entries(SFX_TUNING.fallback)) {
       expect(id in manifest.sfx, id).toBe(true);

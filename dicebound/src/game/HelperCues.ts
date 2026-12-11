@@ -1,6 +1,8 @@
 import { t } from '../app/i18n';
 import type { Content } from '../data/content';
 import { isHelperUid } from '../sim/helpers';
+import { SFX } from './anim/sfxTuning';
+import { sfx } from './sfx/sfx';
 import type { GameEvent, RunState } from '../sim/types';
 import type { CombatFx } from './CombatFx';
 import { TEXT } from './layout';
@@ -114,6 +116,7 @@ export class HelperCues {
 
   private async moonShield(event: Extract<GameEvent, { type: 'TeamShielded' }>, caster: number): Promise<void> {
     const { battle } = this;
+    sfx(SFX.shield);
     for (const { uid, amount } of event.amounts) {
       const actor = battle.actor(uid);
       if (!actor || actor.dead) continue;

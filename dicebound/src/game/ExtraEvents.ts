@@ -25,6 +25,8 @@ import { LIVING_IMAGES } from './anim/livingBoardArt';
 import { SPIRIT_IMAGES } from './anim/spiritArt';
 import { PATH_IMAGES } from './anim/pathArt';
 import { SpiritCues } from './SpiritCues';
+import { SFX } from './anim/sfxTuning';
+import { sfx } from './sfx/sfx';
 import type { HudView } from './views/HudView';
 
 /** Standalone UI pictures: the forge dust plate and the altar and codex backdrops. */
@@ -203,6 +205,7 @@ export class ExtraEvents {
       case 'ThornsDamage': {
         const actor = battle.actor(event.target);
         actor?.changeHp(-event.damage);
+        sfx(SFX.status.thorns);
         if (actor) battle.fx.float(String(event.damage), actor.x + 30, actor.y - HEAD_OFFSET + 20, UI_COLOR.heal, TEXT.small);
         return;
       }
@@ -216,6 +219,7 @@ export class ExtraEvents {
         const actor = battle.actor(event.uid);
         if (!actor) return;
         actor.changeHp(-event.damage);
+        sfx(SFX.status.poison);
         void battle.fx.play('fx_poison_cloud', actor.x, actor.y - 80, 0.7);
         battle.fx.float(String(event.damage), actor.x, actor.y - this.headOffset(event.uid), POISON_COLOR, TEXT.small);
         actor.body.tint = TUNING.poison.tint;
@@ -228,6 +232,7 @@ export class ExtraEvents {
         hud.log(t('log.summon', { name: t(`monster.${event.enemy.monsterId}.name`) }));
         const source = battle.actor(event.source);
         if (source) void battle.fx.play('fx_summon_circle', source.x - 90, source.y - 40);
+        sfx(SFX.summon);
         await battle.addEnemy(event.enemy);
         return;
       }
@@ -235,6 +240,7 @@ export class ExtraEvents {
         const actor = battle.actor(event.uid);
         hud.log(t('log.explode', { name: this.monsterName(event.uid) }));
         if (actor) void battle.fx.play('fx_explosion', actor.x, actor.y - 80, 1.6);
+        sfx(SFX.explode);
         battle.shake(TUNING.shake.heavy);
         await tweener.wait(TUNING.hurt.hitStop);
         return;
@@ -244,6 +250,7 @@ export class ExtraEvents {
         battle.actor(event.source)?.setPose('attack');
         if (target) {
           target.changeHp(event.amount);
+          sfx(SFX.heal, { rate: SFX.enemyHealRate });
           void battle.fx.play('fx_holy_heal', target.x, target.y - 90, 0.9);
           battle.fx.float(`+${event.amount}`, target.x, target.y - HEAD_OFFSET, UI_COLOR.warn);
         }
@@ -255,6 +262,7 @@ export class ExtraEvents {
         const actor = battle.actor(event.uid);
         hud.log(t('log.enraged', { name: this.monsterName(event.uid) }));
         actor?.setBasePose('enraged');
+        sfx(SFX.enrage);
         if (actor) void battle.fx.play('fx_boss_aura', actor.x, actor.y - 60, 1.4);
         await tweener.wait(TUNING.fx.frame * 4);
         return;

@@ -9,6 +9,7 @@ import type { BoardView } from './views/BoardView';
 import type { HudView } from './views/HudView';
 import type { LandingStyle } from './views/landingStyles';
 import { RollStrip } from './views/RollStrip';
+import { sfx } from './sfx/sfx';
 
 const D = TUNING.diceFx;
 const I = TUNING.living.impact;
@@ -51,7 +52,10 @@ export class DiceCues {
     hud.announceRoll(null);
     this.begin(event);
     const chip = RollStrip.pendingAt(after.rollHistory.length, this.content.rules.rollCombos.history);
+    // The tumble is heard as the die leaves the hand (a forced or warped die is placed, not thrown), the slam as it lands.
+    if (event.source !== 'forced' && event.source !== 'warp') sfx('dice_roll');
     await hud.rollDie(event.value, event.crit, { x: chip.x - this.at.x, y: chip.y - this.at.y }, () => {
+      sfx(event.crit ? 'six' : 'dice_land');
       this.settled(event);
       this.landing.dieSettled(event, after);
     });

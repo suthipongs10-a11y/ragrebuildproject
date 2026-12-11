@@ -16,6 +16,8 @@ import type { BattleView } from './views/BattleView';
 import type { HudView } from './views/HudView';
 import { PathCutIn } from './views/PathCutIn';
 import type { Tweener } from './anim/tween';
+import { ultimateSound } from './sfx/combatSounds';
+import { sfx } from './sfx/sfx';
 
 const C = PATH_TUNING.cutIn;
 const WHITE = 0xffffff;
@@ -39,7 +41,6 @@ export class UltimateCues {
     private readonly tweener: Tweener,
     private readonly battle: BattleView,
     private readonly hud: HudView,
-    private readonly cue: (id: string, rate?: number) => void,
   ) {
     this.cutIn = new PathCutIn(tweener);
     this.kit = new FxKit(battle, tweener);
@@ -64,13 +65,14 @@ export class UltimateCues {
     const portrait = battle.assets.hasImage(portraitArtId(path.class)) ? battle.assets.image(portraitArtId(path.class)) : null;
     const prefix = unitPrefix(unitDef.sprite, hero.tier);
     const pose = CUT_POSES.find((p) => battle.assets.has(`${prefix}_${p}`));
-    this.cue('jackpot');
+    const sound = ultimateSound(event.pathId);
+    sfx(sound.cutIn);
     await this.cutIn.show({
       color, key, kicker: pathName(event.pathId), name: ultimate, sub: `${t(`unit.${hero.unitId}.name`)} · ${t('path.tier.ultimate')}`,
       portrait, sprite: pose ? battle.assets.frame(`${prefix}_${pose}`) : null, short: ++this.count > C.shortAfter,
       onOut: () => void this.veil.fadeIn(),
     });
-    await this.play(event, color, key);
+    await this.play(event, color, key, sound.peak);
   }
 
   private spotsOf(uids: number[]): { spots: Spot[]; enemy: boolean } {
@@ -86,7 +88,7 @@ export class UltimateCues {
   }
 
   /** Starts the effect and returns when it lands (its tail keeps playing under the hits that follow). */
-  private async play(event: Extract<PathEvent, { type: 'UltimateFired' }>, color: number, key: ReturnType<typeof keyOfPath>): Promise<void> {
+  private async play(event: Extract<PathEvent, { type: 'UltimateFired' }>, color: number, key: ReturnType<typeof keyOfPath>, peak: string): Promise<void> {
     const { spots, enemy } = this.spotsOf(event.targets);
     const area = PATH_FX.area[enemy || spots.length === 0 ? 'enemy' : 'team'];
     const mid = { x: (area.x0 + area.x1) / 2, y: PATH_FX.ground - MID };
@@ -99,7 +101,8 @@ export class UltimateCues {
       landed = true;
       this.battle.shake(C.shake);
       if (!prefersReducedMotion()) this.kit.flashScreen(WHITE, C.flash, C.flashMs);
-      this.cue('hit_heavy');
+      // The peak frame: the screen flash, the shake and the path's own boom together.
+      sfx(peak);
       land();
     };
     const ctx: PathFxCtx = {

@@ -20,6 +20,8 @@ import type { LandingCues } from './LandingCues';
 import { pathPlan } from './views/pathPlan';
 import type { HudView } from './views/HudView';
 import { RollStrip } from './views/RollStrip';
+import { SFX } from './anim/sfxTuning';
+import { sfx } from './sfx/sfx';
 
 /** Existing audio ids; no new sound assets exist for combos yet. */
 const COMBO_SOUND = { pair: 'upgrade', straight: 'level_up', triple: 'jackpot' } as const;
@@ -101,6 +103,7 @@ export class ComboCues {
 
   /** Shield numbers on every member the straight covered, through the usual bar and float text. */
   async shielded(event: Extract<GameEvent, { type: 'TeamShielded' }>): Promise<void> {
+    if (event.amounts.length > 0) sfx(SFX.shield);
     for (const { uid, amount } of event.amounts) {
       const actor = this.battle.actor(uid);
       if (!actor || actor.dead) continue;

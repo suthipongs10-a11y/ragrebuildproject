@@ -48,6 +48,12 @@
 | SFX | [Wooden dice on wodden table roll](https://opengameart.org/content/wooden-dice-on-wodden-table-roll) | Wuzzy | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | — |  |
 | SFX | [UI Sound Effects Library](https://opengameart.org/content/ui-sound-effects-library) | Little Robot Sound Factory | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) | Little Robot Sound Factory (www.littlerobotsoundfactory.com) |  |
 | SFX | [CC0 Deep Monster Roar](https://opengameart.org/content/cc0-deep-monster-roar) | trazzz123 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | — |  |
+| SFX | [Fleshy Fight Sounds](https://opengameart.org/content/fleshy-fight-sounds) | will_leamon | [OGA-BY 3.0](https://static.opengameart.org/OGA-BY-3.0.txt) | Additional Sound FX by Will Leamon |  |
+| SFX | [Swishes Sound Pack](https://opengameart.org/content/swishes-sound-pack) | artisticdude | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | — |  |
+| SFX | [Fantasy Sound Effects (Tinysized SFX)](https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx) | Vehicle | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | — |  |
+| SFX | [Deep Bone Crack/Break SFX](https://opengameart.org/content/deep-bone-crackbreak-sfx) | Zane Little Music | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | — |  |
+| SFX | [Bell dings/chimes](https://opengameart.org/content/bell-dingschimes) | PWL | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | — |  |
+| SFX | [SkeletonSFXShortPack](https://opengameart.org/content/skeletonsfxshortpack) | Colodical | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | — |  |
 
 <!-- audio:end -->
 

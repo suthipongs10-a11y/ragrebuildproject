@@ -352,7 +352,24 @@
             "creature_hurt_01.ogg": "creature_hurt_01.ogg",
             "spell_01.ogg": "spell_01.ogg",
             "spell_02.ogg": "spell_02.ogg",
-            "item_gem_04.ogg": "item_gem_04.ogg"
+            "item_gem_04.ogg": "item_gem_04.ogg",
+            "spell_fire_06.ogg": "spell_fire_06.ogg",
+            "spell_fire_02.ogg": "spell_fire_02.ogg",
+            "blade_01.ogg": "blade_01.ogg",
+            "blade_03.ogg": "blade_03.ogg",
+            "creature_roar_01.ogg": "creature_roar_01.ogg",
+            "creature_slime_02.ogg": "creature_slime_02.ogg",
+            "creature_roar_03.ogg": "creature_roar_03.ogg",
+            "spell_fire_07.ogg": "spell_fire_07.ogg",
+            "spell_fire_03.ogg": "spell_fire_03.ogg",
+            "item_coins_02.ogg": "item_coins_02.ogg",
+            "stones_03.ogg": "stones_03.ogg",
+            "stones_01.ogg": "stones_01.ogg",
+            "chain_03.ogg": "chain_03.ogg",
+            "item_wood_01.ogg": "item_wood_01.ogg",
+            "wood_02.ogg": "wood_02.ogg",
+            "lock_02.ogg": "lock_02.ogg",
+            "creature_roar_02.ogg": "creature_roar_02.ogg"
           }
         }
       ]
@@ -371,7 +388,29 @@
           "extract": {
             "RPG Sound Pack/inventory/coin2.wav": "coin2.wav",
             "RPG Sound Pack/battle/sword-unsheathe.wav": "sword-unsheathe.wav",
-            "RPG Sound Pack/inventory/armor-light.wav": "armor-light.wav"
+            "RPG Sound Pack/inventory/armor-light.wav": "armor-light.wav",
+            "RPG Sound Pack/battle/swing.wav": "swing.wav",
+            "RPG Sound Pack/battle/swing2.wav": "swing2.wav",
+            "RPG Sound Pack/battle/swing3.wav": "swing3.wav",
+            "RPG Sound Pack/NPC/slime/slime3.wav": "slime3.wav",
+            "RPG Sound Pack/NPC/shade/shade14.wav": "shade14.wav",
+            "RPG Sound Pack/NPC/beetle/bite-small.wav": "bite-small.wav",
+            "RPG Sound Pack/NPC/beetle/bite-small3.wav": "bite-small3.wav",
+            "RPG Sound Pack/NPC/beetle/bite-small2.wav": "bite-small2.wav",
+            "RPG Sound Pack/NPC/slime/slime7.wav": "slime7.wav",
+            "RPG Sound Pack/NPC/slime/slime9.wav": "slime9.wav",
+            "RPG Sound Pack/NPC/slime/slime6.wav": "slime6.wav",
+            "RPG Sound Pack/NPC/slime/slime5.wav": "slime5.wav",
+            "RPG Sound Pack/inventory/metal-small2.wav": "metal-small2.wav",
+            "RPG Sound Pack/inventory/metal-ringing.wav": "metal-ringing.wav",
+            "RPG Sound Pack/NPC/ogre/ogre1.wav": "ogre1.wav",
+            "RPG Sound Pack/NPC/ogre/ogre3.wav": "ogre3.wav",
+            "RPG Sound Pack/NPC/ogre/ogre5.wav": "ogre5.wav",
+            "RPG Sound Pack/NPC/giant/giant1.wav": "giant1.wav",
+            "RPG Sound Pack/NPC/giant/giant3.wav": "giant3.wav",
+            "RPG Sound Pack/inventory/bubble3.wav": "bubble3.wav",
+            "RPG Sound Pack/inventory/bubble.wav": "bubble.wav",
+            "RPG Sound Pack/inventory/bubble2.wav": "bubble2.wav"
           }
         }
       ]
@@ -394,7 +433,8 @@
         {
           "url": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip",
           "extract": {
-            "sword_clash.2.ogg": "sword_clash.2.ogg"
+            "sword_clash.2.ogg": "sword_clash.2.ogg",
+            "sword_clash.4.ogg": "sword_clash.4.ogg"
           }
         }
       ],
@@ -433,7 +473,10 @@
             "02_Heal_02.wav": "02_Heal_02.wav",
             "16_Atk_buff_04.wav": "16_Atk_buff_04.wav",
             "39_Absorb_04.wav": "39_Absorb_04.wav",
-            "21_Debuff_01.wav": "21_Debuff_01.wav"
+            "21_Debuff_01.wav": "21_Debuff_01.wav",
+            "44_Sleep_01.wav": "44_Sleep_01.wav",
+            "30_Revive_03.wav": "30_Revive_03.wav",
+            "48_Speed_up_02.wav": "48_Speed_up_02.wav"
           }
         }
       ],
@@ -455,7 +498,10 @@
             "46_Poison_01.wav": "46_Poison_01.wav",
             "45_Charge_05.wav": "45_Charge_05.wav",
             "18_Thunder_02.wav": "18_Thunder_02.wav",
-            "25_Wind_01.wav": "25_Wind_01.wav"
+            "25_Wind_01.wav": "25_Wind_01.wav",
+            "30_Earth_02.wav": "30_Earth_02.wav",
+            "13_Ice_explosion_01.wav": "13_Ice_explosion_01.wav",
+            "22_Water_02.wav": "22_Water_02.wav"
           }
         }
       ],
@@ -473,7 +519,8 @@
         {
           "url": "https://opengameart.org/sites/default/files/battle_sound_effects_0.zip",
           "extract": {
-            "battle_sound_effects/Bow.wav": "Bow.wav"
+            "battle_sound_effects/Bow.wav": "Bow.wav",
+            "battle_sound_effects/swish_3.wav": "swish_3.wav"
           }
         }
       ],
@@ -546,6 +593,132 @@
       "downloads": [
         {
           "url": "https://opengameart.org/sites/default/files/monster_roar.wav"
+        }
+      ]
+    },
+    {
+      "id": "will_leamon_fleshy",
+      "kind": "sfx",
+      "title": "Fleshy Fight Sounds",
+      "author": "will_leamon",
+      "page": "https://opengameart.org/content/fleshy-fight-sounds",
+      "licence": "OGA-BY 3.0",
+      "licenceUrl": "https://static.opengameart.org/OGA-BY-3.0.txt",
+      "credit": "Additional Sound FX by Will Leamon",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/fleshy_fight_sounds.zip",
+          "extract": {
+            "sword-1a.wav": "sword-1a.wav",
+            "sword-1b.wav": "sword-1b.wav",
+            "hammer-1a.wav": "hammer-1a.wav",
+            "hammer-arm-2a.wav": "hammer-arm-2a.wav",
+            "piercing-1b.wav": "piercing-1b.wav",
+            "piercing-arm-2b.wav": "piercing-arm-2b.wav",
+            "hammer-arm-2b.wav": "hammer-arm-2b.wav",
+            "punch_alt-2b.wav": "punch_alt-2b.wav",
+            "hammer-1b.wav": "hammer-1b.wav"
+          }
+        }
+      ]
+    },
+    {
+      "id": "artisticdude_swishes",
+      "kind": "sfx",
+      "title": "Swishes Sound Pack",
+      "author": "artisticdude",
+      "page": "https://opengameart.org/content/swishes-sound-pack",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/swishes.zip",
+          "extract": {
+            "swishes/swish-7.wav": "swish-7.wav",
+            "swishes/swish-9.wav": "swish-9.wav"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vehicle_tinysized",
+      "kind": "sfx",
+      "title": "Fantasy Sound Effects (Tinysized SFX)",
+      "author": "Vehicle",
+      "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/tinysized.zip",
+          "extract": {
+            "sfx-cc0/tube-plastic-whoosh-02.wav": "tube-plastic-whoosh-02.wav",
+            "sfx-cc0/metal-hammer-hit-02.wav": "metal-hammer-hit-02.wav",
+            "sfx-cc0/tube-plastic-whoosh-01.wav": "tube-plastic-whoosh-01.wav",
+            "sfx-cc0/paralyzer-discharge-01.wav": "paralyzer-discharge-01.wav",
+            "sfx-cc0/paralyzer-discharge-02.wav": "paralyzer-discharge-02.wav",
+            "sfx-cc0/wood-twigs-break-01.wav": "wood-twigs-break-01.wav",
+            "sfx-cc0/coinflip-01.wav": "coinflip-01.wav",
+            "sfx-cc0/metal-hammer-hit-01.wav": "metal-hammer-hit-01.wav",
+            "sfx-cc0/wood-twigs-break-02.wav": "wood-twigs-break-02.wav",
+            "sfx-cc0/coin-spin-fall-01.wav": "coin-spin-fall-01.wav"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zane_deep_breaks",
+      "kind": "sfx",
+      "title": "Deep Bone Crack/Break SFX",
+      "author": "Zane Little Music",
+      "page": "https://opengameart.org/content/deep-bone-crackbreak-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/deep_breaks.zip",
+          "extract": {
+            "Deep Break 9.wav": "deep_break_9.wav",
+            "Deep Break 1.wav": "deep_break_1.wav",
+            "Deep Break 3.wav": "deep_break_3.wav"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pwl_bells",
+      "kind": "sfx",
+      "title": "Bell dings/chimes",
+      "author": "PWL",
+      "page": "https://opengameart.org/content/bell-dingschimes",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/bell_ding1.wav"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/bell_ding2.wav"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/bell_ding3.wav"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/bell_ding4.wav"
+        }
+      ]
+    },
+    {
+      "id": "colodical_skeleton",
+      "kind": "sfx",
+      "title": "SkeletonSFXShortPack",
+      "author": "Colodical",
+      "page": "https://opengameart.org/content/skeletonsfxshortpack",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/skeleton2sfx_0.wav"
         }
       ]
     }
@@ -920,6 +1093,642 @@
       "file": "item_gem_04.ogg",
       "use": "Rewards offered",
       "gainDb": -4
+    },
+    "swing_light": {
+      "pack": "artisticdude_rpg",
+      "file": "swing.wav",
+      "use": "A light swing (warrior, beasts, thieves)"
+    },
+    "swing_light_2": {
+      "pack": "artisticdude_rpg",
+      "file": "swing2.wav",
+      "use": "A light swing (variant)"
+    },
+    "swing_light_3": {
+      "pack": "artisticdude_rpg",
+      "file": "swing3.wav",
+      "use": "A light swing (variant)"
+    },
+    "swing_heavy": {
+      "pack": "artisticdude_swishes",
+      "file": "swish-7.wav",
+      "use": "A heavy swing (knight, brutes, bosses)",
+      "gainDb": 1
+    },
+    "swing_heavy_2": {
+      "pack": "artisticdude_swishes",
+      "file": "swish-9.wav",
+      "use": "A heavy swing (variant)",
+      "gainDb": 1
+    },
+    "swoop": {
+      "pack": "vehicle_tinysized",
+      "file": "tube-plastic-whoosh-02.wav",
+      "use": "A flyer swoops in",
+      "length": 0.3,
+      "fadeOut": 0.1
+    },
+    "swoop_2": {
+      "pack": "artisticdude_battle",
+      "file": "swish_3.wav",
+      "use": "A flyer swoops in (variant)"
+    },
+    "spit": {
+      "pack": "artisticdude_rpg",
+      "file": "slime3.wav",
+      "use": "A spitter or shaman spits",
+      "gainDb": -2
+    },
+    "cast_dark": {
+      "pack": "artisticdude_rpg",
+      "file": "shade14.wav",
+      "use": "A dark caster launches a bolt",
+      "gainDb": -3
+    },
+    "hit_slash": {
+      "pack": "will_leamon_fleshy",
+      "file": "sword-1a.wav",
+      "use": "A blade lands (warrior, thieves)",
+      "align": "peak",
+      "length": 0.3,
+      "fadeOut": 0.1
+    },
+    "hit_slash_2": {
+      "pack": "will_leamon_fleshy",
+      "file": "sword-1b.wav",
+      "use": "A blade lands (variant)",
+      "align": "peak",
+      "length": 0.3,
+      "fadeOut": 0.1
+    },
+    "hit_bash": {
+      "pack": "will_leamon_fleshy",
+      "file": "hammer-1a.wav",
+      "use": "A shield or mace lands (knight)",
+      "length": 0.3,
+      "fadeOut": 0.1
+    },
+    "hit_bash_2": {
+      "pack": "will_leamon_fleshy",
+      "file": "hammer-arm-2a.wav",
+      "use": "A shield or mace lands (variant)",
+      "length": 0.3,
+      "fadeOut": 0.1
+    },
+    "arrow_hit": {
+      "pack": "will_leamon_fleshy",
+      "file": "piercing-1b.wav",
+      "use": "An arrow lands",
+      "length": 0.35,
+      "fadeOut": 0.12
+    },
+    "arrow_hit_2": {
+      "pack": "will_leamon_fleshy",
+      "file": "piercing-arm-2b.wav",
+      "use": "An arrow lands (variant)",
+      "length": 0.35,
+      "fadeOut": 0.12
+    },
+    "hit_magic": {
+      "pack": "rubberduck_rpg",
+      "file": "spell_fire_06.ogg",
+      "use": "A bolt of magic lands",
+      "align": "peak",
+      "length": 0.55,
+      "fadeOut": 0.2,
+      "gainDb": -2
+    },
+    "hit_magic_2": {
+      "pack": "rubberduck_rpg",
+      "file": "spell_fire_02.ogg",
+      "use": "A bolt of magic lands (variant)",
+      "align": "peak",
+      "length": 0.55,
+      "fadeOut": 0.2,
+      "gainDb": -2
+    },
+    "hit_holy": {
+      "pack": "pwl_bells",
+      "file": "bell_ding2.wav",
+      "use": "Holy light lands (cleric)",
+      "length": 0.7,
+      "fadeOut": 0.35,
+      "gainDb": -3
+    },
+    "hit_holy_2": {
+      "pack": "pwl_bells",
+      "file": "bell_ding4.wav",
+      "use": "Holy light lands (variant)",
+      "length": 0.7,
+      "fadeOut": 0.35,
+      "gainDb": -3
+    },
+    "bite": {
+      "pack": "artisticdude_rpg",
+      "file": "bite-small.wav",
+      "use": "A beast bites",
+      "align": "peak"
+    },
+    "bite_2": {
+      "pack": "artisticdude_rpg",
+      "file": "bite-small3.wav",
+      "use": "A beast bites (variant)",
+      "align": "peak"
+    },
+    "bite_big": {
+      "pack": "artisticdude_rpg",
+      "file": "bite-small2.wav",
+      "use": "A helper dragon bites",
+      "align": "peak",
+      "gainDb": 2
+    },
+    "claw": {
+      "pack": "rubberduck_rpg",
+      "file": "blade_01.ogg",
+      "use": "Claws and stings land",
+      "align": "peak",
+      "gainDb": -3
+    },
+    "claw_2": {
+      "pack": "rubberduck_rpg",
+      "file": "blade_03.ogg",
+      "use": "Claws and stings land (variant)",
+      "align": "peak",
+      "gainDb": -3
+    },
+    "squish": {
+      "pack": "artisticdude_rpg",
+      "file": "slime7.wav",
+      "use": "A slime or toad hits"
+    },
+    "squish_2": {
+      "pack": "artisticdude_rpg",
+      "file": "slime9.wav",
+      "use": "A slime or toad hits (variant)"
+    },
+    "squish_3": {
+      "pack": "artisticdude_rpg",
+      "file": "slime6.wav",
+      "use": "A slime or toad hits (variant)"
+    },
+    "splat": {
+      "pack": "artisticdude_rpg",
+      "file": "slime5.wav",
+      "use": "A spit or venom splashes on a hero",
+      "align": "peak"
+    },
+    "bone_hit": {
+      "pack": "zane_deep_breaks",
+      "file": "deep_break_9.wav",
+      "use": "An undead hits",
+      "length": 0.35,
+      "fadeOut": 0.12,
+      "gainDb": -2
+    },
+    "bone_hit_2": {
+      "pack": "zane_deep_breaks",
+      "file": "deep_break_1.wav",
+      "use": "An undead hits (variant)",
+      "align": "peak",
+      "length": 0.35,
+      "fadeOut": 0.12,
+      "gainDb": -2
+    },
+    "hit_blunt": {
+      "pack": "will_leamon_fleshy",
+      "file": "hammer-arm-2b.wav",
+      "use": "A brute hits",
+      "length": 0.3,
+      "fadeOut": 0.1
+    },
+    "hit_blunt_2": {
+      "pack": "will_leamon_fleshy",
+      "file": "punch_alt-2b.wav",
+      "use": "A brute hits (variant)",
+      "length": 0.35,
+      "fadeOut": 0.12
+    },
+    "hit_boss": {
+      "pack": "will_leamon_fleshy",
+      "file": "hammer-1b.wav",
+      "use": "A boss hits",
+      "length": 0.35,
+      "fadeOut": 0.12,
+      "gainDb": 2
+    },
+    "hit_boss_2": {
+      "pack": "zane_deep_breaks",
+      "file": "deep_break_3.wav",
+      "use": "A boss hits (variant)",
+      "align": "peak",
+      "length": 0.4,
+      "fadeOut": 0.15,
+      "gainDb": 2
+    },
+    "boom": {
+      "pack": "leohpaz_magic",
+      "file": "04_Fire_explosion_04_medium.wav",
+      "use": "A bomber's bomb lands",
+      "align": "peak",
+      "length": 0.6,
+      "fadeOut": 0.25,
+      "gainDb": -2
+    },
+    "crit_ring": {
+      "pack": "vehicle_tinysized",
+      "file": "metal-hammer-hit-02.wav",
+      "use": "A critical hit rings over the blow",
+      "length": 0.5,
+      "fadeOut": 0.3,
+      "gainDb": -4
+    },
+    "absorb": {
+      "pack": "artisticdude_rpg",
+      "file": "metal-small2.wav",
+      "use": "A shield soaks part of a hit",
+      "gainDb": -4
+    },
+    "shield_up": {
+      "pack": "artisticdude_rpg",
+      "file": "metal-ringing.wav",
+      "use": "A shield or guard goes up",
+      "gainDb": -3
+    },
+    "grunt": {
+      "pack": "artisticdude_rpg",
+      "file": "ogre1.wav",
+      "use": "A brute grunts as it swings"
+    },
+    "grunt_2": {
+      "pack": "artisticdude_rpg",
+      "file": "ogre3.wav",
+      "use": "A brute grunts (variant)"
+    },
+    "grunt_3": {
+      "pack": "artisticdude_rpg",
+      "file": "ogre5.wav",
+      "use": "A brute grunts (variant)"
+    },
+    "boss_grunt": {
+      "pack": "artisticdude_rpg",
+      "file": "giant1.wav",
+      "use": "A boss heaves"
+    },
+    "boss_grunt_2": {
+      "pack": "artisticdude_rpg",
+      "file": "giant3.wav",
+      "use": "A boss heaves (variant)"
+    },
+    "roar_small": {
+      "pack": "rubberduck_rpg",
+      "file": "creature_roar_01.ogg",
+      "use": "A monster enrages or cries war",
+      "gainDb": -2
+    },
+    "slime_die": {
+      "pack": "rubberduck_rpg",
+      "file": "creature_slime_02.ogg",
+      "use": "A slime, toad or spitter dies"
+    },
+    "bone_collapse": {
+      "pack": "colodical_skeleton",
+      "file": "skeleton2sfx_0.wav",
+      "use": "An undead falls apart",
+      "length": 0.9,
+      "fadeOut": 0.35,
+      "gainDb": -2
+    },
+    "boss_die": {
+      "pack": "rubberduck_rpg",
+      "file": "creature_roar_03.ogg",
+      "use": "A boss dies"
+    },
+    "poof": {
+      "pack": "vehicle_tinysized",
+      "file": "tube-plastic-whoosh-01.wav",
+      "use": "The death poof",
+      "gainDb": -6
+    },
+    "boss_slam": {
+      "pack": "leohpaz_magic",
+      "file": "30_Earth_02.wav",
+      "use": "A ground slam or shockwave",
+      "align": "peak",
+      "length": 0.8,
+      "fadeOut": 0.3
+    },
+    "fire_cast": {
+      "pack": "rubberduck_rpg",
+      "file": "spell_fire_07.ogg",
+      "use": "A fire spell is cast"
+    },
+    "fire_hit": {
+      "pack": "rubberduck_rpg",
+      "file": "spell_fire_06.ogg",
+      "use": "A fire spell lands",
+      "align": "peak",
+      "length": 0.6,
+      "fadeOut": 0.25
+    },
+    "fire_breath": {
+      "pack": "rubberduck_rpg",
+      "file": "spell_fire_03.ogg",
+      "use": "A dragon breathes fire",
+      "length": 1.4,
+      "fadeOut": 0.4
+    },
+    "burn": {
+      "pack": "rubberduck_rpg",
+      "file": "spell_fire_02.ogg",
+      "use": "Burn and scorch ticks",
+      "align": "peak",
+      "length": 0.5,
+      "fadeOut": 0.2,
+      "gainDb": -3
+    },
+    "frost_cast": {
+      "pack": "leohpaz_buffs",
+      "file": "44_Sleep_01.wav",
+      "use": "A frost spell is cast",
+      "length": 0.8,
+      "fadeOut": 0.3,
+      "gainDb": -2
+    },
+    "freeze": {
+      "pack": "leohpaz_magic",
+      "file": "13_Ice_explosion_01.wav",
+      "use": "Frost lands, a unit freezes",
+      "length": 0.6,
+      "fadeOut": 0.25
+    },
+    "spark": {
+      "pack": "vehicle_tinysized",
+      "file": "paralyzer-discharge-01.wav",
+      "use": "A lightning spell is cast",
+      "align": "peak",
+      "length": 0.25,
+      "fadeOut": 0.1,
+      "gainDb": -3
+    },
+    "zap": {
+      "pack": "vehicle_tinysized",
+      "file": "paralyzer-discharge-02.wav",
+      "use": "Lightning lands",
+      "align": "peak",
+      "length": 0.35,
+      "fadeOut": 0.15,
+      "gainDb": -3
+    },
+    "thunder": {
+      "pack": "leohpaz_magic",
+      "file": "18_Thunder_02.wav",
+      "use": "A lightning column strikes",
+      "length": 1.0,
+      "fadeOut": 0.4
+    },
+    "sun_hit": {
+      "pack": "pwl_bells",
+      "file": "bell_ding1.wav",
+      "use": "Sunbrand lands",
+      "length": 0.6,
+      "fadeOut": 0.3,
+      "gainDb": -2
+    },
+    "vigil": {
+      "pack": "pwl_bells",
+      "file": "bell_ding3.wav",
+      "use": "A vigil is kept",
+      "length": 0.9,
+      "fadeOut": 0.4,
+      "gainDb": -4
+    },
+    "thorns": {
+      "pack": "vehicle_tinysized",
+      "file": "wood-twigs-break-01.wav",
+      "use": "Thorns bite back",
+      "align": "peak",
+      "length": 0.3,
+      "fadeOut": 0.1
+    },
+    "intercept": {
+      "pack": "starninjas_sword",
+      "file": "sword_clash.4.ogg",
+      "use": "A knight intercepts a blow",
+      "length": 0.4,
+      "fadeOut": 0.15,
+      "gainDb": -2
+    },
+    "bloom": {
+      "pack": "leohpaz_buffs",
+      "file": "39_Absorb_04.wav",
+      "use": "Poison blooms",
+      "align": "peak",
+      "length": 0.7,
+      "fadeOut": 0.3,
+      "gainDb": -2
+    },
+    "fated": {
+      "pack": "rubberduck_rpg",
+      "file": "item_coins_02.ogg",
+      "use": "A fated strike",
+      "length": 0.5,
+      "fadeOut": 0.2,
+      "gainDb": -3
+    },
+    "gust": {
+      "pack": "leohpaz_magic",
+      "file": "25_Wind_01.wav",
+      "use": "A gust or crosswind",
+      "length": 0.5,
+      "fadeOut": 0.2,
+      "gainDb": -3
+    },
+    "splash": {
+      "pack": "leohpaz_magic",
+      "file": "22_Water_02.wav",
+      "use": "A wave crashes",
+      "align": "peak",
+      "length": 0.8,
+      "fadeOut": 0.3
+    },
+    "coin_flip": {
+      "pack": "vehicle_tinysized",
+      "file": "coinflip-01.wav",
+      "use": "A coin is flipped"
+    },
+    "coin_land": {
+      "pack": "rubberduck_rpg",
+      "file": "item_coins_02.ogg",
+      "use": "A coin lands",
+      "length": 0.4,
+      "fadeOut": 0.15
+    },
+    "rock_land": {
+      "pack": "rubberduck_rpg",
+      "file": "stones_03.ogg",
+      "use": "A boulder lands",
+      "align": "peak",
+      "length": 0.55,
+      "fadeOut": 0.2
+    },
+    "rock_land_2": {
+      "pack": "rubberduck_rpg",
+      "file": "stones_01.ogg",
+      "use": "A boulder lands (variant)",
+      "length": 0.5,
+      "fadeOut": 0.2
+    },
+    "gear_roll": {
+      "pack": "rubberduck_rpg",
+      "file": "chain_03.ogg",
+      "use": "The grinder gear starts rolling",
+      "gainDb": -3
+    },
+    "grind": {
+      "pack": "rubberduck_rpg",
+      "file": "blade_03.ogg",
+      "use": "The grinder bites a hero",
+      "gainDb": -3
+    },
+    "grind_2": {
+      "pack": "vehicle_tinysized",
+      "file": "metal-hammer-hit-01.wav",
+      "use": "The grinder bites a hero (variant)",
+      "length": 0.45,
+      "fadeOut": 0.2,
+      "gainDb": -4
+    },
+    "cauldron": {
+      "pack": "artisticdude_rpg",
+      "file": "bubble3.wav",
+      "use": "The hex cauldron rises"
+    },
+    "bubble": {
+      "pack": "artisticdude_rpg",
+      "file": "bubble.wav",
+      "use": "The hex cauldron bubbles",
+      "gainDb": -3
+    },
+    "bubble_2": {
+      "pack": "artisticdude_rpg",
+      "file": "bubble2.wav",
+      "use": "The hex cauldron bubbles (variant)",
+      "gainDb": -3
+    },
+    "hex_fly": {
+      "pack": "artisticdude_rpg",
+      "file": "shade14.wav",
+      "use": "A hex skull flies",
+      "length": 0.4,
+      "fadeOut": 0.15,
+      "gainDb": -5
+    },
+    "wheel_appear": {
+      "pack": "rubberduck_rpg",
+      "file": "item_wood_01.ogg",
+      "use": "The wheel of fortune appears"
+    },
+    "wheel_tick": {
+      "pack": "rubberduck_rpg",
+      "file": "wood_02.ogg",
+      "use": "The wheel ticks past a peg",
+      "gainDb": -4
+    },
+    "wheel_stop": {
+      "pack": "rubberduck_rpg",
+      "file": "lock_02.ogg",
+      "use": "The wheel stops"
+    },
+    "ult_cutin": {
+      "pack": "leohpaz_magic",
+      "file": "45_Charge_05.wav",
+      "use": "An ultimate's cut-in",
+      "length": 0.9,
+      "fadeOut": 0.35
+    },
+    "ult_fire": {
+      "pack": "leohpaz_magic",
+      "file": "04_Fire_explosion_04_medium.wav",
+      "use": "Starfall peak (Cinderseer)",
+      "align": "peak",
+      "length": 1.4,
+      "fadeOut": 0.5
+    },
+    "ult_frost": {
+      "pack": "leohpaz_magic",
+      "file": "13_Ice_explosion_01.wav",
+      "use": "Winter's Last Roll peak (Rimeweaver)",
+      "length": 1.2,
+      "fadeOut": 0.4
+    },
+    "ult_storm": {
+      "pack": "leohpaz_magic",
+      "file": "18_Thunder_02.wav",
+      "use": "Drumroll of the Sky Giants peak (Thunderwright)",
+      "length": 1.6,
+      "fadeOut": 0.6
+    },
+    "ult_lantern": {
+      "pack": "leohpaz_buffs",
+      "file": "30_Revive_03.wav",
+      "use": "Night of a Thousand Lanterns peak (Lanternkeeper)",
+      "align": "peak",
+      "length": 1.8,
+      "fadeOut": 0.7
+    },
+    "ult_sun": {
+      "pack": "pwl_bells",
+      "file": "bell_ding3.wav",
+      "use": "The Seventh Face peak (Sunbrand)",
+      "length": 1.4,
+      "fadeOut": 0.5
+    },
+    "ult_gate": {
+      "pack": "leohpaz_magic",
+      "file": "30_Earth_02.wav",
+      "use": "The Last Gate peak (Gatewarden)",
+      "align": "peak",
+      "length": 1.4,
+      "fadeOut": 0.5
+    },
+    "ult_thorn": {
+      "pack": "vehicle_tinysized",
+      "file": "wood-twigs-break-02.wav",
+      "use": "Debt Repaid in Thorns peak (Thornoath)",
+      "align": "peak",
+      "length": 0.5,
+      "fadeOut": 0.15
+    },
+    "ult_blood": {
+      "pack": "rubberduck_rpg",
+      "file": "creature_roar_02.ogg",
+      "use": "Moonsplitter Rampage peak (Bloodroar)",
+      "align": "peak",
+      "length": 0.8,
+      "fadeOut": 0.3
+    },
+    "ult_fate": {
+      "pack": "vehicle_tinysized",
+      "file": "coin-spin-fall-01.wav",
+      "use": "Six-Faced Judgment peak (Fateblade)",
+      "length": 1.3,
+      "fadeOut": 0.4
+    },
+    "ult_bramble": {
+      "pack": "leohpaz_magic",
+      "file": "46_Poison_01.wav",
+      "use": "Snake Eyes Harvest peak (Bramble)",
+      "align": "peak",
+      "length": 1.0,
+      "fadeOut": 0.35
+    },
+    "ult_gale": {
+      "pack": "leohpaz_buffs",
+      "file": "48_Speed_up_02.wav",
+      "use": "Six Winds Barrage peak (Gale)",
+      "align": "peak",
+      "length": 1.6,
+      "fadeOut": 0.6
     }
   }
 }

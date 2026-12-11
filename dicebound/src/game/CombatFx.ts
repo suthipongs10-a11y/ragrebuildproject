@@ -11,6 +11,9 @@ import type { BattleView } from './views/BattleView';
 import type { Actor } from './views/Actor';
 import { shotColor } from './views/DuelMoves';
 import { duelKindOf, type DuelKind } from './duelMode';
+import { SFX, type AttackSound } from './anim/sfxTuning';
+import { attackSound, bossSpecialSound, impactSounds } from './sfx/combatSounds';
+import { sfx } from './sfx/sfx';
 
 const HEAD_OFFSET = 150;
 const BOSS_HEAD_OFFSET = 300;
@@ -49,8 +52,10 @@ export class CombatFx {
     const actor = this.battle.actor(event.uid);
     if (actor) {
       const { cast } = this.specialOf(event.uid);
-      await actor.attack('special');
+      const sound = bossSpecialSound(this.battle.monsterIdOf(event.uid));
+      await actor.attack('special', TUNING.attack, () => sfx(SFX.monster.boss.voice, { gain: SFX.layerGain }));
       void this.battle.fx.play(cast.fx, actor.x + cast.dx, actor.y + cast.dy, cast.scale);
+      sfx(sound.cast);
       this.battle.shake(TUNING.shake.heavy);
       await this.tweener.wait(TUNING.hurt.hitStop);
     }
@@ -88,12 +93,15 @@ export class CombatFx {
     const sameSwing = event.area && this.areaSource === event.source;
     const duel = battle.duelOn && !event.area && swing && !sameSwing && source !== undefined && target !== undefined && !target.dead;
     const kind = duel ? this.duelKind(event, after) : 'none';
-    if (source && !sameSwing && swing) await this.swing(source, target, kind, event, after);
+    const sound = this.soundOf(event, after, sameSwing || !swing);
+    if (source && !sameSwing && swing) await this.swing(source, target, kind, event, after, sound);
     this.areaSource = event.area ? event.source : -1;
     if (!target) return;
     const head = this.headOf(event.target);
     const { hit, fx, scale } = this.hitFor(event, after);
     void battle.fx.play(fx, target.x, target.y - HIT_LIFT, scale);
+    // The blow is heard on the frame it lands: the hit flash, the knock-back and the number all start here.
+    for (const id of impactSounds(event, sound.impact)) sfx(id);
     target.hurt(duel);
     if (source && (kind === 'melee' || kind === 'flyer')) battle.duel.back(source, kind === 'flyer');
     target.changeHp(-event.damage, -event.absorbed);
@@ -111,18 +119,41 @@ export class CombatFx {
     return duelKindOf(this.content, unit?.unitId, event.side === 'team' ? undefined : this.battle.monsterIdOf(event.source));
   }
 
+  /**
+   * The sounds of this hit. A hit that follows a swing already shown (the rest of an area attack, a boss special, a
+   * dragon's breath) lands with the special's or the area's own impact.
+   */
+  private soundOf(event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState, followUp: boolean): AttackSound {
+    const own = attackSound(this.content, after, event, this.battle.monsterIdOf(event.source));
+    if (!followUp || !event.area) return own;
+    const special = event.side === 'enemy' && this.content.monsters[this.battle.monsterIdOf(event.source) ?? '']?.traits.includes('boss');
+    return { impact: special ? bossSpecialSound(this.battle.monsterIdOf(event.source)).hit : own.impact };
+  }
+
   /** The attacker's move up to the moment of impact: a run in, a shot from its slot, or the standing lunge. */
-  private async swing(source: Actor, target: Actor | undefined, kind: DuelKind, event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState): Promise<void> {
+  private async swing(source: Actor, target: Actor | undefined, kind: DuelKind, event: Extract<GameEvent, { type: 'UnitAttacked' }>, after: RunState, sound: AttackSound): Promise<void> {
     const { battle } = this;
-    if (!target || kind === 'none') return source.attack();
+    // The swing's whoosh (or the spell / shot leaving) as the lunge starts; a voice under it.
+    const lunge = (): void => {
+      sfx(sound.swing ?? sound.launch);
+      sfx(sound.voice, { gain: SFX.layerGain });
+    };
+    if (!target || kind === 'none') return source.attack('attack', TUNING.attack, lunge);
     if (kind === 'ranged') {
       await source.attack('attack', TUNING.duel.ranged);
       const unit = after.team.find((u) => u.uid === event.source);
+      // The shot leaves now and is heard landing with the hit.
+      sfx(sound.launch ?? sound.swing);
       await battle.duel.shoot(source, target, unit?.unitId === 'archer', shotColor(unit?.unitId));
       return;
     }
     const big = this.battle.monsterIdOf(event.target) !== undefined && this.content.monsters[this.battle.monsterIdOf(event.target) ?? '']?.traits.includes('boss') === true;
+    // A flyer's swoop is heard as it leaves its perch.
+    if (kind === 'flyer') sfx(sound.launch);
     await battle.duel.runIn(source, target, kind === 'flyer', big);
-    await source.attack('attack', TUNING.duel.strike);
+    await source.attack('attack', TUNING.duel.strike, () => {
+      if (kind !== 'flyer') sfx(sound.swing ?? sound.launch);
+      sfx(sound.voice, { gain: SFX.layerGain });
+    });
   }
 }

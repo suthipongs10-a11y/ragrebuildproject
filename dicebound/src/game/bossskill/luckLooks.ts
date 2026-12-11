@@ -6,6 +6,8 @@ import { TEXT } from '../layout';
 import { shape } from '../skillfx/kit';
 import { UI_COLOR } from '../theme';
 import { hasArt, type LookCtx } from './stage';
+import { SFX } from '../anim/sfxTuning';
+import { sfx } from '../sfx/sfx';
 
 /** Where a luck prop hangs: in front of the boss, toward the middle of the field. */
 const propSpot = (c: LookCtx, lift: number): { x: number; y: number } => ({ x: c.boss.x + T.prop.dx, y: c.boss.y - lift });
@@ -26,6 +28,7 @@ export async function diceLook(c: LookCtx, faces: number[]): Promise<void> {
     c.battle.fx.addChild(die);
     return die;
   });
+  sfx(SFX.signature.diceTumble);
   await c.tweener.run(D.tumble, (k) => {
     dice.forEach((die, i) => {
       if (tumble.length > 0) die.texture = tumble[(Math.floor((k * D.tumble) / D.frameMs) + i) % tumble.length] as Texture;
@@ -39,6 +42,7 @@ export async function diceLook(c: LookCtx, faces: number[]): Promise<void> {
     die.scale.set(D.size / Math.max(1, die.texture.width));
     void c.kit.fx(FB.dieSlam, die.x, die.y, D.slamScale);
   });
+  sfx(SFX.signature.diceLand);
   c.kit.shake(T.shake.light);
   const sum = faces.reduce((a, b) => a + b, 0);
   c.battle.fx.float(String(sum), spot.x, spot.y - D.floatLift, D.color, TEXT.big);
@@ -89,6 +93,7 @@ export async function coinLook(c: LookCtx, heads: boolean): Promise<void> {
   }
   const base = coin.scale.x;
   c.battle.fx.addChild(coin);
+  sfx(SFX.signature.coinFlip);
   await c.tweener.run(C.flip, (k) => {
     coin.position.set(spot.x, spot.y - arc(k) * C.rise);
     if (coin instanceof Sprite) coin.texture = spin[Math.floor((k * C.flip) / C.frameMs) % spin.length] as Texture;
@@ -102,6 +107,8 @@ export async function coinLook(c: LookCtx, heads: boolean): Promise<void> {
     mark.position.copyFrom(coin.position);
   }
   if (!heads) void c.kit.fx(FB.coinBurst, spot.x, spot.y, C.burstScale);
+  sfx(SFX.signature.coinLand);
+  sfx(heads ? SFX.signature.heads : SFX.signature.tails);
   c.kit.shake(T.shake.light);
   c.battle.fx.float(t(heads ? 'float.heads' : 'float.tails'), spot.x, spot.y - C.size, heads ? UI_COLOR.warn : UI_COLOR.gold, TEXT.big);
   await c.tweener.wait(C.hold);
@@ -161,6 +168,7 @@ export async function wheelLook(c: LookCtx, segments: string[], segment: number,
   holder.addChild(wheel, pointer);
   c.battle.fx.addChild(holder);
   holder.alpha = 0;
+  sfx(SFX.signature.wheelAppear);
   await c.tweener.run(W.appear, (k) => {
     holder.alpha = k;
     holder.scale.set(0.6 + 0.4 * k);
@@ -168,10 +176,20 @@ export async function wheelLook(c: LookCtx, segments: string[], segment: number,
   // Wedge i sits i steps clockwise from the top: turning the wheel back by that much brings it under the pointer.
   const step = (Math.PI * 2) / Math.max(1, segments.length);
   const end = -(W.turns * Math.PI * 2 + segment * step);
+  // A tick each time a wedge passes the pointer, lower as the wheel slows; a clunk when it stops.
+  let passed = 0;
+  const { from, to } = SFX.wheelTickRate;
   await c.tweener.run(W.spin, (k) => {
     wheel.rotation = end * k;
+    const wedge = Math.floor(Math.abs(wheel.rotation) / step);
+    if (wedge > passed) {
+      passed = wedge;
+      sfx(SFX.signature.wheelTick, { rate: from + (to - from) * k });
+    }
   }, easeOut);
+  sfx(SFX.signature.wheelStop);
   const sun = outcome === 'sun';
+  sfx(sun ? SFX.signature.sun : SFX.signature.skull);
   if (sun) void c.kit.fx(FB.sun, c.boss.x, c.boss.y - T.marks.lift, W.auraScale);
   else for (const actor of c.targets) void c.kit.fx(FB.skull, actor.x, actor.y - T.marks.beaconLift * 2, 1);
   c.battle.fx.float(t(sun ? 'float.sun' : 'float.skull'), spot.x, spot.y - W.size / 2 - TEXT.big, sun ? UI_COLOR.gold : UI_COLOR.warn, TEXT.big);

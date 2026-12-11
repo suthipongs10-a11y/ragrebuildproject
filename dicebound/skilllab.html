@@ -31,6 +31,8 @@
       button:disabled { opacity: .5; }
       /* The status line sits right under the canvas, big and coloured, and flashes on every press. */
       #status { margin: 6px 8px 4px; padding: 8px 12px; min-height: 2.6em; display: flex; align-items: center; border: 2px solid var(--gold); border-radius: 8px; background: #3a2548; color: var(--gold); font-size: 19px; font-weight: 600; line-height: 1.25; }
+      #soundlog { margin: 0 8px 4px; padding: 2px 12px; color: var(--muted); font: 13px/1.35 ui-monospace, Consolas, monospace; min-height: 1.35em; overflow-wrap: anywhere; }
+      #sound input[type="range"] { width: 180px; min-height: 48px; accent-color: var(--gold); }
       #status.bad { border-color: #ff6b5e; color: #ffd2cc; background: #5a1d22; }
       #status.flash { animation: flash .7s ease-out; }
       @keyframes flash { 0% { background: var(--gold); color: #1c1024; transform: scale(1.015); } 100% { transform: none; } }
@@ -63,6 +65,7 @@
       <div id="main">
         <div id="stage"></div>
         <div id="status" role="status" aria-live="polite">Loading…</div>
+        <div id="soundlog">Sound log: (press a button; the first press turns the sound on)</div>
       </div>
       <div id="side">
         <h1>Skill Lab</h1>
@@ -73,6 +76,8 @@
         <div class="row" id="actions"></div>
         <h2>Cues &amp; status icons</h2>
         <div class="row" id="cues"></div>
+        <h2>Sound</h2>
+        <div class="row" id="sound"></div>
         <h2>View</h2>
         <div class="row" id="view"></div>
         <h2>Hand gear · hero</h2>

@@ -38,6 +38,8 @@ export const SKILL_LAB = {
     lanternkeeper: ['vigil', 'surge'],
     sunbrand: ['brand', 'mark'],
   } as Record<string, readonly LabCue[]>,
+  /** Sound: the starting effects volume (0..1, the slider moves it) and how many of the last sounds the log line shows. */
+  sound: { volume: 0.7, logShown: 10 },
   /** Game speeds offered (the tweener's speed; below 1 is slow motion for looking at frames). */
   speeds: [0.25, 0.5, 1, 2],
   /** After a fresh field the monsters walk in: wait this long before playing anything (TUNING.spawn plus margin). */

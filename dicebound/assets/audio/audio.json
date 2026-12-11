@@ -3,179 +3,766 @@
   "click": {
    "file": "sfx/click.mp3",
    "duration": 0.195,
+   "peak": 0.005,
    "pack": "lrsf_ui"
   },
   "dice_roll": {
    "file": "sfx/dice_roll.mp3",
    "duration": 0.75,
+   "peak": 0.005,
    "pack": "wuzzy_dice"
   },
   "dice_land": {
    "file": "sfx/dice_land.mp3",
    "duration": 0.296,
+   "peak": 0,
    "pack": "wuzzy_dice"
   },
   "step": {
    "file": "sfx/step.mp3",
    "duration": 0.296,
+   "peak": 0.01,
    "pack": "rubberduck_rpg"
   },
   "hit": {
    "file": "sfx/hit.mp3",
    "duration": 0.354,
+   "peak": 0.035,
    "pack": "starninjas_impact"
   },
   "hit_heavy": {
    "file": "sfx/hit_heavy.mp3",
    "duration": 1.2,
+   "peak": 0.306,
    "pack": "leohpaz_magic"
   },
   "hurt": {
    "file": "sfx/hurt.mp3",
    "duration": 0.583,
+   "peak": 0.02,
    "pack": "rubberduck_rpg"
   },
   "death": {
    "file": "sfx/death.mp3",
    "duration": 0.783,
+   "peak": 0.01,
    "pack": "starninjas_impact"
   },
   "monster_die": {
    "file": "sfx/monster_die.mp3",
    "duration": 0.98,
+   "peak": 0.336,
    "pack": "rubberduck_rpg"
   },
   "heal": {
    "file": "sfx/heal.mp3",
    "duration": 1,
+   "peak": 0.251,
    "pack": "leohpaz_buffs"
   },
   "coin": {
    "file": "sfx/coin.mp3",
    "duration": 0.4,
+   "peak": 0.01,
    "pack": "rubberduck_rpg"
   },
   "upgrade": {
    "file": "sfx/upgrade.mp3",
    "duration": 0.6,
+   "peak": 0.125,
    "pack": "wobbleboxx_levelup"
   },
   "level_up": {
    "file": "sfx/level_up.mp3",
    "duration": 1.6,
+   "peak": 0.516,
    "pack": "leohpaz_buffs"
   },
   "six": {
    "file": "sfx/six.mp3",
    "duration": 1.1,
+   "peak": 0.095,
    "pack": "wobbleboxx_levelup"
   },
   "warn": {
    "file": "sfx/warn.mp3",
    "duration": 1.2,
+   "peak": 0.256,
    "pack": "leohpaz_magic"
   },
   "poison": {
    "file": "sfx/poison.mp3",
    "duration": 1,
+   "peak": 0.145,
    "pack": "leohpaz_magic"
   },
   "summon": {
    "file": "sfx/summon.mp3",
    "duration": 1.2,
+   "peak": 0.426,
    "pack": "leohpaz_buffs"
   },
   "buy": {
    "file": "sfx/buy.mp3",
    "duration": 0.995,
+   "peak": 0.426,
    "pack": "artisticdude_rpg"
   },
   "jackpot": {
    "file": "sfx/jackpot.mp3",
    "duration": 1.566,
+   "peak": 0.015,
    "pack": "rubberduck_rpg"
   },
   "bad": {
    "file": "sfx/bad.mp3",
    "duration": 0.6,
+   "peak": 0.316,
    "pack": "wobbleboxx_levelup"
   },
   "heart_lost": {
    "file": "sfx/heart_lost.mp3",
    "duration": 1.6,
+   "peak": 0.226,
    "pack": "leohpaz_buffs"
   },
   "wave_clear": {
    "file": "sfx/wave_clear.mp3",
    "duration": 0.5,
+   "peak": 0.125,
    "pack": "wobbleboxx_levelup"
   },
   "victory": {
    "file": "sfx/victory.mp3",
    "duration": 11.714,
+   "peak": 2.611,
    "jingle": true,
    "pack": "cynic_fanfare"
   },
   "defeat": {
    "file": "sfx/defeat.mp3",
    "duration": 7,
+   "peak": 0.03,
    "jingle": true,
    "pack": "randommind_defeat"
   },
   "atk_sword": {
    "file": "sfx/atk_sword.mp3",
    "duration": 0.533,
+   "peak": 0.01,
    "pack": "starninjas_sword"
   },
   "atk_bow": {
    "file": "sfx/atk_bow.mp3",
    "duration": 0.449,
+   "peak": 0.02,
    "pack": "artisticdude_battle"
   },
   "atk_magic": {
    "file": "sfx/atk_magic.mp3",
    "duration": 0.633,
+   "peak": 0.105,
    "pack": "rubberduck_rpg"
   },
   "atk_holy": {
    "file": "sfx/atk_holy.mp3",
    "duration": 0.527,
+   "peak": 0.025,
    "pack": "rubberduck_rpg"
   },
   "block": {
    "file": "sfx/block.mp3",
    "duration": 0.774,
+   "peak": 0.015,
    "pack": "starninjas_sword"
   },
   "boss_roar": {
    "file": "sfx/boss_roar.mp3",
    "duration": 2.4,
+   "peak": 0.682,
    "pack": "trazzz_roar"
   },
   "ultimate": {
    "file": "sfx/ultimate.mp3",
    "duration": 1.8,
+   "peak": 0.025,
    "pack": "leohpaz_magic"
   },
   "skill_cast": {
    "file": "sfx/skill_cast.mp3",
    "duration": 0.9,
+   "peak": 0.04,
    "pack": "leohpaz_magic"
   },
   "sword_draw": {
    "file": "sfx/sword_draw.mp3",
    "duration": 0.539,
+   "peak": 0.165,
    "pack": "artisticdude_rpg"
   },
   "equip": {
    "file": "sfx/equip.mp3",
    "duration": 0.496,
+   "peak": 0.1,
    "pack": "artisticdude_rpg"
   },
   "reward": {
    "file": "sfx/reward.mp3",
    "duration": 0.579,
+   "peak": 0.226,
    "pack": "rubberduck_rpg"
+  },
+  "swing_light": {
+   "file": "sfx/swing_light.mp3",
+   "duration": 0.199,
+   "peak": 0.03,
+   "pack": "artisticdude_rpg"
+  },
+  "swing_light_2": {
+   "file": "sfx/swing_light_2.mp3",
+   "duration": 0.134,
+   "peak": 0.025,
+   "pack": "artisticdude_rpg"
+  },
+  "swing_light_3": {
+   "file": "sfx/swing_light_3.mp3",
+   "duration": 0.112,
+   "peak": 0.035,
+   "pack": "artisticdude_rpg"
+  },
+  "swing_heavy": {
+   "file": "sfx/swing_heavy.mp3",
+   "duration": 0.173,
+   "peak": 0.035,
+   "pack": "artisticdude_swishes"
+  },
+  "swing_heavy_2": {
+   "file": "sfx/swing_heavy_2.mp3",
+   "duration": 0.168,
+   "peak": 0.045,
+   "pack": "artisticdude_swishes"
+  },
+  "swoop": {
+   "file": "sfx/swoop.mp3",
+   "duration": 0.3,
+   "peak": 0.03,
+   "pack": "vehicle_tinysized"
+  },
+  "swoop_2": {
+   "file": "sfx/swoop_2.mp3",
+   "duration": 0.573,
+   "peak": 0.04,
+   "pack": "artisticdude_battle"
+  },
+  "spit": {
+   "file": "sfx/spit.mp3",
+   "duration": 0.239,
+   "peak": 0.085,
+   "pack": "artisticdude_rpg"
+  },
+  "cast_dark": {
+   "file": "sfx/cast_dark.mp3",
+   "duration": 0.524,
+   "peak": 0.17,
+   "pack": "artisticdude_rpg"
+  },
+  "hit_slash": {
+   "file": "sfx/hit_slash.mp3",
+   "duration": 0.3,
+   "peak": 0.015,
+   "pack": "will_leamon_fleshy"
+  },
+  "hit_slash_2": {
+   "file": "sfx/hit_slash_2.mp3",
+   "duration": 0.3,
+   "peak": 0.015,
+   "pack": "will_leamon_fleshy"
+  },
+  "hit_bash": {
+   "file": "sfx/hit_bash.mp3",
+   "duration": 0.3,
+   "peak": 0.005,
+   "pack": "will_leamon_fleshy"
+  },
+  "hit_bash_2": {
+   "file": "sfx/hit_bash_2.mp3",
+   "duration": 0.3,
+   "peak": 0.005,
+   "pack": "will_leamon_fleshy"
+  },
+  "arrow_hit": {
+   "file": "sfx/arrow_hit.mp3",
+   "duration": 0.35,
+   "peak": 0.025,
+   "pack": "will_leamon_fleshy"
+  },
+  "arrow_hit_2": {
+   "file": "sfx/arrow_hit_2.mp3",
+   "duration": 0.35,
+   "peak": 0.025,
+   "pack": "will_leamon_fleshy"
+  },
+  "hit_magic": {
+   "file": "sfx/hit_magic.mp3",
+   "duration": 0.55,
+   "peak": 0.015,
+   "pack": "rubberduck_rpg"
+  },
+  "hit_magic_2": {
+   "file": "sfx/hit_magic_2.mp3",
+   "duration": 0.55,
+   "peak": 0.01,
+   "pack": "rubberduck_rpg"
+  },
+  "hit_holy": {
+   "file": "sfx/hit_holy.mp3",
+   "duration": 0.7,
+   "peak": 0.01,
+   "pack": "pwl_bells"
+  },
+  "hit_holy_2": {
+   "file": "sfx/hit_holy_2.mp3",
+   "duration": 0.7,
+   "peak": 0.015,
+   "pack": "pwl_bells"
+  },
+  "bite": {
+   "file": "sfx/bite.mp3",
+   "duration": 0.355,
+   "peak": 0.01,
+   "pack": "artisticdude_rpg"
+  },
+  "bite_2": {
+   "file": "sfx/bite_2.mp3",
+   "duration": 0.467,
+   "peak": 0.01,
+   "pack": "artisticdude_rpg"
+  },
+  "bite_big": {
+   "file": "sfx/bite_big.mp3",
+   "duration": 0.24,
+   "peak": 0.015,
+   "pack": "artisticdude_rpg"
+  },
+  "claw": {
+   "file": "sfx/claw.mp3",
+   "duration": 0.213,
+   "peak": 0.015,
+   "pack": "rubberduck_rpg"
+  },
+  "claw_2": {
+   "file": "sfx/claw_2.mp3",
+   "duration": 0.358,
+   "peak": 0.01,
+   "pack": "rubberduck_rpg"
+  },
+  "squish": {
+   "file": "sfx/squish.mp3",
+   "duration": 0.35,
+   "peak": 0.01,
+   "pack": "artisticdude_rpg"
+  },
+  "squish_2": {
+   "file": "sfx/squish_2.mp3",
+   "duration": 0.489,
+   "peak": 0.085,
+   "pack": "artisticdude_rpg"
+  },
+  "squish_3": {
+   "file": "sfx/squish_3.mp3",
+   "duration": 0.419,
+   "peak": 0.03,
+   "pack": "artisticdude_rpg"
+  },
+  "splat": {
+   "file": "sfx/splat.mp3",
+   "duration": 0.232,
+   "peak": 0.02,
+   "pack": "artisticdude_rpg"
+  },
+  "bone_hit": {
+   "file": "sfx/bone_hit.mp3",
+   "duration": 0.35,
+   "peak": 0.03,
+   "pack": "zane_deep_breaks"
+  },
+  "bone_hit_2": {
+   "file": "sfx/bone_hit_2.mp3",
+   "duration": 0.35,
+   "peak": 0.01,
+   "pack": "zane_deep_breaks"
+  },
+  "hit_blunt": {
+   "file": "sfx/hit_blunt.mp3",
+   "duration": 0.3,
+   "peak": 0.005,
+   "pack": "will_leamon_fleshy"
+  },
+  "hit_blunt_2": {
+   "file": "sfx/hit_blunt_2.mp3",
+   "duration": 0.35,
+   "peak": 0.015,
+   "pack": "will_leamon_fleshy"
+  },
+  "hit_boss": {
+   "file": "sfx/hit_boss.mp3",
+   "duration": 0.35,
+   "peak": 0.005,
+   "pack": "will_leamon_fleshy"
+  },
+  "hit_boss_2": {
+   "file": "sfx/hit_boss_2.mp3",
+   "duration": 0.4,
+   "peak": 0.01,
+   "pack": "zane_deep_breaks"
+  },
+  "boom": {
+   "file": "sfx/boom.mp3",
+   "duration": 0.6,
+   "peak": 0.01,
+   "pack": "leohpaz_magic"
+  },
+  "crit_ring": {
+   "file": "sfx/crit_ring.mp3",
+   "duration": 0.5,
+   "peak": 0.005,
+   "pack": "vehicle_tinysized"
+  },
+  "absorb": {
+   "file": "sfx/absorb.mp3",
+   "duration": 0.332,
+   "peak": 0.005,
+   "pack": "artisticdude_rpg"
+  },
+  "shield_up": {
+   "file": "sfx/shield_up.mp3",
+   "duration": 0.509,
+   "peak": 0.105,
+   "pack": "artisticdude_rpg"
+  },
+  "grunt": {
+   "file": "sfx/grunt.mp3",
+   "duration": 0.382,
+   "peak": 0.13,
+   "pack": "artisticdude_rpg"
+  },
+  "grunt_2": {
+   "file": "sfx/grunt_2.mp3",
+   "duration": 0.559,
+   "peak": 0.065,
+   "pack": "artisticdude_rpg"
+  },
+  "grunt_3": {
+   "file": "sfx/grunt_3.mp3",
+   "duration": 0.332,
+   "peak": 0.05,
+   "pack": "artisticdude_rpg"
+  },
+  "boss_grunt": {
+   "file": "sfx/boss_grunt.mp3",
+   "duration": 0.604,
+   "peak": 0.1,
+   "pack": "artisticdude_rpg"
+  },
+  "boss_grunt_2": {
+   "file": "sfx/boss_grunt_2.mp3",
+   "duration": 0.605,
+   "peak": 0.05,
+   "pack": "artisticdude_rpg"
+  },
+  "roar_small": {
+   "file": "sfx/roar_small.mp3",
+   "duration": 0.623,
+   "peak": 0.271,
+   "pack": "rubberduck_rpg"
+  },
+  "slime_die": {
+   "file": "sfx/slime_die.mp3",
+   "duration": 0.704,
+   "peak": 0.125,
+   "pack": "rubberduck_rpg"
+  },
+  "bone_collapse": {
+   "file": "sfx/bone_collapse.mp3",
+   "duration": 0.9,
+   "peak": 0.015,
+   "pack": "colodical_skeleton"
+  },
+  "boss_die": {
+   "file": "sfx/boss_die.mp3",
+   "duration": 1.145,
+   "peak": 0.251,
+   "pack": "rubberduck_rpg"
+  },
+  "poof": {
+   "file": "sfx/poof.mp3",
+   "duration": 0.299,
+   "peak": 0.03,
+   "pack": "vehicle_tinysized"
+  },
+  "boss_slam": {
+   "file": "sfx/boss_slam.mp3",
+   "duration": 0.8,
+   "peak": 0.01,
+   "pack": "leohpaz_magic"
+  },
+  "fire_cast": {
+   "file": "sfx/fire_cast.mp3",
+   "duration": 0.651,
+   "peak": 0.251,
+   "pack": "rubberduck_rpg"
+  },
+  "fire_hit": {
+   "file": "sfx/fire_hit.mp3",
+   "duration": 0.6,
+   "peak": 0.015,
+   "pack": "rubberduck_rpg"
+  },
+  "fire_breath": {
+   "file": "sfx/fire_breath.mp3",
+   "duration": 1.4,
+   "peak": 0.441,
+   "pack": "rubberduck_rpg"
+  },
+  "burn": {
+   "file": "sfx/burn.mp3",
+   "duration": 0.5,
+   "peak": 0.01,
+   "pack": "rubberduck_rpg"
+  },
+  "frost_cast": {
+   "file": "sfx/frost_cast.mp3",
+   "duration": 0.8,
+   "peak": 0.241,
+   "pack": "leohpaz_buffs"
+  },
+  "freeze": {
+   "file": "sfx/freeze.mp3",
+   "duration": 0.6,
+   "peak": 0.02,
+   "pack": "leohpaz_magic"
+  },
+  "spark": {
+   "file": "sfx/spark.mp3",
+   "duration": 0.25,
+   "peak": 0.015,
+   "pack": "vehicle_tinysized"
+  },
+  "zap": {
+   "file": "sfx/zap.mp3",
+   "duration": 0.35,
+   "peak": 0.06,
+   "pack": "vehicle_tinysized"
+  },
+  "thunder": {
+   "file": "sfx/thunder.mp3",
+   "duration": 1,
+   "peak": 0.025,
+   "pack": "leohpaz_magic"
+  },
+  "sun_hit": {
+   "file": "sfx/sun_hit.mp3",
+   "duration": 0.6,
+   "peak": 0.005,
+   "pack": "pwl_bells"
+  },
+  "vigil": {
+   "file": "sfx/vigil.mp3",
+   "duration": 0.9,
+   "peak": 0.02,
+   "pack": "pwl_bells"
+  },
+  "thorns": {
+   "file": "sfx/thorns.mp3",
+   "duration": 0.3,
+   "peak": 0.01,
+   "pack": "vehicle_tinysized"
+  },
+  "intercept": {
+   "file": "sfx/intercept.mp3",
+   "duration": 0.4,
+   "peak": 0.02,
+   "pack": "starninjas_sword"
+  },
+  "bloom": {
+   "file": "sfx/bloom.mp3",
+   "duration": 0.7,
+   "peak": 0.015,
+   "pack": "leohpaz_buffs"
+  },
+  "fated": {
+   "file": "sfx/fated.mp3",
+   "duration": 0.5,
+   "peak": 0.005,
+   "pack": "rubberduck_rpg"
+  },
+  "gust": {
+   "file": "sfx/gust.mp3",
+   "duration": 0.5,
+   "peak": 0.04,
+   "pack": "leohpaz_magic"
+  },
+  "splash": {
+   "file": "sfx/splash.mp3",
+   "duration": 0.8,
+   "peak": 0.01,
+   "pack": "leohpaz_magic"
+  },
+  "coin_flip": {
+   "file": "sfx/coin_flip.mp3",
+   "duration": 0.332,
+   "peak": 0.01,
+   "pack": "vehicle_tinysized"
+  },
+  "coin_land": {
+   "file": "sfx/coin_land.mp3",
+   "duration": 0.4,
+   "peak": 0.005,
+   "pack": "rubberduck_rpg"
+  },
+  "rock_land": {
+   "file": "sfx/rock_land.mp3",
+   "duration": 0.55,
+   "peak": 0.01,
+   "pack": "rubberduck_rpg"
+  },
+  "rock_land_2": {
+   "file": "sfx/rock_land_2.mp3",
+   "duration": 0.5,
+   "peak": 0.035,
+   "pack": "rubberduck_rpg"
+  },
+  "gear_roll": {
+   "file": "sfx/gear_roll.mp3",
+   "duration": 0.919,
+   "peak": 0.07,
+   "pack": "rubberduck_rpg"
+  },
+  "grind": {
+   "file": "sfx/grind.mp3",
+   "duration": 0.391,
+   "peak": 0.045,
+   "pack": "rubberduck_rpg"
+  },
+  "grind_2": {
+   "file": "sfx/grind_2.mp3",
+   "duration": 0.45,
+   "peak": 0.005,
+   "pack": "vehicle_tinysized"
+  },
+  "cauldron": {
+   "file": "sfx/cauldron.mp3",
+   "duration": 0.691,
+   "peak": 0.065,
+   "pack": "artisticdude_rpg"
+  },
+  "bubble": {
+   "file": "sfx/bubble.mp3",
+   "duration": 0.437,
+   "peak": 0.075,
+   "pack": "artisticdude_rpg"
+  },
+  "bubble_2": {
+   "file": "sfx/bubble_2.mp3",
+   "duration": 0.412,
+   "peak": 0.095,
+   "pack": "artisticdude_rpg"
+  },
+  "hex_fly": {
+   "file": "sfx/hex_fly.mp3",
+   "duration": 0.4,
+   "peak": 0.17,
+   "pack": "artisticdude_rpg"
+  },
+  "wheel_appear": {
+   "file": "sfx/wheel_appear.mp3",
+   "duration": 0.536,
+   "peak": 0.085,
+   "pack": "rubberduck_rpg"
+  },
+  "wheel_tick": {
+   "file": "sfx/wheel_tick.mp3",
+   "duration": 0.188,
+   "peak": 0.005,
+   "pack": "rubberduck_rpg"
+  },
+  "wheel_stop": {
+   "file": "sfx/wheel_stop.mp3",
+   "duration": 0.363,
+   "peak": 0.025,
+   "pack": "rubberduck_rpg"
+  },
+  "ult_cutin": {
+   "file": "sfx/ult_cutin.mp3",
+   "duration": 0.9,
+   "peak": 0.256,
+   "pack": "leohpaz_magic"
+  },
+  "ult_fire": {
+   "file": "sfx/ult_fire.mp3",
+   "duration": 1.4,
+   "peak": 0.01,
+   "pack": "leohpaz_magic"
+  },
+  "ult_frost": {
+   "file": "sfx/ult_frost.mp3",
+   "duration": 1.2,
+   "peak": 0.02,
+   "pack": "leohpaz_magic"
+  },
+  "ult_storm": {
+   "file": "sfx/ult_storm.mp3",
+   "duration": 1.6,
+   "peak": 0.025,
+   "pack": "leohpaz_magic"
+  },
+  "ult_lantern": {
+   "file": "sfx/ult_lantern.mp3",
+   "duration": 1.8,
+   "peak": 0.095,
+   "pack": "leohpaz_buffs"
+  },
+  "ult_sun": {
+   "file": "sfx/ult_sun.mp3",
+   "duration": 1.4,
+   "peak": 0.02,
+   "pack": "pwl_bells"
+  },
+  "ult_gate": {
+   "file": "sfx/ult_gate.mp3",
+   "duration": 1.4,
+   "peak": 0.01,
+   "pack": "leohpaz_magic"
+  },
+  "ult_thorn": {
+   "file": "sfx/ult_thorn.mp3",
+   "duration": 0.5,
+   "peak": 0.015,
+   "pack": "vehicle_tinysized"
+  },
+  "ult_blood": {
+   "file": "sfx/ult_blood.mp3",
+   "duration": 0.8,
+   "peak": 0.01,
+   "pack": "rubberduck_rpg"
+  },
+  "ult_fate": {
+   "file": "sfx/ult_fate.mp3",
+   "duration": 1.3,
+   "peak": 0.035,
+   "pack": "vehicle_tinysized"
+  },
+  "ult_bramble": {
+   "file": "sfx/ult_bramble.mp3",
+   "duration": 1,
+   "peak": 0.005,
+   "pack": "leohpaz_magic"
+  },
+  "ult_gale": {
+   "file": "sfx/ult_gale.mp3",
+   "duration": 1.6,
+   "peak": 0.01,
+   "pack": "leohpaz_buffs"
   }
  },
  "music": {
@@ -523,6 +1110,49 @@
    "author": "trazzz123",
    "licence": "CC0",
    "page": "https://opengameart.org/content/cc0-deep-monster-roar"
+  },
+  {
+   "kind": "sfx",
+   "title": "Fleshy Fight Sounds",
+   "author": "will_leamon",
+   "licence": "OGA-BY 3.0",
+   "page": "https://opengameart.org/content/fleshy-fight-sounds",
+   "credit": "Additional Sound FX by Will Leamon"
+  },
+  {
+   "kind": "sfx",
+   "title": "Swishes Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/swishes-sound-pack"
+  },
+  {
+   "kind": "sfx",
+   "title": "Fantasy Sound Effects (Tinysized SFX)",
+   "author": "Vehicle",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx"
+  },
+  {
+   "kind": "sfx",
+   "title": "Deep Bone Crack/Break SFX",
+   "author": "Zane Little Music",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/deep-bone-crackbreak-sfx"
+  },
+  {
+   "kind": "sfx",
+   "title": "Bell dings/chimes",
+   "author": "PWL",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/bell-dingschimes"
+  },
+  {
+   "kind": "sfx",
+   "title": "SkeletonSFXShortPack",
+   "author": "Colodical",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/skeletonsfxshortpack"
   }
  ]
 }

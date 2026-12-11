@@ -15,6 +15,10 @@ const LEVEL = { sfx: -16, jingle: -18, music: -20, peak: -1 };
 const SILENCE_DB = 40;
 /** A 3 ms fade at a cut start keeps it from clicking. */
 const FADE_IN_S = 0.003;
+/** `align: "peak"` starts this long before the loudest moment, so the blow lands on the frame the sound starts. */
+const PEAK_PREROLL_S = 0.012;
+/** Window the loudest moment is measured over (a single sample spike is not the blow). */
+const PEAK_WINDOW_S = 0.005;
 /** Audio kept after the loop end, so a decoder that shifts the start a little still has music to loop over. */
 const LOOP_TAIL_S = 1;
 const ENCODE = { sfx: ['-ac', '1', '-c:a', 'libmp3lame', '-q:a', '4'], music: ['-ac', '2', '-c:a', 'libmp3lame', '-b:a', '96k'] };
@@ -60,17 +64,35 @@ function firstSound(file: string): number {
   return Math.max(0, at / RATE - FADE_IN_S);
 }
 
+/** Seconds from `from` to the loudest short window of the file. */
+function loudestAt(file: string, from = 0): number {
+  const x = decodeMono(file, RATE, from);
+  const block = Math.max(1, Math.round(PEAK_WINDOW_S * RATE));
+  let best = 0;
+  let at = 0;
+  for (let i = 0; i + block <= x.length; i += block) {
+    let sum = 0;
+    for (let j = i; j < i + block; j++) sum += (x[j] as number) ** 2;
+    if (sum > best) {
+      best = sum;
+      at = i;
+    }
+  }
+  return at / RATE;
+}
+
 function buildSfx(sources: Sources, id: string, item: SfxSource): AudioManifest['sfx'][string] {
   const src = rawPath(packOf(sources, item.pack), item.file);
-  const start = item.start ?? firstSound(src);
+  const start = item.start ?? (item.align === 'peak' ? Math.max(0, loudestAt(src) - PEAK_PREROLL_S) : firstSound(src));
   const length = item.length ?? durationOf(src) - start;
   const fades = [`afade=t=in:d=${FADE_IN_S}`, ...(item.fadeOut ? [`afade=t=out:st=${(length - item.fadeOut).toFixed(3)}:d=${item.fadeOut}`] : [])];
   const cut = `${OUT}sfx/${id}.cut.wav`;
   ffmpeg(['-ss', start.toFixed(3), '-t', length.toFixed(3), '-i', src, '-af', fades.join(','), '-ac', '1', '-ar', String(RATE), cut]);
   const gain = gainFor(decodeMono(cut, RATE), item.jingle ? LEVEL.jingle : LEVEL.sfx, item.gainDb);
   ffmpeg(['-i', cut, '-af', `volume=${gain.toFixed(2)}dB`, ...ENCODE.sfx, `${OUT}sfx/${id}.mp3`]);
+  const peak = loudestAt(cut);
   rmSync(cut);
-  return { file: `sfx/${id}.mp3`, duration: Number(length.toFixed(3)), ...(item.jingle ? { jingle: true } : {}), pack: item.pack };
+  return { file: `sfx/${id}.mp3`, duration: Number(length.toFixed(3)), peak: Number(peak.toFixed(3)), ...(item.jingle ? { jingle: true } : {}), pack: item.pack };
 }
 
 function buildMusic(sources: Sources, id: string, item: MusicSource): AudioManifest['music'][string] {

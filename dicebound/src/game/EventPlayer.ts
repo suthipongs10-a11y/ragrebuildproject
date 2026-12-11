@@ -24,6 +24,10 @@ import { UI_COLOR } from './theme';
 import type { BattleView } from './views/BattleView';
 import type { BoardView } from './views/BoardView';
 import type { HudView } from './views/HudView';
+import { SFX } from './anim/sfxTuning';
+import { deathSounds } from './sfx/combatSounds';
+import { shownSound } from './sfx/eventSounds';
+import { sfx } from './sfx/sfx';
 
 /** Turns the sim's event list into what the player sees, in order, one beat at a time. */
 export class EventPlayer {
@@ -129,6 +133,7 @@ export class EventPlayer {
     this.bossSkills.begin(events);
     for (const event of events) {
       this.onShown(event, after);
+      sfx(shownSound(event));
       await this.playOne(event, after);
     }
     await this.combat.settle();
@@ -246,6 +251,7 @@ export class EventPlayer {
         const id = this.battle.monsterIdOf(event.uid);
         const boss = id !== undefined && this.content.monsters[id]?.traits.includes('boss');
         void battle.fx.play(boss ? 'fx_explosion' : 'fx_death_poof', actor.x, actor.y - 80, boss ? 2.2 : 1);
+        deathSounds(this.content, id, event.side === 'team').forEach((sound, i) => sfx(sound, i > 0 ? { gain: SFX.layerGain } : undefined));
         if (boss) battle.shake(TUNING.shake.heavy);
         await actor.die(boss ? 'defeated' : null);
         return;
@@ -254,6 +260,7 @@ export class EventPlayer {
         const actor = battle.actor(event.uid);
         const id = this.battle.monsterIdOf(event.uid);
         actor?.setPose('windup');
+        sfx(SFX.windup);
         const head = this.combat.headOf(event.uid);
         battle.fx.float(t('float.warning'), head.x, head.y, UI_COLOR.warn, TEXT.big);
         hud.log(t('log.windup', { name: this.monsterName(event.uid), skill: t(`skill.${id ?? ''}.special`) }));
@@ -281,6 +288,7 @@ export class EventPlayer {
       case 'TeamRevived':
         hud.log(t('log.revived'));
         battle.syncTeam(after);
+        sfx(SFX.heal);
         for (const unit of after.team) {
           const actor = battle.actor(unit.uid);
           if (actor) void battle.fx.play('fx_revive', actor.x, actor.y - 90);
@@ -291,6 +299,7 @@ export class EventPlayer {
         hud.log(t('log.unit_revived', { unit: this.unitName(after, event.uid) }));
         battle.syncTeam(after);
         const actor = battle.actor(event.uid);
+        sfx(SFX.heal);
         if (actor) await battle.fx.play('fx_revive', actor.x, actor.y - 90);
         return;
       }
@@ -313,6 +322,7 @@ export class EventPlayer {
     if (!actor) return;
     const head = this.combat.headOf(uid);
     actor.changeHp(amount);
+    sfx(SFX.heal);
     void this.battle.fx.play('fx_heal_bloom', actor.x, actor.y - TUNING.fx.bloomLift, TUNING.fx.bloomScale);
     this.battle.fx.float(`+${amount}`, head.x, head.y, UI_COLOR.heal);
   }
