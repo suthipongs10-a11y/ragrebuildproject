@@ -264,5 +264,11 @@
  "status.crosswind.name",
  "status.crosswind.desc",
  "pathfloat.intercept",
- "pathfloat.bloom"
+ "pathfloat.bloom",
+ "credits.body",
+ "credits.music",
+ "credits.composed_by",
+ "credits.sfx",
+ "credits.next",
+ "settings.music_hint"
 ]

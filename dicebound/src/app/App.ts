@@ -15,6 +15,8 @@ import { runLaps, runShards } from '../sim/difficulty';
 import { passesGate } from '../sim/wind';
 import type { RunState } from '../sim/types';
 import type { AudioService } from './audio';
+import { creditPages } from './credits';
+import type { MusicDirector } from './musicDirector';
 import { TitleHost } from './titleHost';
 import { resolveLocale, setLocale, t } from './i18n';
 import { GLYPHS, Input, type InputAction } from './input';
@@ -40,6 +42,7 @@ export class App {
   private readonly spire: SpireSession;
   private readonly title: TitleHost;
   private mainMenu: MenuView | null = null;
+  private readonly music: MusicDirector;
 
   constructor(
     private readonly pixi: Application,
@@ -50,6 +53,7 @@ export class App {
     private readonly audio: AudioService,
     private profile: Profile,
   ) {
+    this.music = audio.attach(content);
     this.spire = new SpireSession({
       assets, audio, save,
       push: (screen) => this.push(screen),
@@ -83,17 +87,19 @@ export class App {
   private createGame(): GameScene {
     const game = new GameScene(this.content, this.assets, {
       onEvents: (events, state) => {
-        this.audio.playEvents(events);
+        this.audio.playEvents(events, state);
         if (recordSeen(this.profile, events, state.board.map((tile) => tile.tileId))) void this.save.saveProfile(this.profile);
       },
       onStable: (state) => {
         // Autosave every time the game hands control back (CLAUDE.md §6).
         this.savedRun = state;
         void this.save.saveRun(state);
+        this.music.settle(state);
         this.maybeShowTip(state);
       },
       onEnded: (state) => this.finishRun(state),
       onCue: (id, rate) => this.audio.play(id, rate),
+      onShown: (event, state) => this.music.shown(event, state),
       onSpeed: (speed) => {
         this.profile.settings.gameSpeed = speed;
         this.audio.apply(this.profile.settings);
@@ -160,6 +166,7 @@ export class App {
 
   private openMainMenu(): void {
     this.closeAll();
+    this.music.title();
     const run = this.savedRun;
     const rows: MenuRow[] = [];
     if (run) {
@@ -178,10 +185,13 @@ export class App {
       { label: t('menu.chip_tree'), activate: () => this.openChipTree() },
       { label: t('menu.codex'), activate: () => this.openCodex() },
       { label: t('menu.settings'), activate: () => this.openSettings() },
-      { label: t('menu.credits'), activate: () => this.menu(t('credits.title'), [{ label: t('menu.back'), back: true, activate: () => this.pop() }], () => this.pop(), t('credits.body')) },
+      { label: t('menu.credits'), activate: () => this.openCredits(0) },
     );
     // The Spire is shelved while the board mode gets the attention; it stays reachable for development.
-    if (import.meta.env.DEV) rows.push({ label: t('menu.spire'), activate: () => this.spire.openEntry() });
+    if (import.meta.env.DEV) rows.push({ label: t('menu.spire'), activate: () => {
+      this.music.spire();
+      this.spire.openEntry();
+    } });
     if (desktopBridge()) rows.push({ label: t('menu.quit'), tone: 'red', activate: () => this.platform.quit() });
     const note = this.save.profileWasReset ? `${t('menu.save_reset')}\n` : '';
     const tail = { text: t('menu.shards', { n: this.profile.shards }), frame: boneChipFrame(this.profile.shards) };
@@ -190,6 +200,18 @@ export class App {
     this.push(view);
     // The rebuilt Bone Chip tree refunded old perks: say so once, over the menu.
     showRefundNotice(this.chipHost);
+  }
+
+  /** The credits, a page at a time: the game's own with the music, then the sound packs. */
+  private openCredits(page: number): void {
+    const pages = creditPages(this.audio.credits());
+    const rows: MenuRow[] = [];
+    if (page < pages.length - 1) rows.push({ label: t('credits.next', { page: page + 2, pages: pages.length }), primary: true, activate: () => {
+      this.pop();
+      this.openCredits(page + 1);
+    } });
+    rows.push({ label: t('menu.back'), back: true, activate: () => this.pop() });
+    this.menu(t('credits.title'), rows, () => this.pop(), pages[page] ?? '');
   }
 
   private openCodex(): void {

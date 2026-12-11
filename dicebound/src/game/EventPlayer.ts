@@ -39,6 +39,8 @@ export class EventPlayer {
   readonly living: LivingCues;
   private readonly gains: GainCues;
   private readonly helpers: HelperCues;
+  /** Told as each event reaches the screen (the app times its music to it). */
+  onShown: (event: GameEvent, after: RunState) => void = () => {};
   private readonly bossSkills: BossSkillCues;
   /** Skill paths: awaken flash, hero emblems and ultimate pips, the ultimate, status icons; the scene syncs it with the state. */
   readonly paths: PathCues;
@@ -125,7 +127,10 @@ export class EventPlayer {
   async play(events: GameEvent[], after: RunState): Promise<void> {
     this.items.begin(events);
     this.bossSkills.begin(events);
-    for (const event of events) await this.playOne(event, after);
+    for (const event of events) {
+      this.onShown(event, after);
+      await this.playOne(event, after);
+    }
     await this.combat.settle();
     this.living.settle();
     this.combat.endBatch();

@@ -47,9 +47,9 @@ async function boot(): Promise<void> {
 
   const content = loadContent();
   const assets = new GameAssets(import.meta.env.BASE_URL);
-  const audio = new AudioService();
+  const audio = new AudioService(import.meta.env.BASE_URL);
   try {
-    await Promise.all([assets.load(requiredImages(content)), audio.load(import.meta.env.BASE_URL)]);
+    await Promise.all([assets.load(requiredImages(content)), audio.load()]);
   } catch (error) {
     loading.text = t('ui.load_failed');
     throw error;

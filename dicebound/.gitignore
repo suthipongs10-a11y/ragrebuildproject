@@ -5,3 +5,5 @@ release/
 .env
 .env.*
 *.log
+# Downloaded audio packs (~56 MB): `npm run audio:fetch` gets them again from the URLs in tools/audio/sources.json
+raw/audio/

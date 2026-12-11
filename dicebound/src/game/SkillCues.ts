@@ -24,8 +24,8 @@ const BOSS_HEAD_OFFSET = 300;
 const WHITE = 0xffffff;
 const SEED_MUL = 7919;
 const COUNT_CAP = 2;
-/** Existing audio ids (src/app/audio.ts). */
-const CAST_SOUND = { normal: 'upgrade', legendary: 'jackpot', mythic: 'six' } as const;
+/** Audio ids (assets/audio/audio.json; missing ones fall back per src/app/audioTuning.ts). */
+const CAST_SOUND = { normal: 'skill_cast', legendary: 'six', mythic: 'ultimate' } as const;
 /** Events that end the cast the plain-hit visuals were replaced for. */
 const ENDS_CAST = new Set(['RoundStarted', 'BossWindup', 'BossSpecial', 'WaveSpawned', 'GateFightStarted', 'WaveCleared', 'UnitRecruited']);
 

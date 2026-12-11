@@ -25,6 +25,8 @@
     "i18n:export": "tsx tools/i18n.ts export",
     "i18n:import": "tsx tools/i18n.ts import",
     "audio": "tsx tools/audio/gen-sfx.ts",
+    "audio:fetch": "tsx tools/audio/fetch-raw.ts",
+    "audio:build": "tsx tools/audio/build-audio.ts",
     "pixel": "tsx tools/pixel/run.ts"
   },
   "build": {

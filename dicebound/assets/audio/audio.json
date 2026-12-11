@@ -1,0 +1,528 @@
+{
+ "sfx": {
+  "click": {
+   "file": "sfx/click.mp3",
+   "duration": 0.195,
+   "pack": "lrsf_ui"
+  },
+  "dice_roll": {
+   "file": "sfx/dice_roll.mp3",
+   "duration": 0.75,
+   "pack": "wuzzy_dice"
+  },
+  "dice_land": {
+   "file": "sfx/dice_land.mp3",
+   "duration": 0.296,
+   "pack": "wuzzy_dice"
+  },
+  "step": {
+   "file": "sfx/step.mp3",
+   "duration": 0.296,
+   "pack": "rubberduck_rpg"
+  },
+  "hit": {
+   "file": "sfx/hit.mp3",
+   "duration": 0.354,
+   "pack": "starninjas_impact"
+  },
+  "hit_heavy": {
+   "file": "sfx/hit_heavy.mp3",
+   "duration": 1.2,
+   "pack": "leohpaz_magic"
+  },
+  "hurt": {
+   "file": "sfx/hurt.mp3",
+   "duration": 0.583,
+   "pack": "rubberduck_rpg"
+  },
+  "death": {
+   "file": "sfx/death.mp3",
+   "duration": 0.783,
+   "pack": "starninjas_impact"
+  },
+  "monster_die": {
+   "file": "sfx/monster_die.mp3",
+   "duration": 0.98,
+   "pack": "rubberduck_rpg"
+  },
+  "heal": {
+   "file": "sfx/heal.mp3",
+   "duration": 1,
+   "pack": "leohpaz_buffs"
+  },
+  "coin": {
+   "file": "sfx/coin.mp3",
+   "duration": 0.4,
+   "pack": "rubberduck_rpg"
+  },
+  "upgrade": {
+   "file": "sfx/upgrade.mp3",
+   "duration": 0.6,
+   "pack": "wobbleboxx_levelup"
+  },
+  "level_up": {
+   "file": "sfx/level_up.mp3",
+   "duration": 1.6,
+   "pack": "leohpaz_buffs"
+  },
+  "six": {
+   "file": "sfx/six.mp3",
+   "duration": 1.1,
+   "pack": "wobbleboxx_levelup"
+  },
+  "warn": {
+   "file": "sfx/warn.mp3",
+   "duration": 1.2,
+   "pack": "leohpaz_magic"
+  },
+  "poison": {
+   "file": "sfx/poison.mp3",
+   "duration": 1,
+   "pack": "leohpaz_magic"
+  },
+  "summon": {
+   "file": "sfx/summon.mp3",
+   "duration": 1.2,
+   "pack": "leohpaz_buffs"
+  },
+  "buy": {
+   "file": "sfx/buy.mp3",
+   "duration": 0.995,
+   "pack": "artisticdude_rpg"
+  },
+  "jackpot": {
+   "file": "sfx/jackpot.mp3",
+   "duration": 1.566,
+   "pack": "rubberduck_rpg"
+  },
+  "bad": {
+   "file": "sfx/bad.mp3",
+   "duration": 0.6,
+   "pack": "wobbleboxx_levelup"
+  },
+  "heart_lost": {
+   "file": "sfx/heart_lost.mp3",
+   "duration": 1.6,
+   "pack": "leohpaz_buffs"
+  },
+  "wave_clear": {
+   "file": "sfx/wave_clear.mp3",
+   "duration": 0.5,
+   "pack": "wobbleboxx_levelup"
+  },
+  "victory": {
+   "file": "sfx/victory.mp3",
+   "duration": 11.714,
+   "jingle": true,
+   "pack": "cynic_fanfare"
+  },
+  "defeat": {
+   "file": "sfx/defeat.mp3",
+   "duration": 7,
+   "jingle": true,
+   "pack": "randommind_defeat"
+  },
+  "atk_sword": {
+   "file": "sfx/atk_sword.mp3",
+   "duration": 0.533,
+   "pack": "starninjas_sword"
+  },
+  "atk_bow": {
+   "file": "sfx/atk_bow.mp3",
+   "duration": 0.449,
+   "pack": "artisticdude_battle"
+  },
+  "atk_magic": {
+   "file": "sfx/atk_magic.mp3",
+   "duration": 0.633,
+   "pack": "rubberduck_rpg"
+  },
+  "atk_holy": {
+   "file": "sfx/atk_holy.mp3",
+   "duration": 0.527,
+   "pack": "rubberduck_rpg"
+  },
+  "block": {
+   "file": "sfx/block.mp3",
+   "duration": 0.774,
+   "pack": "starninjas_sword"
+  },
+  "boss_roar": {
+   "file": "sfx/boss_roar.mp3",
+   "duration": 2.4,
+   "pack": "trazzz_roar"
+  },
+  "ultimate": {
+   "file": "sfx/ultimate.mp3",
+   "duration": 1.8,
+   "pack": "leohpaz_magic"
+  },
+  "skill_cast": {
+   "file": "sfx/skill_cast.mp3",
+   "duration": 0.9,
+   "pack": "leohpaz_magic"
+  },
+  "sword_draw": {
+   "file": "sfx/sword_draw.mp3",
+   "duration": 0.539,
+   "pack": "artisticdude_rpg"
+  },
+  "equip": {
+   "file": "sfx/equip.mp3",
+   "duration": 0.496,
+   "pack": "artisticdude_rpg"
+  },
+  "reward": {
+   "file": "sfx/reward.mp3",
+   "duration": 0.579,
+   "pack": "rubberduck_rpg"
+  }
+ },
+ "music": {
+  "title": {
+   "file": "music/title.mp3",
+   "loopStart": 29.498,
+   "loopEnd": 154.9625,
+   "duration": 155.963,
+   "pack": "shaw_first_flight"
+  },
+  "map_desert": {
+   "file": "music/map_desert.mp3",
+   "loopStart": 14.25,
+   "loopEnd": 102.8524,
+   "duration": 103.852,
+   "pack": "shaw_heated_lands"
+  },
+  "map_swamp": {
+   "file": "music/map_swamp.mp3",
+   "loopStart": 13.749,
+   "loopEnd": 90.4683,
+   "duration": 91.468,
+   "pack": "shaw_midnight_creeping"
+  },
+  "map_castle": {
+   "file": "music/map_castle.mp3",
+   "loopStart": 5.25,
+   "loopEnd": 84.5557,
+   "duration": 85.556,
+   "pack": "shaw_land_of_misdeeds"
+  },
+  "map_final": {
+   "file": "music/map_final.mp3",
+   "loopStart": 25.5,
+   "loopEnd": 94.6993,
+   "duration": 95.699,
+   "pack": "shaw_out_of_time"
+  },
+  "map_wind": {
+   "file": "music/map_wind.mp3",
+   "loopStart": 45.246,
+   "loopEnd": 151.5513,
+   "duration": 152.551,
+   "pack": "shaw_wind_and_water"
+  },
+  "map_water": {
+   "file": "music/map_water.mp3",
+   "loopStart": 94.746,
+   "loopEnd": 199.9977,
+   "duration": 200.998,
+   "pack": "shaw_wind_and_water"
+  },
+  "map_frost": {
+   "file": "music/map_frost.mp3",
+   "loopStart": 1.75,
+   "loopEnd": 61.1675,
+   "duration": 62.167,
+   "pack": "shaw_cold_sanctuary"
+  },
+  "map_sea": {
+   "file": "music/map_sea.mp3",
+   "loopStart": 35.497,
+   "loopEnd": 105.4935,
+   "duration": 106.493,
+   "pack": "shaw_market_on_the_sea"
+  },
+  "shop": {
+   "file": "music/shop.mp3",
+   "loopStart": 47.496,
+   "loopEnd": 155.595,
+   "duration": 156.595,
+   "pack": "shaw_spinning_tavern"
+  },
+  "spire": {
+   "file": "music/spire.mp3",
+   "loopStart": 17.999,
+   "loopEnd": 108.4631,
+   "duration": 109.463,
+   "pack": "shaw_treading_the_unknown"
+  },
+  "battle": {
+   "file": "music/battle.mp3",
+   "loopStart": 21.75,
+   "loopEnd": 124.9329,
+   "duration": 125.933,
+   "pack": "shaw_fight_in_the_fields"
+  },
+  "boss": {
+   "file": "music/boss.mp3",
+   "loopStart": 17.499,
+   "loopEnd": 180.1572,
+   "duration": 181.157,
+   "pack": "shaw_slave_to_no_one"
+  },
+  "boss_final": {
+   "file": "music/boss_final.mp3",
+   "loopStart": 53.499,
+   "loopEnd": 157.5245,
+   "duration": 158.524,
+   "pack": "shaw_showdown_of_misdeeds"
+  },
+  "result_won": {
+   "file": "music/result_won.mp3",
+   "loopStart": 31.247,
+   "loopEnd": 57.8969,
+   "duration": 58.897,
+   "pack": "shaw_precipice_of_victory"
+  },
+  "result_lost": {
+   "file": "music/result_lost.mp3",
+   "loopStart": 20.248,
+   "loopEnd": 38.5198,
+   "duration": 39.52,
+   "pack": "shaw_the_fallen"
+  }
+ },
+ "credits": [
+  {
+   "kind": "music",
+   "title": "A Dream of First Flight",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/a-dream-of-first-flight-rpg-orchestral-essentials-title-music",
+   "credit": "\"A Dream of First Flight\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "Heated Lands",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/heated-lands-rpg-orchestral-essentials-dungeon-music",
+   "credit": "\"Heated Lands\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "Midnight Creeping",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/midnight-creeping-rpg-orchestral-essentials-stealth-music",
+   "credit": "\"Midnight Creeping\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "Land of Misdeeds",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/land-of-misdeeds-rpg-orchestral-essentials-evil-music",
+   "credit": "\"Land of Misdeeds\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "Out Of Time",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/out-of-time-rpg-orchestral-essentials-danger-music",
+   "credit": "\"Out Of Time\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "A Tale of Wind and Water",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/a-tale-of-wind-and-water-rpg-orchestral-essentials-peace-music",
+   "credit": "\"A Tale of Wind and Water\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "Cold Sanctuary",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/cold-sanctuary-rpg-orchestral-essentials-dungeon-music",
+   "credit": "\"Cold Sanctuary\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "Market on the Sea",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/market-on-the-sea-rpg-orchestral-essentials-village-music",
+   "credit": "\"Market on the Sea\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "Spinning Tavern",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/spinning-tavern-rpg-orchestral-essentials-funny-music",
+   "credit": "\"Spinning Tavern\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "Treading The Unknown",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/treading-the-unknown-rpg-orchestral-essentials",
+   "credit": "\"Treading The Unknown\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "A Fight in the Fields",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/a-fight-in-the-fields-rpg-orchestral-essentials-combat-music",
+   "credit": "\"A Fight in the Fields\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "A Slave To No One",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/a-slave-to-no-one-rpg-orchestral-essentials-boss-music",
+   "credit": "\"A Slave To No One\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "Showdown of Misdeeds",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/showdown-of-misdeeds-rpg-orchestral-essentials-boss-music",
+   "credit": "\"Showdown of Misdeeds\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "The Precipice of Victory",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/the-precipice-of-victory-rpg-orchestral-essentials-battle-results-music",
+   "credit": "\"The Precipice of Victory\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "music",
+   "title": "The Fallen",
+   "author": "Jonathan Shaw",
+   "site": "www.jshaw.co.uk",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/the-fallen-rpg-orchestral-essentials-defeated-music",
+   "credit": "\"The Fallen\" Composed by Jonathan Shaw (www.jshaw.co.uk)"
+  },
+  {
+   "kind": "sfx",
+   "title": "Victory Fanfare Short",
+   "author": "cynicmusic",
+   "site": "cynicmusic.com",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/victory-fanfare-short"
+  },
+  {
+   "kind": "sfx",
+   "title": "Medieval: Defeat Theme",
+   "author": "RandomMind",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/medieval-defeat-theme"
+  },
+  {
+   "kind": "sfx",
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/80-cc0-rpg-sfx"
+  },
+  {
+   "kind": "sfx",
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/rpg-sound-pack"
+  },
+  {
+   "kind": "sfx",
+   "title": "20 Sword Sound Effects (Attacks and Clashes)",
+   "author": "StarNinjas",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes"
+  },
+  {
+   "kind": "sfx",
+   "title": "10 Impact/Shield Blocks",
+   "author": "StarNinjas",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/10-impactshield-blocks"
+  },
+  {
+   "kind": "sfx",
+   "title": "8 Heals and Buffs SFX",
+   "author": "leohpaz",
+   "licence": "CC-BY 4.0",
+   "page": "https://opengameart.org/content/8-heals-and-buffs-sfx",
+   "credit": "\"8 Heals and Buffs SFX\" by leohpaz (CC-BY 4.0)"
+  },
+  {
+   "kind": "sfx",
+   "title": "8 Magic Attacks",
+   "author": "leohpaz",
+   "licence": "CC-BY 4.0",
+   "page": "https://opengameart.org/content/8-magic-attacks",
+   "credit": "\"8 Magic Attacks\" by leohpaz (CC-BY 4.0)"
+  },
+  {
+   "kind": "sfx",
+   "title": "Battle Sound Effects",
+   "author": "artisticdude (uploaded by Ogrebane)",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/battle-sound-effects"
+  },
+  {
+   "kind": "sfx",
+   "title": "Level up, power up, Coin get (13 Sounds)",
+   "author": "wobbleboxx (WobbleBoxx Workshop)",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/level-up-power-up-coin-get-13-sounds"
+  },
+  {
+   "kind": "sfx",
+   "title": "Wooden dice on wodden table roll",
+   "author": "Wuzzy",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/wooden-dice-on-wodden-table-roll"
+  },
+  {
+   "kind": "sfx",
+   "title": "UI Sound Effects Library",
+   "author": "Little Robot Sound Factory",
+   "site": "www.littlerobotsoundfactory.com",
+   "licence": "CC-BY 3.0",
+   "page": "https://opengameart.org/content/ui-sound-effects-library",
+   "credit": "Little Robot Sound Factory (www.littlerobotsoundfactory.com)"
+  },
+  {
+   "kind": "sfx",
+   "title": "CC0 Deep Monster Roar",
+   "author": "trazzz123",
+   "licence": "CC0",
+   "page": "https://opengameart.org/content/cc0-deep-monster-roar"
+  }
+ ]
+}

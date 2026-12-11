@@ -47,6 +47,8 @@ export interface GameHooks {
   onSpeed(speed: number): void;
   /** A sound the animation wants at this exact moment (an audio id), optionally at a playback rate (pitch). */
   onCue(id: string, rate?: number): void;
+  /** One event of a batch is being shown now (music changes keyed to the moment a fight starts or the run ends). */
+  onShown?(event: GameEvent, state: RunState): void;
 }
 
 /** The playable screen: owns the run state, sends actions to the sim and plays back what happened. */
@@ -99,6 +101,7 @@ export class GameScene extends Container {
     this.nudge = new NudgeDock(content, assets, this.board, (action) => void this.tryAction(action));
     this.controls.addChild(this.nudge);
     this.player = new EventPlayer(content, this.tweener, this.board, this.battle, this.hud, (id, rate) => this.hooks.onCue(id, rate), { bar: this.charmBar, offer: this.charmOffer });
+    this.player.onShown = (event, state) => this.hooks.onShown?.(event, state);
     this.hud.die.onBeg = (pulse) => this.controls.pulsePrimary(pulse);
 
     this.speedButton = new Button(assets.frame('btn_green'), assets.frame('btn_green_pressed'), SPEED_WIDTH, SPEED_HEIGHT, '', () => this.cycleSpeed());

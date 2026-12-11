@@ -1,0 +1,925 @@
+{
+  "note": "Source of truth for every sound in the game: npm run audio:fetch downloads the packs into raw/audio/, npm run audio:build writes assets/audio/ and the credit tables.",
+  "packs": [
+    {
+      "id": "shaw_first_flight",
+      "kind": "music",
+      "title": "A Dream of First Flight",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/a-dream-of-first-flight-rpg-orchestral-essentials-title-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"A Dream of First Flight\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/A%20Dream%20of%20First%20Flight%20MP3.zip",
+          "extract": {
+            "A Dream of First Flight MP3.mp3": "A_Dream_of_First_Flight.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_heated_lands",
+      "kind": "music",
+      "title": "Heated Lands",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/heated-lands-rpg-orchestral-essentials-dungeon-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"Heated Lands\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Heated%20Lands%20MP3.zip",
+          "extract": {
+            "Heated Lands - MP3.mp3": "Heated_Lands.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_midnight_creeping",
+      "kind": "music",
+      "title": "Midnight Creeping",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/midnight-creeping-rpg-orchestral-essentials-stealth-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"Midnight Creeping\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/midnight_creeping_mp3.zip",
+          "extract": {
+            "Midnight Creeping MP3.mp3": "Midnight_Creeping.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_land_of_misdeeds",
+      "kind": "music",
+      "title": "Land of Misdeeds",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/land-of-misdeeds-rpg-orchestral-essentials-evil-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"Land of Misdeeds\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/land_of_misdeeds_mp3.zip",
+          "extract": {
+            "Land of Misdeeds - MP3.mp3": "Land_of_Misdeeds.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_out_of_time",
+      "kind": "music",
+      "title": "Out Of Time",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/out-of-time-rpg-orchestral-essentials-danger-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"Out Of Time\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Out%20Of%20Time%20MP3.zip",
+          "extract": {
+            "Out Of Time MP3.mp3": "Out_Of_Time.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_wind_and_water",
+      "kind": "music",
+      "title": "A Tale of Wind and Water",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/a-tale-of-wind-and-water-rpg-orchestral-essentials-peace-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"A Tale of Wind and Water\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; two variations in one zip (Wind, Water).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/A%20Tale%20of%20Wind%20and%20Water%20MP3.zip",
+          "extract": {
+            "A Tale of Wind - MP3.mp3": "A_Tale_of_Wind.mp3",
+            "A Tale of Water - MP3.mp3": "A_Tale_of_Water.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_cold_sanctuary",
+      "kind": "music",
+      "title": "Cold Sanctuary",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/cold-sanctuary-rpg-orchestral-essentials-dungeon-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"Cold Sanctuary\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Cold%20Sanctuary%20MP3.zip",
+          "extract": {
+            "Cold Sanctuary MP3.mp3": "Cold_Sanctuary.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_market_on_the_sea",
+      "kind": "music",
+      "title": "Market on the Sea",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/market-on-the-sea-rpg-orchestral-essentials-village-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"Market on the Sea\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/market_on_the_sea_mp3.zip",
+          "extract": {
+            "Market on the Sea - MP3.mp3": "Market_on_the_Sea.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_spinning_tavern",
+      "kind": "music",
+      "title": "Spinning Tavern",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/spinning-tavern-rpg-orchestral-essentials-funny-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"Spinning Tavern\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Spinning%20Tavern%20MP3.zip",
+          "extract": {
+            "Spinning Tavern - MP3.mp3": "Spinning_Tavern.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_treading_the_unknown",
+      "kind": "music",
+      "title": "Treading The Unknown",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/treading-the-unknown-rpg-orchestral-essentials",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"Treading The Unknown\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Treading%20The%20Unknown%20MP3_2.zip",
+          "extract": {
+            "Treading The Unknown - MP3.mp3": "Treading_The_Unknown.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_fight_in_the_fields",
+      "kind": "music",
+      "title": "A Fight in the Fields",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/a-fight-in-the-fields-rpg-orchestral-essentials-combat-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"A Fight in the Fields\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/A%20Fight%20in%20the%20Fields%20MP3.zip",
+          "extract": {
+            "A Fight in the Fields - MP3.mp3": "A_Fight_in_the_Fields.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_slave_to_no_one",
+      "kind": "music",
+      "title": "A Slave To No One",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/a-slave-to-no-one-rpg-orchestral-essentials-boss-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"A Slave To No One\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/A%20Slave%20To%20No%20One%20MP3.zip",
+          "extract": {
+            "A Slave To No One MP3.mp3": "A_Slave_To_No_One.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_showdown_of_misdeeds",
+      "kind": "music",
+      "title": "Showdown of Misdeeds",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/showdown-of-misdeeds-rpg-orchestral-essentials-boss-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"Showdown of Misdeeds\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/showdown_of_misdeeds_mp3.zip",
+          "extract": {
+            "Showdown of Misdeeds - MP3.mp3": "Showdown_of_Misdeeds.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_precipice_of_victory",
+      "kind": "music",
+      "title": "The Precipice of Victory",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/the-precipice-of-victory-rpg-orchestral-essentials-battle-results-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"The Precipice of Victory\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/The%20Precipice%20of%20Victory%20MP3.zip",
+          "extract": {
+            "The Precipice of Victory MP3.mp3": "The_Precipice_of_Victory.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaw_the_fallen",
+      "kind": "music",
+      "title": "The Fallen",
+      "author": "Jonathan Shaw",
+      "site": "www.jshaw.co.uk",
+      "page": "https://opengameart.org/content/the-fallen-rpg-orchestral-essentials-defeated-music",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "credit": "\"The Fallen\" Composed by Jonathan Shaw (www.jshaw.co.uk)",
+      "note": "RPG Orchestral Essentials, uploaded as InspectorJ; the zip also carries the composer's EULA (commercial use allowed with this credit).",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/The%20Fallen%20MP3_0.zip",
+          "extract": {
+            "The Fallen MP3.mp3": "The_Fallen.mp3"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cynic_fanfare",
+      "kind": "sfx",
+      "title": "Victory Fanfare Short",
+      "author": "cynicmusic",
+      "site": "cynicmusic.com",
+      "page": "https://opengameart.org/content/victory-fanfare-short",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Heavy_ConceptB.wav"
+        }
+      ],
+      "note": "Orchestral fanfare; credit requested on the page: cynicmusic.com / pixelsphere.org"
+    },
+    {
+      "id": "randommind_defeat",
+      "kind": "sfx",
+      "title": "Medieval: Defeat Theme",
+      "author": "RandomMind",
+      "page": "https://opengameart.org/content/medieval-defeat-theme",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/defeat_0.mp3"
+        }
+      ],
+      "note": "Only the opening bars are used, faded out."
+    },
+    {
+      "id": "rubberduck_rpg",
+      "kind": "sfx",
+      "title": "80 CC0 RPG SFX",
+      "author": "rubberduck",
+      "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip",
+          "extract": {
+            "wood_03.ogg": "wood_03.ogg",
+            "item_coins_01.ogg": "item_coins_01.ogg",
+            "item_coins_04.ogg": "item_coins_04.ogg",
+            "creature_die_01.ogg": "creature_die_01.ogg",
+            "creature_hurt_01.ogg": "creature_hurt_01.ogg",
+            "spell_01.ogg": "spell_01.ogg",
+            "spell_02.ogg": "spell_02.ogg",
+            "item_gem_04.ogg": "item_gem_04.ogg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "artisticdude_rpg",
+      "kind": "sfx",
+      "title": "RPG Sound Pack",
+      "author": "artisticdude",
+      "page": "https://opengameart.org/content/rpg-sound-pack",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip",
+          "extract": {
+            "RPG Sound Pack/inventory/coin2.wav": "coin2.wav",
+            "RPG Sound Pack/battle/sword-unsheathe.wav": "sword-unsheathe.wav",
+            "RPG Sound Pack/inventory/armor-light.wav": "armor-light.wav"
+          }
+        }
+      ]
+    },
+    {
+      "id": "starninjas_sword",
+      "kind": "sfx",
+      "title": "20 Sword Sound Effects (Attacks and Clashes)",
+      "author": "StarNinjas",
+      "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip",
+          "extract": {
+            "sword - StarNinjas/sword.6.ogg": "sword.6.ogg"
+          }
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip",
+          "extract": {
+            "sword_clash.2.ogg": "sword_clash.2.ogg"
+          }
+        }
+      ],
+      "note": "Credit appreciated: link to the OGA profile (opengameart.org/users/starninjas)."
+    },
+    {
+      "id": "starninjas_impact",
+      "kind": "sfx",
+      "title": "10 Impact/Shield Blocks",
+      "author": "StarNinjas",
+      "page": "https://opengameart.org/content/10-impactshield-blocks",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/impact_-_starninjas.zip",
+          "extract": {
+            "impact.2.ogg": "impact.2.ogg",
+            "impact.4.ogg": "impact.4.ogg"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leohpaz_buffs",
+      "kind": "sfx",
+      "title": "8 Heals and Buffs SFX",
+      "author": "leohpaz",
+      "page": "https://opengameart.org/content/8-heals-and-buffs-sfx",
+      "licence": "CC-BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/8_rpg_heals_buffs_sfx_samples.zip",
+          "extract": {
+            "02_Heal_02.wav": "02_Heal_02.wav",
+            "16_Atk_buff_04.wav": "16_Atk_buff_04.wav",
+            "39_Absorb_04.wav": "39_Absorb_04.wav",
+            "21_Debuff_01.wav": "21_Debuff_01.wav"
+          }
+        }
+      ],
+      "credit": "\"8 Heals and Buffs SFX\" by leohpaz (CC-BY 4.0)"
+    },
+    {
+      "id": "leohpaz_magic",
+      "kind": "sfx",
+      "title": "8 Magic Attacks",
+      "author": "leohpaz",
+      "page": "https://opengameart.org/content/8-magic-attacks",
+      "licence": "CC-BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/8_rpg_battle_magic_sfx_free_samples.zip",
+          "extract": {
+            "04_Fire_explosion_04_medium.wav": "04_Fire_explosion_04_medium.wav",
+            "46_Poison_01.wav": "46_Poison_01.wav",
+            "45_Charge_05.wav": "45_Charge_05.wav",
+            "18_Thunder_02.wav": "18_Thunder_02.wav",
+            "25_Wind_01.wav": "25_Wind_01.wav"
+          }
+        }
+      ],
+      "credit": "\"8 Magic Attacks\" by leohpaz (CC-BY 4.0)"
+    },
+    {
+      "id": "artisticdude_battle",
+      "kind": "sfx",
+      "title": "Battle Sound Effects",
+      "author": "artisticdude (uploaded by Ogrebane)",
+      "page": "https://opengameart.org/content/battle-sound-effects",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/battle_sound_effects_0.zip",
+          "extract": {
+            "battle_sound_effects/Bow.wav": "Bow.wav"
+          }
+        }
+      ],
+      "note": "Offered under CC-BY 3.0, CC-BY-SA 3.0, GPL 2/3 and CC0: we use it under CC0."
+    },
+    {
+      "id": "wobbleboxx_levelup",
+      "kind": "sfx",
+      "title": "Level up, power up, Coin get (13 Sounds)",
+      "author": "wobbleboxx (WobbleBoxx Workshop)",
+      "page": "https://opengameart.org/content/level-up-power-up-coin-get-13-sounds",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/SoundPack01.zip",
+          "extract": {
+            "Rise01.aif": "Rise01.aif",
+            "Rise02.aif": "Rise02.aif",
+            "Rise06.aif": "Rise06.aif",
+            "Downer01.aif": "Downer01.aif"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wuzzy_dice",
+      "kind": "sfx",
+      "title": "Wooden dice on wodden table roll",
+      "author": "Wuzzy",
+      "page": "https://opengameart.org/content/wooden-dice-on-wodden-table-roll",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/Holzw%C3%BCrfel_auf_Holztisch_2.flac"
+        },
+        {
+          "url": "https://opengameart.org/sites/default/files/Holzw%C3%BCrfel_auf_Holztisch_3.flac"
+        }
+      ]
+    },
+    {
+      "id": "lrsf_ui",
+      "kind": "sfx",
+      "title": "UI Sound Effects Library",
+      "author": "Little Robot Sound Factory",
+      "site": "www.littlerobotsoundfactory.com",
+      "page": "https://opengameart.org/content/ui-sound-effects-library",
+      "licence": "CC-BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/UI%20Sound%20Library.zip",
+          "extract": {
+            "Wav/Click_Soft_01.wav": "Click_Soft_01.wav"
+          }
+        }
+      ],
+      "credit": "Little Robot Sound Factory (www.littlerobotsoundfactory.com)"
+    },
+    {
+      "id": "trazzz_roar",
+      "kind": "sfx",
+      "title": "CC0 Deep Monster Roar",
+      "author": "trazzz123",
+      "page": "https://opengameart.org/content/cc0-deep-monster-roar",
+      "licence": "CC0",
+      "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "downloads": [
+        {
+          "url": "https://opengameart.org/sites/default/files/monster_roar.wav"
+        }
+      ]
+    }
+  ],
+  "music": {
+    "title": {
+      "pack": "shaw_first_flight",
+      "file": "A_Dream_of_First_Flight.mp3",
+      "use": "Title screen and menus",
+      "loop": {
+        "start": 29.498,
+        "length": 125.4645
+      }
+    },
+    "map_desert": {
+      "pack": "shaw_heated_lands",
+      "file": "Heated_Lands.mp3",
+      "use": "Act 1 (desert) on the Old Road; Act 2 of Cinderfrost",
+      "loop": {
+        "start": 14.25,
+        "length": 88.6024
+      }
+    },
+    "map_swamp": {
+      "pack": "shaw_midnight_creeping",
+      "file": "Midnight_Creeping.mp3",
+      "use": "Act 2 (swamp)",
+      "loop": {
+        "start": 13.749,
+        "length": 76.7193
+      }
+    },
+    "map_castle": {
+      "pack": "shaw_land_of_misdeeds",
+      "file": "Land_of_Misdeeds.mp3",
+      "use": "Act 3 (demon castle)",
+      "loop": {
+        "start": 5.25,
+        "length": 79.3057
+      }
+    },
+    "map_final": {
+      "pack": "shaw_out_of_time",
+      "file": "Out_Of_Time.mp3",
+      "use": "Final lap (the Dice Abyss) on every map",
+      "loop": {
+        "start": 25.5,
+        "length": 69.1993
+      }
+    },
+    "map_wind": {
+      "pack": "shaw_wind_and_water",
+      "file": "A_Tale_of_Wind.mp3",
+      "use": "Gale Road (acts 1-3)",
+      "loop": {
+        "start": 45.246,
+        "length": 106.3053
+      }
+    },
+    "map_water": {
+      "pack": "shaw_wind_and_water",
+      "file": "A_Tale_of_Water.mp3",
+      "use": "Ebbing Reach act 2",
+      "loop": {
+        "start": 94.746,
+        "length": 105.2517
+      }
+    },
+    "map_frost": {
+      "pack": "shaw_cold_sanctuary",
+      "file": "Cold_Sanctuary.mp3",
+      "use": "Cinderfrost acts 1 and 3",
+      "loop": {
+        "start": 1.75,
+        "length": 59.4175
+      }
+    },
+    "map_sea": {
+      "pack": "shaw_market_on_the_sea",
+      "file": "Market_on_the_Sea.mp3",
+      "use": "Ebbing Reach acts 1 and 3",
+      "loop": {
+        "start": 35.497,
+        "length": 69.9965
+      }
+    },
+    "shop": {
+      "pack": "shaw_spinning_tavern",
+      "file": "Spinning_Tavern.mp3",
+      "use": "The bazaar (shop) phase",
+      "loop": {
+        "start": 47.496,
+        "length": 108.099
+      }
+    },
+    "spire": {
+      "pack": "shaw_treading_the_unknown",
+      "file": "Treading_The_Unknown.mp3",
+      "use": "The Spire mode",
+      "loop": {
+        "start": 17.999,
+        "length": 90.4641
+      }
+    },
+    "battle": {
+      "pack": "shaw_fight_in_the_fields",
+      "file": "A_Fight_in_the_Fields.mp3",
+      "use": "Elite gate fights",
+      "loop": {
+        "start": 21.75,
+        "length": 103.1829
+      }
+    },
+    "boss": {
+      "pack": "shaw_slave_to_no_one",
+      "file": "A_Slave_To_No_One.mp3",
+      "use": "Act boss gate fights",
+      "loop": {
+        "start": 17.499,
+        "length": 162.6582
+      }
+    },
+    "boss_final": {
+      "pack": "shaw_showdown_of_misdeeds",
+      "file": "Showdown_of_Misdeeds.mp3",
+      "use": "The final boss (last lap gate)",
+      "loop": {
+        "start": 53.499,
+        "length": 104.0255
+      }
+    },
+    "result_won": {
+      "pack": "shaw_precipice_of_victory",
+      "file": "The_Precipice_of_Victory.mp3",
+      "use": "Run won (after the victory fanfare)",
+      "loop": {
+        "start": 31.247,
+        "length": 26.6499
+      }
+    },
+    "result_lost": {
+      "pack": "shaw_the_fallen",
+      "file": "The_Fallen.mp3",
+      "use": "Run lost (after the defeat sting)",
+      "loop": {
+        "start": 20.248,
+        "length": 18.2718
+      }
+    }
+  },
+  "sfx": {
+    "click": {
+      "pack": "lrsf_ui",
+      "file": "Click_Soft_01.wav",
+      "use": "Menu confirm",
+      "gainDb": -6
+    },
+    "dice_roll": {
+      "pack": "wuzzy_dice",
+      "file": "Holzwürfel_auf_Holztisch_3.flac",
+      "use": "Die tumbling",
+      "length": 0.75,
+      "fadeOut": 0.2
+    },
+    "dice_land": {
+      "pack": "wuzzy_dice",
+      "file": "Holzwürfel_auf_Holztisch_2.flac",
+      "use": "Die lands"
+    },
+    "step": {
+      "pack": "rubberduck_rpg",
+      "file": "wood_03.ogg",
+      "use": "Pawn step (pitched up along the walk)",
+      "gainDb": -8
+    },
+    "hit": {
+      "pack": "starninjas_impact",
+      "file": "impact.2.ogg",
+      "use": "A monster hits a hero",
+      "gainDb": -3
+    },
+    "hit_heavy": {
+      "pack": "leohpaz_magic",
+      "file": "04_Fire_explosion_04_medium.wav",
+      "use": "Area attacks, boss specials, explosions",
+      "length": 1.2,
+      "fadeOut": 0.45
+    },
+    "hurt": {
+      "pack": "rubberduck_rpg",
+      "file": "creature_hurt_01.ogg",
+      "use": "A hero is hurt (Spire)"
+    },
+    "death": {
+      "pack": "starninjas_impact",
+      "file": "impact.4.ogg",
+      "use": "A hero falls"
+    },
+    "monster_die": {
+      "pack": "rubberduck_rpg",
+      "file": "creature_die_01.ogg",
+      "use": "A monster dies",
+      "gainDb": -2
+    },
+    "heal": {
+      "pack": "leohpaz_buffs",
+      "file": "02_Heal_02.wav",
+      "use": "Heals and revives",
+      "length": 1.0,
+      "fadeOut": 0.35
+    },
+    "coin": {
+      "pack": "rubberduck_rpg",
+      "file": "item_coins_01.ogg",
+      "use": "Gold gained"
+    },
+    "upgrade": {
+      "pack": "wobbleboxx_levelup",
+      "file": "Rise02.aif",
+      "use": "Tile upgraded or placed",
+      "length": 0.6,
+      "fadeOut": 0.15
+    },
+    "level_up": {
+      "pack": "leohpaz_buffs",
+      "file": "16_Atk_buff_04.wav",
+      "use": "Tier up, synergy, relic, path level",
+      "length": 1.6,
+      "fadeOut": 0.45
+    },
+    "six": {
+      "pack": "wobbleboxx_levelup",
+      "file": "Rise06.aif",
+      "use": "Rolled a six (critical)",
+      "length": 1.1,
+      "fadeOut": 0.3
+    },
+    "warn": {
+      "pack": "leohpaz_magic",
+      "file": "45_Charge_05.wav",
+      "use": "Hazards placed",
+      "length": 1.2,
+      "fadeOut": 0.4
+    },
+    "poison": {
+      "pack": "leohpaz_magic",
+      "file": "46_Poison_01.wav",
+      "use": "Poison and hazard ticks",
+      "length": 1.0,
+      "fadeOut": 0.3,
+      "gainDb": -3
+    },
+    "summon": {
+      "pack": "leohpaz_buffs",
+      "file": "39_Absorb_04.wav",
+      "use": "Summons and recruits",
+      "length": 1.2,
+      "fadeOut": 0.4
+    },
+    "buy": {
+      "pack": "artisticdude_rpg",
+      "file": "coin2.wav",
+      "use": "Gold spent"
+    },
+    "jackpot": {
+      "pack": "rubberduck_rpg",
+      "file": "item_coins_04.ogg",
+      "use": "Jackpot"
+    },
+    "bad": {
+      "pack": "wobbleboxx_levelup",
+      "file": "Downer01.aif",
+      "use": "Gold stolen, team damaged or wiped",
+      "length": 0.6,
+      "fadeOut": 0.15
+    },
+    "heart_lost": {
+      "pack": "leohpaz_buffs",
+      "file": "21_Debuff_01.wav",
+      "use": "A heart is lost",
+      "length": 1.6,
+      "fadeOut": 0.5
+    },
+    "wave_clear": {
+      "pack": "wobbleboxx_levelup",
+      "file": "Rise01.aif",
+      "use": "Wave cleared",
+      "length": 0.5,
+      "fadeOut": 0.12,
+      "gainDb": -3
+    },
+    "victory": {
+      "pack": "cynic_fanfare",
+      "file": "Heavy_ConceptB.wav",
+      "use": "Victory fanfare (gate boss beaten, run won)",
+      "jingle": true
+    },
+    "defeat": {
+      "pack": "randommind_defeat",
+      "file": "defeat_0.mp3",
+      "use": "Defeat sting (run lost)",
+      "length": 7.0,
+      "fadeOut": 2.5,
+      "jingle": true
+    },
+    "atk_sword": {
+      "pack": "starninjas_sword",
+      "file": "sword.6.ogg",
+      "use": "Knight / warrior attack",
+      "gainDb": -3
+    },
+    "atk_bow": {
+      "pack": "artisticdude_battle",
+      "file": "Bow.wav",
+      "use": "Archer attack"
+    },
+    "atk_magic": {
+      "pack": "rubberduck_rpg",
+      "file": "spell_01.ogg",
+      "use": "Mage attack",
+      "gainDb": -3
+    },
+    "atk_holy": {
+      "pack": "rubberduck_rpg",
+      "file": "spell_02.ogg",
+      "use": "Cleric attack",
+      "gainDb": -4
+    },
+    "block": {
+      "pack": "starninjas_sword",
+      "file": "sword_clash.2.ogg",
+      "use": "An attack fully blocked by a shield",
+      "gainDb": -5
+    },
+    "boss_roar": {
+      "pack": "trazzz_roar",
+      "file": "monster_roar.wav",
+      "use": "Boss wind-up",
+      "length": 2.4,
+      "fadeOut": 0.9,
+      "gainDb": -2
+    },
+    "ultimate": {
+      "pack": "leohpaz_magic",
+      "file": "18_Thunder_02.wav",
+      "use": "Ultimate cast",
+      "length": 1.8,
+      "fadeOut": 0.5
+    },
+    "skill_cast": {
+      "pack": "leohpaz_magic",
+      "file": "25_Wind_01.wav",
+      "use": "Team skill cast",
+      "length": 0.9,
+      "fadeOut": 0.3,
+      "gainDb": -2
+    },
+    "sword_draw": {
+      "pack": "artisticdude_rpg",
+      "file": "sword-unsheathe.wav",
+      "use": "A gate fight begins",
+      "gainDb": -3
+    },
+    "equip": {
+      "pack": "artisticdude_rpg",
+      "file": "armor-light.wav",
+      "use": "Item equipped by hand",
+      "gainDb": -3
+    },
+    "reward": {
+      "pack": "rubberduck_rpg",
+      "file": "item_gem_04.ogg",
+      "use": "Rewards offered",
+      "gainDb": -4
+    }
+  }
+}
