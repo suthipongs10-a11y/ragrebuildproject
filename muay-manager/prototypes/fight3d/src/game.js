@@ -115,7 +115,7 @@ const MISSIONS = [{id: 'train', th: 'ซ้อมครบ 3 ครั้ง', n
 const SAVE_KEY = 'muayManagerSave1';
 // The version shown on the page, and the same as a number: two players in a live match must run the same build (they each
 // work the fight out themselves), so the older one reloads when it sees a newer one. Raise both with every release.
-const VER = '2.85', BUILD = 285;
+const VER = '2.86', BUILD = 286;
 
 let API = null, S = null, tab = 'home', view = null, CLOUD = null, board = [], cloudNote = 'กำลังเชื่อมต่อ…', pending = null, mini = null, F = null, DR = null;
 
@@ -133,7 +133,7 @@ function fix(s) { // fields added after a save was made
   if (!Array.isArray(u.days)) u.days = []; for (const k of ['a', 'f', 'end', 'rest']) if (!u[k] || typeof u[k] !== 'object') u[k] = {};
   if (typeof u.sess !== 'number') u.sess = 0; if (typeof u.secs !== 'number') u.secs = 0;
   if (!s.daily || typeof s.daily !== 'object') s.daily = {last: '', streak: 0}; // the daily reward (dailyDue below)
-  if (!s.ad || typeof s.ad !== 'object' || !s.ad.n) s.ad = {d: '', n: {}}; if (typeof s.vip !== 'boolean') s.vip = false; if (typeof s.adFights !== 'number') s.adFights = 0;
+  if (!s.ad || typeof s.ad !== 'object' || !s.ad.n) s.ad = {d: '', n: {}}; if (typeof s.vip !== 'boolean') s.vip = false; if (PAID && !s.vip) { s.vip = true; s.own = s.own || {}; s.own.colors = Object.keys(API.COLORS); } // the bought app: everything the pack gives, from the start if (typeof s.adFights !== 'number') s.adFights = 0;
   if (s.look && !s.look.skin) s.look.skin = 'natural'; if (s.look && !s.look.band) s.look.band = 'none'; if (s.look && !s.look.beard) s.look.beard = 'none';
   const sp = STYLES.find(x => x.id === s.style).sp;
   if (!Array.isArray(s.spOwn)) s.spOwn = sp.slice();
@@ -981,7 +981,7 @@ async function adReward(k, el) {
 function vipOn() { if (S.vip) return; S.vip = true; S.own.colors = Object.keys(API.COLORS); save(); if (CLOUD) pushCloud(); }
 const VIP_PERKS = ['ไม่มีโฆษณาคั่น', 'รับโบนัสจากจุดโฆษณาได้ทันที ไม่ต้องดู', 'ปลดล็อกสีครบทั้ง ' + 9 + ' สี (กางเกง นวม ประเจียด)', 'ดาวทอง ★ หน้าชื่อในตารางอันดับ'];
 function vipHtml() {
-  if (PORTAL && !S.vip) return '';
+  if (PAID || (PORTAL && !S.vip)) return '';
   if (S.vip) return '<section class="gcard vip"><h2>★ เจ้าของค่าย</h2><p class="hint">ขอบคุณที่สนับสนุนเกม · ' + VIP_PERKS.join(' · ') + '</p></section>';
   const m = MON.mode(), pr = monPrice || '';
   return '<section class="gcard vip"><h2>แพ็กเจ้าของค่าย <small>ซื้อครั้งเดียว ใช้ได้ตลอด</small></h2><ul class="perks">' + VIP_PERKS.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
@@ -1296,6 +1296,9 @@ const theirBeat = m => { const me = sideOf(m), x = me === 0 ? m.a : me === 1 ? m
 // "invite to watch" link), no chat without its moderation settings, no word of another platform (the app's pack), and
 // its updates go through the portal, not version.json.
 const PORTAL = window.MUAY_PORTAL || '';
+// PAID: the store edition, bought once (tools/portal-pack.mjs --paid): the camp owner pack is part of the game, no adverts,
+// nothing to buy inside it (STATUS.md round 116)
+const PAID = !!window.MUAY_PAID;
 const API_BASE = window.MUAY_API || '/api', WEB = window.MUAY_WEB || location.origin; // set by the app's shell (docs/APP_BUILD_GUIDE.md): there the page is a local file
 const siteLog = msg => { try { if (CLOUD && CLOUD.site && navigator.sendBeacon) navigator.sendBeacon(API_BASE + '/log', JSON.stringify({msg, ver: VER})); } catch (e) { /* only a note */ } };
 // A newer build of the game is out (the page on the server changed, or the other side of a match runs a newer one):

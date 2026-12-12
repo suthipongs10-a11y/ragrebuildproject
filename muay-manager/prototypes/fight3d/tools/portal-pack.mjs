@@ -8,11 +8,14 @@
 //  • the two recorded ring tracks (assets/music) taken out: no known source or licence (STATUS.md round 34), and a
 //    portal earns from adverts; the game then plays its own pipe and drums
 //  • nothing the portal has no use for (the site's version.json, manifest, icons, policy pages: the links go to the website)
-// usage: node tools/portal-pack.mjs [--portal crazygames] [--web https://muay.eggpact.com]   → dist/<portal>/, dist/MuayManager-<portal>.zip
+// --paid: the store edition sold once (Google Play / App Store through the app shell in app/): MUAY_PAID, everything
+//   unlocked, no adverts, nothing to buy (src/game.js PAID)
+// usage: node tools/portal-pack.mjs [--portal crazygames] [--web https://muay.eggpact.com] [--paid]   → dist/<portal>/, dist/MuayManager-<portal>.zip
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 const ROOT = new URL('../', import.meta.url).pathname;
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d; };
+const PAID = process.argv.includes('--paid');
 const PORTAL = arg('portal', 'crazygames'), WEB = arg('web', 'https://muay.eggpact.com').replace(/\/$/, '');
 if (!/^[a-z0-9]{2,24}$/.test(PORTAL)) throw new Error('--portal: lower-case letters and digits');
 const SITE = ROOT + 'dist/site/', OUT = ROOT + 'dist/' + PORTAL + '/', ZIP = ROOT + 'dist/MuayManager-' + PORTAL + '.zip';
@@ -43,7 +46,7 @@ page = page.replace(/<meta name="description" content="[^"]*">/, '<meta name="de
 // two columns from 780 px
 page = must(page, /@media \(min-width:1000px\) and \(min-aspect-ratio:5\/4\)\{/, 'the two-column rule').replace(/@media \(min-width:1000px\) and \(min-aspect-ratio:5\/4\)\{/g, '@media (min-width:780px) and (min-aspect-ratio:5/4){');
 // what the page is told before anything else runs
-const boot = `<script>window.MUAY_PORTAL=${JSON.stringify(PORTAL)};window.MUAY_API=${JSON.stringify(WEB + '/api')};window.MUAY_WEB=${JSON.stringify(WEB)};document.documentElement.classList.add('portal');</script>
+const boot = `<script>window.MUAY_PORTAL=${JSON.stringify(PORTAL)};window.MUAY_API=${JSON.stringify(WEB + '/api')};window.MUAY_WEB=${JSON.stringify(WEB)};${PAID ? 'window.MUAY_PAID=1;' : ''}document.documentElement.classList.add('portal');</script>
 <style>.portal #btnFull{display:none!important}.portal body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.portal input,.portal textarea{-webkit-user-select:text;user-select:text}</style>
 `;
 page = must(page, /<meta charset="utf-8">\n/, 'the charset line').replace(/<meta charset="utf-8">\n/, m => m + boot);
@@ -54,6 +57,6 @@ writeFileSync(OUT + 'index.html', page);
 const files = []; const walk = d => { for (const f of readdirSync(d)) { const p = d + f; if (statSync(p).isDirectory()) walk(p + '/'); else files.push([p.slice(OUT.length), statSync(p).size]); } }; walk(OUT);
 const total = files.reduce((a, f) => a + f[1], 0), mb = n => (n / 1048576).toFixed(1) + ' MB';
 rmSync(ZIP, {force: true}); execFileSync('zip', ['-q', '-r', '-9', ZIP, '.'], {cwd: OUT});
-console.log(`${PORTAL}: ${files.length} files, ${mb(total)} (limit without the portal's SDK 50 MB; 20 MB for its mobile home page) · zip ${mb(statSync(ZIP).size)}`);
+console.log(`${PORTAL}${PAID ? ' (paid)' : ''}: ${files.length} files, ${mb(total)} (limit without the portal's SDK 50 MB; 20 MB for its mobile home page) · zip ${mb(statSync(ZIP).size)}`);
 console.log('  first load: page ' + mb(Buffer.byteLength(page)) + ' + assets ' + mb(Buffer.byteLength(assets)) + (more ? ' (the rest, ' + mb(Buffer.byteLength(more)) + ', behind it)' : '') + ' + game and three.js ' + mb(files.filter(f => f[0].endsWith('.js')).reduce((a, f) => a + f[1], 0)) + (had ? ' · recorded ring music taken out' : ''));
 console.log('  →', OUT, '·', ZIP);

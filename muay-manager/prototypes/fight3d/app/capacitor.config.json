@@ -1,0 +1,8 @@
+{
+  "appId": "com.eggpact.muaymanager",
+  "appName": "Muay Manager",
+  "webDir": "../dist/app",
+  "backgroundColor": "#0b0d12",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}
